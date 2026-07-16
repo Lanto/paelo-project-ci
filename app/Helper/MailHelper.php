@@ -23,6 +23,29 @@ use Illuminate\Support\Facades\Mail;
 class MailHelper
 {
     /**
+     * Résout le destinataire principal et le CC à partir du profil utilisateur.
+     * Priorité: email (professionnel), sinon email2 (personnel).
+     * Si les deux existent et sont différents, l'autre est mis en CC.
+     *
+     * @param object $user Utilisateur avec les propriétés email et email2
+     * @return array{to: ?string, cc: ?string}
+     */
+    public static function resolveUserRecipients($user): array
+    {
+        $email = !empty($user->email) ? trim((string) $user->email) : null;
+        $email2 = !empty($user->email2) ? trim((string) $user->email2) : null;
+
+        $to = $email ?: $email2;
+        $cc = null;
+
+        if ($email && $email2 && $email !== $email2) {
+            $cc = $email2;
+        }
+
+        return ['to' => $to ?: null, 'cc' => $cc];
+    }
+
+    /**
      * Envoie un mail en vérifiant d'abord le statut de Postmark.
      *
      * @param string|array $to Adresse(s) email du destinataire

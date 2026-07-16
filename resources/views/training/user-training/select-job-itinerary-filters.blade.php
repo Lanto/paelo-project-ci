@@ -182,8 +182,8 @@
                         <div class="row justify-content-center">
                             <div class="col-md-8">
                                 <!-- Sélection de l'itinéraire de travail -->
-                                <div class="form-floating mb-4">
-                                    <select class="form-select form-select-lg" id="job_itinerary_select" name="job_itinerary_id" required>
+                                <div class="form-floating mb-4 select2-auto-height">
+                                    <select class="form-select select2" id="job_itinerary_select" name="job_itinerary_id" required>
                                         <option value="">{{ __('app.select_job_itinerary') }}</option>
                                         @foreach($jobItineraries as $jobItinerary)
                                             <option value="{{ $jobItinerary->id }}" data-count="{{ $jobItinerary->training_count ?? 0 }}">
@@ -311,6 +311,18 @@
 
 <script>
 $(function() {
+    // Initialiser Select2 avec recherche à 3 caractères minimum
+    $('#job_itinerary_select').select2({
+        minimumInputLength: 0,
+        placeholder: {!! json_encode(__("app.select_job_itinerary")) !!},
+        allowClear: true,
+        language: {
+            noResults: function() {
+                return {!! json_encode(__("app.no_results_found")) !!};
+            }
+        }
+    });
+
     const jobItinerarySelect = $('#job_itinerary_select');
     const continueBtn = $('#continueBtn');
     const form = $('#jobItineraryForm');

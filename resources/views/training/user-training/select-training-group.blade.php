@@ -62,14 +62,14 @@
                         <div class="row justify-content-center">
                             <div class="col-md-8">
                                 <!-- Sélection du groupe de formations -->
-                                <div class="form-floating mb-4">
-                                    <select class="form-select form-select-lg" id="training_group_select" name="training_group_id" required>
+                                <div class="form-floating mb-4 select2-auto-height">
+                                    <select class="form-select form-select-lg select2-search" id="training_group_select" name="training_group_id" required>
                                         <option value="">{{ __('app.select_training_group') }}</option>
                                         @foreach($trainingGroups as $trainingGroup)
                                             <option value="{{ $trainingGroup->id }}" data-count="{{ $trainingGroup->training_count }}">
-                                                {{ $trainingGroup->name }} ({{ $trainingGroup->training_count }} {{ __('app.trainings') }})
+                                                {{ $trainingGroup->prefix ? $trainingGroup->prefix . ' — ' : '' }}{{ $trainingGroup->name }} ({{ $trainingGroup->training_count }} {{ __('app.trainings') }})
                                             </option>
-                                        @endforeach
+                                         @endforeach
                                     </select>
                                     <label for="training_group_select">
                                         <i class="ti ti-users-group me-2"></i>
@@ -218,6 +218,20 @@ $(function() {
     const totalAssignmentsDisplay = $('#totalAssignmentsDisplay');
     
     const userCount = {{ $user_count }};
+
+    trainingGroupSelect.select2({
+        width: '100%',
+        placeholder: '{{ __('app.search') }}...',
+        allowClear: true,
+        language: {
+            noResults: function() {
+                return '{{ __('app.no_results_found') }}';
+            },
+            searching: function() {
+                return '{{ __('app.searching') }}...';
+            }
+        }
+    });
 
     // Activer/désactiver le bouton selon la sélection
     trainingGroupSelect.on('change', function() {

@@ -26,52 +26,86 @@
                 </div>
             @endif
 
-            <div class="table-responsive">
-                <table class="table table-striped">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>{{ __('etablissements.name') }}</th>
-                            <th>{{ __('etablissements.document') }}</th>
-                            <th>{{ __('etablissements.actions') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($etablissements as $index => $etablissement)
+            <form action="{{ route('etablissements.index', ['locale' => app()->getLocale()]) }}" method="GET" id="form-search">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
                             <tr>
-                                <td>{{ $index + 1 }}</td>
-                                <td>{{ $etablissement->name }}</td>
-                                <td>{{ $etablissement->document->name }}</td>
-                                
-                                <td>
-                                    @if(auth()->user()->role_user->role_id != 6)
-                                        <div class="btn-group">
-                                            <a href="{{ route('etablissements.edit', ['locale' => app()->getLocale(), 'id' => $etablissement->id]) }}" 
-                                               class="btn btn-warning btn-sm">
-                                                <i class="fas fa-edit"></i>
-                                            </a>
-                                            <form action="{{ route('etablissements.destroy', ['locale' => app()->getLocale(), 'id' => $etablissement->id]) }}" 
-                                                  method="POST" style="display: inline;">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="btn btn-danger btn-sm" 
-                                                        onclick="return confirm('{{ __('etablissements.delete_confirm') }}')">
-                                                    <i class="fas fa-trash"></i>
-                                                </button>
-                                            </form>
-                                        </div>
-                                    @else
-                                        <span class="text-muted">-</span>
-                                    @endif
-                                </td>
+                                <th>#</th>
+                                <th>{{ __('etablissements.name') }}</th>
+                                <th>{{ __('etablissements.document') }}</th>
+                                <th>{{ __('etablissements.actions') }}</th>
                             </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
+                            <tr>
+                                <th></th>
+                                <th>
+                                    <input type="text"
+                                           name="name"
+                                           class="form-control form-control-sm"
+                                           value="{{ request('name') }}"
+                                           placeholder="{{ __('etablissements.name') }}">
+                                </th>
+                                <th>
+                                    <input type="text"
+                                           name="document"
+                                           class="form-control form-control-sm"
+                                           value="{{ request('document') }}"
+                                           placeholder="{{ __('etablissements.document') }}">
+                                </th>
+                                <th>
+                                    <div class="d-flex gap-1">
+                                        <button type="submit" class="btn btn-primary btn-sm" title="{{ __('app.search') }}">
+                                            <i class="fas fa-search"></i>
+                                        </button>
+                                        @if(request()->hasAny(['name', 'document']))
+                                            <a href="{{ route('etablissements.index', ['locale' => app()->getLocale()]) }}" class="btn btn-secondary btn-sm" title="{{ __('groups.clear') }}">
+                                                <i class="fas fa-times"></i>
+                                            </a>
+                                        @endif
+                                    </div>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($etablissements as $index => $etablissement)
+                                <tr>
+                                    <td>{{ $etablissements->firstItem() + $index }}</td>
+                                    <td>{{ $etablissement->name }}</td>
+                                    <td>{{ $etablissement->document->name }}</td>
+                                    <td>
+                                        @if(auth()->user()->role_user->role_id != 6)
+                                            <div class="btn-group">
+                                                <a href="{{ route('etablissements.edit', ['locale' => app()->getLocale(), 'id' => $etablissement->id]) }}"
+                                                   class="btn btn-warning btn-sm">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <form action="{{ route('etablissements.destroy', ['locale' => app()->getLocale(), 'id' => $etablissement->id]) }}"
+                                                      method="POST" style="display: inline;">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="btn btn-danger btn-sm"
+                                                            onclick="return confirm('{{ __('etablissements.delete_confirm') }}')">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        @else
+                                            <span class="text-muted">-</span>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted">{{ __('other.no_results_found') }}</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </form>
 
             <div class="d-flex justify-content-center mt-4">
-                {{ $etablissements->links() }}
+                {{ $etablissements->appends(request()->query())->links() }}
             </div>
         </div>
     </div>

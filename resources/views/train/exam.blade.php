@@ -455,7 +455,32 @@
                             @endif
                         </div>
                     </div>
-                    @if ($task->answer_type && count($task->answers_random))
+                    @php $is_survey_task = ($track_record->user_training->training->category_id == 5); @endphp
+                    @php
+                        // Récupérer la réponse précédente du sondage pour pré-sélection
+                        $previous_survey_answer = null;
+                        if ($is_survey_task) {
+                            if ($task->answer_type == 1) {
+                                // Grade : vérifier answer, puis trainee (données migrées)
+                                $raw = $track_record->answer;
+                                if (is_numeric($raw) && $raw >= 1 && $raw <= 5) {
+                                    $previous_survey_answer = (int) $raw;
+                                } elseif (is_numeric($raw) && $raw > 5) {
+                                    // answer est un ID de réponse
+                                    $previous_survey_answer = $raw;
+                                } elseif ((int) $track_record->trainee >= 1 && $track_record->answer_points <= 1) {
+                                    // Données migrées : le rating est dans trainee
+                                    $previous_survey_answer = min(5, (int) $track_record->trainee);
+                                } elseif ($track_record->answer_points > 1 && $track_record->answer_points <= 5) {
+                                    $previous_survey_answer = (int) $track_record->answer_points;
+                                }
+                            } elseif ($task->answer_type == 2) {
+                                // Texte : récupérer le commentaire existant
+                                $previous_survey_answer = $track_record->comments ?? '';
+                            }
+                        }
+                    @endphp
+                    @if ($task->answer_type && (count($task->answers_random) || $is_survey_task))
                     @if (in_array($task->answer_type, array(1, 2, 3, 6)))
                     <div class="mt-5 fs-5">
                         <b>{{ __('app.question') }} : </b>
@@ -465,7 +490,31 @@
                     <div class="mt-5 fs-5">
                         @switch ($task->answer_type)
                         @case (1)
-                        @if (count($task->answers_random))
+                        @if ($is_survey_task)
+                        {{-- Sondage personnel : affichage étoiles/émojis horizontal --}}
+                        <b>{{ __('app.select') }} : </b>
+                        <div class="exam">
+                            @php $emojis = ['😟', '😕', '😐', '🙂', '😃']; @endphp
+                            <div class="d-flex align-items-center justify-content-center gap-3 flex-wrap py-3">
+                            @if (count($task->answers_random))
+                                @foreach ($task->answers_random as $i => $answer)
+                                <label for="answer-{{ $answer->id }}" class="text-center" style="cursor:pointer;">
+                                    <input class="form-check-input d-block mx-auto mb-1" type="radio" name="answer" id="answer-{{ $answer->id }}" value="{{ $answer->id }}" style="width:24px;height:24px;" {{ $previous_survey_answer == $answer->id ? 'checked' : '' }}>
+                                    <span style="font-size:2rem;">{{ $emojis[$i] ?? '⭐' }}</span>
+                                </label>
+                                @endforeach
+                            @else
+                                @for ($star = 1; $star <= 5; $star++)
+                                <label for="answer-star-{{ $star }}" class="text-center" style="cursor:pointer;">
+                                    <input class="form-check-input d-block mx-auto mb-1" type="radio" name="answer" id="answer-star-{{ $star }}" value="{{ $star }}" style="width:24px;height:24px;" {{ $previous_survey_answer == $star ? 'checked' : '' }}>
+                                    <span style="font-size:2rem;">{{ $emojis[$star - 1] }}</span>
+                                </label>
+                                @endfor
+                            @endif
+                            </div>
+                        </div>
+                        @elseif (count($task->answers_random))
+                        {{-- Formations normales : QCM classique --}}
                         <b>{{ __('app.select_the_correct_answer') }} : </b>
                         <div class="exam">
                             @foreach ($task->answers_random as $answer)
@@ -480,7 +529,13 @@
                         @endif
                         @break
                         @case (2)
-                        @if (count($task->answers_random))
+                        @if ($is_survey_task)
+                        {{-- Sondage : champ texte libre --}}
+                        <b>{{ __('app.free_text') }} : </b>
+                        <div class="exam">
+                            <textarea class="form-control" name="answer" id="answer-text" rows="5" placeholder="{{ __('app.comment') }}..." style="min-height:120px;">{{ $previous_survey_answer }}</textarea>
+                        </div>
+                        @elseif (count($task->answers_random))
                         <b>{{ __('app.select_the_correct_answers') }} : </b>
                         <div class="exam">
                             @foreach ($task->answers_random as $answer)
@@ -762,7 +817,7 @@
         });
 
         $("#sortable-list").sortable({
-            handle: ".exam-answer-sortable",
+            items: "li",
             tolerance: "pointer",
             cursor: "move"
         });

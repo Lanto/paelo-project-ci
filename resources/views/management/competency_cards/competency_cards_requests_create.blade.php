@@ -58,105 +58,177 @@
             <div class="card-body">
                 <!-- Pending Approval Cards -->
                 <h4 class="mb-3">{{ __('users.pending_approval') }}</h4>
-                <div class="table-responsive">
-                    <table id="pending_cards" class="table table-striped table-bordered display text-nowrap">
-                        <thead>
-                            <tr>
-                                <th style="display: none;">#</th>
-                                <th class="text-start">{{ __('users.training_service') }}</th>
-                                <th>{{ __('users.competency') }}</th>
-                                <th>{{ __('users.approuved') }}</th>
-                                <th>{{ __('users.actions') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($pending_competency_cards as $competency)
-                                @if(!$competency->approved)
+                <form action="{{ route('competencycardrequests.index', ['locale' => app()->getLocale()]) }}" method="GET" id="form-search-pending">
+                    <div class="table-responsive">
+                        <table id="pending_cards" class="table table-striped table-bordered display text-nowrap">
+                            <thead>
                                 <tr>
-                                    <td style="display: none;">{{ $competency->id }}</td>
-                                    <td class="text-start">{{ $competency->training_service }}</td>
-                                    <td>{{ $competency->competency_name }}</td>
-                                    <td>
-                                        @if($competency->approved)
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="green" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                <polyline points="20 6 9 17 4 12"></polyline>
-                                            </svg>
-                                        @else
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="red" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                <line x1="18" y1="6" x2="6" y2="18"></line>
-                                                <line x1="6" y1="6" x2="18" y2="18"></line>
-                                            </svg>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        <div class="competency-card-actions btn-location d-inline-flex flex-row flex-nowrap align-items-center gap-1" role="group" aria-label="Company Actions">
-                                            <a href="{{ route('competencycardrequests.show', ['locale' => app()->getLocale(), 'id' => $competency->id]) }}" class="btn icon btn-primary" data-bs-toggle-tooltip="{{ __('other.view') }}">
-                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-                                                    <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
-                                                </svg>
-                                            </a>
-                                            <a href="javascript:void(0)" class="btn icon btn-warning" data-bs-toggle-tooltip="{{ __('title.edit') }}" data-bs-toggle="modal" data-bs-target="#edit-location-modal-{{ $competency->id }}">
-                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
-                                                    <path d="M20.71 7.04l-3.75-3.75c-.78-.78-2.05-.78-2.83 0L2.29 16.29c-.39.39-.6.91-.6 1.46v4.25c0 .41.34.75.75.75h4.25c.55 0 1.07-.21 1.46-.6L20.71 9.87c.39-.39.6-.91.6-1.46v-4.25c0-.41-.34-.75-.75-.75zm-13.16 12.52l-1.85.62.62-1.85 9.33-9.33 1.23 1.23-9.33 9.33z" />
-                                                </svg>
-                                            </a>
-                                            <form action="{{ route('competencycardrequests.destroy', ['locale' => app()->getLocale(), 'id' => $competency->id]) }}" method="POST">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="btn icon btn-danger" data-bs-toggle-tooltip="{{ __('title.delete') }}" onclick="return confirm({{ json_encode(__('users.confirm_delete_competency_card')) }});">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
-                                                        <path d="M19 5h-4.2l-.8-1H9.97l-.8 1H5v2h14V5zm-3 12H8l-.6-7.6h10.3L16 17zm-2.25-8.75c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7c0-.41.34-.75.75-.75s.75.34.75.75v1.25zm-3.5 0c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7c0-.41.34-.75.75-.75s.75.34.75.75v1.25zm6.5 0c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7c0-.41.34-.75.75-.75s.75.34.75.75v1.25z" />
-                                                    </svg>
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </td>
+                                    <th style="display: none;">#</th>
+                                    <th class="text-start">{{ __('users.training_service') }}</th>
+                                    <th>{{ __('users.competency') }}</th>
+                                    <th>{{ __('users.approuved') }}</th>
+                                    <th>{{ __('users.actions') }}</th>
                                 </tr>
-                                @endif
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
+                                <tr>
+                                    <th style="display: none;"></th>
+                                    <th>
+                                        <input type="text"
+                                               name="training_service"
+                                               class="form-control form-control-sm"
+                                               value="{{ request('training_service') }}"
+                                               placeholder="{{ __('users.training_service') }}">
+                                    </th>
+                                    <th>
+                                        <input type="text"
+                                               name="competency_name"
+                                               class="form-control form-control-sm"
+                                               value="{{ request('competency_name') }}"
+                                               placeholder="{{ __('users.competency') }}">
+                                    </th>
+                                    <th></th>
+                                    <th>
+                                        <div class="d-flex gap-1">
+                                            <button type="submit" class="btn btn-primary btn-sm" title="{{ __('app.search') }}">
+                                                <i class="fas fa-search"></i>
+                                            </button>
+                                            @if(request()->hasAny(['training_service', 'competency_name']))
+                                                <a href="{{ route('competencycardrequests.index', ['locale' => app()->getLocale()]) }}" class="btn btn-secondary btn-sm" title="{{ __('groups.clear') }}">
+                                                    <i class="fas fa-times"></i>
+                                                </a>
+                                            @endif
+                                        </div>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($pending_competency_cards as $competency)
+                                    @if(!$competency->approved)
+                                    <tr>
+                                        <td style="display: none;">{{ $competency->id }}</td>
+                                        <td class="text-start">{{ $competency->training_service }}</td>
+                                        <td>{{ $competency->competency_name }}</td>
+                                        <td>
+                                            @if($competency->approved)
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="green" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                                </svg>
+                                            @else
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="red" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                                </svg>
+                                            @endif
+                                        </td>
+                                        <td>
+                                            <div class="competency-card-actions btn-location d-inline-flex flex-row flex-nowrap align-items-center gap-1" role="group" aria-label="Company Actions">
+                                                <a href="{{ route('competencycardrequests.show', ['locale' => app()->getLocale(), 'id' => $competency->id]) }}" class="btn icon btn-primary" data-bs-toggle-tooltip="{{ __('other.view') }}">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                                                        <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+                                                    </svg>
+                                                </a>
+                                                <a href="javascript:void(0)" class="btn icon btn-warning" data-bs-toggle-tooltip="{{ __('title.edit') }}" data-bs-toggle="modal" data-bs-target="#edit-location-modal-{{ $competency->id }}">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
+                                                        <path d="M20.71 7.04l-3.75-3.75c-.78-.78-2.05-.78-2.83 0L2.29 16.29c-.39.39-.6.91-.6 1.46v4.25c0 .41.34.75.75.75h4.25c.55 0 1.07-.21 1.46-.6L20.71 9.87c.39-.39.6-.91.6-1.46v-4.25c0-.41-.34-.75-.75-.75zm-13.16 12.52l-1.85.62.62-1.85 9.33-9.33 1.23 1.23-9.33 9.33z" />
+                                                    </svg>
+                                                </a>
+                                                <form action="{{ route('competencycardrequests.destroy', ['locale' => app()->getLocale(), 'id' => $competency->id]) }}" method="POST">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="btn icon btn-danger" data-bs-toggle-tooltip="{{ __('title.delete') }}" onclick="return confirm({{ json_encode(__('users.confirm_delete_competency_card')) }});">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
+                                                            <path d="M19 5h-4.2l-.8-1H9.97l-.8 1H5v2h14V5zm-3 12H8l-.6-7.6h10.3L16 17zm-2.25-8.75c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7c0-.41.34-.75.75-.75s.75.34.75.75v1.25zm-3.5 0c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7c0-.41.34-.75.75-.75s.75.34.75.75v1.25zm6.5 0c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7c0-.41.34-.75.75-.75s.75.34.75.75v1.25z" />
+                                                        </svg>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    @endif
+                                @empty
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted">{{ __('other.no_results_found') }}</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </form>
 
                 <!-- Approved Cards -->
                 <h4 class="mb-3 mt-4">{{ __('users.approved_cards') }}</h4>
-                <div class="table-responsive">
-                    <table id="approved_cards" class="table table-striped table-bordered display text-nowrap">
-                        <thead>
-                            <tr>
-                                <th class="text-start">#</th>
-                                <th>{{ __('users.training_service') }}</th>
-                                <th>{{ __('users.competency') }}</th>
-                                <th>{{ __('users.approuved') }}</th>
-                                
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($approved_competency_cards as $competency)
-                                @if($competency->approved)
+                <form action="{{ route('competencycardrequests.index', ['locale' => app()->getLocale()]) }}" method="GET" id="form-search-approved">
+                    <div class="table-responsive">
+                        <table id="approved_cards" class="table table-striped table-bordered display text-nowrap">
+                            <thead>
                                 <tr>
-                                    <td class="text-start">{{ $competency->id }}</td>
-                                    <td>{{ $competency->training_service }}</td>
-                                    <td>{{ $competency->competency_name }}</td>
-                                    <td>
-                                        @if($competency->approved)
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="green" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                <polyline points="20 6 9 17 4 12"></polyline>
-                                            </svg>
-                                        @else
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="red" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                <line x1="18" y1="6" x2="6" y2="18"></line>
-                                                <line x1="6" y1="6" x2="18" y2="18"></line>
-                                            </svg>
-                                        @endif
-                                    </td>
-                                    
+                                    <th class="text-start">#</th>
+                                    <th>{{ __('users.training_service') }}</th>
+                                    <th>{{ __('users.competency') }}</th>
+                                    <th>{{ __('users.approuved') }}</th>
+                                    <th>{{ __('users.actions') }}</th>
                                 </tr>
-                                @endif
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
+                                <tr>
+                                    <th></th>
+                                    <th>
+                                        <input type="text"
+                                               name="training_service"
+                                               class="form-control form-control-sm"
+                                               value="{{ request('training_service') }}"
+                                               placeholder="{{ __('users.training_service') }}">
+                                    </th>
+                                    <th>
+                                        <input type="text"
+                                               name="competency_name"
+                                               class="form-control form-control-sm"
+                                               value="{{ request('competency_name') }}"
+                                               placeholder="{{ __('users.competency') }}">
+                                    </th>
+                                    <th></th>
+                                    <th>
+                                        <div class="d-flex gap-1">
+                                            <button type="submit" class="btn btn-primary btn-sm" title="{{ __('app.search') }}">
+                                                <i class="fas fa-search"></i>
+                                            </button>
+                                            @if(request()->hasAny(['training_service', 'competency_name']))
+                                                <a href="{{ route('competencycardrequests.index', ['locale' => app()->getLocale()]) }}" class="btn btn-secondary btn-sm" title="{{ __('groups.clear') }}">
+                                                    <i class="fas fa-times"></i>
+                                                </a>
+                                            @endif
+                                        </div>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($approved_competency_cards as $competency)
+                                    @if($competency->approved)
+                                    <tr>
+                                        <td class="text-start">{{ $competency->id }}</td>
+                                        <td>{{ $competency->training_service }}</td>
+                                        <td>{{ $competency->competency_name }}</td>
+                                        <td>
+                                            @if($competency->approved)
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="green" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                                </svg>
+                                            @else
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="red" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                                </svg>
+                                            @endif
+                                        </td>
+                                        <td></td>
+                                    </tr>
+                                    @endif
+                                @empty
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted">{{ __('other.no_results_found') }}</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </form>
             </div>
         </div>
     </section>

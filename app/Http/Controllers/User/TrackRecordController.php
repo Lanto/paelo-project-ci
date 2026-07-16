@@ -588,7 +588,36 @@ class TrackRecordController extends Controller
             $answer = is_array($answer_id) ? json_encode($answer_id) : $answer_id;
             $track_record->answer = $answer;
 
-            if (in_array($task->answer_type, array(2)))
+            // Sondage personnel (category_id = 5) — traitement spécifique
+            $is_survey = $track_record->user_training->training->category_id == 5;
+            if ($is_survey)
+            {
+                // Type Grade (answer_type 1) : stocker la note (1-5 ou ID de réponse)
+                if ($task->answer_type == 1 && $answer_id)
+                {
+                    $track_record->answer_points = is_numeric($answer_id) ? abs((int)$answer_id) : 1;
+                    $track_record->trainee = 3; // Marqué comme complété
+                    $track_record->trainee_date = date('Y-m-d');
+                }
+                // Type Texte (answer_type 2) : stocker le commentaire
+                elseif ($task->answer_type == 2)
+                {
+                    $comment = is_string($answer_id) ? $answer_id : ($request->input('answer_text') ?? '');
+                    $track_record->comments = $comment;
+                    $track_record->answer_points = $task->id; // Marquer comme répondu
+                    $track_record->trainee = 3;
+                    $track_record->trainee_date = date('Y-m-d');
+                }
+                // Pas de réponse type (tâche sans type) : juste marquer comme répondu
+                else
+                {
+                    $track_record->answer_points = $task->id;
+                    $track_record->trainee = 3;
+                    $track_record->trainee_date = date('Y-m-d');
+                }
+            }
+
+            if (!$is_survey && in_array($task->answer_type, array(2)))
             {
                 if (!$answer_id)
                 {
@@ -596,7 +625,7 @@ class TrackRecordController extends Controller
                 }
             }
 
-            if (in_array($task->answer_type, array(1, 4, 5, 6)))
+            if (!$is_survey && in_array($task->answer_type, array(1, 4, 5, 6)))
             {
                 foreach ($task->answers as $answer)
                 {
@@ -633,7 +662,7 @@ class TrackRecordController extends Controller
                 }
             }
 
-            if (in_array($task->answer_type, array(2)))
+            if (!$is_survey && in_array($task->answer_type, array(2)))
             {
                 $answer_ids = $answer_id;
                 $answered = true;
@@ -663,7 +692,7 @@ class TrackRecordController extends Controller
                 }
             }
 
-            if (in_array($task->answer_type, array(3)))
+            if (!$is_survey && in_array($task->answer_type, array(3)))
             {
                 $answer_ids = $answer_id;
                 $answered = true;

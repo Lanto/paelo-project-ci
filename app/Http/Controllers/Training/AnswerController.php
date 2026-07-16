@@ -54,14 +54,18 @@ class AnswerController extends Controller
         {
             $this->not_found();
         }
-        
-        if (in_array($task->answer_type, array(4)) && !count($task->answers))
+
+        // Sondage personnel (category_id = 5) : pas de validation de réponses correctes
+        if ($training->category_id != 5)
         {
-            return redirect()->route('answer.index', [$locale, $training, $module, $task])->with('error_stay', __('message.you_must_set_1_answer_correct'));
-        }
-        else if (!in_array($task->answer_type, array(5)) && count($task->answers) < 2)
-        {
-            return redirect()->route('answer.index', [$locale, $training, $module, $task])->with('error_stay', __('message.not_enough_answers'));
+            if (in_array($task->answer_type, array(4)) && !count($task->answers))
+            {
+                return redirect()->route('answer.index', [$locale, $training, $module, $task])->with('error_stay', __('message.you_must_set_1_answer_correct'));
+            }
+            else if (!in_array($task->answer_type, array(5)) && count($task->answers) < 2)
+            {
+                return redirect()->route('answer.index', [$locale, $training, $module, $task])->with('error_stay', __('message.not_enough_answers'));
+            }
         }
         
         return redirect()->route('module.view', [$locale, $module, $training])->with('success', __('message.successfully_registered'));

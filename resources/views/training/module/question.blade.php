@@ -85,6 +85,10 @@
                             <br />
                             <div class="form-floating mb-3">
                                 <select class="form-select" id="answer_type" name="answer_type" aria-label="{{ __('app.type_of_answer') }}" required>
+                                    @if ($training->category_id == 5)
+                                    <option value="1" {{ (isset($task) && $task->answer_type == 1) ? 'selected' : '' }}>{{ __('app.grade') }}</option>
+                                    <option value="2" {{ (isset($task) && $task->answer_type == 2) ? 'selected' : '' }}>{{ __('app.free_text') }}</option>
+                                    @else
                                     <option value="">{{ __('app.select') }} ...</option>
                                     <option value="1">{{ __('app.SingleChoice') }}</option>
                                     <option value="2">{{ __('app.MultipleChoice') }}</option>
@@ -92,6 +96,7 @@
                                     <option value="4">{{ __('app.Fill_in_the_blank') }}</option>
                                     <option value="5">{{ __('app.Fill_in_a_number') }}</option>
                                     <option value="6">{{ __('app.TimedSingleChoice') }}</option>
+                                    @endif
                                 </select>
                                 <label for="answer_type">{{ __('app.type_of_answer') }}</label>
                             </div>
@@ -118,6 +123,12 @@
                                 <i class="ti ti-trash fs-5"></i>
                                 {{ __('app.cancel') }}
                             </a>
+                            @if ($training->category_id == 5)
+                            <button type="submit" class="btn btn-success ms-6">
+                                <i class="ti ti-device-floppy fs-4"></i>
+                                {{ __('app.save') }}
+                            </button>
+                            @else
                             <a href="{{ route('module.view', [$locale, $module, $training]) }}" class="btn btn-primary ms-6">
                                 <i class="ti ti-message-off fs-4"></i>
                                 {{ __('app.Finish_without_question') }}
@@ -126,6 +137,7 @@
                                 <i class="ti ti-message-plus fs-4"></i>
                                 {{ __('app.Next_Answers') }}
                             </button>
+                            @endif
                         </div>
                     </div>
                 </form>

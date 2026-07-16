@@ -15,9 +15,23 @@ class EtablissementController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $etablissements = Etablissement::with(['company', 'document'])->paginate(10);
+        $etablissementsQuery = Etablissement::with(['company', 'document']);
+
+        if ($request->filled('name')) {
+            $etablissementsQuery->where('name', 'like', '%' . $request->input('name') . '%');
+        }
+
+        if ($request->filled('document')) {
+            $etablissementsQuery->whereHas('document', function ($query) use ($request) {
+                $query->where('name', 'like', '%' . $request->input('document') . '%');
+            });
+        }
+
+        $etablissements = $etablissementsQuery->paginate(10);
+        $etablissements->appends($request->query());
+
         return view('management.etablissements.index', compact('etablissements'));
     }
 

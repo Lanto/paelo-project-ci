@@ -667,6 +667,35 @@ class UserTrainingController extends Controller
                 $tasks[$track_record->module->id][] = $track_record->task;
                 $track_record_modules[$track_record->module->id][] = $track_record;
             }
+
+            // Créer les user_training_modules manquants (données migrées sans cette table)
+            if ($user_training->user_training_modules->isEmpty() && !empty($track_record_modules))
+            {
+                // Vérifier aussi que training_modules existe pour l'ordre d'affichage
+                $training = $user_training->training;
+                foreach ($track_record_modules as $module_id => $records)
+                {
+                    UserTrainingModule::firstOrCreate(
+                        ['user_training_id' => $user_training->id, 'module_id' => $module_id],
+                        ['type' => $records[0]->module->type ?? 'Survey', 'score' => -1]
+                    );
+                    // Créer training_modules si manquant (nécessaire pour la relation avec join)
+                    $existsInTrainingModules = \DB::table('training_modules')
+                        ->where('training_id', $training->id)
+                        ->where('module_id', $module_id)
+                        ->exists();
+                    if (!$existsInTrainingModules) {
+                        \DB::table('training_modules')->insert([
+                            'training_id' => $training->id,
+                            'module_id' => $module_id,
+                            'order' => 0,
+                        ]);
+                    }
+                }
+                // Recharger la relation
+                $user_training->load('user_training_modules');
+            }
+
             $status_modules = [];
             $completed_tasks = 0;
             $completed_tasks_list = [];
@@ -710,7 +739,10 @@ class UserTrainingController extends Controller
                         } else {
                             $completed_tasks++;
                             $completed_tasks_list[$module_id]++;
-                            $completed_tasks_list_all[$module_id][$track_record->task_id] = $track_record->trainee_date ?: false;
+                            // Pour sondage (category 5), utiliser last_stop comme fallback si trainee_date est vide
+                            $date = $track_record->trainee_date
+                                ?: ($track_record->last_stop ? date("Y-m-d", $track_record->last_stop) : false);
+                            $completed_tasks_list_all[$module_id][$track_record->task_id] = $date;
                         }
 
                         if ((int) $track_record->trainee === 1) {
@@ -765,7 +797,7 @@ class UserTrainingController extends Controller
             if ($isBookletCategory) {
                 $booklet_summary = [
                     'total' => $tasks_total,
-                    'mastered' => $user_training->track_records->where('trainee', 3)->count(),
+                    'mastered' => $user_training->track_records->filter(fn($tr) => (int) $tr->trainee >= 3)->count(),
                     'read' => $user_training->track_records->where('trainee', 1)->count(),
                     'in_progress' => $user_training->track_records->where('trainee', 2)->count(),
                     'instructor' => $user_training->track_records->where('instructor', 1)->count(),
@@ -779,7 +811,12 @@ class UserTrainingController extends Controller
                     $booklet_summary['instructor'],
                     $booklet_summary['supervisor'],
                 ];
-                $tasks_status = $booklet_chart_data;
+                // Sondage personnel (category 5) : utiliser le format simple [total, complété, non complété]
+                if ($categoryId === 5) {
+                    $tasks_status = [$tasks_total, $completed_tasks, $tasks_total - $completed_tasks];
+                } else {
+                    $tasks_status = $booklet_chart_data;
+                }
             } else {
                 $tasks_status = [$tasks_total, $completed_tasks, $tasks_total - $completed_tasks];
             }

@@ -10,9 +10,20 @@ class CompetencyCardsController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $competencys = competency::where('company_id', $this->company->id)->get();
+        $competencysQuery = Competency::where('company_id', $this->company->id);
+
+        if ($request->filled('name')) {
+            $competencysQuery->where('name', 'like', '%' . $request->input('name') . '%');
+        }
+
+        if ($request->filled('prefix')) {
+            $competencysQuery->where('prefix', 'like', '%' . $request->input('prefix') . '%');
+        }
+
+        $competencys = $competencysQuery->get();
+
         return view('management.competency_cards.competency', compact('competencys'));
     }
 

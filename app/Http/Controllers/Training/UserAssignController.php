@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\TMController;
 use App\Models\Category;
 use App\Models\CompetencyUser;
+use App\Models\Form;
 use App\Models\JobTrainingGroup;
 use App\Models\UserTrainingJob;
 use App\Models\Department;
@@ -14,6 +15,7 @@ use App\Models\Group;
 use App\Models\Location;
 use App\Models\Subdepartment;
 use App\Models\Training;
+use App\Models\Role;
 use App\Models\TrainingGroup;
 use App\Models\User;
 use App\Models\UserTraining;
@@ -112,7 +114,11 @@ class UserAssignController extends Controller
         if ($user)
         {
             $this->check_company($user);
+
+            $is_contractor_responsible = optional($this->user->role_user)->role_id == Role::CONTRACTOR_RESPONSIBLE_ROLE_ID;
+
             $data["user"] = $user;
+            $data['is_contractor_responsible'] = $is_contractor_responsible;
 
             $categories = Category::where('id', '<=', 9)
                             ->where('id', '!=', 8)
@@ -128,8 +134,12 @@ class UserAssignController extends Controller
             $data["categories"] = $categories;
             foreach ($user->user_trainings as $user_training)
             {
-                if ($user_training->training->platform_id != 2) 
+                if ($user_training->training->platform_id != 2)
                 {
+                    if ($is_contractor_responsible && !(int) $user_training->training->contractor_assign) {
+                        continue;
+                    }
+
                     $user_training->training->duration = $this->minute_to_time($user_training->training->duration_th + $user_training->training->duration_pr); // #conversion-time (sec_to_time)
                     $data['user_trainings_' . $user_training->training->category_id][] = $user_training;
                 }
@@ -139,6 +149,10 @@ class UserAssignController extends Controller
             $data['user_forms_9'] = [];
             foreach ($user->user_forms as $user_form)
             {
+                if ($is_contractor_responsible && !(int) $user_form->form->contractor_assign) {
+                    continue;
+                }
+
                 // Exclure les formulaires de rencontre complétés de l'affichage
                 if ($user_form->form->is_meeting == 1 && $user_form->completed == 1) {
                     continue;
@@ -166,6 +180,27 @@ class UserAssignController extends Controller
                 }
             }
             $data['user_reports'] = $user->user_reports;
+
+            $data['visible_contractor_category_ids'] = [];
+            if ($is_contractor_responsible) {
+                $data['visible_contractor_category_ids'] = array_values(array_unique(array_merge(
+                    Training::where('company_id', $this->company->id)
+                        ->where('contractor_assign', 1)
+                        ->where('active', 1)
+                        ->where('is_archived', 0)
+                        ->distinct()
+                        ->pluck('category_id')
+                        ->map(fn ($categoryId) => (int) $categoryId)
+                        ->all(),
+                    Form::where('company_id', $this->company->id)
+                        ->where('contractor_assign', 1)
+                        ->where('is_archived', 0)
+                        ->distinct()
+                        ->pluck('category_id')
+                        ->map(fn ($categoryId) => (int) $categoryId)
+                        ->all()
+                )));
+            }
 
             $data['is_assign'] = true;
 

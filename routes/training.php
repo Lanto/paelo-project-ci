@@ -388,7 +388,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training.module.select');
         Route::post('/duplicate-module', [TrainingController::class, 'module_duplicate'])
             ->name('training.module.duplicate');
-        Route::delete('/delete_file/{filename}', [TrainingController::class, 'delete_file'])
+        Route::delete('/delete_file/{training_id}/{filename}', [TrainingController::class, 'delete_file'])
+            ->where('filename', '[^/]+')
             ->name('training.file.delete');
         Route::post('/disable', [TrainingController::class, 'disable'])
             ->name('training.disable');

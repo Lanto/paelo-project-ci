@@ -62,12 +62,12 @@
                         <div class="row justify-content-center">
                             <div class="col-md-8">
                                 <!-- Sélection de l'itinéraire de travail -->
-                                <div class="form-floating mb-4">
-                                    <select class="form-select form-select-lg" id="job_itinerary_select" name="job_itinerary_id" required>
+                                <div class="form-floating mb-4 select2-auto-height">
+                                    <select class="form-select form-select-lg select2-search" id="job_itinerary_select" name="job_itinerary_id" required>
                                         <option value="">{{ __('app.select_job_itinerary') }}</option>
                                         @foreach($jobItineraries as $jobItinerary)
                                             <option value="{{ $jobItinerary->id }}" data-count="{{ $jobItinerary->training_count }}">
-                                                {{ $jobItinerary->name }} ({{ $jobItinerary->training_count }} {{ __('app.trainings') }})
+                                                {{ $jobItinerary->prefix ? $jobItinerary->prefix . ' — ' : '' }}{{ $jobItinerary->name }} ({{ $jobItinerary->training_count }} {{ __('app.trainings') }})
                                             </option>
                                         @endforeach
                                     </select>
@@ -218,6 +218,20 @@ $(function() {
     const totalAssignmentsDisplay = $('#totalAssignmentsDisplay');
     
     const userCount = {{ $user_count }};
+
+    jobItinerarySelect.select2({
+        width: '100%',
+        placeholder: '{{ __('app.search') }}...',
+        allowClear: true,
+        language: {
+            noResults: function() {
+                return '{{ __('app.no_results_found') }}';
+            },
+            searching: function() {
+                return '{{ __('app.searching') }}...';
+            }
+        }
+    });
 
     // Activer/désactiver le bouton selon la sélection
     jobItinerarySelect.on('change', function() {

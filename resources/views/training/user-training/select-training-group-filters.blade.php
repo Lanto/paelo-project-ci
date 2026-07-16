@@ -93,8 +93,8 @@
                         <div class="row justify-content-center">
                             <div class="col-md-8">
                                 <!-- Sélection du groupe de formations -->
-                                <div class="form-floating mb-4">
-                                    <select class="form-select form-select-lg" id="training_group_select" name="training_group_id" required>
+                                <div class="form-floating mb-4 select2-auto-height">
+                                    <select class="form-select select2" id="training_group_select" name="training_group_id" required>
                                         <option value="">{{ __('app.select_training_group') }}</option>
                                         @foreach($trainingGroups as $trainingGroup)
                                             <option value="{{ $trainingGroup->id }}" data-count="{{ $trainingGroup->training_count ?? 0 }}">
@@ -227,7 +227,20 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    const trainingGroupSelect = document.getElementById('training_group_select');
+    // Initialiser Select2 avec recherche à 3 caractères minimum
+    $('#training_group_select').select2({
+        minimumInputLength: 0,
+        placeholder: {!! json_encode(__("app.select_training_group")) !!},
+        allowClear: true,
+        language: {
+            noResults: function() {
+                return {!! json_encode(__("app.no_results_found")) !!};
+            }
+        }
+    }).on('change', function() {
+        updateAssignmentInfo();
+    });
+
     const startDateInput = document.getElementById('start_date');
     const endDateInput = document.getElementById('end_date');
     const continueBtn = document.getElementById('continueBtn');
@@ -265,6 +278,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function updateAssignmentInfo() {
+        const trainingGroupSelect = document.getElementById('training_group_select');
         const selectedOption = trainingGroupSelect.options[trainingGroupSelect.selectedIndex];
         const trainingCount = selectedOption ? parseInt(selectedOption.dataset.count) || 0 : 0;
         const userCount = parseInt(userCountDisplay.textContent) || 0;
@@ -282,7 +296,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    trainingGroupSelect.addEventListener('change', updateAssignmentInfo);
     startDateInput.addEventListener('change', updateAssignmentInfo);
     endDateInput.addEventListener('change', updateAssignmentInfo);
 

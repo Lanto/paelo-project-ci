@@ -44,4 +44,43 @@
             document.getElementById("modal-dialog-delete-content-question").innerHTML = content_question;
         }
     }
+    function openDeleteModal(element) {
+    // Récupérer les données depuis les attributs data-*
+    var action = element.getAttribute('data-action');
+    var id = element.getAttribute('data-id');
+    var name = element.getAttribute('data-name');
+    var message = element.getAttribute('data-message');
+    var question = element.getAttribute('data-question');
+    
+    // Mettre à jour le formulaire
+    var form = document.getElementById('modal-dialog-delete-form');
+    if (form) {
+        form.action = action;  // C'est la ligne cruciale !
+        console.log('Formulaire action définie à:', action); // Pour debug
+    }
+    
+    // Mettre à jour les champs cachés
+    var idField = document.getElementById('modal-dialog-delete-id');
+    if (idField) {
+        idField.value = id;
+    }
+    
+    // Mettre à jour les textes
+    var nameElement = document.getElementById('modal-dialog-delete-name');
+    if (nameElement) {
+        nameElement.innerHTML = name ? '<b>"' + name + '"</b>' : "";
+    }
+    
+    var contentElement = document.getElementById('modal-dialog-delete-content');
+    if (contentElement) {
+        contentElement.innerHTML = message;
+    }
+    
+    if (question) {
+        var questionElement = document.getElementById('modal-dialog-delete-content-question');
+        if (questionElement) {
+            questionElement.innerHTML = question;
+        }
+    }
+}
 </script>

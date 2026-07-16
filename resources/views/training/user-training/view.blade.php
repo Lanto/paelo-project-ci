@@ -29,7 +29,9 @@
                     </div>
                     <div class="col-md-6 text-end">
                         <h4 class="card-title">
-                            @if (!empty($booklet_summary))
+                            @if ($category_id == 5)
+                                {{ $tasks_status[1] ?? 0 }} / {{ $tasks_status[0] ?? 0 }} {{ __('app.completed') }}
+                            @elseif (!empty($booklet_summary))
                                 {{ $booklet_summary['mastered'] }} / {{ $booklet_summary['total'] }} {{ __('app.trainee_mastered') }}
                             @else
                                 {{ $tasks_status[1] }} / {{ $tasks_status[0] }} {{ __('app.completed') }}
@@ -295,7 +297,7 @@
                             <tr class="accordion-collapse collapse" id="collapse-{{ $module->id }}">
                                 <td class="table-reference"></td>
                                 <td colspan="{{ $colspan }}">
-                                    @if (count($track_record_modules[$module->id]))
+                                    @if (isset($track_record_modules[$module->id]) && count($track_record_modules[$module->id]))
                                     <div>
                                         {{ __('app.showing') }} <b>1-{{ count($track_record_modules[$module->id]) }}</b> {{ __('app.of') }} <b>{{ count($track_record_modules[$module->id]) }}</b> {{ __('app.items') }}
                                     </div>
@@ -316,7 +318,7 @@
                                                     <th>{{ __("app.checked") }}</th>
                                                     <th>{{ __("app.date") }}</th>
                                                     @endif
-                                                    @if (in_array($category_id, array(3, 4, 5, 6)))
+                                                    @if (in_array($category_id, array(3, 4, 6)))
                                                     <th>{{ __("app.title") }}</th>
                                                     <th>{{ __("app.a") }}</th>
                                                     <th>{{ __("app.date") }}</th>
@@ -324,6 +326,14 @@
                                                     <th>{{ __("app.instructor") }}</th>
                                                     <th>{{ __("app.s") }}</th>
                                                     <th>{{ __("app.supervisor") }}</th>
+                                                    @endif
+                                                    @if ($category_id == 5)
+                                                    <th>{{ __("app.title") }}</th>
+                                                    <th>{{ __("app.question") }}</th>
+                                                    <th>{{ __("app.a") }}</th>
+                                                    <th>{{ __("app.date") }}</th>
+                                                    <th>{{ __("app.response") ?? 'Réponse' }}</th>
+                                                    <th>{{ __("app.rating") ?? 'Étoiles' }}</th>
                                                     @endif
                                                 </tr>
                                             </thead>
@@ -356,7 +366,7 @@
                                                     </td>
                                                     <td>{{ $task_completed_date }}</td>
                                                     @endif
-                                                    @if (in_array($category_id, array(3, 4, 5, 6)))
+                                                    @if (in_array($category_id, array(3, 4, 6)))
                                                     <td>{{ $track_record->task->title }}</td>
                                                     <td>
                                                         @if ((int) $track_record->trainee === 0)
@@ -388,6 +398,61 @@
                                                         @endif
                                                     </td>
                                                     <td>{{ $track_record->supervisor_date }}</td>
+                                                    @endif
+                                                    @if ($category_id == 5)
+                                                    <td>{{ $track_record->task->title }}</td>
+                                                    <td>{{ $track_record->task->question }}</td>
+                                                    <td>
+                                                        @if ($track_record->answer_points && $track_record->answer_points > 0)
+                                                        <i class="ti ti-check fs-6 text-success"></i>
+                                                        @else
+                                                        @endif
+                                                    </td>
+                                                    <td>{{ $track_record->trainee_date ?: ($track_record->last_stop ? date('Y-m-d', $track_record->last_stop) : ($track_record->updated_at ? $track_record->updated_at->format('Y-m-d') : '')) }}</td>
+                                                    <td>{{ $track_record->comments ?? '' }}</td>
+                                                    <td>
+                                                        @php
+                                                            $star_value = 0;
+                                                            $ap = abs($track_record->answer_points ?? 0);
+                                                            $raw_answer = $track_record->answer ?? null;
+                                                            $trainee_val = (int) ($track_record->trainee ?? 0);
+                                                            
+                                                            // Priorité 1 : la valeur brute "answer" (1-5 pour grade)
+                                                            if (is_numeric($raw_answer) && $raw_answer >= 1 && $raw_answer <= 5) {
+                                                                $star_value = (int) $raw_answer;
+                                                            }
+                                                            // Priorité 2 : trainee si entre 1-5 et answer_points vaut 1 (données migrées)
+                                                            elseif ($trainee_val >= 1 && $trainee_val <= 5 && $ap <= 1) {
+                                                                $star_value = $trainee_val;
+                                                            }
+                                                            // Priorité 3 : trainee > 5 (ex: notation sur 10), ramener sur 5
+                                                            elseif ($trainee_val > 5 && $ap <= 1) {
+                                                                $star_value = min(5, (int) round($trainee_val / 2));
+                                                            }
+                                                            // Priorité 4 : answer_points si entre 1-5
+                                                            elseif ($ap >= 1 && $ap <= 5) {
+                                                                $star_value = $ap;
+                                                            }
+                                                            // Priorité 5 : answer_points > 5 = chercher dans answers
+                                                            elseif ($ap > 5 && $ap < 1000000) {
+                                                                $ans = \App\Models\Answer::find($ap);
+                                                                if ($ans && $ans->order) {
+                                                                    $star_value = min(5, (int) $ans->order);
+                                                                }
+                                                            }
+                                                        @endphp
+                                                        @if ($star_value > 0)
+                                                            <span style="white-space:nowrap;">
+                                                            @for ($s = 1; $s <= 5; $s++)
+                                                                @if ($s <= $star_value)
+                                                                    <i class="ti ti-star-filled text-warning fs-5"></i>
+                                                                @else
+                                                                    <i class="ti ti-star text-muted fs-5"></i>
+                                                                @endif
+                                                            @endfor
+                                                            </span>
+                                                        @endif
+                                                    </td>
                                                     @endif
                                                 </tr>
                                                 @endforeach
