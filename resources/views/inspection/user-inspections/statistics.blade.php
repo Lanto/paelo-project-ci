@@ -259,7 +259,7 @@
                             </tr>
                             </thead>
                             <tbody class="{{ $setting->table_tbody_class }}">
-                                @forelse($userInspections->filter(fn($ui) => $ui->nonConformities->whereNotNull('level_name')->isNotEmpty())->sortByDesc('updated_at') as $userInspection)
+                                @foreach($userInspections->filter(fn($ui) => $ui->nonConformities->whereNotNull('level_name')->isNotEmpty())->sortByDesc('updated_at') as $userInspection)
                                     @php
                                         $unresolvedNcs     = $userInspection->nonConformities->whereNotNull('level_name')->sortByDesc('updated_at');
                                         $inspectionRowCount = $unresolvedNcs->count();
@@ -333,9 +333,7 @@
                                             @endforeach
                                         @endforeach
                                     @endforeach
-                                @empty
-                                    <tr><td colspan="11" class="text-center text-muted">-</td></tr>
-                                @endforelse
+                                @endforeach
                             </tbody>
                         </table>
                         <div id="table-nc-pagination" class="mt-2"></div>

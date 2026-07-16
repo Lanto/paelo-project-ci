@@ -9,7 +9,9 @@ use App\Models\FormField;
 use App\Models\FormFieldTypes;
 use App\Models\Training;
 use App\Models\User;
+use App\Services\LogService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class FormController extends Controller
 {
@@ -136,6 +138,8 @@ class FormController extends Controller
         else
         {
             $form = Form::create($data);
+
+            LogService::logFormCreation($form, Auth::id());
         }
         
         if ($data['is_supervisor'])
@@ -169,6 +173,8 @@ class FormController extends Controller
             $this->check_company($form);
 
             $form->delete();
+
+            LogService::logFormDeletion($form, Auth::id());
 
             return redirect()->route('training.index', $locale)->with('success', __('message.successfully_deleted'));
         } 

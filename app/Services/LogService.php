@@ -353,36 +353,40 @@ class LogService
 
     public static function logUserTrainingAttestationDeletion($user_training, $deletedBy = null)
     {
+        $user = $user_training->user;
         return self::log(
             Logs::ACTIVITY_TYPES['ACTION_ATTESTATION_DELETION'] ?? Logs::ACTION_ATTESTATION_DELETION,
-            "Suppression de l'attestation de la formation utilisateur '{$user_training->training->name}'",
+            "Suppression de l'attestation de la formation utilisateur '{$user_training->training->name}' à {$user->fname} {$user->lname} ({$user->uid})",
             $deletedBy
         );
     }
 
     public static function logUserTrainingCertificationDeletion($user_training, $deletedBy = null)
     {
+        $user = $user_training->user;
         return self::log(
             Logs::ACTIVITY_TYPES['ACTION_CERTIFICATION_DELETION'] ?? Logs::ACTION_CERTIFICATION_DELETION,
-            "Suppression de la certification de la formation utilisateur '{$user_training->training->name}'",
+            "Suppression de la certification de la formation utilisateur '{$user_training->training->name}' à {$user->fname} {$user->lname} ({$user->uid})",
             $deletedBy
         );
     }
 
     public static function logUserTrainingAttestation($user_training, $attestedBy = null)
     {
+        $user = $user_training->user;
         return self::log(
             Logs::ACTIVITY_TYPES['ACTION_ATTESTATION_GRANTED'] ?? Logs::ACTION_ATTESTATION_GRANTED,
-            "Attestation de la formation utilisateur '{$user_training->training->name}'",
+            "Attestation de la formation utilisateur '{$user_training->training->name}' à {$user->fname} {$user->lname} ({$user->uid})",
             $attestedBy
         );
     }
 
     public static function logUserTrainingCertification($user_training, $certifiedBy = null)
     {
+        $user = $user_training->user;
         return self::log(
             Logs::ACTIVITY_TYPES['ACTION_CERTIFICATION_GRANTED'] ?? Logs::ACTION_CERTIFICATION_GRANTED,
-            "Certification de la formation utilisateur '{$user_training->training->name}'",
+            "Certification de la formation utilisateur '{$user_training->training->name}' à {$user->fname} {$user->lname} ({$user->uid})",
             $certifiedBy
         );
     }
@@ -403,17 +407,45 @@ class LogService
             case 1:
                 return self::log(
                     Logs::ACTIVITY_TYPES['BULK_USER_STATUS_UPDATE_ACTIVATION'] ?? Logs::ACTION_BULK_USER_STATUS_UPDATE_ACTIVATION,
-                    "Mise à jour du statut des utilisateurs: {$users->count()} utilisateurs - Statut: Activation",
+                    "Utilisateurs: " . $users->map(function($user) {
+                        $uid = $user->uid ?? '';
+                        $name = trim(($user->fname ?? '') . ' ' . ($user->lname ?? ''));
+                        return "{$name} ({$uid})";
+                    })->implode(', '),
+               
                     Auth::user()
                 );
                 break;
             case 0:
                 return self::log(
                     Logs::ACTIVITY_TYPES['BULK_USER_STATUS_UPDATE_DEACTIVATION'] ?? Logs::ACTION_BULK_USER_STATUS_UPDATE_DEACTIVATION,
-                    "Mise à jour du statut des utilisateurs: {$users->count()} utilisateurs - Statut: Désactivation",
+                    "Utilisateurs: " . $users->map(function($user) {
+                        $uid = $user->uid ?? '';
+                        $name = trim(($user->fname ?? '') . ' ' . ($user->lname ?? ''));
+                        return "{$name} ({$uid})";
+                    })->implode(', '),
+
                     Auth::user()
                 );
                 break;
         }
+    }
+
+    public static function logFormCreation($form, $createdBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['FORM_CREATION'] ?? Logs::ACTION_FORM_CREATION,
+            "Création du formulaire '{$form->name} [{$form->id}]'",
+            $createdBy
+        );
+    }
+
+    public static function logFormDeletion($form, $deletedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['FORM_DELETION'] ?? Logs::ACTION_FORM_DELETION,
+            "Suppression du formulaire '{$form->name} [{$form->id}]'",
+            $deletedBy
+        );
     }
 } 

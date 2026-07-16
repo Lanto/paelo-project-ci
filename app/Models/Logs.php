@@ -90,6 +90,8 @@ class Logs extends Model
             self::ACTION_TRAINING_DEACTIVATION        => __('menus.desactive_trainings'),
             self::ACTION_BULK_USER_STATUS_UPDATE_ACTIVATION     => __('users.bulk_user_status_update_activation'),
             self::ACTION_BULK_USER_STATUS_UPDATE_DEACTIVATION     => __('users.bulk_user_status_update_deactivation'),
+            self::ACTION_FORM_CREATION     => __('users.form_creation'),
+            self::ACTION_FORM_DELETION     => __('users.form_deletion'),
         ];
     }
 
@@ -125,6 +127,8 @@ class Logs extends Model
         29 => 'Désactivation de formation',
         30 => 'Activation status utililsateur en masse',
         31 => 'Désactivation status utililsateur en masse',
+        32 => 'Création de formulaire',
+        33 => 'Suppression de formulaire',
     ];
 
     // Actions constants
@@ -159,7 +163,8 @@ class Logs extends Model
     const ACTION_TRAINING_DEACTIVATION = 29;    
     const ACTION_BULK_USER_STATUS_UPDATE_ACTIVATION = 30;
     const ACTION_BULK_USER_STATUS_UPDATE_DEACTIVATION = 31;
-
+    const ACTION_FORM_CREATION = 32;
+    const ACTION_FORM_DELETION = 33;
     /**
      * Get the company that owns the log.
      */
