@@ -3874,8 +3874,17 @@ class UserController extends Controller
             }
         }
 
-        if ($request->filled('certificate') && in_array($request->input('certificate'), ['1', '0'], true)) {
-            $competencyUsers_qb->where('user_competencies.certification', (bool) $request->input('certificate'));
+        $certificate = $request->input('certificate');
+        if ($certificate !== null && $certificate !== '' && in_array($certificate, ['1', '0'], true)) {
+            if ($certificate === '1') {
+                $competencyUsers_qb->whereNotNull('user_competencies.certification')
+                    ->where('user_competencies.certification', '!=', '');
+            } else {
+                $competencyUsers_qb->where(function ($query) {
+                    $query->whereNull('user_competencies.certification')
+                        ->orWhere('user_competencies.certification', '');
+                });
+            }
         }
 
         $sortBy = $request->input('sort_by', 'last_name');
