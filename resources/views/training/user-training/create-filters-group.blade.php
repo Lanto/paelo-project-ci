@@ -55,8 +55,17 @@
                     <input type="hidden" name="category_id" value="{{ $category->id }}" />
                     <input type="hidden" name="department_id" value="{{ $department_id }}" />
                     <input type="hidden" name="subdepartment_id" value="{{ $subdepartment_id }}" />
-                    <input type="hidden" name="location_id" value="{{ $location_id }}" />
                     <input type="hidden" name="employer_id" value="{{ $employer_id }}" />
+                    <input type="hidden" name="position_id" value="{{ $position_id }}" />
+                    <input type="hidden" name="location_id" value="{{ $location_id }}" />
+                    <input type="hidden" name="section_id" value="{{ $section_id }}" />
+                    <input type="hidden" name="team_id" value="{{ $team_id }}" />
+                    <input type="hidden" name="employee_category_id" value="{{ $employee_category_id }}" />
+                    <input type="hidden" name="birth_place_id" value="{{ $birth_place_id }}" />
+                    <input type="hidden" name="minority_id" value="{{ $minority_id }}" />
+                    <input type="hidden" name="gender" value="{{ $gender }}" />
+                    <input type="hidden" name="language_id" value="{{ $language_id }}" />
+                    <input type="hidden" name="work_status" value="{{ $work_status }}" />
                     
                     <div class="{{ $setting->table_div_class }}">
                         <table class="{{ $setting->table_class }}">
