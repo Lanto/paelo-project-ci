@@ -276,47 +276,56 @@ class StatisticController extends Controller
         $data = array();
         $user_forms = $this->user_form_query($request, $data, false);
 
-        $data = [
+        $rows = [
             [
                 __("app.matricule"),
                 __("app.trainee"),
                 __("app.status"),
-                __("app.date"),
+                __("app.attestation"),
+                __("app.certification"),
                 __("app.form_name"),
                 __("app.form_type"),
                 __("app.supervisor"),
             ]
         ];
-        foreach ($user_forms as $user_form)
-        {
+
+        foreach ($user_forms as $user_form) {
             $form = $user_form->form;
-            if (!$form->name) continue;
+            if (!$form->name) {
+                continue;
+            }
 
             $trainee = $user_form->getStatisticTrainee();
             $assigning_supervisor = $user_form->getAssigningSupervisor();
-            $user_is_active = in_array((int) $trainee->status, [1, 2, 3]);
 
-            $data[$user_form->id] = [
-                $trainee->uid,
-                $trainee->lname . ' ' . $trainee->fname,
-                $user_is_active ? __('app.active') : __('app.inactive'),
-                $user_form->completed_date ?? date('Y-m-d', strtotime($user_form->created_at)),
+            $rows[] = [
+                $trainee->uid ?: '',
+                trim($trainee->lname . ' ' . $trainee->fname),
+                $user_form->getFormStatusLabel(),
+                $user_form->getStatisticAttestDate() ?: '',
+                $user_form->getStatisticCertDate() ?: '',
                 $form->name,
                 $this->user_form_type_label($form),
-                $assigning_supervisor ? $assigning_supervisor->lname . ' ' . $assigning_supervisor->fname : '',
+                $assigning_supervisor
+                    ? trim($assigning_supervisor->lname . ' ' . $assigning_supervisor->fname)
+                    : '',
             ];
         }
 
-        $filename = "export_user_form_" . date('Ymd_His') . ".csv";
+        $filename = 'export_user_form_' . date('Ymd_His') . '.csv';
+        $path = storage_path('app/' . $filename);
 
-        $handle = fopen($filename, 'w+');
-        foreach ($data as $row)
-        {
-            fputcsv($handle, $row);
+        $handle = fopen($path, 'w+');
+        // BOM UTF-8 pour que Excel affiche correctement les accents
+        fwrite($handle, "\xEF\xBB\xBF");
+        foreach ($rows as $row) {
+            fputcsv($handle, $row, ';');
         }
         fclose($handle);
 
-        return Response::download($filename)->deleteFileAfterSend();
+        return Response::download($path, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ])->deleteFileAfterSend();
     }
 
     /**
@@ -342,7 +351,7 @@ class StatisticController extends Controller
             return $data['user_forms'];
         }
 
-        $user_form_qb = UserForm::with(['user', 'form.assigned_to_user'])
+        $user_form_qb = UserForm::with(['user', 'form.assigned_to_user', 'assigned_training', 'assigned_training_by_form'])
             ->whereHas('form', function ($query) use ($category) {
                 $query->where('company_id', $this->company->id)
                     ->where('category_id', $category->id);

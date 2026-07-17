@@ -72,6 +72,87 @@ class UserForm extends Model
     }
 
     /**
+     * Formation assignée liée à ce formulaire.
+     */
+    public function assigned_training_by_form(): HasOne
+    {
+        return $this->hasOne(AssignedTraining::class, 'user_form_id', 'id');
+    }
+
+    /**
+     * Formation assignée liée (présentiel ou via user_form_id).
+     */
+    public function getStatisticAssignedTraining(): ?AssignedTraining
+    {
+        if ($this->assigned_training_id) {
+            $assigned_training = $this->assigned_training;
+
+            return $assigned_training?->id ? $assigned_training : null;
+        }
+
+        $assigned_training = $this->assigned_training_by_form;
+
+        return $assigned_training?->id ? $assigned_training : null;
+    }
+
+    /**
+     * Date d'attestation affichée dans les statistiques.
+     * Uniquement si le formulaire est terminé.
+     */
+    public function getStatisticAttestDate(): ?string
+    {
+        if (!$this->completed) {
+            return null;
+        }
+
+        $assigned_training = $this->getStatisticAssignedTraining();
+        if ($assigned_training?->attest_date) {
+            return $assigned_training->attest_date;
+        }
+
+        return $this->completed_date ?: null;
+    }
+
+    /**
+     * Date de certification affichée dans les statistiques.
+     * Uniquement si le formulaire est terminé.
+     */
+    public function getStatisticCertDate(): ?string
+    {
+        if (!$this->completed) {
+            return null;
+        }
+
+        $assigned_training = $this->getStatisticAssignedTraining();
+
+        return $assigned_training?->cert_date ?: null;
+    }
+
+    /**
+     * Statut du formulaire : not_started, in_progress, completed.
+     */
+    public function getFormStatus(): string
+    {
+        if ($this->completed) {
+            return 'completed';
+        }
+
+        return $this->parsedAnswers() !== [] ? 'in_progress' : 'not_started';
+    }
+
+    /**
+     * Libellé du statut du formulaire.
+     */
+    public function getFormStatusLabel(): string
+    {
+        return match ($this->getFormStatus()) {
+            'completed' => __('app.completed'),
+            'in_progress' => __('app.in_progress'),
+            default => __('app.not_started_yet'),
+        };
+    }
+
+    /**
      * Réponses du formulaire (tableau).
      */
     public function parsedAnswers(): array

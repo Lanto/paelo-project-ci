@@ -23,12 +23,41 @@ class CompetencyUserController extends Controller
     {
         $query = $this->buildListQuery($request);
 
+        $sortBy = $request->input('sort_by', 'user_name');
+        $sortDir = strtolower($request->input('sort_dir', 'asc')) === 'desc' ? 'desc' : 'asc';
+        $allowedSort = ['user_name', 'service_name', 'competency_name', 'date_of_issue', 'validity', 'validate', 'certificate'];
+        if (!in_array($sortBy, $allowedSort, true)) {
+            $sortBy = 'user_name';
+        }
+
         $orderedQuery = $query
             ->join('users', 'users.id', '=', 'user_competencies.user_id')
-            ->orderBy('users.fname')
-            ->orderBy('users.lname')
-            ->orderBy('user_competencies.id')
             ->select('user_competencies.*');
+
+        match ($sortBy) {
+            'user_name' => $orderedQuery
+                ->orderBy('users.fname', $sortDir)
+                ->orderBy('users.lname', $sortDir),
+            'service_name' => $orderedQuery->orderBy(
+                TrainingService::select('name')->whereColumn('training_services.id', 'user_competencies.service_id')->limit(1),
+                $sortDir
+            ),
+            'competency_name' => $orderedQuery->orderBy(
+                Competency::select('name')->whereColumn('competency.id', 'user_competencies.competency_id')->limit(1),
+                $sortDir
+            ),
+            'date_of_issue' => $orderedQuery->orderBy('user_competencies.date', $sortDir),
+            'validity' => $orderedQuery->orderBy('user_competencies.validity', $sortDir),
+            'validate' => $orderedQuery->orderByRaw(
+                'DATE_ADD(user_competencies.date, INTERVAL user_competencies.validity YEAR) ' . $sortDir
+            ),
+            'certificate' => $orderedQuery->orderBy('user_competencies.certification', $sortDir),
+            default => $orderedQuery
+                ->orderBy('users.fname', $sortDir)
+                ->orderBy('users.lname', $sortDir),
+        };
+
+        $orderedQuery->orderBy('user_competencies.id');
 
         $perPage = $request->input('per_page');
         if ($perPage === 'all') {
@@ -408,15 +437,26 @@ class CompetencyUserController extends Controller
         }
 
         if (!empty($searchDate)) {
-            $query->whereDate('user_competencies.date', $searchDate);
+            $dates = explode('|', $searchDate);
+            if (count($dates) === 2 && $dates[0] && $dates[1]) {
+                $query->whereBetween('user_competencies.date', [$dates[0], $dates[1]]);
+            }
         }
 
         if ($searchValidity !== null && $searchValidity !== '') {
             $query->where('user_competencies.validity', 'like', "%{$searchValidity}%");
         }
 
-        if (!empty($searchCertificate)) {
-            $query->where('user_competencies.certification', 'like', "%{$searchCertificate}%");
+        if ($searchCertificate !== null && $searchCertificate !== '' && in_array($searchCertificate, ['0', '1'], true)) {
+            if ($searchCertificate === '1') {
+                $query->whereNotNull('user_competencies.certification')
+                    ->where('user_competencies.certification', '!=', '');
+            } else {
+                $query->where(function ($q) {
+                    $q->whereNull('user_competencies.certification')
+                        ->orWhere('user_competencies.certification', '');
+                });
+            }
         }
 
         if ($searchValidate !== null && $searchValidate !== '') {

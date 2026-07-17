@@ -353,6 +353,7 @@ return [
     "users_import_validate_empty_field" => "Veuillez remplir le nom de la colonne",
     "users_import_worksheet_name" => "Nom de la feuille de calcul dans le fichier Excel :",
     "validate" => "Valider",
+    "validity" => "Validité",
     "videohistory" => "Historique de la vidéo",
     "videoname" => "Nom de la vidéo",
     "videotheque_deletion" => "Suppression vidéothèque",

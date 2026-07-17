@@ -23,7 +23,14 @@ class CompetencyCardsController extends Controller
             $competencysQuery->where('prefix', 'like', '%' . $request->input('prefix') . '%');
         }
 
-        $competencys = $competencysQuery->get();
+        $sortBy = $request->input('sort_by', 'name');
+        $sortDir = strtolower($request->input('sort_dir', 'asc')) === 'desc' ? 'desc' : 'asc';
+        $allowedSort = ['name', 'prefix'];
+        if (!in_array($sortBy, $allowedSort, true)) {
+            $sortBy = 'name';
+        }
+
+        $competencys = $competencysQuery->reorder()->orderBy($sortBy, $sortDir)->get();
 
         return view('management.competency_cards.competency', compact('competencys'));
     }

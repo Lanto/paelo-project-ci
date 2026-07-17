@@ -3,6 +3,23 @@
 @section('title', __('etablissements.list_establishments'))
 
 @section('content')
+@php
+    $sortUrl = function (string $column) {
+        return request()->fullUrlWithQuery([
+            'sort_by' => $column,
+            'sort_dir' => (request('sort_by', 'name') === $column && request('sort_dir', 'asc') === 'asc') ? 'desc' : 'asc',
+            'page' => null,
+        ]);
+    };
+    $sortIcon = function (string $column) {
+        if (request('sort_by', 'name') !== $column) {
+            return '';
+        }
+        return request('sort_dir', 'asc') === 'asc'
+            ? ' <i class="fas fa-sort-up"></i>'
+            : ' <i class="fas fa-sort-down"></i>';
+    };
+@endphp
 <div class="main-content container-fluid">
     <div class="card">
         <div class="card-header">
@@ -27,13 +44,23 @@
             @endif
 
             <form action="{{ route('etablissements.index', ['locale' => app()->getLocale()]) }}" method="GET" id="form-search">
+                <input type="hidden" name="sort_by" value="{{ request('sort_by', 'name') }}">
+                <input type="hidden" name="sort_dir" value="{{ request('sort_dir', 'asc') }}">
                 <div class="table-responsive">
                     <table class="table table-striped">
                         <thead>
                             <tr>
                                 <th>#</th>
-                                <th>{{ __('etablissements.name') }}</th>
-                                <th>{{ __('etablissements.document') }}</th>
+                                <th>
+                                    <a href="{{ $sortUrl('name') }}" class="text-decoration-none text-dark">
+                                        {{ __('etablissements.name') }}{!! $sortIcon('name') !!}
+                                    </a>
+                                </th>
+                                <th>
+                                    <a href="{{ $sortUrl('document') }}" class="text-decoration-none text-dark">
+                                        {{ __('etablissements.document') }}{!! $sortIcon('document') !!}
+                                    </a>
+                                </th>
                                 <th>{{ __('etablissements.actions') }}</th>
                             </tr>
                             <tr>

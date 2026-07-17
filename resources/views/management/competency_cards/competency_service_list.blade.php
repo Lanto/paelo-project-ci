@@ -38,12 +38,28 @@
             </div>
             <div class="card-body table-responsive">
                 <form action="{{ route('competencyservice.list', ['locale' => app()->getLocale()]) }}" method="GET" id="form-search">
+                    <input type="hidden" name="sort_by" value="{{ request('sort_by', 'service_name') }}">
+                    <input type="hidden" name="sort_dir" value="{{ request('sort_dir', 'asc') }}">
                     <table id="default_order" class="table table-striped table-bordered display text-nowrap">
                         <thead>
                             <tr>
                                 <th style="display: none;">#</th>
-                                <th>{{ __('users.service_name') }}</th>
-                                <th>{{ __('users.competency') }}</th>
+                                <th>
+                                    <a href="{{ request()->fullUrlWithQuery(['sort_by' => 'service_name', 'sort_dir' => (request('sort_by', 'service_name') === 'service_name' && request('sort_dir', 'asc') === 'asc') ? 'desc' : 'asc', 'page' => null]) }}" class="text-decoration-none text-dark">
+                                        {{ __('users.service_name') }}
+                                        @if(request('sort_by', 'service_name') === 'service_name')
+                                            <i class="fas fa-sort-{{ request('sort_dir', 'asc') === 'asc' ? 'up' : 'down' }}"></i>
+                                        @endif
+                                    </a>
+                                </th>
+                                <th>
+                                    <a href="{{ request()->fullUrlWithQuery(['sort_by' => 'competency', 'sort_dir' => (request('sort_by') === 'competency' && request('sort_dir', 'asc') === 'asc') ? 'desc' : 'asc', 'page' => null]) }}" class="text-decoration-none text-dark">
+                                        {{ __('users.competency') }}
+                                        @if(request('sort_by') === 'competency')
+                                            <i class="fas fa-sort-{{ request('sort_dir', 'asc') === 'asc' ? 'up' : 'down' }}"></i>
+                                        @endif
+                                    </a>
+                                </th>
                                 <th>{{ __('other.action') }}</th>
                             </tr>
                             <tr>

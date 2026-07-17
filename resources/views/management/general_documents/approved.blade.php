@@ -3,6 +3,25 @@
 @section('title', __('general_documents.list_approved_documents'))
 
 @section('content')
+@php
+    $defaultSort = 'id';
+    $defaultDir = 'desc';
+    $sortUrl = function (string $column) use ($defaultSort, $defaultDir) {
+        return request()->fullUrlWithQuery([
+            'sort_by' => $column,
+            'sort_dir' => (request('sort_by', $defaultSort) === $column && request('sort_dir', $defaultDir) === 'asc') ? 'desc' : 'asc',
+            'page' => null,
+        ]);
+    };
+    $sortIcon = function (string $column) use ($defaultSort, $defaultDir) {
+        if (request('sort_by', $defaultSort) !== $column) {
+            return '';
+        }
+        return request('sort_dir', $defaultDir) === 'asc'
+            ? ' <i class="fas fa-sort-up"></i>'
+            : ' <i class="fas fa-sort-down"></i>';
+    };
+@endphp
 <div class="main-content container-fluid">
     <div class="card">
         <div class="card-header">
@@ -17,16 +36,42 @@
 
         <div class="card-body">
             <form action="{{ route('general-documents.approved', ['locale' => app()->getLocale()]) }}" method="GET" id="form-search">
+                <input type="hidden" name="sort_by" value="{{ request('sort_by', 'id') }}">
+                <input type="hidden" name="sort_dir" value="{{ request('sort_dir', 'desc') }}">
                 <div class="table-responsive">
                     <table class="table table-striped">
                         <thead>
                             <tr>
-                                <th>{{ __('employer_documents.employer_name') }}</th>
-                                <th>{{ __('employer_documents.document_name') }}</th>
-                                <th>{{ __('employer_documents.establishment_name') }}</th>
-                                <th>{{ __('employer_documents.document_date') }}</th>
-                                <th>{{ __('employer_documents.validity_date') }}</th>
-                                <th>{{ __('employer_documents.approval_status') }}</th>
+                                <th>
+                                    <a href="{{ $sortUrl('employer_name') }}" class="text-decoration-none text-dark">
+                                        {{ __('employer_documents.employer_name') }}{!! $sortIcon('employer_name') !!}
+                                    </a>
+                                </th>
+                                <th>
+                                    <a href="{{ $sortUrl('document_name') }}" class="text-decoration-none text-dark">
+                                        {{ __('employer_documents.document_name') }}{!! $sortIcon('document_name') !!}
+                                    </a>
+                                </th>
+                                <th>
+                                    <a href="{{ $sortUrl('establishment_name') }}" class="text-decoration-none text-dark">
+                                        {{ __('employer_documents.establishment_name') }}{!! $sortIcon('establishment_name') !!}
+                                    </a>
+                                </th>
+                                <th>
+                                    <a href="{{ $sortUrl('document_date') }}" class="text-decoration-none text-dark">
+                                        {{ __('employer_documents.document_date') }}{!! $sortIcon('document_date') !!}
+                                    </a>
+                                </th>
+                                <th>
+                                    <a href="{{ $sortUrl('validity_date') }}" class="text-decoration-none text-dark">
+                                        {{ __('employer_documents.validity_date') }}{!! $sortIcon('validity_date') !!}
+                                    </a>
+                                </th>
+                                <th>
+                                    <a href="{{ $sortUrl('approval_status') }}" class="text-decoration-none text-dark">
+                                        {{ __('employer_documents.approval_status') }}{!! $sortIcon('approval_status') !!}
+                                    </a>
+                                </th>
                                 <th>{{ __('employer_documents.actions') }}</th>
                             </tr>
                             <tr>
@@ -54,16 +99,18 @@
                                 <th>
                                     <input type="text"
                                            name="document_date"
-                                           class="form-control form-control-sm"
+                                           class="form-control form-control-sm filter-daterange"
                                            value="{{ request('document_date') }}"
-                                           placeholder="{{ __('employer_documents.document_date') }}">
+                                           placeholder="{{ __('employer_documents.document_date') }}"
+                                           autocomplete="off">
                                 </th>
                                 <th>
                                     <input type="text"
                                            name="validity_date"
-                                           class="form-control form-control-sm"
+                                           class="form-control form-control-sm filter-daterange"
                                            value="{{ request('validity_date') }}"
-                                           placeholder="{{ __('employer_documents.validity_date') }}">
+                                           placeholder="{{ __('employer_documents.validity_date') }}"
+                                           autocomplete="off">
                                 </th>
                                 <th>
                                     <select name="approval_status" class="form-select form-select-sm">
@@ -149,3 +196,33 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+$(document).ready(function () {
+    $('.filter-daterange').each(function () {
+        var $this = $(this);
+        $this.daterangepicker({
+            autoUpdateInput: false,
+            locale: {
+                cancelLabel: '{{ __("groups.clear") }}',
+                applyLabel: '{{ __("app.search") }}',
+                format: 'YYYY-MM-DD'
+            }
+        }).on('apply.daterangepicker', function (ev, picker) {
+            $(this).val(picker.startDate.format('YYYY-MM-DD') + '|' + picker.endDate.format('YYYY-MM-DD'));
+        }).on('cancel.daterangepicker', function () {
+            $(this).val('');
+        });
+
+        if ($this.val()) {
+            var parts = $this.val().split('|');
+            if (parts.length === 2) {
+                $this.data('daterangepicker').setStartDate(parts[0]);
+                $this.data('daterangepicker').setEndDate(parts[1]);
+            }
+        }
+    });
+});
+</script>
+@endpush

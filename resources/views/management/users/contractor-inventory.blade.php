@@ -1,6 +1,25 @@
 @extends('layouts.app-bo')
 
 @section('content')
+@php
+    $defaultSort = 'last_name';
+    $defaultDir = 'asc';
+    $sortUrl = function (string $column) use ($defaultSort, $defaultDir) {
+        return request()->fullUrlWithQuery([
+            'sort_by' => $column,
+            'sort_dir' => (request('sort_by', $defaultSort) === $column && request('sort_dir', $defaultDir) === 'asc') ? 'desc' : 'asc',
+            'page' => null,
+        ]);
+    };
+    $sortIcon = function (string $column) use ($defaultSort, $defaultDir) {
+        if (request('sort_by', $defaultSort) !== $column) {
+            return '';
+        }
+        return request('sort_dir', $defaultDir) === 'asc'
+            ? ' <i class="fas fa-sort-up"></i>'
+            : ' <i class="fas fa-sort-down"></i>';
+    };
+@endphp
 <div class="container-fluid">
     <div class="row">
         <div class="col-12">
@@ -10,18 +29,56 @@
                 </div>
                 <div class="card-body table-responsive p-0">
                     <form action="{{ route('users.contractor-inventory', ['locale' => app()->getLocale()]) }}" method="GET" id="form-search">
+                        <input type="hidden" name="sort_by" value="{{ request('sort_by', 'last_name') }}">
+                        <input type="hidden" name="sort_dir" value="{{ request('sort_dir', 'asc') }}">
                         <table class="table table-hover text-nowrap" id="contractorTable">
                             <thead>
                                 <tr>
-                                    <th>{{ __('app.company') }}</th>
-                                    <th>{{ __('app.last_name') }}</th>
-                                    <th>{{ __('app.first_name') }}</th>
-                                    <th>{{ __('app.training_service') }}</th>
-                                    <th>{{ __('app.competency') }}</th>
-                                    <th>{{ __('app.employer') }}</th>
-                                    <th>{{ __('app.date') }}</th>
-                                    <th>{{ __('app.validity') }}</th>
-                                    <th>{{ __('app.certificate') }}</th>
+                                    <th>
+                                        <a href="{{ $sortUrl('company') }}" class="text-decoration-none text-dark">
+                                            {{ __('app.company') }}{!! $sortIcon('company') !!}
+                                        </a>
+                                    </th>
+                                    <th>
+                                        <a href="{{ $sortUrl('last_name') }}" class="text-decoration-none text-dark">
+                                            {{ __('app.last_name') }}{!! $sortIcon('last_name') !!}
+                                        </a>
+                                    </th>
+                                    <th>
+                                        <a href="{{ $sortUrl('first_name') }}" class="text-decoration-none text-dark">
+                                            {{ __('app.first_name') }}{!! $sortIcon('first_name') !!}
+                                        </a>
+                                    </th>
+                                    <th>
+                                        <a href="{{ $sortUrl('training_service') }}" class="text-decoration-none text-dark">
+                                            {{ __('app.training_service') }}{!! $sortIcon('training_service') !!}
+                                        </a>
+                                    </th>
+                                    <th>
+                                        <a href="{{ $sortUrl('competency') }}" class="text-decoration-none text-dark">
+                                            {{ __('app.competency') }}{!! $sortIcon('competency') !!}
+                                        </a>
+                                    </th>
+                                    <th>
+                                        <a href="{{ $sortUrl('employer') }}" class="text-decoration-none text-dark">
+                                            {{ __('app.employer') }}{!! $sortIcon('employer') !!}
+                                        </a>
+                                    </th>
+                                    <th>
+                                        <a href="{{ $sortUrl('date') }}" class="text-decoration-none text-dark">
+                                            {{ __('app.date') }}{!! $sortIcon('date') !!}
+                                        </a>
+                                    </th>
+                                    <th>
+                                        <a href="{{ $sortUrl('validity') }}" class="text-decoration-none text-dark">
+                                            {{ __('app.validity') }}{!! $sortIcon('validity') !!}
+                                        </a>
+                                    </th>
+                                    <th>
+                                        <a href="{{ $sortUrl('certificate') }}" class="text-decoration-none text-dark">
+                                            {{ __('app.certificate') }}{!! $sortIcon('certificate') !!}
+                                        </a>
+                                    </th>
                                     <th>{{ __('other.action') }}</th>
                                 </tr>
                                 <tr>
@@ -70,9 +127,10 @@
                                     <th>
                                         <input type="text"
                                                name="date"
-                                               class="form-control form-control-sm"
+                                               class="form-control form-control-sm filter-daterange"
                                                value="{{ request('date') }}"
-                                               placeholder="YYYY-MM-DD">
+                                               placeholder="{{ __('app.date') }}"
+                                               autocomplete="off">
                                     </th>
                                     <th>
                                         <select name="validity" class="form-select form-select-sm">
@@ -163,5 +221,35 @@
         font-size: 0.9em;
     }
 </style>
+@endpush
+
+@push('scripts')
+<script>
+$(document).ready(function () {
+    $('.filter-daterange').each(function () {
+        var $this = $(this);
+        $this.daterangepicker({
+            autoUpdateInput: false,
+            locale: {
+                cancelLabel: '{{ __("groups.clear") }}',
+                applyLabel: '{{ __("app.search") }}',
+                format: 'YYYY-MM-DD'
+            }
+        }).on('apply.daterangepicker', function (ev, picker) {
+            $(this).val(picker.startDate.format('YYYY-MM-DD') + '|' + picker.endDate.format('YYYY-MM-DD'));
+        }).on('cancel.daterangepicker', function () {
+            $(this).val('');
+        });
+
+        if ($this.val()) {
+            var parts = $this.val().split('|');
+            if (parts.length === 2) {
+                $this.data('daterangepicker').setStartDate(parts[0]);
+                $this.data('daterangepicker').setEndDate(parts[1]);
+            }
+        }
+    });
+});
+</script>
 @endpush
 @endsection

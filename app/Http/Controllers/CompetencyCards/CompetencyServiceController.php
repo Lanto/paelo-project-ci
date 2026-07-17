@@ -36,6 +36,22 @@ class CompetencyServiceController extends Controller
             });
         }
 
+        $sortBy = $request->input('sort_by', 'service_name');
+        $sortDir = strtolower($request->input('sort_dir', 'asc')) === 'desc' ? 'desc' : 'asc';
+        $allowedSort = ['service_name', 'competency'];
+        if (!in_array($sortBy, $allowedSort, true)) {
+            $sortBy = 'service_name';
+        }
+
+        if ($sortBy === 'competency') {
+            $servicesQuery->orderBy(
+                Competency::select('name')->whereColumn('competency.id', 'training_services.competency_id')->limit(1),
+                $sortDir
+            );
+        } else {
+            $servicesQuery->orderBy('name', $sortDir);
+        }
+
         $services = $servicesQuery->get();
 
         $allServices = TrainingService::where('company_id', $this->company->id)->get();

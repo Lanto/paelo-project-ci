@@ -3856,8 +3856,10 @@ class UserController extends Controller
         }
 
         if ($request->filled('date')) {
-            $search = $request->input('date');
-            $competencyUsers_qb->whereRaw("DATE_FORMAT(user_competencies.date, '%Y-%m-%d') LIKE ?", ['%' . $search . '%']);
+            $dates = explode('|', $request->input('date'));
+            if (count($dates) === 2 && $dates[0] && $dates[1]) {
+                $competencyUsers_qb->whereBetween('user_competencies.date', [$dates[0], $dates[1]]);
+            }
         }
 
         if ($request->filled('validity') && in_array($request->input('validity'), ['valid', 'expired'], true)) {
@@ -3872,9 +3874,47 @@ class UserController extends Controller
             }
         }
 
-        if ($request->filled('certificate') && in_array($request->input('certificate'), ['1', '0'], true)) {
-            $competencyUsers_qb->where('user_competencies.certification', (bool) $request->input('certificate'));
+        $certificate = $request->input('certificate');
+        if ($certificate !== null && $certificate !== '' && in_array($certificate, ['1', '0'], true)) {
+            if ($certificate === '1') {
+                $competencyUsers_qb->whereNotNull('user_competencies.certification')
+                    ->where('user_competencies.certification', '!=', '');
+            } else {
+                $competencyUsers_qb->where(function ($query) {
+                    $query->whereNull('user_competencies.certification')
+                        ->orWhere('user_competencies.certification', '');
+                });
+            }
         }
+
+        $sortBy = $request->input('sort_by', 'last_name');
+        $sortDir = strtolower($request->input('sort_dir', 'asc')) === 'desc' ? 'desc' : 'asc';
+        $allowedSort = ['company', 'last_name', 'first_name', 'training_service', 'competency', 'employer', 'date', 'validity', 'certificate'];
+        if (!in_array($sortBy, $allowedSort, true)) {
+            $sortBy = 'last_name';
+        }
+
+        match ($sortBy) {
+            'company' => $competencyUsers_qb->orderBy(
+                Company::select('name')->whereColumn('companies.id', 'users.company_id')->limit(1),
+                $sortDir
+            ),
+            'last_name' => $competencyUsers_qb->orderBy('users.lname', $sortDir),
+            'first_name' => $competencyUsers_qb->orderBy('users.fname', $sortDir),
+            'training_service' => $competencyUsers_qb->orderBy(
+                TrainingService::select('name')->whereColumn('training_services.id', 'user_competencies.service_id')->limit(1),
+                $sortDir
+            ),
+            'competency' => $competencyUsers_qb->orderBy(
+                Competency::select('name')->whereColumn('competency.id', 'user_competencies.competency_id')->limit(1),
+                $sortDir
+            ),
+            'employer' => $competencyUsers_qb->orderBy('employers.name', $sortDir),
+            'date' => $competencyUsers_qb->orderBy('user_competencies.date', $sortDir),
+            'validity' => $competencyUsers_qb->orderBy('user_competencies.validity', $sortDir),
+            'certificate' => $competencyUsers_qb->orderBy('user_competencies.certification', $sortDir),
+            default => $competencyUsers_qb->orderBy('users.lname', $sortDir),
+        };
 
         $competencyUsers = $competencyUsers_qb->paginate(25)->appends($request->query());
 
@@ -3892,6 +3932,9 @@ class UserController extends Controller
 
     public function importHandle($locale, Request $request): RedirectResponse
     {
+        $inserted = 0;
+        $failure = 0;
+        $updated = 0;
 
         if ($request->hasFile('users_file')) {
 
@@ -4169,8 +4212,15 @@ class UserController extends Controller
         // choose email and send email here with password
 
         if ($notify_users && 3 === $user->status) {
-            $email = $user->email ? $user->email : $user->email2;
-            \App\Helper\MailHelper::send($email, new UserCreated($user, $user->password_plain, $email), null, 'User created (import) - ' . $email);
+            $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
+            if ($recipients['to']) {
+                \App\Helper\MailHelper::send(
+                    $recipients['to'],
+                    new UserCreated($user, $user->password_plain, $recipients['to']),
+                    $recipients['cc'],
+                    'User created (import) - ' . $recipients['to']
+                );
+            }
         }
 
         return true;
@@ -4355,8 +4405,15 @@ class UserController extends Controller
         if (!$user->update()) return false;
 
         if ($notify_users && 0 === $old_status && 3 === $user->status) {
-            $email = $user->email ? $user->email : $user->email2;
-            \App\Helper\MailHelper::send($email, new UserCreated($user, $user->password_plain, $email), null, 'User created (status change) - ' . $email);
+            $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
+            if ($recipients['to']) {
+                \App\Helper\MailHelper::send(
+                    $recipients['to'],
+                    new UserCreated($user, $user->password_plain, $recipients['to']),
+                    $recipients['cc'],
+                    'User created (status change) - ' . $recipients['to']
+                );
+            }
         }
 
         return true;

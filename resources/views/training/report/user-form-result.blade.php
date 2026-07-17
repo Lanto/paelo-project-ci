@@ -108,23 +108,19 @@
                             $form = $user_form->form;
                             if (!$form->name) continue;
 
-                            $has_answers = $user_form->parsedAnswers() !== [];
-
                             $trainee = $user_form->getStatisticTrainee();
                             $assigning_supervisor = $user_form->getAssigningSupervisor();
+                            $form_status = $user_form->getFormStatus();
+                            $attest_date = $user_form->getStatisticAttestDate();
+                            $cert_date = $user_form->getStatisticCertDate();
 
-                            if ($user_form->completed) {
-                                $state_badge = 'bg-success-subtle text-success';
-                                $state_label = __('app.completed');
-                            } elseif ($has_answers) {
-                                $state_badge = 'bg-warning-subtle text-warning';
-                                $state_label = __('app.in_progress');
+                            if ($form_status === 'completed') {
+                                $status_badge = 'bg-success-subtle text-success';
+                            } elseif ($form_status === 'in_progress') {
+                                $status_badge = 'bg-warning-subtle text-warning';
                             } else {
-                                $state_badge = 'bg-danger-subtle text-danger';
-                                $state_label = __('app.not_started');
+                                $status_badge = 'bg-danger-subtle text-danger';
                             }
-
-                            $display_date = $user_form->completed_date ?? date('Y-m-d', strtotime($user_form->created_at));
 
                             if ($form->is_supervisor == 1) {
                                 $form_type = __('app.supervisor_s_form');
@@ -136,8 +132,6 @@
                                 $form_type = __('app.simple_form');
                                 $form_type_badge = 'bg-secondary-subtle text-secondary';
                             }
-
-                            $user_is_active = in_array((int) $trainee->status, [1, 2, 3]);
                             @endphp
                             <tr>
                                 <td>
@@ -145,16 +139,26 @@
                                 </td>
                                 <td class="fw-medium">{{ $trainee->lname }} {{ $trainee->fname }}</td>
                                 <td class="text-center">
-                                    @if ($user_is_active)
-                                    <span class="badge rounded-pill bg-success-subtle text-success">{{ __('app.active') }}</span>
-                                    @else
-                                    <span class="badge rounded-pill bg-danger-subtle text-danger">{{ __('app.inactive') }}</span>
-                                    @endif
+                                    <span class="badge rounded-pill {{ $status_badge }}">{{ $user_form->getFormStatusLabel() }}</span>
                                 </td>
                                 <td class="text-center">
-                                    <span class="badge rounded-pill {{ $state_badge }}" title="{{ $state_label }}">
-                                        {{ $display_date }}
-                                    </span>
+                                    @if ($attest_date)
+                                    <div>
+                                        <i class="ti ti-circle-check fs-4"></i>
+                                        <br />
+                                        {{ $attest_date }}
+                                    </div>
+                                    @endif
+                                    @if ($cert_date)
+                                    <div>
+                                        <i class="ti ti-star fs-4"></i>
+                                        <br />
+                                        {{ $cert_date }}
+                                    </div>
+                                    @endif
+                                    @if (!$attest_date && !$cert_date)
+                                    <span class="text-muted">—</span>
+                                    @endif
                                 </td>
                                 <td>{{ $form->name }}</td>
                                 <td>
@@ -192,30 +196,29 @@
                 <h5 class="card-title mb-3">{{ __('app.memo') }}</h5>
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <p class="text-muted small mb-2">{{ __('app.date') }}</p>
+                        <p class="text-muted small mb-2">{{ __('app.status') }}</p>
                         <div class="d-flex flex-wrap gap-2">
                             <div class="legend-item">
-                                <span class="legend-swatch bg-success"></span>
-                                <span>{{ __('app.completed') }}</span>
+                                <span class="badge rounded-pill bg-success-subtle text-success">{{ __('app.completed') }}</span>
                             </div>
                             <div class="legend-item">
-                                <span class="legend-swatch bg-warning"></span>
-                                <span>{{ __('app.in_progress') }}</span>
+                                <span class="badge rounded-pill bg-warning-subtle text-warning">{{ __('app.in_progress') }}</span>
                             </div>
                             <div class="legend-item">
-                                <span class="legend-swatch bg-danger"></span>
-                                <span>{{ __('app.not_started') }}</span>
+                                <span class="badge rounded-pill bg-danger-subtle text-danger">{{ __('app.not_started_yet') }}</span>
                             </div>
                         </div>
                     </div>
                     <div class="col-md-6">
-                        <p class="text-muted small mb-2">{{ __('app.status') }}</p>
+                        <p class="text-muted small mb-2">{{ __('app.date') }}</p>
                         <div class="d-flex flex-wrap gap-2">
                             <div class="legend-item">
-                                <span class="badge rounded-pill bg-success-subtle text-success">{{ __('app.active') }}</span>
+                                <i class="ti ti-circle-check text-success"></i>
+                                <span>{{ __('app.attestation') }}</span>
                             </div>
                             <div class="legend-item">
-                                <span class="badge rounded-pill bg-danger-subtle text-danger">{{ __('app.inactive') }}</span>
+                                <i class="ti ti-star text-warning"></i>
+                                <span>{{ __('app.certification') }}</span>
                             </div>
                         </div>
                     </div>
