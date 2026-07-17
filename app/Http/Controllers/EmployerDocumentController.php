@@ -52,13 +52,17 @@ class EmployerDocumentController extends Controller
         }
 
         if ($request->filled('document_date')) {
-            $search = $request->input('document_date');
-            $documentsQuery->whereRaw("DATE_FORMAT(date, '%d/%m/%Y') LIKE ?", ['%' . $search . '%']);
+            $dates = explode('|', $request->input('document_date'));
+            if (count($dates) === 2 && $dates[0] && $dates[1]) {
+                $documentsQuery->whereBetween('date', [$dates[0], $dates[1]]);
+            }
         }
 
         if ($request->filled('validity_date')) {
-            $search = $request->input('validity_date');
-            $documentsQuery->whereRaw("DATE_FORMAT(validity, '%d/%m/%Y') LIKE ?", ['%' . $search . '%']);
+            $dates = explode('|', $request->input('validity_date'));
+            if (count($dates) === 2 && $dates[0] && $dates[1]) {
+                $documentsQuery->whereBetween('validity', [$dates[0], $dates[1]]);
+            }
         }
 
         if ($request->filled('approval_status') && in_array($request->input('approval_status'), ['0', '1'], true)) {

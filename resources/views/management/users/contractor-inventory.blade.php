@@ -127,9 +127,10 @@
                                     <th>
                                         <input type="text"
                                                name="date"
-                                               class="form-control form-control-sm"
+                                               class="form-control form-control-sm filter-daterange"
                                                value="{{ request('date') }}"
-                                               placeholder="YYYY-MM-DD">
+                                               placeholder="{{ __('app.date') }}"
+                                               autocomplete="off">
                                     </th>
                                     <th>
                                         <select name="validity" class="form-select form-select-sm">
@@ -220,5 +221,35 @@
         font-size: 0.9em;
     }
 </style>
+@endpush
+
+@push('scripts')
+<script>
+$(document).ready(function () {
+    $('.filter-daterange').each(function () {
+        var $this = $(this);
+        $this.daterangepicker({
+            autoUpdateInput: false,
+            locale: {
+                cancelLabel: '{{ __("groups.clear") }}',
+                applyLabel: '{{ __("app.search") }}',
+                format: 'YYYY-MM-DD'
+            }
+        }).on('apply.daterangepicker', function (ev, picker) {
+            $(this).val(picker.startDate.format('YYYY-MM-DD') + '|' + picker.endDate.format('YYYY-MM-DD'));
+        }).on('cancel.daterangepicker', function () {
+            $(this).val('');
+        });
+
+        if ($this.val()) {
+            var parts = $this.val().split('|');
+            if (parts.length === 2) {
+                $this.data('daterangepicker').setStartDate(parts[0]);
+                $this.data('daterangepicker').setEndDate(parts[1]);
+            }
+        }
+    });
+});
+</script>
 @endpush
 @endsection

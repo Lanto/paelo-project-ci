@@ -3856,8 +3856,10 @@ class UserController extends Controller
         }
 
         if ($request->filled('date')) {
-            $search = $request->input('date');
-            $competencyUsers_qb->whereRaw("DATE_FORMAT(user_competencies.date, '%Y-%m-%d') LIKE ?", ['%' . $search . '%']);
+            $dates = explode('|', $request->input('date'));
+            if (count($dates) === 2 && $dates[0] && $dates[1]) {
+                $competencyUsers_qb->whereBetween('user_competencies.date', [$dates[0], $dates[1]]);
+            }
         }
 
         if ($request->filled('validity') && in_array($request->input('validity'), ['valid', 'expired'], true)) {

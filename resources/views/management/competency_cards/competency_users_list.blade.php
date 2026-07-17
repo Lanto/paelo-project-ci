@@ -82,7 +82,7 @@
                             </th>
                             <th class="col-1">
                                 <a href="{{ $sortUrl('validate') }}" class="text-decoration-none text-dark">
-                                    {{ __('users.validate') }}{!! $sortIcon('validate') !!}
+                                    {{ __('users.validity') }}{!! $sortIcon('validate') !!}
                                 </a>
                             </th>
                             <th class="col-1">
@@ -107,7 +107,7 @@
                                     <input type="text" name="competency_name" class="form-control" placeholder="{{ __('users.competency') }}" value="{{ request('competency_name') }}">
                                 </th>
                                 <th class="col-1">
-                                    <input type="date" name="date_of_issue" class="form-control" value="{{ request('date_of_issue') }}">
+                                    <input type="text" name="date_of_issue" class="form-control filter-daterange" value="{{ request('date_of_issue') }}" placeholder="{{ __('users.Date_of_issue') }}" autocomplete="off">
                                 </th>
                                 <th class="col-1">
                                     <input type="text" name="validity" class="form-control" placeholder="{{ __('users.Validity_in_years') }}" value="{{ request('validity') }}">
@@ -120,7 +120,11 @@
                                     </select>
                                 </th>
                                 <th class="col-1">
-                                    <input type="text" name="certificate" class="form-control" placeholder="{{ __('users.certificate') }}" value="{{ request('certificate') }}">
+                                    <select name="certificate" class="form-select">
+                                        <option value="">{{ __('other.all') }}</option>
+                                        <option value="1" {{ request('certificate') === '1' ? 'selected' : '' }}>{{ __('users.yes') }}</option>
+                                        <option value="0" {{ request('certificate') === '0' ? 'selected' : '' }}>{{ __('users.no') }}</option>
+                                    </select>
                                 </th>
                                 <th class="col-2">
                                     <div class="d-flex flex-nowrap gap-1 align-items-center">
@@ -320,6 +324,33 @@
 @endsection
 
 @section('scripts')
+<script>
+$(document).ready(function () {
+    $('.filter-daterange').each(function () {
+        var $this = $(this);
+        $this.daterangepicker({
+            autoUpdateInput: false,
+            locale: {
+                cancelLabel: '{{ __("groups.clear") }}',
+                applyLabel: '{{ __("app.search") }}',
+                format: 'YYYY-MM-DD'
+            }
+        }).on('apply.daterangepicker', function (ev, picker) {
+            $(this).val(picker.startDate.format('YYYY-MM-DD') + '|' + picker.endDate.format('YYYY-MM-DD'));
+        }).on('cancel.daterangepicker', function () {
+            $(this).val('');
+        });
+
+        if ($this.val()) {
+            var parts = $this.val().split('|');
+            if (parts.length === 2) {
+                $this.data('daterangepicker').setStartDate(parts[0]);
+                $this.data('daterangepicker').setEndDate(parts[1]);
+            }
+        }
+    });
+});
+</script>
 @if($canEditModal)
 @php
     $competencyUserUpdateUrlBase = rtrim(route('competencyuser.update', ['locale' => app()->getLocale(), 'id' => 0]), '0');

@@ -437,15 +437,26 @@ class CompetencyUserController extends Controller
         }
 
         if (!empty($searchDate)) {
-            $query->whereDate('user_competencies.date', $searchDate);
+            $dates = explode('|', $searchDate);
+            if (count($dates) === 2 && $dates[0] && $dates[1]) {
+                $query->whereBetween('user_competencies.date', [$dates[0], $dates[1]]);
+            }
         }
 
         if ($searchValidity !== null && $searchValidity !== '') {
             $query->where('user_competencies.validity', 'like', "%{$searchValidity}%");
         }
 
-        if (!empty($searchCertificate)) {
-            $query->where('user_competencies.certification', 'like', "%{$searchCertificate}%");
+        if ($searchCertificate !== null && $searchCertificate !== '' && in_array($searchCertificate, ['0', '1'], true)) {
+            if ($searchCertificate === '1') {
+                $query->whereNotNull('user_competencies.certification')
+                    ->where('user_competencies.certification', '!=', '');
+            } else {
+                $query->where(function ($q) {
+                    $q->whereNull('user_competencies.certification')
+                        ->orWhere('user_competencies.certification', '');
+                });
+            }
         }
 
         if ($searchValidate !== null && $searchValidate !== '') {

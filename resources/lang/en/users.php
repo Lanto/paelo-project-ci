@@ -348,6 +348,7 @@ return [
     "users_import_validate_empty_field" => "Please fill the Column Name",
     "users_import_worksheet_name" => "Worksheet name in Excel File:",
     "validate" => "Validate",
+    "validity" => "Valid",
     "video_history" => "Video History",
     "video_name" => "Video Name",
     "videotheque_deletion" => "Videotheque deletion",
