@@ -3173,10 +3173,8 @@ class UserTrainingController extends Controller
 
                     $assigned_count++;
 
-                    // Envoyer un email de notification si configuré
-                    if (config('app.send_training_emails', true)) {
-                        dispatch(new GroupTrainingEmailJob('new_training', $user, 'filters'));
-                    }
+                    // Les notifications sont envoyées à 20h par AssignQueuedTrainings
+                    // lors de l'assignation réelle, pas à la mise en file.
 
                 } catch (\Exception $e) {
                     $skipped_count++;
