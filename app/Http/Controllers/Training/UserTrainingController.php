@@ -485,7 +485,7 @@ class UserTrainingController extends Controller
         // Récupérer tous les utilisateurs du département
         $users = User::where('company_id', $this->company->id)
             ->where('department_id', $department_id)
-            ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)
+            ->whereIn('status', [1, 2, 3, -10])->where('is_deleted', 0)
             ->get();
 
         if ($users->isEmpty()) {
@@ -2225,7 +2225,7 @@ class UserTrainingController extends Controller
             // Récupérer tous les utilisateurs de l'employeur
             $users = User::where('company_id', $this->company->id)
                 ->where('employer_id', $employer_id)
-                ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)
+                ->whereIn('status', [1, 2, 3, -10])->where('is_deleted', 0)
                 ->orderBy('fname', 'ASC')
                 ->orderBy('lname', 'ASC')
                 ->get();
@@ -2288,7 +2288,7 @@ class UserTrainingController extends Controller
         // Récupérer tous les utilisateurs de l'employeur
         $users = User::where('company_id', $this->company->id)
             ->where('employer_id', $employer_id)
-            ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)
+            ->whereIn('status', [1, 2, 3, -10])->where('is_deleted', 0)
             ->get();
 
         if ($users->isEmpty()) {
@@ -2419,7 +2419,7 @@ class UserTrainingController extends Controller
         {
             // Construire la requête pour récupérer les utilisateurs selon les filtres
             $usersQuery = User::where('company_id', $this->company->id)
-                ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0);
+                ->whereIn('status', [1, 2, 3, -10])->where('is_deleted', 0);
 
             // Appliquer tous les filtres
             if ($department_id) {
@@ -2452,10 +2452,10 @@ class UserTrainingController extends Controller
             if ($birth_place_id) {
                 $usersQuery->where('place_of_birth_id', $birth_place_id);
             }
-            if ($minority_id) {
+            if ($minority_id !== null && $minority_id !== '') {
                 $usersQuery->where('minority', $minority_id);
             }
-            if ($gender) {
+            if ($gender !== null && $gender !== '') {
                 $usersQuery->where('sex', $gender);
             }
             if ($language_id) {
@@ -2521,12 +2521,16 @@ class UserTrainingController extends Controller
                 $birthPlace = PlaceOfBirth::find($birth_place_id);
                 $filters_info[] = __('app.birth_place') . ': ' . ($birthPlace ? $birthPlace->name : 'N/A');
             }
-            if ($minority_id) {
+            if ($minority_id !== null && $minority_id !== '') {
                 $minorityText = $minority_id == 1 ? __('app.yes') : __('app.no');
                 $filters_info[] = __('app.minority') . ': ' . $minorityText;
             }
-            if ($gender) {
-                $genderText = $gender === 'M' ? __('app.male') : ($gender === 'F' ? __('app.female') : __('app.other'));
+            if ($gender !== null && $gender !== '') {
+                $genderText = match ((string) $gender) {
+                    '0' => __('app.male'),
+                    '1' => __('app.female'),
+                    default => __('app.other'),
+                };
                 $filters_info[] = __('app.gender') . ': ' . $genderText;
             }
             if ($language_id) {
@@ -2597,7 +2601,7 @@ class UserTrainingController extends Controller
 
         // Récupérer les utilisateurs du groupe
         $users = User::where('company_id', $this->company->id)
-            ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)
+            ->whereIn('status', [1, 2, 3, -10])->where('is_deleted', 0)
             ->whereHas('user_groups', function($query) use ($group_id) {
                 $query->where('group_id', $group_id);
             })
@@ -2649,7 +2653,7 @@ class UserTrainingController extends Controller
 
         // Récupérer les utilisateurs du groupe
         $users = User::where('company_id', $this->company->id)
-            ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)
+            ->whereIn('status', [1, 2, 3, -10])->where('is_deleted', 0)
             ->whereHas('user_groups', function($query) use ($group_id) {
                 $query->where('group_id', $group_id);
             })
@@ -2757,7 +2761,7 @@ class UserTrainingController extends Controller
 
             // Construire la requête pour récupérer les utilisateurs selon les filtres
             $usersQuery = User::where('company_id', $this->company->id)
-                ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0);
+                ->whereIn('status', [1, 2, 3, -10])->where('is_deleted', 0);
 
             // Appliquer tous les filtres
             if ($department_id) {
@@ -2787,10 +2791,10 @@ class UserTrainingController extends Controller
             if ($birth_place_id) {
                 $usersQuery->where('place_of_birth_id', $birth_place_id);
             }
-            if ($minority_id) {
+            if ($minority_id !== null && $minority_id !== '') {
                 $usersQuery->where('minority', $minority_id);
             }
-            if ($gender) {
+            if ($gender !== null && $gender !== '') {
                 $usersQuery->where('sex', $gender);
             }
             if ($language_id) {
@@ -2849,12 +2853,16 @@ class UserTrainingController extends Controller
                 $birthPlace = PlaceOfBirth::find($birth_place_id);
                 $filters_info[] = __('app.birth_place') . ': ' . ($birthPlace ? $birthPlace->name : 'N/A');
             }
-            if ($minority_id) {
+            if ($minority_id !== null && $minority_id !== '') {
                 $minorityText = $minority_id == 1 ? __('app.yes') : __('app.no');
                 $filters_info[] = __('app.minority') . ': ' . $minorityText;
             }
-            if ($gender) {
-                $genderText = $gender === 'M' ? __('app.male') : ($gender === 'F' ? __('app.female') : __('app.other'));
+            if ($gender !== null && $gender !== '') {
+                $genderText = match ((string) $gender) {
+                    '0' => __('app.male'),
+                    '1' => __('app.female'),
+                    default => __('app.other'),
+                };
                 $filters_info[] = __('app.gender') . ': ' . $genderText;
             }
             if ($language_id) {
@@ -2948,7 +2956,7 @@ class UserTrainingController extends Controller
 
         // Construire la requête pour récupérer les utilisateurs selon les filtres
         $usersQuery = User::where('company_id', $this->company->id)
-            ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0);
+            ->whereIn('status', [1, 2, 3, -10])->where('is_deleted', 0);
 
         // Appliquer tous les filtres
         if ($department_id) {
@@ -2978,10 +2986,10 @@ class UserTrainingController extends Controller
         if ($birth_place_id) {
             $usersQuery->where('place_of_birth_id', $birth_place_id);
         }
-        if ($minority_id) {
+        if ($minority_id !== null && $minority_id !== '') {
             $usersQuery->where('minority', $minority_id);
         }
-        if ($gender) {
+        if ($gender !== null && $gender !== '') {
             $usersQuery->where('sex', $gender);
         }
         if ($language_id) {
@@ -3098,7 +3106,7 @@ class UserTrainingController extends Controller
 
         // Construire la requête pour récupérer les utilisateurs selon les filtres
         $usersQuery = User::where('company_id', $this->company->id)
-            ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0);
+            ->whereIn('status', [1, 2, 3, -10])->where('is_deleted', 0);
 
         // Appliquer tous les filtres
         if ($department_id) {
@@ -3129,10 +3137,10 @@ class UserTrainingController extends Controller
         if ($birth_place_id) {
             $usersQuery->where('place_of_birth_id', $birth_place_id);
         }
-        if ($minority_id) {
+        if ($minority_id !== null && $minority_id !== '') {
             $usersQuery->where('minority', $minority_id);
         }
-        if ($gender) {
+        if ($gender !== null && $gender !== '') {
             $usersQuery->where('sex', $gender);
         }
         if ($language_id) {
@@ -3752,7 +3760,7 @@ class UserTrainingController extends Controller
 
         // Construire la requête pour récupérer les utilisateurs selon les filtres
         $usersQuery = User::where('company_id', $this->company->id)
-            ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0);
+            ->whereIn('status', [1, 2, 3, -10])->where('is_deleted', 0);
 
         // Appliquer les filtres
         if ($department_id) {
@@ -3908,7 +3916,7 @@ class UserTrainingController extends Controller
 
         // Récupérer les utilisateurs du groupe
         $users = User::where('company_id', $this->company->id)
-            ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)
+            ->whereIn('status', [1, 2, 3, -10])->where('is_deleted', 0)
             ->whereHas('user_groups', function($query) use ($user_group_id) {
                 $query->where('group_id', $user_group_id);
             })
@@ -3957,7 +3965,7 @@ class UserTrainingController extends Controller
 
         // Construire la requête pour récupérer les utilisateurs selon les filtres
         $usersQuery = User::where('company_id', $this->company->id)
-            ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0);
+            ->whereIn('status', [1, 2, 3, -10])->where('is_deleted', 0);
 
         // Appliquer tous les filtres
         if ($department_id) {
@@ -3987,10 +3995,10 @@ class UserTrainingController extends Controller
         if ($birth_place_id) {
             $usersQuery->where('place_of_birth_id', $birth_place_id);
         }
-        if ($minority_id) {
+        if ($minority_id !== null && $minority_id !== '') {
             $usersQuery->where('minority', $minority_id);
         }
-        if ($gender) {
+        if ($gender !== null && $gender !== '') {
             $usersQuery->where('sex', $gender);
         }
         if ($language_id) {
@@ -4061,7 +4069,7 @@ class UserTrainingController extends Controller
 
         // Récupérer les utilisateurs du groupe
         $users = User::where('company_id', $this->company->id)
-            ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)
+            ->whereIn('status', [1, 2, 3, -10])->where('is_deleted', 0)
             ->whereHas('user_groups', function($query) use ($user_group_id) {
                 $query->where('group_id', $user_group_id);
             })
@@ -4154,7 +4162,7 @@ class UserTrainingController extends Controller
 
         // Construire la requête pour récupérer les utilisateurs selon les filtres
         $usersQuery = User::where('company_id', $this->company->id)
-            ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0);
+            ->whereIn('status', [1, 2, 3, -10])->where('is_deleted', 0);
 
         // Appliquer tous les filtres
         if ($department_id) {
@@ -4184,10 +4192,10 @@ class UserTrainingController extends Controller
         if ($birth_place_id) {
             $usersQuery->where('place_of_birth_id', $birth_place_id);
         }
-        if ($minority_id) {
+        if ($minority_id !== null && $minority_id !== '') {
             $usersQuery->where('minority', $minority_id);
         }
-        if ($gender) {
+        if ($gender !== null && $gender !== '') {
             $usersQuery->where('sex', $gender);
         }
         if ($language_id) {

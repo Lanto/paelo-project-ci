@@ -185,7 +185,7 @@ class UserController extends Controller
             $users_qb = $users_qb->whereIn('users.status', [-2, -1]);
         } else {
             $users_qb = $users_qb
-                ->whereNotIn('status', [-1, -2/*,0*/]);
+                ->whereIn('users.status', [1, 2, 3, -10]);
 
         }
 
@@ -226,10 +226,10 @@ class UserController extends Controller
         if (request()->filled('status')) {
             $statusFilter = request('status');
             if ($statusFilter === 'active') {
-                $users_qb->whereIn('users.status', [1, 3,-10])
+                $users_qb->whereIn('users.status', [1, 2, 3, -10])
                     ->where('is_deleted', '!=', 1);
             } elseif ($statusFilter === 'inactive') {
-                $users_qb->whereNotIn('status', [1, 3])
+                $users_qb->whereNotIn('users.status', [1, 2, 3, -10])
                     ->where('is_deleted', '!=', 1);
             }
             // Si c'est un nombre (ex: pour compatibilité), on garde l'ancien comportement
