@@ -336,9 +336,9 @@
 
                     <div class="row">
                         <div class="col-lg-4">
-                            <div class="form-group field-users-password required has-success">
+                            <div class="form-group field-users-password required has-success" style="display:none;">
                                 <label class="control-label" for="users-password">{{ __('users.password') }}</label>
-                                <input type="text" id="users-password" class="form-control input-lg @error('password') is-invalid @enderror" name="password" maxlength="64" autocomplete="new-password" aria-required="true" aria-invalid="false" value="{{ old('password', $user->password_plain) }}">
+                                <input type="hidden" id="users-password" class="form-control input-lg @error('password') is-invalid @enderror" name="password" maxlength="64" autocomplete="new-password" aria-required="true" aria-invalid="false" value="{{ old('password', $user->password_plain) }}">
                                 @error('password')
                                 <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror

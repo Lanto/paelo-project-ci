@@ -91,9 +91,10 @@ class ScromController extends XAPIController
         $scorm_data['schemaversion'] = (string) $xml->metadata->schemaversion;
         $scorm_data['version'] = $scorm_data['schemaversion'] == "1.2" ? 1 : 2004;
         $files = [];
+        $all_sco = [];
         foreach ($xml->resources->resource as $resource) 
         {
-            $scorm_data['sco'][] = [
+            $all_sco[] = [
                 'id' => (string) $resource['identifier'],
                 'launch' => (string) $resource['href'],
                 'scormType' => (string) $resource['scormType']
@@ -106,6 +107,16 @@ class ScromController extends XAPIController
                     $files[] = $file_path;
                 }
             }
+        }
+
+        // Si index.html est présent parmi les launchers, l'utiliser exclusivement
+        $index_sco = array_filter($all_sco, function($sco) {
+            return basename($sco['launch']) === 'index.html';
+        });
+        if (!empty($index_sco)) {
+            $scorm_data['sco'] = [array_values($index_sco)[0]];
+        } else {
+            $scorm_data['sco'] = $all_sco;
         }
         $preview_image = $files[0] ?? null;
         if ($preview_image && strpos($preview_image, 'thumbnail') !== false) $preview_image = $preview_image;

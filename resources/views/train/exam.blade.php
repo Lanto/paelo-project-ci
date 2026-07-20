@@ -274,20 +274,37 @@
                             @endif
 
                             @if ($task->data_type == 'url' && $data_path)
-                            <div class="embed-responsive embed-responsive-16by9">
+                            <div class="url-content-wrapper">
                                 @if (strpos($data_path, 'iframe') !== false)
                                 {!! $data_path !!}
                                 @else
-                                <div class="text-start mb-5">
-                                    <label>{{ __('app.provided_url') }}</label>
-                                    <div class="embed-responsive">
-                                        <iframe class="embed-responsive-item"
-                                            src="{{ $data_path }}" title="{{ $task->name }}"
-                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                            allowfullscreen>
-                                        </iframe>
-                                    </div>
+                                <div class="mb-2 text-end">
+                                    <button type="button" class="btn btn-success btn-sm" id="url-fullscreen-btn" title="{{ __('app.fullscreen') }}">
+                                        <i class="ti ti-arrows-maximize fs-5"></i>
+                                        {{ __('app.fullscreen') }}
+                                    </button>
                                 </div>
+                                <div id="url-iframe-container" style="width:100%; height:calc(100vh - 250px); border:1px solid #dee2e6; border-radius:8px; overflow:hidden;">
+                                    <iframe id="url-task-iframe"
+                                        src="{{ $data_path }}" title="{{ $task->name }}"
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                        allowfullscreen
+                                        style="width:100%; height:100%; border:none;">
+                                    </iframe>
+                                </div>
+                                <script>
+                                    document.getElementById('url-fullscreen-btn').addEventListener('click', function() {
+                                        var container = document.getElementById('url-iframe-container');
+                                        var iframe = document.getElementById('url-task-iframe');
+                                        if (iframe.requestFullscreen) {
+                                            iframe.requestFullscreen();
+                                        } else if (iframe.webkitRequestFullscreen) {
+                                            iframe.webkitRequestFullscreen();
+                                        } else if (iframe.msRequestFullscreen) {
+                                            iframe.msRequestFullscreen();
+                                        }
+                                    });
+                                </script>
                                 @endif
                             </div>
                             @endif

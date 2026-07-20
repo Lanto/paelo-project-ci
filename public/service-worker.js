@@ -3,7 +3,7 @@
  * Handles caching for inspection module offline mode
  */
 
-const CACHE_VERSION = 'v9';
+const CACHE_VERSION = 'v10';
 const STATIC_CACHE = `paelo-static-${CACHE_VERSION}`;
 const PAGES_CACHE = `paelo-pages-${CACHE_VERSION}`;
 const OFFLINE_PAGE = '/offline.html';
@@ -132,6 +132,17 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
     const { request } = event;
     const url = new URL(request.url);
+
+    // Block external LRS requests (Easygenerator) — return fake success
+    if (/reports\.easygenerator\.com/i.test(url.hostname)) {
+        event.respondWith(
+            new Response('[]', {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' }
+            })
+        );
+        return;
+    }
 
     // Skip cross-origin requests
     if (url.origin !== self.location.origin) return;
