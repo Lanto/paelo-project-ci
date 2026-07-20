@@ -2450,7 +2450,7 @@ class UserTrainingController extends Controller
                 $usersQuery->where('employe_category_id', $employee_category_id);
             }
             if ($birth_place_id) {
-                $usersQuery->where('birth_place_id', $birth_place_id);
+                $usersQuery->where('place_of_birth_id', $birth_place_id);
             }
             if ($minority_id) {
                 $usersQuery->where('minority', $minority_id);
@@ -3127,7 +3127,7 @@ class UserTrainingController extends Controller
             $usersQuery->where('employe_category_id', $employee_category_id);
         }
         if ($birth_place_id) {
-            $usersQuery->where('birth_place_id', $birth_place_id);
+            $usersQuery->where('place_of_birth_id', $birth_place_id);
         }
         if ($minority_id) {
             $usersQuery->where('minority', $minority_id);

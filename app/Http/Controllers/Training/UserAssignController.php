@@ -646,7 +646,7 @@ class UserAssignController extends Controller
         }
         
         if ($request->get('birth_place')) {
-            $query->where('birth_place_id', $request->get('birth_place'));
+            $query->where('place_of_birth_id', $request->get('birth_place'));
         }
         
         if ($request->get('minority')) {
