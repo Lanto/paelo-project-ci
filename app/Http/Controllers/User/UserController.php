@@ -1040,6 +1040,12 @@ class UserController extends Controller
             if ($oldStatus != $newStatus && $newStatus == 0) {
                 LogService::logUserDeactivation($user, Auth::id());
             }
+            
+            if ($oldStatus != $newStatus && $newStatus == 3) {
+                LogService::logUserActivation($user, Auth::id());
+            }
+
+
 
             // Envoyer une notification si l'utilisateur passe de inactif (0) à 'Mot de passe à changer' (3)
             \Log::info('Debug notification: oldStatus=' . $oldStatus . ', newStatus=' . $newStatus);

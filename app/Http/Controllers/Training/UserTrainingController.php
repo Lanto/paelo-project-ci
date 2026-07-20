@@ -1492,11 +1492,22 @@ class UserTrainingController extends Controller
 
         $user_training = UserTraining::find($id);
 
+        $old_assigned_date = $user_training->assigned_date;
+        $old_due_date = $user_training->due_date;
+
         if ($user_training)
         {
             $user_training->assigned_date = $assigned_date;
             $user_training->due_date = $due_date;
             $user_training->save();
+
+            if ($old_assigned_date != $assigned_date) {
+                LogService::logAssignmentDateModification($user_training, $assigned_date, $this->user);
+            }
+            if ($old_due_date != $due_date) {
+                LogService::logDueDateModification($user_training, $due_date, $this->user);
+            }
+
         }
 
         return redirect()->back()->with('success', __('message.successfully_registered'));

@@ -16,7 +16,7 @@ class LogService
 
         try {
             $currentUser = Auth::user();
-            
+
             if (!$user && !$currentUser) {
                 return false;
             }
@@ -44,7 +44,7 @@ class LogService
 
         try {
             $currentUser = Auth::user();
-            
+
             if (!$user && !$currentUser) {
                 return false;
             }
@@ -71,16 +71,15 @@ class LogService
     public static function getLog($activity_type, $object)
     {
         $currentUser = Auth::user();
-            
-        if (!$currentUser) 
-        {
+
+        if (!$currentUser) {
             return false;
         }
-        
+
         $logs = Logs::where('company_id', $currentUser->company_id ?? null)
-                ->where('activity_type', $activity_type)
-                ->where('object_id', $object->id ?? null)
-                ->get();
+            ->where('activity_type', $activity_type)
+            ->where('object_id', $object->id ?? null)
+            ->get();
 
         return $logs;
     }
@@ -91,7 +90,7 @@ class LogService
     public static function logWithData($activityType, $data = [], $userId = null)
     {
         $comment = null;
-        
+
         if (!empty($data)) {
             $comment = json_encode($data, JSON_UNESCAPED_UNICODE);
         }
@@ -113,18 +112,20 @@ class LogService
 
     public static function logUserActivation(User $user, $activatedBy = null)
     {
+        $email = $user->email ?? $user->email2;
         return self::log(
             Logs::ACTIVITY_TYPES['USER_ACTIVATION'] ?? Logs::ACTION_USER_ACTIVATION,
-            "Activation de l'utilisateur: {$user->fname} {$user->lname} ({$user->email})",
+            "Activation de l'utilisateur: {$user->fname} {$user->lname} ({$email}) [{$user->id}]",
             $activatedBy
         );
     }
 
     public static function logUserDeactivation(User $user, $deactivatedBy = null)
     {
+        $email = $user->email ?? $user->email2;
         return self::log(
             Logs::ACTIVITY_TYPES['USER_DEACTIVATION'] ?? Logs::ACTION_USER_DEACTIVATION,
-            "Désactivation de l'utilisateur: {$user->fname} {$user->lname} ({$user->email})",
+            "Désactivation de l'utilisateur: {$user->fname} {$user->lname} ({$email}) [{$user->id}]",
             $deactivatedBy
         );
     }
@@ -213,11 +214,11 @@ class LogService
         } else {
             $userCount = $users->count();
         }
-        
-        $message = $trainingCount > 1 
+
+        $message = $trainingCount > 1
             ? "Assignation de {$trainingCount} formations ({$trainingNames}) à {$userCount} utilisateurs"
             : "Assignation de la formation '{$trainingNames}' à {$userCount} utilisateurs";
-            
+
         return self::log(
             Logs::ACTIVITY_TYPES['GROUP_ASSIGNMENT'] ?? Logs::ACTION_GROUP_ASSIGNMENT,
             $message,
@@ -225,20 +226,24 @@ class LogService
         );
     }
 
-    public static function logAssignmentDateModification($training_name, $start_date, $modifiedBy = null)
+    public static function logAssignmentDateModification($user_training, $start_date, $modifiedBy = null)
     {
+        $user = $user_training->user;
+        $training_name = $user_training->training;
         return self::log(
             Logs::ACTIVITY_TYPES['ASSIGNMENT_DATE_MODIFICATION'] ?? Logs::ACTION_ASSIGNMENT_DATE_MODIFICATION,
-            "Modification de la date d'assignation de la formation '{$training_name}' à {$start_date}",
+            "Modification de la date d'assignation de la formation '{$training_name->name} ({$training_name->prefix}) [{$training_name->id}]' à {$start_date} pour {$user->fname} {$user->lname} ({$user->uid})",
             $modifiedBy
         );
     }
 
-    public static function logDueDateModification($training_name, $due_date, $modifiedBy = null)
+    public static function logDueDateModification($user_training, $due_date, $modifiedBy = null)
     {
+        $user = $user_training->user;
+        $training_name = $user_training->training;
         return self::log(
             Logs::ACTIVITY_TYPES['DUE_DATE_MODIFICATION'] ?? Logs::ACTION_DUE_DATE_MODIFICATION,
-            "Modification de la date d'échéance de la formation '{$training_name}' à {$due_date}",
+            "Modification de la date d'échéance de la formation '{$training_name->name} ({$training_name->prefix}) [{$training_name->id}]' à {$due_date} pour {$user->fname} {$user->lname} ({$user->uid})",
             $modifiedBy
         );
     }
@@ -290,9 +295,10 @@ class LogService
 
     public static function logUserTrainingDeletion($user_training, $deletedBy = null)
     {
+        $user = $user_training->user;
         return self::log(
             Logs::ACTIVITY_TYPES['USER_TRAINING_DELETION'] ?? Logs::ACTION_USER_TRAINING_DELETION,
-            "Suppression de la formation utilisateur '{$user_training->training->name}'",
+            "Suppression de la formation utilisateur '{$user_training->training->name} ({$user_training->training->prefix}) [{$user_training->training->id}]' à {$user_training->user->fname} {$user_training->user->lname} ({$user_training->user->uid})",
             $deletedBy
         );
     }
@@ -407,19 +413,19 @@ class LogService
             case 1:
                 return self::log(
                     Logs::ACTIVITY_TYPES['BULK_USER_STATUS_UPDATE_ACTIVATION'] ?? Logs::ACTION_BULK_USER_STATUS_UPDATE_ACTIVATION,
-                    "Utilisateurs: " . $users->map(function($user) {
+                    "Utilisateurs: " . $users->map(function ($user) {
                         $uid = $user->uid ?? '';
                         $name = trim(($user->fname ?? '') . ' ' . ($user->lname ?? ''));
                         return "{$name} ({$uid})";
                     })->implode(', '),
-               
+
                     Auth::user()
                 );
                 break;
             case 0:
                 return self::log(
                     Logs::ACTIVITY_TYPES['BULK_USER_STATUS_UPDATE_DEACTIVATION'] ?? Logs::ACTION_BULK_USER_STATUS_UPDATE_DEACTIVATION,
-                    "Utilisateurs: " . $users->map(function($user) {
+                    "Utilisateurs: " . $users->map(function ($user) {
                         $uid = $user->uid ?? '';
                         $name = trim(($user->fname ?? '') . ' ' . ($user->lname ?? ''));
                         return "{$name} ({$uid})";
@@ -448,4 +454,4 @@ class LogService
             $deletedBy
         );
     }
-} 
+}

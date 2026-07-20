@@ -458,14 +458,14 @@ return [
     "portofregistry" => "Porto de registro",
     "adress" => "Endereço",
 
-    "competency_user"=>"Competência dos usuários",
+    "competency_user" => "Competência dos usuários",
     "sub_posts" => "Subcargos",
 
     "Training administrator" => "Administrador de formação",
     "year" => "Ano",
     "global" => "Global",
     "no_training_found" => "Nenhuma formação encontrada",
-    
+
     "refuse_temporary_user" => "Usuário temporário recusado",
     "authorized_date" => "Data de autorização",
     "approval_date"   => "Data de aprovação",
@@ -511,4 +511,6 @@ return [
     'license_expired' => 'Licença expirada',
     'technical_problem' => 'Problema técnico',
     'temporary_shutdown' => 'Encerramento temporário',
+    "form_creation" => "Criação de formulário",
+    "form_deletion" => "Eliminação de formulário",
 ];

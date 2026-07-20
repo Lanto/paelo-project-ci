@@ -511,4 +511,6 @@ return [
     'license_expired' => 'Licencia expirada',
     'technical_problem' => 'Problema técnico',
     'temporary_shutdown' => 'Cierre temporal',    
+    "form_creation" => "Creación de formulario",
+    "form_deletion" => "Eliminación de formulario",
 ];

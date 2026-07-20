@@ -433,7 +433,7 @@ return [
     "name_equipment"   => "Equipment Name",
     "create_equipment" => "Create a Equipment",
     "update_equipment" => "Update the Equipment",
-    "equipment"=>"Equipment",
+    "equipment" => "Equipment",
     // Section
     "name_section"   => "Section Name",
     "create_section" => "Create a Section",
@@ -470,7 +470,7 @@ return [
     "year" => "Year",
     "global" => "Global",
     "no_training_found" => "No training found",
-    
+
     "refuse_temporary_user" => "Temporary user refused",
     "authorized_date" => "Authorization date",
     "approval_date"   => "Approval date",
@@ -480,7 +480,7 @@ return [
     "not_validated" => "Not validated",
     "validated" => "Validated",
     "active_users_count" => "Number of active users:",
-    
+
     'active_users' => 'active users',
     'out_of' => 'out of',
     'total_allowed' => 'allowed',
@@ -510,7 +510,7 @@ return [
     "this_action_is_not_reversible" => "This action cannot be undone!",
     "message_copy_personnal_informations" => "Are you sure you want to COPY the information from the user with matriculeID [UID_SCR] to the user with matriculeID [UID_DST]? This action cannot be undone! All user information, except the matriculeID, including information not displayed here, will be copied!",
     "message_move_training_informations" => "Are you sure you want to move the training information from the user with matriculeID [UID_SCR] to the user with matriculeID [UID_DST]? This action cannot be undone!",
-    "message_move_user_competency" =>"Are you sure you want to move the competency information from the user with matriculeID [UID_SCR] to the user with matriculeID [UID_DST]? This action cannot be undone!",
+    "message_move_user_competency" => "Are you sure you want to move the competency information from the user with matriculeID [UID_SCR] to the user with matriculeID [UID_DST]? This action cannot be undone!",
     "about_txt3" => "If you have any questions about this application, please contact us.",
     "click_guides" => "Cliquez ici pour voir le guide",
     "motivation" => "Your support motivates us every day",
@@ -526,4 +526,6 @@ return [
     "total_new_users" => "Total new users",
     "total_existing_users" => "Total existing users",
     "nomadis_import_verification" => "The selected users will be imported. This action is NOT reversible! Do you want to proceed?",
-    ];
+    "form_creation" => "Form creation",
+    "form_deletion" => "Form deletion",
+];

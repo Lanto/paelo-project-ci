@@ -552,6 +552,7 @@ class TrainingController extends Controller
             try 
             {
                 $training = Training::create($data);
+                LogService::logTrainingCreation($training, $this->user);
             } 
             catch (QueryException $e)
             {

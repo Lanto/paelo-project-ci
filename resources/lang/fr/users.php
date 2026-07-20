@@ -520,5 +520,6 @@ return [
     "total_new_users" => "Nombre total de nouveaux utilisateurs",
     "total_existing_users" => "Nombre total d'utilisateurs actuels",
     "nomadis_import_verification" => "Les utilisateurs sélectionnés vont être importés. Cette opération est IRRÉVERSIBLE! Voulez-vous continuer?",
-
+    "form_creation" => "Création de formulaire",
+    "form_deletion" => "Suppression de formulaire",
 ];
