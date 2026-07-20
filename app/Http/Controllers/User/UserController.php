@@ -185,7 +185,7 @@ class UserController extends Controller
             $users_qb = $users_qb->whereIn('users.status', [-2, -1]);
         } else {
             $users_qb = $users_qb
-                ->whereIn('users.status', [1, 2, 3, -10]);
+                ->whereNotIn('users.status', [-1, -2]);
 
         }
 
