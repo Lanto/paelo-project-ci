@@ -58,6 +58,75 @@
                                     {{ __('app.employer') }}: {{ $employer ? $employer->name : 'N/A' }}
                                 </span>
                             @endif
+                            @if($position_id)
+                                @php
+                                    $position = \App\Models\Work::find($position_id);
+                                @endphp
+                                <span class="badge bg-info me-2 mb-2">
+                                    <i class="ti ti-user-check me-1"></i>
+                                    {{ __('app.position') }}: {{ $position ? $position->name : 'N/A' }}
+                                </span>
+                            @endif
+                            @if($section_id)
+                                @php
+                                    $section = \App\Models\Section::find($section_id);
+                                @endphp
+                                <span class="badge bg-dark me-2 mb-2">
+                                    <i class="ti ti-layout-grid me-1"></i>
+                                    {{ __('app.section') }}: {{ $section ? $section->name : 'N/A' }}
+                                </span>
+                            @endif
+                            @if($team_id)
+                                @php
+                                    $team = \App\Models\Team::find($team_id);
+                                @endphp
+                                <span class="badge bg-primary me-2 mb-2">
+                                    <i class="ti ti-users me-1"></i>
+                                    {{ __('app.team') }}: {{ $team ? $team->name : 'N/A' }}
+                                </span>
+                            @endif
+                            @if($employee_category_id)
+                                @php
+                                    $employeeCategory = \App\Models\EmployeCategory::find($employee_category_id);
+                                @endphp
+                                <span class="badge bg-secondary me-2 mb-2">
+                                    <i class="ti ti-category me-1"></i>
+                                    {{ __('app.employee_category') }}: {{ $employeeCategory ? $employeeCategory->name : 'N/A' }}
+                                </span>
+                            @endif
+                            @if($birth_place_id)
+                                @php
+                                    $birthPlace = \App\Models\PlaceOfBirth::find($birth_place_id);
+                                @endphp
+                                <span class="badge bg-warning me-2 mb-2">
+                                    <i class="ti ti-map-pin me-1"></i>
+                                    {{ __('app.birth_place') }}: {{ $birthPlace ? $birthPlace->name : 'N/A' }}
+                                </span>
+                            @endif
+                            @if($minority_id !== null && $minority_id !== '')
+                                <span class="badge bg-info me-2 mb-2">
+                                    <i class="ti ti-user-star me-1"></i>
+                                    {{ __('app.minority') }}: {{ $minority_id == 1 ? __('app.yes') : __('app.no') }}
+                                </span>
+                            @endif
+                            @if($gender !== null && $gender !== '')
+                                <span class="badge bg-success me-2 mb-2">
+                                    <i class="ti ti-gender-bigender me-1"></i>
+                                    {{ __('app.gender') }}: {{ (string) $gender === '0' ? __('app.male') : ((string) $gender === '1' ? __('app.female') : __('app.other')) }}
+                                </span>
+                            @endif
+                            @if($language_id)
+                                <span class="badge bg-dark me-2 mb-2">
+                                    <i class="ti ti-language me-1"></i>
+                                    {{ __('app.language') }}: {{ $language_id }}
+                                </span>
+                            @endif
+                            @if($work_status !== null && $work_status !== '')
+                                <span class="badge bg-primary me-2 mb-2">
+                                    <i class="ti ti-briefcase me-1"></i>
+                                    {{ __('app.work_status') }}: {{ $work_status }}
+                                </span>
+                            @endif
                         </div>
                     </div>
                     <div class="col-md-6">
@@ -87,8 +156,17 @@
                         @csrf
                         <input type="hidden" name="department_id" value="{{ $department_id }}">
                         <input type="hidden" name="subdepartment_id" value="{{ $subdepartment_id }}">
-                        <input type="hidden" name="location_id" value="{{ $location_id }}">
                         <input type="hidden" name="employer_id" value="{{ $employer_id }}">
+                        <input type="hidden" name="position_id" value="{{ $position_id }}">
+                        <input type="hidden" name="location_id" value="{{ $location_id }}">
+                        <input type="hidden" name="section_id" value="{{ $section_id }}">
+                        <input type="hidden" name="team_id" value="{{ $team_id }}">
+                        <input type="hidden" name="employee_category_id" value="{{ $employee_category_id }}">
+                        <input type="hidden" name="birth_place_id" value="{{ $birth_place_id }}">
+                        <input type="hidden" name="minority_id" value="{{ $minority_id }}">
+                        <input type="hidden" name="gender" value="{{ $gender }}">
+                        <input type="hidden" name="language_id" value="{{ $language_id }}">
+                        <input type="hidden" name="work_status" value="{{ $work_status }}">
                         
                         <div class="row justify-content-center">
                             <div class="col-md-8">
@@ -256,8 +334,17 @@ document.addEventListener('DOMContentLoaded', function() {
         const params = new URLSearchParams();
         if ('{{ $department_id }}') params.append('department', '{{ $department_id }}');
         if ('{{ $subdepartment_id }}') params.append('subdepartment', '{{ $subdepartment_id }}');
-        if ('{{ $location_id }}') params.append('location', '{{ $location_id }}');
         if ('{{ $employer_id }}') params.append('employer', '{{ $employer_id }}');
+        if ('{{ $position_id }}') params.append('position', '{{ $position_id }}');
+        if ('{{ $location_id }}') params.append('location', '{{ $location_id }}');
+        if ('{{ $section_id }}') params.append('section', '{{ $section_id }}');
+        if ('{{ $team_id }}') params.append('team', '{{ $team_id }}');
+        if ('{{ $employee_category_id }}') params.append('employee_category', '{{ $employee_category_id }}');
+        if ('{{ $birth_place_id }}') params.append('birth_place', '{{ $birth_place_id }}');
+        if ('{{ $minority_id }}' !== '') params.append('minority', '{{ $minority_id }}');
+        if ('{{ $gender }}' !== '') params.append('gender', '{{ $gender }}');
+        if ('{{ $language_id }}') params.append('language', '{{ $language_id }}');
+        if ('{{ $work_status }}' !== '') params.append('work_status', '{{ $work_status }}');
 
         fetch(`{{ route('training.user-assign.user-count', [app()->getLocale()]) }}?${params}`)
             .then(response => response.json())

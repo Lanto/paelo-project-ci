@@ -3709,8 +3709,17 @@ class UserTrainingController extends Controller
     {
         $department_id = $request->query('department_id');
         $subdepartment_id = $request->query('subdepartment_id');
-        $location_id = $request->query('location_id');
         $employer_id = $request->query('employer_id');
+        $position_id = $request->query('position_id');
+        $location_id = $request->query('location_id');
+        $section_id = $request->query('section_id');
+        $team_id = $request->query('team_id');
+        $employee_category_id = $request->query('employee_category_id');
+        $birth_place_id = $request->query('birth_place_id');
+        $minority_id = $request->query('minority_id');
+        $gender = $request->query('gender');
+        $language_id = $request->query('language_id');
+        $work_status = $request->query('work_status');
 
         $trainingGroups = \App\Models\TrainingGroup::where('company_id', $this->company->id)
             ->visibleToUser($this->user)
@@ -3728,8 +3737,17 @@ class UserTrainingController extends Controller
             'trainingGroups' => $trainingGroups,
             'department_id' => $department_id,
             'subdepartment_id' => $subdepartment_id,
-            'location_id' => $location_id,
             'employer_id' => $employer_id,
+            'position_id' => $position_id,
+            'location_id' => $location_id,
+            'section_id' => $section_id,
+            'team_id' => $team_id,
+            'employee_category_id' => $employee_category_id,
+            'birth_place_id' => $birth_place_id,
+            'minority_id' => $minority_id,
+            'gender' => $gender,
+            'language_id' => $language_id,
+            'work_status' => $work_status,
         ]);
     }
 
@@ -3749,8 +3767,17 @@ class UserTrainingController extends Controller
         $end_date = $request->end_date;
         $department_id = $request->department_id;
         $subdepartment_id = $request->subdepartment_id;
-        $location_id = $request->location_id;
         $employer_id = $request->employer_id;
+        $position_id = $request->position_id;
+        $location_id = $request->location_id;
+        $section_id = $request->section_id;
+        $team_id = $request->team_id;
+        $employee_category_id = $request->employee_category_id;
+        $birth_place_id = $request->birth_place_id;
+        $minority_id = $request->minority_id;
+        $gender = $request->gender;
+        $language_id = $request->language_id;
+        $work_status = $request->work_status;
 
         $trainingGroup = \App\Models\TrainingGroup::find($training_group_id);
 
@@ -3762,18 +3789,45 @@ class UserTrainingController extends Controller
         $usersQuery = User::where('company_id', $this->company->id)
             ->whereIn('status', [1, 2, 3, -10])->where('is_deleted', 0);
 
-        // Appliquer les filtres
+        // Appliquer tous les filtres
         if ($department_id) {
             $usersQuery->where('department_id', $department_id);
         }
         if ($subdepartment_id) {
             $usersQuery->where('subdepartment_id', $subdepartment_id);
         }
+        if ($employer_id) {
+            $usersQuery->where('employer_id', $employer_id);
+        }
+        if ($position_id) {
+            $usersQuery->where('work_id', $position_id);
+        }
         if ($location_id) {
             $usersQuery->where('location_id', $location_id);
         }
-        if ($employer_id) {
-            $usersQuery->where('employer_id', $employer_id);
+        if ($section_id) {
+            $usersQuery->where('section_id', $section_id);
+        }
+        if ($team_id) {
+            $usersQuery->where('team_id', $team_id);
+        }
+        if ($employee_category_id) {
+            $usersQuery->where('employe_category_id', $employee_category_id);
+        }
+        if ($birth_place_id) {
+            $usersQuery->where('place_of_birth_id', $birth_place_id);
+        }
+        if ($minority_id !== null && $minority_id !== '') {
+            $usersQuery->where('minority', $minority_id);
+        }
+        if ($gender !== null && $gender !== '') {
+            $usersQuery->where('sex', $gender);
+        }
+        if ($language_id) {
+            $usersQuery->where('lang', $language_id);
+        }
+        if ($work_status !== null && $work_status !== '') {
+            $usersQuery->where('job_status', $work_status);
         }
 
         $users = $usersQuery->get();
