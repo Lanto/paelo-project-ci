@@ -130,6 +130,7 @@ return [
     'assign_job_itinerary_to_group' => 'Asignar itinerario de trabajo al grupo',
     'assign_job_itinerary_to_user' => 'Asignar itinerario de trabajo a usuario',
     'assign_job_itinerary_to_users' => 'Asignar itinerario de trabajo a los usuarios',
+    'assign_job_itinerary_to_filtered_users' => 'Asignar el itinerario de trabajo a los usuarios filtrados',
     'assign_selected_trainings' => 'Asignar formaciones seleccionadas',
     'assign_to_department' => 'Asignar al departamento',
     'assign_to_employer' => 'Asignar al empleador',

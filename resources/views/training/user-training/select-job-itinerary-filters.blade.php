@@ -236,8 +236,8 @@
                                     </div>
                                 </div>
                                 
-                                <div class="text-center">
-                                    <button type="submit" class="btn btn-warning btn-lg me-3" id="continueBtn" disabled>
+                                <div class="text-center d-flex flex-wrap justify-content-center gap-3">
+                                    <button type="submit" class="btn btn-warning btn-lg" id="continueBtn" disabled>
                                         <i class="ti ti-check me-2"></i>
                                         {{ __('app.assign_job_itinerary_to_filtered_users') }}
                                     </button>

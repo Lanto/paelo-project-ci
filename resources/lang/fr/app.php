@@ -1207,6 +1207,7 @@ return [
     'select_job_itinerary_filters_description' => 'Choisissez un itinéraire par poste à assigner aux utilisateurs selon les filtres sélectionnés',
     'job_itinerary' => 'Itinéraire par poste',
     'assign_job_itinerary_to_users' => 'Assigner l\'itinéraire par poste aux utilisateurs',
+    'assign_job_itinerary_to_filtered_users' => 'Assigner l\'itinéraire par poste aux utilisateurs filtrés',
     'no_job_itineraries_available' => 'Aucun itinéraire par poste disponible',
     'no_job_itineraries_description' => 'Aucun itinéraire par poste n\'est disponible pour le moment.',
     'please_select_job_itinerary' => 'Veuillez sélectionner un itinéraire par poste',

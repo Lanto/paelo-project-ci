@@ -985,6 +985,7 @@ return [
     'select_job_itinerary_filters_description' => 'Choose a job itinerary to assign to users based on selected filters',
     'job_itinerary' => 'Job itinerary',
     'assign_job_itinerary_to_users' => 'Assign job itinerary to users',
+    'assign_job_itinerary_to_filtered_users' => 'Assign job itinerary to filtered users',
     'no_job_itineraries_available' => 'No job itineraries available',
     'no_job_itineraries_description' => 'No job itineraries are available at the moment.',
     'please_select_job_itinerary' => 'Please select a job itinerary',
