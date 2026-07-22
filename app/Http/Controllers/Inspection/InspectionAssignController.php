@@ -24,7 +24,8 @@ class InspectionAssignController extends Controller
         $parameters['locale'] = $locale;
 
         $paginate = $this->setting->paginate;
-        $users_qb = User::where('company_id', $this->company->id);
+        $users_qb = User::where('company_id', $this->company->id)
+            ->where('is_deleted', 0);
         if (auth()->user()->role_user->role->id == 6) {
             $users_qb->where('employer_id', auth()->user()->employer_id);
         }
@@ -56,16 +57,11 @@ class InspectionAssignController extends Controller
         $id = $request->id;
         $user = User::find($id);
 
-        $user_inspections = $user->user_inspections()
-            ->with('inspection')
-            ->where('expiration_date', '>=', now())
-            ->get();
-
         if ($user) {
             $this->check_company($user);
             $data["user"] = $user;
             $data["user_inspections"] = $user->user_inspections()
-                ->with('inspection')
+                ->rightJoin('inspections', 'user_inspections.inspection_id', '=', 'inspections.id')
                 ->whereNotNull('expiration_date')
                 ->where('expiration_date', '>=', now())
                 ->get();
