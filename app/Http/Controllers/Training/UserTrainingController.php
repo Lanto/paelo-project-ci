@@ -319,7 +319,11 @@ class UserTrainingController extends Controller
                 LogService::logTrainingAssignment($user, $training);
 
                 // send email to user for new training assignation on queue
-                dispatch(new TrainingEmailJob('new_training', $user, $training, null));
+                if (!$user->isInactive()) {
+                    dispatch(new TrainingEmailJob('new_training', $user, $training, null));
+                } else {
+                    $user->flashInactiveNotificationSkipped();
+                }
             }
         }
         else
@@ -442,7 +446,11 @@ class UserTrainingController extends Controller
 
             LogService::logTrainingAssignmentGroup($user, $trainings);
 
-            dispatch(new GroupTrainingEmailJob('new_training', $user, $type));
+            if (!$user->isInactive()) {
+                dispatch(new GroupTrainingEmailJob('new_training', $user, $type));
+            } else {
+                $user->flashInactiveNotificationSkipped();
+            }
         }
         else
         {
@@ -543,7 +551,11 @@ class UserTrainingController extends Controller
                     $assigned_count++;
 
                     // Envoyer l'email de notification
-                    dispatch(new TrainingEmailJob('new_training', $user, $training, null));
+                    if (!$user->isInactive()) {
+                        dispatch(new TrainingEmailJob('new_training', $user, $training, null));
+                    } else {
+                        $user->flashInactiveNotificationSkipped();
+                    }
                 } else {
                     $skipped_count++;
                 }
@@ -551,7 +563,12 @@ class UserTrainingController extends Controller
         }
 
         // Envoyer l'email de groupe
-        dispatch(new GroupTrainingEmailJob('new_training', $users->first(), 'department'));
+        $departmentFirstUser = $users->first();
+        if ($departmentFirstUser && !$departmentFirstUser->isInactive()) {
+            dispatch(new GroupTrainingEmailJob('new_training', $departmentFirstUser, 'department'));
+        } elseif ($departmentFirstUser) {
+            $departmentFirstUser->flashInactiveNotificationSkipped();
+        }
 
         $message = __('app.trainings_queued_message_info');
 
@@ -1551,7 +1568,11 @@ class UserTrainingController extends Controller
                 $user_training->reassigned = 1;
                 $user_training->save();
 
-                dispatch(new TrainingEmailJob('renewal_training', $user_training->user,  $user_training, null));
+                if ($user_training->user && !$user_training->user->isInactive()) {
+                    dispatch(new TrainingEmailJob('renewal_training', $user_training->user,  $user_training, null));
+                } elseif ($user_training->user) {
+                    $user_training->user->flashInactiveNotificationSkipped();
+                }
 
                 return redirect()->back()->with('success', __('message.successfully_registered'));
             }
@@ -2337,7 +2358,11 @@ class UserTrainingController extends Controller
 
                     // Envoyer un email de notification si configuré
                     if (config('app.send_training_emails', true)) {
-                        dispatch(new GroupTrainingEmailJob('new_training', $user, 'employer'));
+                        if (!$user->isInactive()) {
+                            dispatch(new GroupTrainingEmailJob('new_training', $user, 'employer'));
+                        } else {
+                            $user->flashInactiveNotificationSkipped();
+                        }
                     }
 
                 } catch (\Exception $e) {
@@ -3506,7 +3531,11 @@ class UserTrainingController extends Controller
 
                 // Une seule notification par utilisateur (pas une par formation du groupe)
                 if ($user_assigned_count > 0 && config('app.send_training_emails', true)) {
-                    dispatch(new GroupTrainingEmailJob('new_training', $user, 'group'));
+                    if (!$user->isInactive()) {
+                        dispatch(new GroupTrainingEmailJob('new_training', $user, 'group'));
+                    } else {
+                        $user->flashInactiveNotificationSkipped();
+                    }
                 }
             }
 

@@ -246,29 +246,12 @@ class AppServiceProvider extends ServiceProvider
     {
         // Accumule les profils inactifs ignorés durant la requête pour composer un message précis
         // (utile quand une assignation par lot / présentielle mélange des actifs et des inactifs).
-        $skippedUsers = [];
-
-        $markSkipped = function (?int $userId) use (&$skippedUsers): void {
+        $markSkipped = function (?int $userId): void {
             if (!$userId || !session()->isStarted()) {
                 return;
             }
 
-            if (!isset($skippedUsers[$userId])) {
-                $user = User::find($userId);
-
-                if (!$user?->isInactive()) {
-                    return;
-                }
-
-                $skippedUsers[$userId] = trim($user->full_name) !== '' ? trim($user->full_name) : ($user->email ?? ('#' . $userId));
-            }
-
-            $names = implode(', ', $skippedUsers);
-            $message = count($skippedUsers) > 1
-                ? __('app.training_notification_skipped_inactive_users', ['users' => $names])
-                : __('app.training_notification_skipped_inactive_user', ['user' => $names]);
-
-            session()->flash('warning_center', e($message));
+            User::find($userId)?->flashInactiveNotificationSkipped();
         };
 
         // Cas d'envoi immédiat : dès qu'une notification de formation est mise en file pendant

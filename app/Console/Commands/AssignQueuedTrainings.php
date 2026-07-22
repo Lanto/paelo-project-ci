@@ -142,11 +142,13 @@ class AssignQueuedTrainings extends Command
                                     'queue_id' => $queue->id
                                 ]);
 
-                                dispatch(new \App\Jobs\GroupTrainingEmailJob('new_training', $user, 'job_itinerary'));
-                                Log::info('Email de groupe d\'itinéraire dispatché', [
-                                    'queue_id' => $queue->id,
-                                    'user_id' => $queue->user_id
-                                ]);
+                                if ($user && !$user->isInactive()) {
+                                    dispatch(new \App\Jobs\GroupTrainingEmailJob('new_training', $user, 'job_itinerary'));
+                                    Log::info('Email de groupe d\'itinéraire dispatché', [
+                                        'queue_id' => $queue->id,
+                                        'user_id' => $queue->user_id
+                                    ]);
+                                }
                             } catch (\Exception $e) {
                                 Log::error('Erreur lors de la création de UserTrainingJob', [
                                     'error' => $e->getMessage(),
@@ -210,11 +212,13 @@ class AssignQueuedTrainings extends Command
                                     'queue_id' => $queue->id
                                 ]);
 
-                                dispatch(new \App\Jobs\GroupTrainingEmailJob('new_training', $user, 'training_group'));
-                                Log::info('Email de groupe de formation dispatché', [
-                                    'queue_id' => $queue->id,
-                                    'user_id' => $queue->user_id
-                                ]);
+                                if ($user && !$user->isInactive()) {
+                                    dispatch(new \App\Jobs\GroupTrainingEmailJob('new_training', $user, 'training_group'));
+                                    Log::info('Email de groupe de formation dispatché', [
+                                        'queue_id' => $queue->id,
+                                        'user_id' => $queue->user_id
+                                    ]);
+                                }
                             } catch (\Exception $e) {
                                 Log::error('Erreur lors de la création de UserTrainingGroup', [
                                     'error' => $e->getMessage(),
@@ -252,7 +256,7 @@ class AssignQueuedTrainings extends Command
                     $user_form->category_id = $form->category_id;
                     $user_form->save();
 
-                    if (config('app.send_training_emails', true)) {
+                    if (config('app.send_training_emails', true) && $user && !$user->isInactive()) {
                         \App\Jobs\FormEmailJob::dispatchSync($user, $form);
                     }
 
@@ -402,20 +406,20 @@ class AssignQueuedTrainings extends Command
                     // Les notifications de groupe sont déjà envoyées lors de la création du UserTrainingGroup / UserTrainingJob
                     if (!$queue->job_training_group_id && !$queue->training_group_id) {
                         // Notifications individuelles uniquement pour les formations sans groupe
-                        if($user_training && $assigned_training){
+                        if ($user_training && $assigned_training){
                             //send notification
-                            if (!$queue->training_update) {
+                            if (!$queue->training_update && $user && !$user->isInactive()) {
                                 dispatch(new \App\Jobs\TrainingEmailJob('new_training', $user, $training, null));
                             }
                         }
 
-                        if ($queue->reassign) {
+                        if ($queue->reassign && $user && !$user->isInactive()) {
                             dispatch(new \App\Jobs\TrainingEmailJob('renewal_training', $user, $training, null));
                         }
-                        if ($queue->training_update == 2) {
+                        if ($queue->training_update == 2 && $user && !$user->isInactive()) {
                             dispatch(new \App\Jobs\TrainingEmailJob('training_update', $user, $training, null));
                         }
-                        if (!$queue->reassign && !$queue->completed && $queue->date_start <= date('Y-m-d')) {
+                        if (!$queue->reassign && !$queue->completed && $queue->date_start <= date('Y-m-d') && $user && !$user->isInactive()) {
                             dispatch(new \App\Jobs\TrainingEmailJob('', $user, $training, null));
                         }
                     }
