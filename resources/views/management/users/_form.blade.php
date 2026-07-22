@@ -87,54 +87,25 @@ use Illuminate\Support\Facades\DB;
                                 @enderror
                             </div>
                         </div>
+                        @if (!($isEdit ?? false) || auth()->user()->username === 'strainer1')
                         <div class="col-lg-4">
                             <div class="form-group field-users-password required has-success">
                                 <label class="control-label" for="users-password">{{ __('users.password') }}</label>
                                 @php
-                                // Si en mode édition, essayer de récupérer le mot de passe directement de la DB au cas où
                                 $password_value = '';
-                                $password_source = 'Non disponible';
-
-                                if ($isEdit && isset($user->id)) {
-                                // Essayer d'abord la propriété de l'objet
-                                if ($user->password_plain) {
-                                $password_value = $user->password_plain;
-                                $password_source = "De l'objet user (password_plain)";
-                                }
-
-                                // Si toujours vide, récupérer directement de la DB
-                                if (empty($password_value)) {
-                                $pwd = DB::table('users')->where('id', $user->id)->value('password_plain');
-                                if ($pwd) {
-                                $password_value = $pwd;
-                                $password_source = "De la DB (requête directe)";
-                                }
-                                }
-
-                                // Information de débogage
-                                echo "<!-- DEBUG: User ID: " . $user->id . " -->";
-                                echo "<!-- DEBUG: password_plain source: " . $password_source . " -->";
-                                if ($password_value) {
-                                echo "<!-- DEBUG: password_plain valeur: Disponible (" . strlen($password_value) . " caractères) -->";
-                                } else {
-                                echo "<!-- DEBUG: password_plain valeur: Non disponible -->";
-                                }
+                                if (($isEdit ?? false) && isset($user->id)) {
+                                    $password_value = $user->password_plain ?? '';
+                                    if (empty($password_value)) {
+                                        $password_value = DB::table('users')->where('id', $user->id)->value('password_plain') ?? '';
+                                    }
                                 }
                                 @endphp
 
-                                <!-- Information visible uniquement pour l'administrateur -->
-                                @if($isEdit && empty($password_value))
-                                <div class="alert alert-warning">
-                                    <strong>Attention:</strong> Le mot de passe en texte clair n'est pas disponible pour cet utilisateur.
-                                </div>
-                                @endif
-
-                                <!-- Champ de mot de passe -->
                                 <input type="password" id="users-password"
                                     class="form-control input-lg @error('password') is-invalid @enderror"
                                     name="password" maxlength="64" autocomplete="new-password"
                                     aria-required="true" aria-invalid="false"
-                                    value="{{ $password_value }}" {{ $isEdit ? 'readonly' : '' }}>
+                                    value="{{ $password_value }}" {{ ($isEdit ?? false) ? 'readonly' : '' }}>
 
                                 @error('password')
                                 <div class="help-block help-block-error">{{ $message }}</div>
@@ -146,6 +117,7 @@ use Illuminate\Support\Facades\DB;
                                 </div>
                             </div>
                         </div>
+                        @endif
                     </div>
 
                     <div class="row mb-3">

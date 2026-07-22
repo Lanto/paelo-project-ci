@@ -91,7 +91,7 @@
                                 @endphp
                                 <span class="badge bg-purple me-2 mb-2">
                                     <i class="ti ti-category me-1"></i>
-                                    {{ __('app.employee_category') }}: {{ $category ?  __('menus.'.$category->code) : 'N/A' }}
+                                    {{ __('app.employee_category') }}: {{ $category ? $category->name : 'N/A' }}
                                 </span>
                             @endif
                             @if($birth_place_id)
@@ -103,39 +103,44 @@
                                     {{ __('app.birth_place') }}: {{ $birthPlace ? $birthPlace->name : 'N/A' }}
                                 </span>
                             @endif
-                            @if($minority_id !== null)
+                            @if($minority_id !== null && $minority_id !== '')
                                 <span class="badge bg-pink me-2 mb-2">
                                     <i class="ti ti-user-star me-1"></i>
-                                    {{ __('app.minority') }}: {{ $minority_id ? __('app.yes') : __('app.no') }}
+                                    {{ __('app.minority') }}: {{ (string) $minority_id === '1' ? __('app.yes') : __('app.no') }}
                                 </span>
                             @endif
-                            @if($gender)
+                            @if($gender !== null && $gender !== '')
                                 <span class="badge bg-cyan me-2 mb-2">
                                     <i class="ti ti-gender-bigender me-1"></i>
-                                    {{ __('app.gender') }}: {{ $gender == 'M' ? __('app.male') : ($gender == 'F' ? __('app.female') : __('app.other')) }}
+                                    {{ __('app.gender') }}: {{ (string) $gender === '0' ? __('app.male') : ((string) $gender === '1' ? __('app.female') : __('app.other')) }}
                                 </span>
                             @endif
                             @if($language_id)
                                 @php
-                                    $language = \App\Models\Language::find($language_id);
+                                    $languageNames = [
+                                        'fr' => 'Français',
+                                        'en' => 'English',
+                                        'pt' => 'Português',
+                                        'es' => 'Español',
+                                    ];
                                 @endphp
                                 <span class="badge bg-indigo me-2 mb-2">
                                     <i class="ti ti-language me-1"></i>
-                                    {{ __('app.language') }}: {{ $language ? $language->name : 'N/A' }}
+                                    {{ __('app.language') }}: {{ $languageNames[$language_id] ?? $language_id }}
                                 </span>
                             @endif
-                            @if($work_status !== null)
+                            @if($work_status !== null && $work_status !== '')
                                 @php
                                     $statusLabels = [
-                                        1 => __('app.permanent'),
-                                        2 => __('app.permanent_part_time'),
-                                        3 => __('app.temporary_full_time'),
-                                        4 => __('app.temporary_part_time')
+                                        '1' => __('app.permanent'),
+                                        '2' => __('app.permanent_part_time'),
+                                        '3' => __('app.temporary_full_time'),
+                                        '4' => __('app.temporary_part_time')
                                     ];
                                 @endphp
                                 <span class="badge bg-teal me-2 mb-2">
                                     <i class="ti ti-briefcase me-1"></i>
-                                    {{ __('app.work_status') }}: {{ $statusLabels[$work_status] ?? 'N/A' }}
+                                    {{ __('app.work_status') }}: {{ $statusLabels[(string) $work_status] ?? 'N/A' }}
                                 </span>
                             @endif
                         </div>
@@ -231,8 +236,8 @@
                                     </div>
                                 </div>
                                 
-                                <div class="text-center">
-                                    <button type="submit" class="btn btn-warning btn-lg me-3" id="continueBtn" disabled>
+                                <div class="text-center d-flex flex-wrap justify-content-center gap-3">
+                                    <button type="submit" class="btn btn-warning btn-lg" id="continueBtn" disabled>
                                         <i class="ti ti-check me-2"></i>
                                         {{ __('app.assign_job_itinerary_to_filtered_users') }}
                                     </button>

@@ -57,6 +57,32 @@ class User extends Authenticatable
     {
         return (int) $this->status === self::STATUS_INACTIVE;
     }
+
+    /**
+     * Affiche le toast "notification non envoyée" pour un profil inactif.
+     */
+    public function flashInactiveNotificationSkipped(): void
+    {
+        if (!$this->isInactive() || !session()->isStarted()) {
+            return;
+        }
+
+        static $skippedUsers = [];
+        $userId = (int) $this->id;
+
+        if (!isset($skippedUsers[$userId])) {
+            $skippedUsers[$userId] = trim((string) $this->full_name) !== ''
+                ? trim($this->full_name)
+                : ($this->email ?? ('#' . $userId));
+        }
+
+        $names = implode(', ', $skippedUsers);
+        $message = count($skippedUsers) > 1
+            ? __('app.training_notification_skipped_inactive_users', ['users' => $names])
+            : __('app.training_notification_skipped_inactive_user', ['user' => $names]);
+
+        session()->flash('warning_center', e($message));
+    }
     
     // Lockout roles
     const LOCKOUT_ROLE_CHECKER = 'checker';

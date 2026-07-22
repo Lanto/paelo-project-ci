@@ -327,9 +327,9 @@
                                                             <div class="form-floating">
                                                                 <select class="form-select" id="filterGender" name="filterGender">
                                                                     <option value="">{{ __('app.select_gender') }}</option>
-                                                                    <option value="M">{{ __('app.male') }}</option>
-                                                                    <option value="F">{{ __('app.female') }}</option>
-                                                                    <option value="O">{{ __('app.other') }}</option>
+                                                                    <option value="0">{{ __('app.male') }}</option>
+                                                                    <option value="1">{{ __('app.female') }}</option>
+                                                                    <option value="-1">{{ __('app.other') }}</option>
                                                                 </select>
                                                                 <label for="filterGender">
                                                                     <i class="ti ti-gender-bigender me-2"></i>

@@ -409,6 +409,8 @@
                 form.attr("action", "{{ route('statistic.training-group.export', [$locale]) }}");
             } else if (type == "job_training_group") {
                 form.attr("action", "{{ route('statistic.job-training.export', [$locale]) }}");
+            } else if (type == "form") {
+                form.attr("action", "{{ route('statistic.user-form.result', [$locale]) }}");
             } else {
                 form.attr("action", "{{ route('statistic.user-training.result', [$locale]) }}");
             }
