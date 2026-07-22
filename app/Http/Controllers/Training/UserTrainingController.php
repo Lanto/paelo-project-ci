@@ -239,7 +239,7 @@ class UserTrainingController extends Controller
             // Récupérer tous les utilisateurs du département
             $users = User::where('company_id', $this->company->id)
                 ->where('department_id', $department_id)
-                ->whereIn('status', [1, 2, 3])
+                ->whereIn('status', [1, 2, 3, -10])->where('is_deleted', 0)
                 ->orderBy('fname', 'ASC')
                 ->orderBy('lname', 'ASC')
                 ->get();
@@ -2016,7 +2016,7 @@ class UserTrainingController extends Controller
             // Récupérer tous les utilisateurs du groupe
             $users = $group->users()
                 ->where('company_id', $this->company->id)
-                ->whereIn('status', [1, 2, 3])
+                ->whereIn('status', [1, 2, 3, -10])->where('is_deleted', 0)
                 ->orderBy('fname', 'ASC')
                 ->orderBy('lname', 'ASC')
                 ->get();
@@ -2115,7 +2115,7 @@ class UserTrainingController extends Controller
         // Récupérer tous les utilisateurs du groupe
         $users = $group->users()
             ->where('company_id', $this->company->id)
-            ->whereIn('status', [1, 2, 3])
+            ->whereIn('status', [1, 2, 3, -10])->where('is_deleted', 0)
             ->get();
 
         if ($users->isEmpty()) {
@@ -3351,7 +3351,7 @@ class UserTrainingController extends Controller
             // Récupérer tous les utilisateurs du groupe
             $users = $userGroup->users()
                 ->where('company_id', $this->company->id)
-                ->whereIn('status', [1, 2, 3])
+                ->whereIn('status', [1, 2, 3, -10])->where('is_deleted', 0)
                 ->orderBy('fname', 'ASC')
                 ->orderBy('lname', 'ASC')
                 ->get();
@@ -3419,7 +3419,7 @@ class UserTrainingController extends Controller
         // Récupérer tous les utilisateurs du groupe
         $users = $userGroup->users()
             ->where('company_id', $this->company->id)
-            ->whereIn('status', [1, 2, 3])
+            ->whereIn('status', [1, 2, 3, -10])->where('is_deleted', 0)
             ->get();
 
         if ($users->isEmpty()) {
@@ -3458,6 +3458,8 @@ class UserTrainingController extends Controller
         try {
             foreach ($users as $user) {
                 \Log::info('Traitement utilisateur', ['user_id' => $user->id, 'user_name' => $user->fname . ' ' . $user->lname]);
+
+                $user_assigned_count = 0;
 
                 foreach ($trainings as $training) {
                     \Log::info('Traitement formation', ['training_id' => $training->id, 'training_name' => $training->name]);
@@ -3499,11 +3501,12 @@ class UserTrainingController extends Controller
                     ]);
 
                     $assigned_count++;
+                    $user_assigned_count++;
+                }
 
-                    // Envoyer un email de notification si configuré
-                    if (config('app.send_training_emails', true)) {
-                        dispatch(new GroupTrainingEmailJob('new_training', $user, 'group'));
-                    }
+                // Une seule notification par utilisateur (pas une par formation du groupe)
+                if ($user_assigned_count > 0 && config('app.send_training_emails', true)) {
+                    dispatch(new GroupTrainingEmailJob('new_training', $user, 'group'));
                 }
             }
 
@@ -3552,7 +3555,7 @@ class UserTrainingController extends Controller
             // Récupérer tous les utilisateurs du groupe
             $users = $userGroup->users()
                 ->where('company_id', $this->company->id)
-                ->whereIn('status', [1, 2, 3])
+                ->whereIn('status', [1, 2, 3, -10])->where('is_deleted', 0)
                 ->orderBy('fname', 'ASC')
                 ->orderBy('lname', 'ASC')
                 ->get();
@@ -3620,7 +3623,7 @@ class UserTrainingController extends Controller
         // Récupérer tous les utilisateurs du groupe
         $users = $userGroup->users()
             ->where('company_id', $this->company->id)
-            ->whereIn('status', [1, 2, 3])
+            ->whereIn('status', [1, 2, 3, -10])->where('is_deleted', 0)
             ->get();
 
         if ($users->isEmpty()) {
