@@ -66,7 +66,13 @@
                     <input type="hidden" name="gender" value="{{ $gender }}" />
                     <input type="hidden" name="language_id" value="{{ $language_id }}" />
                     <input type="hidden" name="work_status" value="{{ $work_status }}" />
-                    
+
+                    @php
+                        $form_category_ids = [7, 9];
+                        $report_category_ids = [8];
+                        $is_form_category = in_array($category->id, $form_category_ids);
+                        $is_report_category = in_array($category->id, $report_category_ids);
+                    @endphp
                     <div class="{{ $setting->table_div_class }}">
                         <table class="{{ $setting->table_class }}">
                             <thead class="{{ $setting->table_thead_class }}">
@@ -76,13 +82,17 @@
                                             <input type="checkbox" class="form-check-input" id="training_select_all" title="{{ __('app.select_all') }}" data-bs-toggle="tooltip">
                                         </div>
                                     </th>
+                                    @if (!$is_form_category && !$is_report_category)
                                     <th>{{ __("app.platform") }}</th>
                                     <th>{{ __("app.department") }}</th>
                                     <th>{{ __("app.sub_department") }}</th>
                                     <th>{{ __("app.prefix") }}</th>
                                     <th>{{ __("app.revision") }}</th>
+                                    @endif
                                     <th>{{ __("app.name") }}</th>
+                                    @if (!$is_form_category && !$is_report_category)
                                     <th>{{ __("app.duration") }}</th>
+                                    @endif
                                 </tr>
                             </thead>
                             <tbody class="{{ $setting->table_tbody_class }}">
@@ -93,13 +103,17 @@
                                             <input type="checkbox" class="form-check-input training-select" name="training_id[]" value="{{ $training->id }}" id="training_{{ $training->id }}">
                                         </div>
                                     </td>
+                                    @if (!$is_form_category && !$is_report_category)
                                     <td>{{ $training->platform->type ?? '' }}</td>
                                     <td>{{ $training->department->name ?? '' }}</td>
                                     <td>{{ $training->subdepartment->name ?? '' }}</td>
                                     <td>{{ $training->prefix ?? '' }}</td>
                                     <td>{{ $training->revision ?? '' }}</td>
+                                    @endif
                                     <td>{{ $training->name }}</td>
+                                    @if (!$is_form_category && !$is_report_category)
                                     <td>{{ $training->duration ?? '' }}</td>
+                                    @endif
                                 </tr>
                                 @endforeach
                             </tbody>
