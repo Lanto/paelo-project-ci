@@ -1203,5 +1203,10 @@ return [
     "survey_no_correct_answer" => "Encuesta: no hay respuesta correcta ni incorrecta",
     "width" => "Ancho",
     "height" => "Altura",
-    "fullscreen" => "Pantalla completa",
+    "fullscreen" => "Pantalla completa",    
+    "delete_training_title" => "¿Eliminar esta formación?",
+    "delete_training_warning" => "Está a punto de eliminar permanentemente esta formación.<br>Esta acción es irreversible. No será posible recuperar la formación ni sus datos después de su eliminación.",
+    "delete_training_note" => "La eliminación borrará definitivamente la formación así como todos los datos asociados, incluyendo los datos de progreso e historial de los usuarios asignados.<br><br><strong>¿Desea conservar los datos?</strong> Utilice la opción <strong>Archivar</strong>, que hace la formación no disponible conservando todos sus datos.",
+    "delete_training_confirm_label" => "Para confirmar, escriba eliminar o delete.",
+    "delete_confirm_placeholder" => "eliminar",
 ];

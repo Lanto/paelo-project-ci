@@ -545,7 +545,7 @@ class TMController extends Controller
                 if ($is_visible_email ?? 0) $data[$user_id][] = $line_user->email;
                 if ($is_visible_email2 ?? 0) $data[$user_id][] = $line_user->email2;
             }
-            if ($is_visible_status ?? 0) $data[$user_id][] = $user_status[$line_user->status] ?? '';
+            if ($is_visible_status ?? 0) $data[$user_id][] = User::statusLabel((int) $line_user->status);
             // Informations personnelles sensibles : réservées au super_formateur (role_id = 1) uniquement
             if ($this->user->role_user->role->id === 1)
             {
@@ -834,7 +834,7 @@ class TMController extends Controller
                 $line_user->person_id,
                 $isRestricted ? '' : $line_user->email,
                 $isRestricted ? '' : $line_user->email2,
-                $user_status[$line_user->status] ?? '',
+                in_array((int) $line_user->status, User::STATUSES_ACTIVE) ? __('users.active') : __('users.inactive'),
             ];
 
             // Informations personnelles sensibles : réservées au super_formateur (role_id = 1) uniquement
@@ -1268,7 +1268,7 @@ class TMController extends Controller
 
         // Utilisateurs : pas mis en cache car dépend du filtre actif
         $data['users'] = User::where('company_id', $this->company->id)
-            ->whereIn('status', [1, 3, -10])
+            ->whereIn('status', User::STATUSES_ACTIVE)
             ->where('is_deleted', 0)
             ->select('id', 'lname', 'fname', 'ref', 'uid')
             ->get();
@@ -1369,7 +1369,13 @@ class TMController extends Controller
         $this->set_qb('procedure', 'users.is_procedure_resp', '=', $assigned_trainings_qb);
         $this->set_qb('lockout', 'users.is_lockout_resp', '=', $assigned_trainings_qb);
         $this->set_qb('lang', 'users.lang', '=', $assigned_trainings_qb);
-        $this->set_qb('user_status', 'users.status', '=', $assigned_trainings_qb);
+        // Filtre statut utilisateur : actif (1,-10,2,3) / inactif (-2,-1,0)
+        $user_status_filter = $this->request_data['user_status'] ?? '';
+        if ($user_status_filter === '1' || $user_status_filter === 1) {
+            $assigned_trainings_qb = $assigned_trainings_qb->whereIn('users.status', User::STATUSES_ACTIVE);
+        } elseif ($user_status_filter === '0' || $user_status_filter === 0) {
+            $assigned_trainings_qb = $assigned_trainings_qb->whereIn('users.status', User::STATUSES_INACTIVE);
+        }
         $this->set_qb('section_id', 'users.section_id', '=', $assigned_trainings_qb);
         $this->set_qb('subjob_id', 'users.subjob_id', '=', $assigned_trainings_qb);
         $this->set_qb('job_family_id', 'users.job_family_id', '=', $assigned_trainings_qb);

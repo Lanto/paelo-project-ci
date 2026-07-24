@@ -1363,4 +1363,9 @@ return [
     'width' => 'Width',
     'height' => 'Height',
     'fullscreen' => 'Fullscreen',
+    'delete_training_title' => 'Delete this training?',
+    'delete_training_warning' => 'You are about to permanently delete this training.<br>This action is irreversible. Once deleted, the training and all associated data cannot be recovered.',
+    'delete_training_note' => 'Deleting this training will permanently remove the training and all associated data, including the progress and training records of all assigned users.<br><br><strong>Want to keep the data?</strong> Use <strong>Archive</strong> instead. It preserves all training data while making the training unavailable for future use.',
+    'delete_training_confirm_label' => 'To confirm, type delete or supprimer.',
+    'delete_confirm_placeholder' => 'delete',
 ];

@@ -1202,4 +1202,9 @@ return [
     "width" => "Largura",
     "height" => "Altura",
     "fullscreen" => "Tela cheia",
+    "delete_training_title" => "Eliminar esta formação?",
+    "delete_training_warning" => "Está prestes a eliminar permanentemente esta formação.<br>Esta ação é irreversível. Não será possível recuperar a formação nem os seus dados após a eliminação.",
+    "delete_training_note" => "A eliminação apagará definitivamente a formação assim como todos os dados associados, incluindo os dados de progresso e histórico dos utilizadores atribuídos.<br><br><strong>Deseja conservar os dados?</strong> Utilize a opção <strong>Arquivar</strong>, que torna a formação indisponível preservando todos os seus dados.",
+    "delete_training_confirm_label" => "Para confirmar, digite eliminar ou delete.",
+    "delete_confirm_placeholder" => "eliminar",
 ];

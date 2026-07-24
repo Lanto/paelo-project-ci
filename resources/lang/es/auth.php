@@ -114,4 +114,7 @@ return [
     'temporary_shutdown_message' => "La aplicación no está disponible actualmente debido a un cierre temporal. Por favor, inténtelo de nuevo más tarde o contacte a support@paelo.ca para más detalles.",
     'technical_problem_message' => "La aplicación no está disponible actualmente por razones de mantenimiento técnico. Por favor, inténtelo de nuevo más tarde o contacte a support@paelo.ca para más detalles.",
     'use_username_instead' => "Esta dirección de correo electrónico está vinculada a varias cuentas. Por favor, utilice su nombre de usuario en lugar del correo electrónico para iniciar sesión.",
+    'confirm_reset_password' => "¿Realmente desea restablecer la contraseña de este usuario? Tenga en cuenta que esta acción generará una nueva contraseña temporal que se enviará al correo electrónico vinculado a su perfil.",
+    'temporary_password_sent' => "La contraseña se ha restablecido correctamente y el usuario ha sido notificado.",
+    'reset_password_button' => "Restablecer contraseña",
 ];

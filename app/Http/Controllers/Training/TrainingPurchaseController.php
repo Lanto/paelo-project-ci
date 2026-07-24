@@ -446,7 +446,7 @@ class TrainingPurchaseController extends Controller
             $qb_available_users = User::select('users.id', 'users.lname', 'users.fname', 'users.ref', 'users.nas', 'users.uid');
             $qb_available_users = $qb_available_users->leftJoin('users_roles', 'users_roles.user_id', '=', 'users.id');
             $qb_available_users = $qb_available_users->where('users.company_id', $this->company->id);
-            $qb_available_users = $qb_available_users->whereIn('users.status', [1, 3, -10])->where('users.is_deleted', 0);
+            $qb_available_users = $qb_available_users->whereIn('users.status', User::STATUSES_ACTIVE)->where('users.is_deleted', 0);
             $qb_available_users = $qb_available_users->whereNotIn('users.id', $users_in_group_id);
             $this->set_qb('role_id', 'users_roles.role_id', '=', $qb_available_users);
             $this->set_qb('department_id', 'users.department_id', '=', $qb_available_users);

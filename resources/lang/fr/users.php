@@ -522,4 +522,9 @@ return [
     "nomadis_import_verification" => "Les utilisateurs sélectionnés vont être importés. Cette opération est IRRÉVERSIBLE! Voulez-vous continuer?",
     "form_creation" => "Création de formulaire",
     "form_deletion" => "Suppression de formulaire",
+    "delete_user_title" => "Supprimer cet utilisateur ?",
+    "delete_user_warning" => "Vous êtes sur le point de supprimer définitivement cet utilisateur.<br>Cette action entraînera la suppression de toutes les données associées à cet utilisateur (profil, historiques, données liées, etc.).",
+    "delete_user_note" => "<strong>À savoir :</strong><br>La suppression est considérée comme définitive.<br>Toutefois, il est possible de demander une restauration de l'utilisateur dans un délai maximum de <strong>2 jours</strong> après la suppression. Au-delà de ce délai, les données ne pourront plus être récupérées.",
+    "delete_user_confirm_label" => "Pour confirmer cette action, saisissez supprimer ou delete dans le champ ci-dessous.",
+    "delete_user_confirm_placeholder" => "supprimer",
 ];

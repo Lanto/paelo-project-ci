@@ -528,4 +528,9 @@ return [
     "nomadis_import_verification" => "The selected users will be imported. This action is NOT reversible! Do you want to proceed?",
     "form_creation" => "Form creation",
     "form_deletion" => "Form deletion",
+    "delete_user_title" => "Delete this user?",
+    "delete_user_warning" => "You are about to permanently delete this user.<br>This action will delete all data associated with this user, including their profile, history, and any related records.",
+    "delete_user_note" => "<strong>Please note:</strong><br>This action is considered permanent.<br>However, the user can be restored by our team within a maximum of <strong>2 days</strong> after deletion. After this period, the data cannot be recovered.",
+    "delete_user_confirm_label" => "To confirm this action, type delete or supprimer in the field below.",
+    "delete_user_confirm_placeholder" => "delete",
 ];

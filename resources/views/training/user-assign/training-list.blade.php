@@ -48,7 +48,7 @@ foreach ($is_visible_training_list as $var => $val)
                     <thead class="{{ $setting->table_thead_class }}">
                         <tr>
                             @if ($is_assign)
-                            <th>
+                            <th style="width:1%;padding:4px;">
                                 <input type="checkbox" id="select-all-{{ $category_id }}" class="form-check-input" data-bs-toggle-tooltip="{{ __('app.select_all') }}">
                             </th>
                             @endif
@@ -181,7 +181,7 @@ foreach ($is_visible_training_list as $var => $val)
                             @endphp
                             <tr {!! $style_color !!}>
                                 @if ($is_assign)
-                                <td>
+                                <td style="width:1%;padding:4px;">
                                     <input type="checkbox" name="user_training_id[]" value="{{ $user_training->id }}" class="row-checkbox-{{ $category_id }} form-check-input" data-bs-toggle-tooltip="{{ __('app.select') }}">
                                 </td>
                                 @endif

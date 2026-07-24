@@ -534,7 +534,7 @@
                                     <td>{{ $line_user->email }}</td>
                                     <td>{{ $line_user->email2 }}</td>
                                     @endif
-                                    <td class="text-center">{!! $line_user->status ? '<i class="ti ti-circle-check text-success fs-4"></i>' : '' !!}</td>
+                                    <td class="text-center">{!! in_array($line_user->status, \App\Models\User::STATUSES_ACTIVE) ? '<i class="ti ti-circle-check text-success fs-4"></i>' : '' !!}</td>
                                     @if (!in_array(auth()->user()->role_user->role->id, [2, 3, 5]))
                                     <td>{{ $line_user->place_of_birth->name }}</td>
                                     <td>{{ $line_user->dateofbirth }}</td>

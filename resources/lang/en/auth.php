@@ -115,5 +115,8 @@ return [
     'temporary_shutdown_message' => "The application is currently unavailable due to a temporary shutdown. Please try again later or contact support@paelo.ca for more details.",
     'technical_problem_message' => "The application is currently unavailable due to technical maintenance. Please try again later or contact support@paelo.ca for more details.",
     'use_username_instead' => "This email address is linked to multiple accounts. Please use your username instead of email to log in.",
+    'confirm_reset_password' => "Do you really want to reset this user's password? Please note that this action will generate a new temporary password that will be sent to the email linked to their profile.",
+    'temporary_password_sent' => "The password has been successfully reset and the user has been notified.",
+    'reset_password_button' => "Reset Password",
 
 ];

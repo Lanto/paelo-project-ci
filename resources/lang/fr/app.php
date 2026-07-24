@@ -1385,5 +1385,10 @@ return [
     "width" => "Largeur",
     "height" => "Hauteur",
     "fullscreen" => "Plein écran",
+    "delete_training_title" => "Supprimer cette formation ?",
+    "delete_training_warning" => "Vous êtes sur le point de supprimer définitivement cette formation.<br>Cette action est irréversible. Il ne sera pas possible de récupérer la formation ni ses données après sa suppression.",
+    "delete_training_note" => "La suppression effacera définitivement la formation ainsi que toutes les données associées, y compris les données de progression et d'historique des utilisateurs qui y sont assignés.<br><br><strong>Vous souhaitez conserver les données ?</strong> Utilisez plutôt l'option <strong>Archiver</strong>, qui rend la formation indisponible tout en préservant toutes ses données.",
+    "delete_training_confirm_label" => "Pour confirmer, saisissez supprimer ou delete.",
+    "delete_confirm_placeholder" => "supprimer",
 ];
 

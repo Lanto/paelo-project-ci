@@ -226,10 +226,10 @@ class UserController extends Controller
         if (request()->filled('status')) {
             $statusFilter = request('status');
             if ($statusFilter === 'active') {
-                $users_qb->whereIn('users.status', [1, 2, 3, -10])
+                $users_qb->whereIn('users.status', User::STATUSES_ACTIVE)
                     ->where('is_deleted', '!=', 1);
             } elseif ($statusFilter === 'inactive') {
-                $users_qb->whereNotIn('users.status', [1, 2, 3, -10])
+                $users_qb->whereIn('users.status', User::STATUSES_INACTIVE)
                     ->where('is_deleted', '!=', 1);
             }
             // Si c'est un nombre (ex: pour compatibilité), on garde l'ancien comportement
@@ -1135,7 +1135,7 @@ class UserController extends Controller
             Auth::id()
         );
 
-        $user_trainings = UserTraining::where('user_id', $user->id)->get();
+  /*      $user_trainings = UserTraining::where('user_id', $user->id)->get();
         foreach ($user_trainings as $user_training) {
             UserTrainingController::destroy_related($user_training, false);
         }
@@ -1144,7 +1144,7 @@ class UserController extends Controller
         foreach ($assigned_trainings as $assigned_training) {
             $assigned_training->delete();
         }
-
+*/
         return redirect()->route('users.index', [$locale, 0])
             ->with('success', __('message.successfully_deleted'));
     }
@@ -1914,13 +1914,13 @@ class UserController extends Controller
             }
         }
 
-        // Filtre status
+         // Filtre status
         if (request()->filled('status')) {
             $statusFilter = request('status');
             if ($statusFilter === 'active') {
-                $query->whereIn('users.status', [1, 3,-10]);
+                $query->whereIn('users.status', User::STATUSES_ACTIVE);
             } elseif ($statusFilter === 'inactive') {
-                $query->whereNotIn('users.status', [1, 3,-10,-1,-2]);
+                $query->whereIn('users.status', User::STATUSES_INACTIVE);
             } elseif (is_numeric($statusFilter)) {
                 $query->where('users.status', (int) $statusFilter);
             }
@@ -4523,7 +4523,7 @@ class UserController extends Controller
     public function countActiveUsers()
     {
         return User::where('company_id', $this->company->id)
-            ->whereIn('users.status', [1, 2, 3])
+            ->whereIn('users.status', User::STATUSES_ACTIVE)
             ->where('users.is_deleted', 0)
             ->count();
     }
