@@ -2416,7 +2416,7 @@ class UserController extends Controller
         $user->status = User::STATUS_ACTIVE;
         $user->save();
 
-        return redirect()->route('admin.dashboard', $locale)
+        return redirect()->route('users.index', [$locale, 0])
             ->with('success', __('auth.password_changed_successfully'));
     }
 

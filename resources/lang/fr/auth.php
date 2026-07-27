@@ -117,4 +117,5 @@ return [
     'confirm_reset_password' => "Souhaitez-vous réellement réinitialiser le mot de passe de cet utilisateur? À noter que cette action va lui régénérer un nouveau mot de passe temporaire qui sera envoyé au courriel lié à son profil.",
     'temporary_password_sent' => "Le mot de passe a bien été réinitialisé et l'utilisateur a été informé.",
     'reset_password_button' => "Réinitialiser le mot de passe",
+    'password_changed_successfully' => "Le mot de passe a été modifié avec succès.",
 ];

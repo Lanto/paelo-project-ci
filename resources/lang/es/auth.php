@@ -117,4 +117,5 @@ return [
     'confirm_reset_password' => "¿Realmente desea restablecer la contraseña de este usuario? Tenga en cuenta que esta acción generará una nueva contraseña temporal que se enviará al correo electrónico vinculado a su perfil.",
     'temporary_password_sent' => "La contraseña se ha restablecido correctamente y el usuario ha sido notificado.",
     'reset_password_button' => "Restablecer contraseña",
+    'password_changed_successfully' => "La contraseña se ha cambiado con éxito.",
 ];

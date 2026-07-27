@@ -118,5 +118,5 @@ return [
     'confirm_reset_password' => "Do you really want to reset this user's password? Please note that this action will generate a new temporary password that will be sent to the email linked to their profile.",
     'temporary_password_sent' => "The password has been successfully reset and the user has been notified.",
     'reset_password_button' => "Reset Password",
-
+    'password_changed_successfully' => "The password has been changed successfully.",
 ];
