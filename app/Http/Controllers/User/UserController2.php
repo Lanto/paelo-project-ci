@@ -695,7 +695,7 @@ class UserController extends Controller
         // ✅ 8. Envoi d’e-mail (si statut actif)
         $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
         if ($recipients['to'] && !in_array($user->status, [0, '0'])) {
-            \App\Helper\MailHelper::send($recipients['to'], new UserCreated($user, $request->password, $recipients['to']), $recipients['cc'], 'User created - ' . $recipients['to']);
+            \App\Helper\MailHelper::send($recipients['to'], new UserCreated($user, $request->password, $recipients['to']), $recipients['cc'], 'User created - ' . \App\Helper\MailHelper::recipientToString($recipients['to']));
         }
 
 
@@ -1936,7 +1936,7 @@ class UserController extends Controller
     {
         $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
         if ($recipients['to']) {
-            \App\Helper\MailHelper::send($recipients['to'], new ReinitializePasswordMail($user, $tempPassword), $recipients['cc'], 'Reinitialize password - user: ' . $recipients['to']);
+            \App\Helper\MailHelper::send($recipients['to'], new ReinitializePasswordMail($user, $tempPassword), $recipients['cc'], 'Reinitialize password - user: ' . (is_array($recipients['to']) ? implode(', ', $recipients['to']) : $recipients['to']));
         }
     }
 

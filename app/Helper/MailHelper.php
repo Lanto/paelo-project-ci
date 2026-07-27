@@ -46,16 +46,30 @@ class MailHelper
     }
 
     /**
+     * Convertit le destinataire (string ou array) en string pour le logging.
+     */
+    public static function recipientToString($to): string
+    {
+        return is_array($to) ? implode(', ', $to) : (string) ($to ?? '');
+    }
+
+    /**
      * Envoie un mail en vérifiant d'abord le statut de Postmark.
      *
      * @param string|array $to Adresse(s) email du destinataire
      * @param \Illuminate\Mail\Mailable $mailable L'objet mailable à envoyer
      * @param string|array|null $cc Adresse(s) email en copie
-     * @param string $context Description du contexte pour le logging
+     * @param string|array $context Description du contexte pour le logging
      * @return array ['success' => bool, 'message' => string]
      */
     public static function send($to, $mailable, $cc = null, string $context = ''): array
     {
+        // Normaliser le contexte (peut contenir un array si $to est passé en concaténation)
+        if (is_array($context)) {
+            $context = implode(', ', $context);
+        }
+        $context = (string) $context;
+
         // Vérifier si Postmark outbound est opérationnel
         if (!PostmarkService::isOutboundOperational()) {
             $errorContext = $context ?: 'Envoi à ' . (is_array($to) ? implode(', ', $to) : $to);

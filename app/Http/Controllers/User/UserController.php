@@ -775,7 +775,7 @@ class UserController extends Controller
         // ✅ 8. Envoi d’e-mail (si statut actif) — email pro + CC personnel si les 2 existent
         $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
         if ($recipients['to'] && !in_array($user->status, [0, '0'])) {
-            \App\Helper\MailHelper::send($recipients['to'], new UserCreated($user, $request->password, $recipients['to']), $recipients['cc'], 'User created - ' . $recipients['to']);
+            \App\Helper\MailHelper::send($recipients['to'], new UserCreated($user, $request->password, $recipients['to']), $recipients['cc'], 'User created - ' . \App\Helper\MailHelper::recipientToString($recipients['to']));
         }
 
 
@@ -1032,7 +1032,7 @@ class UserController extends Controller
                 LogService::logUserActivation($user, Auth::id());
                 $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
                 if ($recipients['to']) {
-                    \App\Helper\MailHelper::send($recipients['to'], new UserReactivated($user), $recipients['cc'], 'User reactivated - ' . $recipients['to']);
+                    \App\Helper\MailHelper::send($recipients['to'], new UserReactivated($user), $recipients['cc'], 'User reactivated - ' . \App\Helper\MailHelper::recipientToString($recipients['to']));
                 }
             }
 
@@ -1063,8 +1063,8 @@ class UserController extends Controller
                     $user->save(); // Sauvegarde ici pour avoir le nouveau mot de passe/status
 
                     // Envoyer la notification
-                    \App\Helper\MailHelper::send($recipients['to'], new UserCreated($user, $tempPassword, $recipients['to']), $recipients['cc'], 'User created (password change) - ' . $recipients['to']);
-                    \Log::info('Notification sent to: ' . $recipients['to']);
+                    \App\Helper\MailHelper::send($recipients['to'], new UserCreated($user, $tempPassword, $recipients['to']), $recipients['cc'], 'User created (password change) - ' . \App\Helper\MailHelper::recipientToString($recipients['to']));
+                    \Log::info('Notification sent to: ' . \App\Helper\MailHelper::recipientToString($recipients['to']));
                 } else {
                     \Log::info('No email found for user');
                 }
@@ -2489,7 +2489,8 @@ class UserController extends Controller
     {
         $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
         $to = $recipients['to'] ?: $recipientEmail;
-        \App\Helper\MailHelper::send($to, new ReinitializePasswordMail($user, $tempPassword), $recipients['cc'], 'Reinitialize password - ' . $to);
+        $context = 'Reinitialize password - ' . (is_array($to) ? implode(', ', $to) : $to);
+        \App\Helper\MailHelper::send($to, new ReinitializePasswordMail($user, $tempPassword), $recipients['cc'], $context);
     }
 
     private function hasValidEmail(?string $email): bool
@@ -2859,7 +2860,7 @@ class UserController extends Controller
                     try {
                         $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
                         if ($recipients['to']) {
-                            \App\Helper\MailHelper::send($recipients['to'], new UserCreated($user, $temporaryPassword, $recipients['to']), $recipients['cc'], 'User created (import) - ' . $recipients['to']);
+                            \App\Helper\MailHelper::send($recipients['to'], new UserCreated($user, $temporaryPassword, $recipients['to']), $recipients['cc'], 'User created (import) - ' . \App\Helper\MailHelper::recipientToString($recipients['to']));
                         }
                         $emailsSent++;
                     } catch (\Exception $e) {
@@ -3014,7 +3015,7 @@ class UserController extends Controller
                         try {
                             $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
                             if ($recipients['to']) {
-                                \App\Helper\MailHelper::send($recipients['to'], new UserCreated($user, $temporaryPassword, $recipients['to']), $recipients['cc'], 'User created (import notification) - ' . $recipients['to']);
+                                \App\Helper\MailHelper::send($recipients['to'], new UserCreated($user, $temporaryPassword, $recipients['to']), $recipients['cc'], 'User created (import notification) - ' . \App\Helper\MailHelper::recipientToString($recipients['to']));
                             }
                             $emailsSent++;
                         } catch (\Exception $e) {
@@ -4232,7 +4233,7 @@ class UserController extends Controller
                     $recipients['to'],
                     new UserCreated($user, $user->password_plain, $recipients['to']),
                     $recipients['cc'],
-                    'User created (import) - ' . $recipients['to']
+                    'User created (import) - ' . \App\Helper\MailHelper::recipientToString($recipients['to'])
                 );
             }
         }
@@ -4425,7 +4426,7 @@ class UserController extends Controller
                     $recipients['to'],
                     new UserCreated($user, $user->password_plain, $recipients['to']),
                     $recipients['cc'],
-                    'User created (status change) - ' . $recipients['to']
+                    'User created (status change) - ' . \App\Helper\MailHelper::recipientToString($recipients['to'])
                 );
             }
         }
