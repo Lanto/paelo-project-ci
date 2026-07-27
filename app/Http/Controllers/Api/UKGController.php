@@ -375,12 +375,13 @@ class UKGController
                     $user_role->role_id = 4;
                     $user_role->save();
 
-                    $email = $supervisor->email;
-                    if ($email && $this->send_mail_to_user)
+                    if ($this->send_mail_to_user)
                     {
                         try {
-                            $mailBuilder = Mail::to($email);
-                            $mailBuilder->send(new UserCreated($supervisor, $supervisor->password, $email));
+                            $recipients = array_filter(array_unique([$supervisor->email, $supervisor->email2]));
+                            if (!empty($recipients)) {
+                                Mail::to($recipients)->send(new UserCreated($supervisor, $supervisor->password, $recipients));
+                            }
                         } catch (\Throwable $e) {
                             Log::error('[UKG] Échec envoi email création superviseur : ' . $e->getMessage());
                         }
@@ -441,12 +442,13 @@ class UKGController
                     $user_role->role_id = 4;
                     $user_role->save();
 
-                    $email = $user->email;
-                    if ($email && $this->send_mail_to_user)
+                    if ($this->send_mail_to_user)
                     {
                         try {
-                            $mailBuilder = Mail::to($email);
-                            $mailBuilder->send(new UserCreated($user, $user->password, $email));
+                            $recipients = array_filter(array_unique([$user->email, $user->email2]));
+                            if (!empty($recipients)) {
+                                Mail::to($recipients)->send(new UserCreated($user, $user->password, $recipients));
+                            }
                         } catch (\Throwable $e) {
                             Log::error('[UKG] Échec envoi email création utilisateur : ' . $e->getMessage());
                         }
@@ -458,12 +460,13 @@ class UKGController
                 {
                     if ($user->status == User::STATUS_INACTIVE && $EmploymentStatus == User::STATUS_ACTIVE)
                     {
-                        $email = $user->email;
-                        if ($email && $this->send_mail_to_user)
+                        if ($this->send_mail_to_user)
                         {
                             try {
-                                $mailBuilder = Mail::to($email);
-                                $mailBuilder->send(new UserReactivated($user));
+                                $recipients = array_filter(array_unique([$user->email, $user->email2]));
+                                if (!empty($recipients)) {
+                                    Mail::to($recipients)->send(new UserReactivated($user));
+                                }
                             } catch (\Throwable $e) {
                                 Log::error('[UKG] Échec envoi email réactivation : ' . $e->getMessage());
                             }

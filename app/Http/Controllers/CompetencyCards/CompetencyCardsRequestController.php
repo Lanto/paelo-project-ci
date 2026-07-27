@@ -136,10 +136,13 @@ class CompetencyCardsRequestController extends Controller
                     ->get();
 
                 foreach ($approvers as $approver) {
-                    $approverEmail = $approver->email ?: $approver->email2;
-                    if (!empty($approverEmail)) {
-                        Mail::to($approverEmail)->send(
-                            new CompetencyCardApprovalRequest($competencycards, $approver, auth()->user())
+                    $approverRecipients = \App\Helper\MailHelper::resolveUserRecipients($approver);
+                    if ($approverRecipients['to']) {
+                        \App\Helper\MailHelper::send(
+                            $approverRecipients['to'],
+                            new CompetencyCardApprovalRequest($competencycards, $approver, auth()->user()),
+                            $approverRecipients['cc'],
+                            'Competency card approval - ' . \App\Helper\MailHelper::recipientToString($approverRecipients['to'])
                         );
                     }
                 }

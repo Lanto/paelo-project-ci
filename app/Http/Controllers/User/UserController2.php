@@ -1047,11 +1047,10 @@ class UserController extends Controller
             // check user has been actived (le statut 1 est le statut final "actif")
             if ($oldStatus != $newStatus && $newStatus == 1) {
                 LogService::logUserActivation($user, Auth::id());
-                $email = $user->email ?: $user->email2;
-                $email2 = $user->email2 ?: $user->email;
-                $mailBuilder = Mail::to($email);
-                $mailBuilder->cc($email2);
-                $mailBuilder->send(new UserReactivated($user));
+                $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
+                if ($recipients['to']) {
+                    \App\Helper\MailHelper::send($recipients['to'], new UserReactivated($user), $recipients['cc'], 'User reactivated - ' . \App\Helper\MailHelper::recipientToString($recipients['to']));
+                }
             }
 
             // check user has been deactivated (le statut 0 est "inactif")
@@ -1063,8 +1062,8 @@ class UserController extends Controller
             \Log::info('Debug notification: oldStatus=' . $oldStatus . ', newStatus=' . $newStatus);
             if ($oldStatus == 0 && $newStatus == 3) {
                 \Log::info('Sending notification for user activation');
-                $email = $user->email ?: $user->email2;
-                if ($email) {
+                $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
+                if ($recipients['to']) {
                     // Générer un nouveau mot de passe temporaire
                     // NOTE: Assurez-vous que la méthode generateSecurePassword() existe dans la classe (ou la trait)
                     $tempPassword = $this->generateSecurePassword();
@@ -1075,8 +1074,8 @@ class UserController extends Controller
                     $user->save(); // Sauvegarde ici pour avoir le nouveau mot de passe/status
 
                     // Envoyer la notification
-                    Mail::to($email)->send(new UserCreated($user, $tempPassword, $email));
-                    \Log::info('Notification sent to: ' . $email);
+                    \App\Helper\MailHelper::send($recipients['to'], new UserCreated($user, $tempPassword, $recipients['to']), $recipients['cc'], 'User created (password change) - ' . \App\Helper\MailHelper::recipientToString($recipients['to']));
+                    \Log::info('Notification sent to: ' . \App\Helper\MailHelper::recipientToString($recipients['to']));
                 } else {
                     \Log::info('No email found for user');
                 }
@@ -1755,7 +1754,9 @@ class UserController extends Controller
 
     private function sendFriendlyReminder(User $user, $email)
     {
-        Mail::to($email)->send(new FriendlyReminderMail($user));
+        $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
+        $to = $recipients['to'] ?: $email;
+        \App\Helper\MailHelper::send($to, new FriendlyReminderMail($user), $recipients['cc'], 'Friendly reminder - user: ' . \App\Helper\MailHelper::recipientToString($to));
     }
 
     public function ExternalTrainingFolder(Request $request)
@@ -2193,7 +2194,10 @@ class UserController extends Controller
 
                     // Send account creation notification with temporary password
                     try {
-                        Mail::to($user->email)->send(new UserCreated($user, $temporaryPassword, $user->email));
+                        $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
+                        if ($recipients['to']) {
+                            \App\Helper\MailHelper::send($recipients['to'], new UserCreated($user, $temporaryPassword, $recipients['to']), $recipients['cc'], 'User created (import) - ' . \App\Helper\MailHelper::recipientToString($recipients['to']));
+                        }
                         $emailsSent++;
                     } catch (\Exception $e) {
                         Log::error('Erreur envoi email pour utilisateur ' . $user->uid . ': ' . $e->getMessage());
@@ -2345,7 +2349,10 @@ class UserController extends Controller
                     // Envoyer l'email de création de compte avec le mot de passe temporaire seulement si le checkbox est coché
                     if (isset($validated['send_notification']) && $validated['send_notification']) {
                         try {
-                            Mail::to($user->email)->send(new UserCreated($user, $temporaryPassword, $user->email));
+                            $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
+                            if ($recipients['to']) {
+                                \App\Helper\MailHelper::send($recipients['to'], new UserCreated($user, $temporaryPassword, $recipients['to']), $recipients['cc'], 'User created (import notification) - ' . \App\Helper\MailHelper::recipientToString($recipients['to']));
+                            }
                             $emailsSent++;
                         } catch (\Exception $e) {
                             Log::error('Erreur envoi email pour utilisateur ' . $user->uid . ': ' . $e->getMessage());
@@ -2407,11 +2414,10 @@ class UserController extends Controller
         $user->security_question_id = $validatedData['security_question'];
         $user->security_answer = $validatedData['security_answer'];
         if ($user->status != User::STATUS_ACTIVE && in_array($user->status, [User::STATUS_LOCKED, User::STATUS_INACTIVE])) {
-            $email = $user->email ?: $user->email2;
-            $email2 = $user->email2 ?: $user->email;
-            $mailBuilder = Mail::to($email);
-            $mailBuilder->cc($email2);
-            $mailBuilder->send(new UserReactivated($user));
+            $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
+            if ($recipients['to']) {
+                \App\Helper\MailHelper::send($recipients['to'], new UserReactivated($user), $recipients['cc'], 'User reactivated (security) - ' . \App\Helper\MailHelper::recipientToString($recipients['to']));
+            }
         }
         $user->status = User::STATUS_ACTIVE;
         $user->save();
@@ -2719,11 +2725,11 @@ class UserController extends Controller
                     'role_id' => Role::where('name', 'Trainee')->first()->id
                 ]);
 
-                $email = $user->email ?: $user->email2;
+                $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
                 $password = $tempPassword;
                 // Send notification emails if needed
-                if ($company->approbation_process == 1) {
-                    Mail::to($email)->send(new UserCreated($user, $password, $email));
+                if ($company->approbation_process == 1 && $recipients['to']) {
+                    \App\Helper\MailHelper::send($recipients['to'], new UserCreated($user, $password, $recipients['to']), $recipients['cc'], 'User created (approbation) - ' . \App\Helper\MailHelper::recipientToString($recipients['to']));
                 }
 
                 DB::commit();
@@ -2921,8 +2927,10 @@ class UserController extends Controller
                     if ($user->authorizer) {
                         $approver = User::find($user->authorizer);
                         if ($approver) {
-                            $approverEmail = $approver->email ?: $approver->email2;
-                            Mail::to($approverEmail)->send(new TemporaryApproval($user));
+                            $approverRecipients = \App\Helper\MailHelper::resolveUserRecipients($approver);
+                            if ($approverRecipients['to']) {
+                                \App\Helper\MailHelper::send($approverRecipients['to'], new TemporaryApproval($user), $approverRecipients['cc'], 'Temporary approval - ' . \App\Helper\MailHelper::recipientToString($approverRecipients['to']));
+                            }
                         }
                     }
                 }
@@ -2972,10 +2980,10 @@ class UserController extends Controller
             $user->save();
 
             // Send notification email to user (similar to account creation)
-            $email = $user->email ?: $user->email2;
-            if ($email) {
+            $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
+            if ($recipients['to']) {
                 try {
-                    Mail::to($email)->send(new UserCreated($user, $user->password_plain, $email));
+                    \App\Helper\MailHelper::send($recipients['to'], new UserCreated($user, $user->password_plain, $recipients['to']), $recipients['cc'], 'User approved - ' . \App\Helper\MailHelper::recipientToString($recipients['to']));
                 } catch (\Exception $e) {
                     Log::error('Erreur envoi email pour utilisateur ' . $user->uid . ' lors de l\'approbation: ' . $e->getMessage());
                     // Continue even if email fails
@@ -3320,8 +3328,10 @@ class UserController extends Controller
         // choose email and send email here with password
 
         if ($notify_users && 3 === $user->status) {
-            $email = $user->email ? $user->email : $user->email2;
-            Mail::to($email)->send(new UserCreated($user, $user->password_plain, $email));
+            $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
+            if ($recipients['to']) {
+                \App\Helper\MailHelper::send($recipients['to'], new UserCreated($user, $user->password_plain, $recipients['to']), $recipients['cc'], 'User notify - ' . \App\Helper\MailHelper::recipientToString($recipients['to']));
+            }
         }
 
         return true;
@@ -3444,8 +3454,10 @@ class UserController extends Controller
         if (!$user->update()) return false;
 
         if ($notify_users && 0 === $old_status && 3 === $user->status) {
-            $email = $user->email ? $user->email : $user->email2;
-            Mail::to($email)->send(new UserCreated($user, $user->password_plain, $email));
+            $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
+            if ($recipients['to']) {
+                \App\Helper\MailHelper::send($recipients['to'], new UserCreated($user, $user->password_plain, $recipients['to']), $recipients['cc'], 'User notify (status change) - ' . \App\Helper\MailHelper::recipientToString($recipients['to']));
+            }
         }
 
         return true;

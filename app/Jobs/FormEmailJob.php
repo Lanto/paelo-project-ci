@@ -30,17 +30,11 @@ class FormEmailJob implements ShouldQueue
             return;
         }
 
-        $email = $this->user->email ?: $this->user->email2;
-        if (!$email) {
+        $recipients = array_filter(array_unique([$this->user->email, $this->user->email2]));
+        if (empty($recipients)) {
             return;
         }
 
-        $mailBuilder = Mail::to($email);
-
-        if (!is_null($this->user->email2) && $email !== $this->user->email2) {
-            $mailBuilder->cc($this->user->email2);
-        }
-
-        $mailBuilder->send(new AssignFormEmail($this->user, $this->form));
+        Mail::to($recipients)->send(new AssignFormEmail($this->user, $this->form));
     }
 }

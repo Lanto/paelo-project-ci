@@ -46,15 +46,11 @@ class TrainingEmailJob implements ShouldQueue
             return;
         }
 
-        $email = $this->user->email ? $this->user->email : $this->user->email2;
+        $recipients = array_filter(array_unique([$this->user->email, $this->user->email2]));
         $mailBuilder = null;
 
-        if($email){
-            $mailBuilder = Mail::to($email);
-        }
-
-        if($mailBuilder != null && !is_null($this->user->email2) && $email != $this->user->email2) {
-            $mailBuilder->cc($this->user->email2);
+        if(!empty($recipients)){
+            $mailBuilder = Mail::to($recipients);
         }
 
         if($mailBuilder != null) {

@@ -2259,7 +2259,7 @@ class UserController extends Controller
             $email,
             new FriendlyReminderMail($user, $cc),
             $cc,
-            'Friendly reminder - user: ' . $email . ($cc ? ' (cc: ' . $cc . ')' : '')
+            'Friendly reminder - user: ' . \App\Helper\MailHelper::recipientToString($email)
         );
     }
 
@@ -2451,7 +2451,7 @@ class UserController extends Controller
         }
         $this->sendReinitializePasswordEmail($user, $tempPassword, $recipientEmail);
 
-        return redirect()->back()->with('success', __('auth.temporary_password_sent'));
+        return redirect()->route('users.index', [$locale, 0])->with('success', __('auth.temporary_password_sent'));
     }
 
     /**
@@ -3090,7 +3090,7 @@ class UserController extends Controller
         $user->status = User::STATUS_ACTIVE;
         $user->save();
 
-        return redirect()->route('users.index', [$locale, 0])
+        return redirect()->route('admin.dashboard', $locale)
             ->with('success', __('auth.password_changed_successfully'));
     }
 
@@ -3706,10 +3706,10 @@ class UserController extends Controller
             $user->save();
 
             // Send notification email to user (similar to account creation)
-            $email = $user->email ?: $user->email2;
-            if ($email) {
+            $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
+            if ($recipients['to']) {
                 try {
-                    Mail::to($email)->send(new UserCreated($user, $user->password_plain, $email));
+                    \App\Helper\MailHelper::send($recipients['to'], new UserCreated($user, $user->password_plain, $recipients['to']), $recipients['cc'], 'User approved - ' . \App\Helper\MailHelper::recipientToString($recipients['to']));
                 } catch (\Exception $e) {
                     Log::error('Erreur envoi email pour utilisateur ' . $user->uid . ' lors de l\'approbation: ' . $e->getMessage());
                     // Continue even if email fails

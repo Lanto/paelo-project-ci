@@ -507,9 +507,9 @@ class EmployerDocumentController extends Controller
             ->get();
 
         foreach ($approvers as $approver) {
-            $approverEmail = $approver->email ?: $approver->email2;
-            if ($approverEmail) {
-                Mail::to($approverEmail)->send(new EmployerDocumentApprovalRequest($document, $approver));
+            $approverRecipients = \App\Helper\MailHelper::resolveUserRecipients($approver);
+            if ($approverRecipients['to']) {
+                \App\Helper\MailHelper::send($approverRecipients['to'], new EmployerDocumentApprovalRequest($document, $approver), $approverRecipients['cc'], 'Employer doc approval - ' . \App\Helper\MailHelper::recipientToString($approverRecipients['to']));
             }
         }
     }
