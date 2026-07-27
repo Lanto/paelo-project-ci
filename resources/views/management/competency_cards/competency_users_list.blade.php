@@ -60,6 +60,11 @@
                                     {{ __('users.users') }}{!! $sortIcon('user_name') !!}
                                 </a>
                             </th>
+                            <th class="col-1">
+                                <a href="{{ $sortUrl('user_status') }}" class="text-decoration-none text-dark">
+                                    {{ __('app.user_status') }}{!! $sortIcon('user_status') !!}
+                                </a>
+                            </th>
                             <th class="col-2">
                                 <a href="{{ $sortUrl('service_name') }}" class="text-decoration-none text-dark">
                                     {{ __('users.service_name') }}{!! $sortIcon('service_name') !!}
@@ -99,6 +104,13 @@
                                 <th class="col-1" style="display: none;"></th>
                                 <th class="col-2">
                                     <input type="text" name="user_name" class="form-control" placeholder="{{ __('users.users') }}" value="{{ request('user_name') }}">
+                                </th>
+                                <th class="col-1">
+                                    <select name="user_status" class="form-select">
+                                        <option value="">{{ __('other.all') }}</option>
+                                        <option value="1" {{ request('user_status') === '1' ? 'selected' : '' }}>{{ __('users.active') }}</option>
+                                        <option value="0" {{ request('user_status') === '0' ? 'selected' : '' }}>{{ __('users.inactive') }}</option>
+                                    </select>
                                 </th>
                                 <th class="col-2">
                                     <input type="text" name="service_name" class="form-control" placeholder="{{ __('users.service_name') }}" value="{{ request('service_name') }}">
@@ -154,6 +166,18 @@
                             <td>
                                 @if($location->user)
                                     {{ trim($location->user->fname . ' ' . $location->user->lname) }}
+                                @else
+                                    &mdash;
+                                @endif
+                            </td>
+                            <td>
+                                @if($location->user)
+                                    @php
+                                        $isUserActive = \App\Models\User::isStatusActive((int) $location->user->status);
+                                    @endphp
+                                    <span class="badge {{ $isUserActive ? 'bg-success' : 'bg-danger' }}">
+                                        {{ \App\Models\User::statusLabel((int) $location->user->status) }}
+                                    </span>
                                 @else
                                     &mdash;
                                 @endif
