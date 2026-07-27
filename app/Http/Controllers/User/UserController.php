@@ -2451,7 +2451,7 @@ class UserController extends Controller
         }
         $this->sendReinitializePasswordEmail($user, $tempPassword, $recipientEmail);
 
-        return redirect()->back()->with('success', __('auth.temporary_password_sent'));
+        return redirect()->route('users.index', [$locale, 0])->with('success', __('auth.temporary_password_sent'));
     }
 
     /**
