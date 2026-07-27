@@ -1331,7 +1331,7 @@ class TMController extends Controller
         $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('users_roles', 'users_roles.user_id', '=', 'assigned_training.user_id');
         $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('training', 'training.id', '=', 'assigned_training.training_id');
 
-        $assigned_trainings_qb = $assigned_trainings_qb->where('users.is_deleted', 0)->where('users.status', '!=', 0);
+        $assigned_trainings_qb = $assigned_trainings_qb->where('users.is_deleted', 0);
         if ($type == 'supervisor')
         {
            
@@ -1371,10 +1371,12 @@ class TMController extends Controller
         $this->set_qb('lang', 'users.lang', '=', $assigned_trainings_qb);
         // Filtre statut utilisateur : actif (1,-10,2,3) / inactif (-2,-1,0)
         $user_status_filter = $this->request_data['user_status'] ?? '';
-        if ($user_status_filter === '1' || $user_status_filter === 1) {
-            $assigned_trainings_qb = $assigned_trainings_qb->whereIn('users.status', User::STATUSES_ACTIVE);
-        } elseif ($user_status_filter === '0' || $user_status_filter === 0) {
-            $assigned_trainings_qb = $assigned_trainings_qb->whereIn('users.status', User::STATUSES_INACTIVE);
+        if ($user_status_filter !== '' && $user_status_filter !== null) {
+            if ((string) $user_status_filter === '1') {
+                $assigned_trainings_qb = $assigned_trainings_qb->whereIn('users.status', User::STATUSES_ACTIVE);
+            } elseif ((string) $user_status_filter === '0') {
+                $assigned_trainings_qb = $assigned_trainings_qb->whereIn('users.status', User::STATUSES_INACTIVE);
+            }
         }
         $this->set_qb('section_id', 'users.section_id', '=', $assigned_trainings_qb);
         $this->set_qb('subjob_id', 'users.subjob_id', '=', $assigned_trainings_qb);

@@ -2487,7 +2487,9 @@ class UserController extends Controller
 
     private function sendReinitializePasswordEmail(User $user, $tempPassword, string $recipientEmail)
     {
-        \App\Helper\MailHelper::send($recipientEmail, new ReinitializePasswordMail($user, $tempPassword), null, 'Reinitialize password - ' . $recipientEmail);
+        $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
+        $to = $recipients['to'] ?: $recipientEmail;
+        \App\Helper\MailHelper::send($to, new ReinitializePasswordMail($user, $tempPassword), $recipients['cc'], 'Reinitialize password - ' . $to);
     }
 
     private function hasValidEmail(?string $email): bool
@@ -2855,7 +2857,10 @@ class UserController extends Controller
 
                     // Send account creation notification with temporary password
                     try {
-                        Mail::to($user->email)->send(new UserCreated($user, $temporaryPassword, $user->email));
+                        $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
+                        if ($recipients['to']) {
+                            \App\Helper\MailHelper::send($recipients['to'], new UserCreated($user, $temporaryPassword, $recipients['to']), $recipients['cc'], 'User created (import) - ' . $recipients['to']);
+                        }
                         $emailsSent++;
                     } catch (\Exception $e) {
                         Log::error('Erreur envoi email pour utilisateur ' . $user->uid . ': ' . $e->getMessage());
@@ -3007,7 +3012,10 @@ class UserController extends Controller
                     // Envoyer l'email de création de compte avec le mot de passe temporaire seulement si le checkbox est coché
                     if (isset($validated['send_notification']) && $validated['send_notification']) {
                         try {
-                            Mail::to($user->email)->send(new UserCreated($user, $temporaryPassword, $user->email));
+                            $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
+                            if ($recipients['to']) {
+                                \App\Helper\MailHelper::send($recipients['to'], new UserCreated($user, $temporaryPassword, $recipients['to']), $recipients['cc'], 'User created (import notification) - ' . $recipients['to']);
+                            }
                             $emailsSent++;
                         } catch (\Exception $e) {
                             Log::error('Erreur envoi email pour utilisateur ' . $user->uid . ': ' . $e->getMessage());

@@ -23,26 +23,26 @@ use Illuminate\Support\Facades\Mail;
 class MailHelper
 {
     /**
-     * Résout le destinataire principal et le CC à partir du profil utilisateur.
-     * Priorité: email (professionnel), sinon email2 (personnel).
-     * Si les deux existent et sont différents, l'autre est mis en CC.
+     * Résout les destinataires à partir du profil utilisateur.
+     * Les deux emails (professionnel et personnel) reçoivent la notification.
+     * Retourne un tableau d'adresses pour le champ TO.
      *
      * @param object $user Utilisateur avec les propriétés email et email2
-     * @return array{to: ?string, cc: ?string}
+     * @return array{to: string|array|null, cc: ?string}
      */
     public static function resolveUserRecipients($user): array
     {
         $email = !empty($user->email) ? trim((string) $user->email) : null;
         $email2 = !empty($user->email2) ? trim((string) $user->email2) : null;
 
-        $to = $email ?: $email2;
-        $cc = null;
-
+        // Si les deux emails existent et sont différents, envoyer aux deux
         if ($email && $email2 && $email !== $email2) {
-            $cc = $email2;
+            return ['to' => [$email, $email2], 'cc' => null];
         }
 
-        return ['to' => $to ?: null, 'cc' => $cc];
+        // Sinon, envoyer à celui qui existe
+        $to = $email ?: $email2;
+        return ['to' => $to ?: null, 'cc' => null];
     }
 
     /**

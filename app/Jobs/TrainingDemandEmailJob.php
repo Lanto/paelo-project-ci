@@ -50,18 +50,18 @@ class TrainingDemandEmailJob implements ShouldQueue
 
     private function sendEmail(User $user)
     {
-        $email = $user->email ? $user->email : $user->email2;
-        $mailBuilder = Mail::to($email);
-
-        if($mailBuilder != null && !is_null($user->email2) && $email != $user->email2) {
-            $mailBuilder->cc($user->email2);
-        }
+        // Envoyer aux deux adresses email
+        $recipients = array_filter([$user->email, $user->email2]);
+        $recipients = array_unique($recipients);
+        if (empty($recipients)) return;
+        
+        $mailBuilder = Mail::to($recipients);
 
         if($mailBuilder != null) {
             try {
                 $mailBuilder->send(new TrainingDemandEmail($user, $this->training_demand));
             } catch (\Exception $e) {
-                $this->handleMailException($e, 'TrainingDemandEmailJob - user: ' . $email);
+                $this->handleMailException($e, 'TrainingDemandEmailJob - user: ' . ($user->email ?? $user->id));
             }
         } 
     }
