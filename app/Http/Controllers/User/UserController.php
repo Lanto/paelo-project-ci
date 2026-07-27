@@ -3870,13 +3870,23 @@ class UserController extends Controller
 
         if ($request->filled('validity') && in_array($request->input('validity'), ['valid', 'expired'], true)) {
             if ($request->input('validity') === 'valid') {
-                $competencyUsers_qb->whereRaw(
-                    "DATE_ADD(user_competencies.date, INTERVAL user_competencies.validity YEAR) > CURDATE()"
-                );
+                // validity 0 ou NULL = valide à vie
+                $competencyUsers_qb->where(function ($q) {
+                    $q->whereNull('user_competencies.validity')
+                        ->orWhere('user_competencies.validity', 0)
+                        ->orWhereRaw(
+                            'user_competencies.date IS NOT NULL AND DATE_ADD(user_competencies.date, INTERVAL user_competencies.validity YEAR) >= CURDATE()'
+                        );
+                });
             } else {
-                $competencyUsers_qb->whereRaw(
-                    "(user_competencies.date IS NULL OR DATE_ADD(user_competencies.date, INTERVAL user_competencies.validity YEAR) <= CURDATE())"
-                );
+                $competencyUsers_qb->whereNotNull('user_competencies.validity')
+                    ->where('user_competencies.validity', '>', 0)
+                    ->where(function ($q) {
+                        $q->whereNull('user_competencies.date')
+                            ->orWhereRaw(
+                                'DATE_ADD(user_competencies.date, INTERVAL user_competencies.validity YEAR) < CURDATE()'
+                            );
+                    });
             }
         }
 

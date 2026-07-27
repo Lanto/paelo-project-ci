@@ -162,11 +162,7 @@
                             <td>{{ $location->competency->name ?? '—' }}</td>
                             <td>{{ $location->date ?? '—' }}</td>
                             <td>
-                                @if($location->validity !== null && $location->validity !== '')
-                                    {{ $location->validity }} {{ __('users.years') }}
-                                @else
-                                    &mdash;
-                                @endif
+                                {{ $location->validity ?? 0 }} {{ __('users.years') }}
                             </td>
                             <td>
                                 @if($location->is_valid)
@@ -292,7 +288,8 @@
                         <div class="col-md-3">
                             <div class="form-group">
                                 <label for="edit_validity" class="form-label">{{ __('users.Validity_in_years') }}</label>
-                                <input type="number" id="edit_validity" class="form-control" name="validity" min="0">
+                                <input type="number" id="edit_validity" class="form-control" name="validity" min="0" value="0" placeholder="0">
+                                <small class="form-text text-muted">{{ __('users.validity_lifetime_hint') }}</small>
                             </div>
                         </div>
                     </div>
@@ -369,7 +366,9 @@ $(document).ready(function () {
                 document.getElementById('edit_competency_id').value = button.dataset.competencyId || '';
                 document.getElementById('edit_service_id').value = button.dataset.serviceId || '';
                 document.getElementById('edit_date').value = button.dataset.date || '';
-                document.getElementById('edit_validity').value = button.dataset.validity || '';
+                document.getElementById('edit_validity').value = button.dataset.validity !== undefined && button.dataset.validity !== ''
+                    ? button.dataset.validity
+                    : '0';
                 document.getElementById('edit_declaration').checked = false;
             });
         });
