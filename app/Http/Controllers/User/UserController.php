@@ -2259,7 +2259,7 @@ class UserController extends Controller
             $email,
             new FriendlyReminderMail($user, $cc),
             $cc,
-            'Friendly reminder - user: ' . $email . ($cc ? ' (cc: ' . $cc . ')' : '')
+             'Friendly reminder - user: ' . \App\Helper\MailHelper::recipientToString($email)
         );
     }
 
