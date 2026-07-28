@@ -5,6 +5,8 @@ return [
     "COMPANY" => "Entreprise",
     "Date_of_issue" => "Date de création",
     "Validity_in_years" => "Validité en années",
+    "validity_lifetime" => "La carte de compétence est valide à vie",
+    "validity_lifetime_hint" => "0 : la carte de compétence est valide à vie",
     "account" => "Compte",
     "account_blocked" => "Compte bloqué",
     "account_unblocked" => "Compte débloqué",

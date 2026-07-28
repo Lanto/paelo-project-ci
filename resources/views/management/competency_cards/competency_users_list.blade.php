@@ -217,7 +217,7 @@
                                         data-competency-id="{{ $location->competency_id }}"
                                         data-service-id="{{ $location->service_id }}"
                                         data-date="{{ $location->date }}"
-                                        data-validity="{{ $location->validity }}"
+                                        data-validity="{{ $location->validity ?? 0 }}"
                                         title="{{ __('title.edit') }}">
                                         <i class="fa fa-pencil-alt"></i>
                                     </button>

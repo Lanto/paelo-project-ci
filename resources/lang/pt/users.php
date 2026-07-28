@@ -5,6 +5,8 @@ return [
     'COMPANY' => 'EMPRESA',
     'Date_of_issue' => 'Data de emissão',
     'Validity_in_years' => 'Validade (Anos)',
+    'validity_lifetime' => 'O cartão de competência é válido para sempre',
+    'validity_lifetime_hint' => '0: o cartão de competência é válido para sempre',
     'account' => 'Conta',
     'account_blocked' => 'Conta bloqueada',
     'account_unblocked' => 'Conta desbloqueada',

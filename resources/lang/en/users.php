@@ -5,6 +5,8 @@ return [
     "company" => "Company",
     "Date_of_issue" => "Date of Issue",
     "Validity_in_years" => "Validity in years",
+    "validity_lifetime" => "The competency card is valid for life",
+    "validity_lifetime_hint" => "0: the competency card is valid for life",
     "account" => "Account",
     "account_blocked" => "Account blocked",
     "account_unblocked" => "Account unblocked",

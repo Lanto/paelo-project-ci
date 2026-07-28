@@ -5,6 +5,8 @@ return [
     'COMPANY' => 'EMPRESA',
     'Date_of_issue' => 'Fecha de emisión',
     'Validity_in_years' => 'Validez (Años)',
+    'validity_lifetime' => 'La tarjeta de competencia es válida de por vida',
+    'validity_lifetime_hint' => '0: la tarjeta de competencia es válida de por vida',
     'account' => 'Cuenta',
     'account_blocked' => 'Cuenta bloqueada',
     'account_unblocked' => 'Cuenta desbloqueada',
