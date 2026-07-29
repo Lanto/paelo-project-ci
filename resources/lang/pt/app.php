@@ -1207,4 +1207,6 @@ return [
     "delete_training_note" => "A eliminação apagará definitivamente a formação assim como todos os dados associados, incluindo os dados de progresso e histórico dos utilizadores atribuídos.<br><br><strong>Deseja conservar os dados?</strong> Utilize a opção <strong>Arquivar</strong>, que torna a formação indisponível preservando todos os seus dados.",
     "delete_training_confirm_label" => "Para confirmar, digite eliminar ou delete.",
     "delete_confirm_placeholder" => "eliminar",
+    "notification_sent_successfully" => "A notificação foi enviada com sucesso.",
+    "no_email_found" => "Nenhum endereço de e-mail encontrado para este utilizador.",
 ];

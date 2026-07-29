@@ -515,7 +515,7 @@ return [
     "form_deletion" => "Eliminação de formulário",
     "delete_user_title" => "Eliminar este utilizador?",
     "delete_user_warning" => "Está prestes a eliminar permanentemente este utilizador.<br>Esta ação eliminará todos os dados associados a este utilizador (perfil, histórico, dados relacionados, etc.).",
-    "delete_user_note" => "<strong>A saber:</strong><br>A eliminação é considerada definitiva.<br>No entanto, é possível solicitar uma restauração do utilizador num prazo máximo de <strong>2 dias</strong> após a eliminação. Após este prazo, os dados não poderão ser recuperados.",
-    "delete_user_confirm_label" => "Para confirmar esta ação, digite eliminar ou delete no campo abaixo.",
+    "delete_user_note" => "<strong>A saber:</strong><br>A eliminação é considerada definitiva.",
+    "delete_user_confirm_label" => "Para confirmar, digite eliminar ou delete no campo abaixo.",
     "delete_user_confirm_placeholder" => "eliminar",
 ];

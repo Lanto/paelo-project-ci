@@ -1368,4 +1368,6 @@ return [
     'delete_training_note' => 'Deleting this training will permanently remove the training and all associated data, including the progress and training records of all assigned users.<br><br><strong>Want to keep the data?</strong> Use <strong>Archive</strong> instead. It preserves all training data while making the training unavailable for future use.',
     'delete_training_confirm_label' => 'To confirm, type delete or supprimer.',
     'delete_confirm_placeholder' => 'delete',
+    'notification_sent_successfully' => 'The notification has been sent successfully.',
+    'no_email_found' => 'No email address found for this user.',
 ];

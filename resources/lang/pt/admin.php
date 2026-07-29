@@ -52,6 +52,7 @@ return [
     'visible_fields' => 'Campos visíveis',
     'visible_in_results_page' => 'Visível na página de resultados',
     'visible_in_supervisor_dashboard' => 'Visível no painel do supervisor',
+    'visible_in_itinerary_dashboard' => 'Visível no painel de itinerários',
     'visible_in_total_information_grid' => 'Visível na grelha de informações totais',
     'visible_in_training_folder' => 'Visível na pasta de formação',
     'visible_in_users_grid' => 'Visível na grelha de utilizadores',

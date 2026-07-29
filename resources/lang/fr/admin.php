@@ -52,6 +52,7 @@ return [
     'visible_fields' => 'Champs visibles',
     'visible_in_results_page' => 'Visible dans la page des résultats',
     'visible_in_supervisor_dashboard' => 'Visible dans le tableau de bord du superviseur',
+    'visible_in_itinerary_dashboard' => 'Visible dans le tableau de bord des itinéraires',
     'visible_in_total_information_grid' => 'Visible dans la grille d\'information totale',
     'visible_in_training_folder' => 'Visible dans le dossier de formation',
     'visible_in_users_grid' => 'Visible dans la grille des utilisateurs',

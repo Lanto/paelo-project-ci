@@ -53,6 +53,7 @@ return [
     'visible_fields' => 'Visible Fields',
     'visible_in_results_page' => 'Visible in Results Page',
     'visible_in_supervisor_dashboard' => 'Visible in supervisor dashboard',
+    'visible_in_itinerary_dashboard' => 'Visible in itinerary dashboard',
     'visible_in_total_information_grid' => 'Visible in Total Information Grid',
     'visible_in_training_folder' => 'Visible in training folder',
     'visible_in_users_grid' => 'Visible in Users Grid',
