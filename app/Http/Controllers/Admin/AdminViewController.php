@@ -247,10 +247,7 @@ class AdminViewController extends Controller
      */
     public function store_company(Request $request)
     {
-        $request_data = $request->all();
-        unset($request_data['_token']);
-        $save = $request_data['save'];
-        unset($request_data['save']);
+        $request_data = $request->except(['_token', 'save']);
 
         $company = $this->company;
         $oldValues = [];

@@ -96,4 +96,6 @@ return [
     "total_hours" => "Horas totales",
     "percentage_of_total_hours" => "Porcentaje del total de horas",
     "job_family_id" => "Familia de puestos",
+    "confirm_preference_change" => "Está a punto de modificar las preferencias de la empresa. Este cambio puede afectar el comportamiento de la aplicación para todos los usuarios. ¿Desea continuar?",
+    "confirm_preference_field_change" => "Está a punto de modificar la visibilidad de un campo. Este cambio puede afectar la visualización para todos los usuarios. ¿Desea continuar?",
 ];
