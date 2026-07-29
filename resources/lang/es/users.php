@@ -515,6 +515,7 @@ return [
     'temporary_shutdown' => 'Cierre temporal',    
     "form_creation" => "Creación de formulario",
     "form_deletion" => "Eliminación de formulario",
+    "preference_modification" => "Modificación de preferencias",
     "delete_user_title" => "¿Eliminar este usuario?",
     "delete_user_warning" => "Está a punto de eliminar permanentemente este usuario.<br>Esta acción eliminará todos los datos asociados a este usuario (perfil, historial, datos relacionados, etc.).",
     "delete_user_note" => "<strong>Tenga en cuenta:</strong><br>La eliminación se considera definitiva.<br>Sin embargo, es posible solicitar una restauración del usuario dentro de un plazo máximo de <strong>2 días</strong> después de la eliminación. Después de este plazo, los datos no podrán ser recuperados.",
