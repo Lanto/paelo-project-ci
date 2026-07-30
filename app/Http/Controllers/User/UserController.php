@@ -1338,6 +1338,12 @@ class UserController extends Controller
         // Récupérer le terme de recherche (ID de l'apprenti)
         $search = $request->input('search', '');
 
+        // Filtre statut utilisateur : actif par défaut
+        $statusFilter = $request->input('status', 'active');
+        if (!in_array($statusFilter, ['active', 'inactive', 'all'], true)) {
+            $statusFilter = 'active';
+        }
+
         $sortBy = $request->input('sort_by', 'fname');
         $sortDir = $request->input('sort_dir', 'asc');
         $allowedSort = ['lname', 'fname', 'uid'];
@@ -1352,11 +1358,13 @@ class UserController extends Controller
         if ($hasSupervisorAssignments || $hasInstructorAssignments) {
             $assignedTraineeIds = $this->getAssignedTraineeIds($this->user->id);
 
-            $buildAssignedQuery = function () use ($assignedTraineeIds) {
-                return User::withoutGlobalScope('default_order')
-                    ->select('id', 'fname', 'lname', 'uid')
+            $buildAssignedQuery = function () use ($assignedTraineeIds, $statusFilter) {
+                $query = User::withoutGlobalScope('default_order')
+                    ->select('id', 'fname', 'lname', 'uid', 'status')
                     ->where('is_deleted', 0)
                     ->whereIn('id', $assignedTraineeIds);
+
+                return $this->applyTraineeStatusFilter($query, $statusFilter);
             };
 
             $allTrainees = $this->applyTraineeListSort($buildAssignedQuery(), 'fname', 'asc')->get();
@@ -1373,9 +1381,10 @@ class UserController extends Controller
                 ->join('users', 'user_training.user_id', '=', 'users.id')
                 ->where('users.is_deleted', 0)
                 ->where('supervisors.user_id', $this->user->id)
-                ->select('users.id', 'users.fname', 'users.lname', 'users.uid')
-                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid');
+                ->select('users.id', 'users.fname', 'users.lname', 'users.uid', 'users.status')
+                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid', 'users.status');
 
+            $allTraineesQuery = $this->applyTraineeStatusFilter($allTraineesQuery, $statusFilter, 'users.status');
             $allTrainees = $this->applyTraineeListSort($allTraineesQuery, 'fname', 'asc', 'users')->get();
 
             $query = Supervisor::withoutGlobalScope('default_order')
@@ -1383,8 +1392,10 @@ class UserController extends Controller
                 ->join('users', 'user_training.user_id', '=', 'users.id')
                 ->where('users.is_deleted', 0)
                 ->where('supervisors.user_id', $this->user->id)
-                ->select('users.id', 'users.fname', 'users.lname', 'users.uid')
-                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid');
+                ->select('users.id', 'users.fname', 'users.lname', 'users.uid', 'users.status')
+                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid', 'users.status');
+
+            $query = $this->applyTraineeStatusFilter($query, $statusFilter, 'users.status');
 
             if ($search) {
                 $query->where('users.id', $search);
@@ -1396,17 +1407,20 @@ class UserController extends Controller
                 ->join('users', 'user_training.user_id', '=', 'users.id')
                 ->where('users.is_deleted', 0)
                 ->where('instructors.user_id', $this->user->id)
-                ->select('users.id', 'users.fname', 'users.lname', 'users.uid')
-                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid');
+                ->select('users.id', 'users.fname', 'users.lname', 'users.uid', 'users.status')
+                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid', 'users.status');
 
+            $allTraineesQuery = $this->applyTraineeStatusFilter($allTraineesQuery, $statusFilter, 'users.status');
             $allTrainees = $this->applyTraineeListSort($allTraineesQuery, 'fname', 'asc', 'users')->get();
 
             $query = Instructor::join('user_training', 'instructors.user_training_id', '=', 'user_training.id')
                 ->join('users', 'user_training.user_id', '=', 'users.id')
                 ->where('users.is_deleted', 0)
                 ->where('instructors.user_id', $this->user->id)
-                ->select('users.id', 'users.fname', 'users.lname', 'users.uid')
-                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid');
+                ->select('users.id', 'users.fname', 'users.lname', 'users.uid', 'users.status')
+                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid', 'users.status');
+
+            $query = $this->applyTraineeStatusFilter($query, $statusFilter, 'users.status');
 
             if ($search) {
                 $query->where('users.id', $search);
@@ -1414,19 +1428,18 @@ class UserController extends Controller
 
             $trainees = $this->applyTraineeListSort($query, $sortBy, $sortDir, 'users')->get();
         } else {
-            $allTrainees = $this->applyTraineeListSort(
-                User::withoutGlobalScope('default_order')
-                    ->select('id', 'fname', 'lname', 'uid')
-                    ->where('company_id', $this->user->company_id)
-                    ->where('is_deleted', 0),
-                'fname',
-                'asc'
-            )->get();
-
-            $query = User::withoutGlobalScope('default_order')
-                ->select('id', 'fname', 'lname', 'uid')
+            $allTraineesQuery = User::withoutGlobalScope('default_order')
+                ->select('id', 'fname', 'lname', 'uid', 'status')
                 ->where('company_id', $this->user->company_id)
                 ->where('is_deleted', 0);
+            $allTraineesQuery = $this->applyTraineeStatusFilter($allTraineesQuery, $statusFilter);
+            $allTrainees = $this->applyTraineeListSort($allTraineesQuery, 'fname', 'asc')->get();
+
+            $query = User::withoutGlobalScope('default_order')
+                ->select('id', 'fname', 'lname', 'uid', 'status')
+                ->where('company_id', $this->user->company_id)
+                ->where('is_deleted', 0);
+            $query = $this->applyTraineeStatusFilter($query, $statusFilter);
 
             if ($search) {
                 $query->where('id', $search);
@@ -1441,8 +1454,20 @@ class UserController extends Controller
             'allTrainees' => $allTrainees ?? collect(),
             'isSupervisor' => $isSupervisor,
             'isInstructor' => $isInstructor,
-            'search' => $search
+            'search' => $search,
+            'statusFilter' => $statusFilter,
         ]);
+    }
+
+    private function applyTraineeStatusFilter($query, string $statusFilter, string $column = 'status')
+    {
+        if ($statusFilter === 'active') {
+            $query->whereIn($column, User::STATUSES_ACTIVE);
+        } elseif ($statusFilter === 'inactive') {
+            $query->whereIn($column, User::STATUSES_INACTIVE);
+        }
+
+        return $query;
     }
 
     private function getAssignedTraineeIds(int $userId)
