@@ -70,34 +70,3 @@
         </div>
     </div>
 </div>
-
-<script>
-    $(document).ready(function() {
-        $("input.switch-checkbox-visible").change(function() {
-            var checkbox = $(this);
-            var id = $(this).data('id');
-            var name = $(this).attr("name");
-            var is_checked = $(this).is(':checked');
-            $.ajax({
-                url: '{{ route("admin-view.store", [$locale]) }}',
-                type: 'POST',
-                data: {
-                    _token: '{{ csrf_token() }}',
-                    id: id,
-                    name: name,
-                    is_checked: is_checked ? 1 : 0
-                },
-                dataType: 'json',
-                success: function(data) {
-                    if (!data) {
-                        if (is_checked) {
-                            checkbox.prop('checked', false);
-                        } else {
-                            checkbox.prop('checked', true);
-                        }
-                    }
-                }
-            });
-        });
-    });
-</script>

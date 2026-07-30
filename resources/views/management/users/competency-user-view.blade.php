@@ -56,7 +56,12 @@
                         <div class="col-md-6">
                             <div class="mb-4">
                                 <label class="form-label fw-bold text-muted">{{ __('users.Validity_in_years') }}</label>
-                                <p class="form-control-plaintext">{{ $competencyUser->validity }} {{ __('users.years') }}</p>
+                                <p class="form-control-plaintext">
+                                    {{ $competencyUser->validity ?? 0 }} {{ __('users.years') }}
+                                    @if((int) ($competencyUser->validity ?? 0) === 0)
+                                        <br><small class="text-muted">{{ __('users.validity_lifetime') }}</small>
+                                    @endif
+                                </p>
                             </div>
                         </div>
                     </div>

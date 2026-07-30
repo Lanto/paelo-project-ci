@@ -94,7 +94,7 @@
                             {{-- <td>{{ $log->id }}</td> --}}
                             <td>{{ $log->time->format('d/m/Y H:i:s') }}</td>
                             <td>{{ $log->user ? $log->user->full_name : 'N/A' }} {{ $log->user ? ('(' . $log->user->uid . ')') : '' }}</td>
-                            <td>{{ $log->activity_type_text }}</td>
+                            <td>{{ $log->getActivityTypeTextAttributed() }}</td>
                             <td>{{ $log->comment ?? 'N/A' }}</td>
                         </tr>
                         @empty

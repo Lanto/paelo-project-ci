@@ -9,7 +9,7 @@
                         </h4>
                     </div>
                 </div>
-                <form action="{{ route('admin-view.store-temporary-profil', [$locale]) }}" method="POST" id="temporaryProfileForm">
+                <form action="{{ route('admin-view.store-temporary-profil', [$locale]) }}" method="POST" id="temporaryProfileForm" class="preference-confirm-form">
                     @csrf
                     <div class="row">
                         <div class="col-md-6">
@@ -50,15 +50,9 @@
 
 <script>
     $(document).ready(function() {
-        // Log des valeurs actuelles
-        console.log('Initial temporary_profil value:', $('#temporary_profil').val());
-        console.log('Initial approbation_process value:', $('#approbation_process').val());
-
-        // Gestion du changement de temporary_profil
         $("#temporary_profil").change(function() {
             var temporary_profil = $(this).val();
-            console.log('temporary_profil changed to:', temporary_profil);
-            
+
             if (temporary_profil == "0") {
                 $("#approbation_process").removeAttr("disabled");
             } else {
@@ -66,17 +60,5 @@
                 $("#approbation_process").attr("disabled", true);
             }
         }).change();
-
-        // Log des données du formulaire avant soumission
-        $("#temporaryProfileForm").on('submit', function(e) {
-            console.log('Form submitted with values:');
-            console.log('temporary_profil:', $('#temporary_profil').val());
-            console.log('approbation_process:', $('#approbation_process').val());
-            
-            // Vérification que les champs ne sont pas désactivés
-            if ($('#approbation_process').prop('disabled')) {
-                $('#approbation_process').prop('disabled', false);
-            }
-        });
     });
 </script>

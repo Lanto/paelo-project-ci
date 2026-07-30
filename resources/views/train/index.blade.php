@@ -543,6 +543,9 @@
                                                     <a href="{{ route('user-form.edit-form-id', [$locale, $user_form->id]) }}" data-bs-toggle-tooltip="{{ __('app.start') }}">
                                                         <i class="ti ti-player-play fs-6 text-primary"></i>
                                                     </a>
+                                                    <a href="{{ route('user-form.print', [$locale, $user_form->id]) }}" class="text-info" data-bs-toggle-tooltip="{{ __('app.print') }}" target="_blank">
+                                                        <i class="ti ti-printer fs-6"></i>
+                                                    </a>
                                                 </td>
                                             </tr>
                                             @endforeach
