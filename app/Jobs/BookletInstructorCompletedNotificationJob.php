@@ -26,7 +26,7 @@ class BookletInstructorCompletedNotificationJob implements ShouldQueue
             return;
         }
 
-        $userTraining = $this->userTraining->load(['training', 'supervisors.user.company']);
+        $userTraining = $this->userTraining->load(['training', 'user.company', 'supervisors.user.company']);
 
         foreach ($userTraining->supervisors as $supervisor) {
             $supervisorUser = $supervisor->user;
@@ -42,7 +42,8 @@ class BookletInstructorCompletedNotificationJob implements ShouldQueue
             try {
                 Mail::to($recipients)->send(new BookletInstructorCompletedEmail(
                     $supervisorUser,
-                    $userTraining->training
+                    $userTraining->training,
+                    $userTraining->user
                 ));
             } catch (\Exception $e) {
                 $this->handleMailException($e, 'BookletInstructorCompletedNotificationJob - supervisor: ' . $supervisorUser->id);
