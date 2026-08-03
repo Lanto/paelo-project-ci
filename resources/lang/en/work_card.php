@@ -20,6 +20,8 @@ return [
     'print' => 'Print',
     'delete' => 'Delete',
     'create_button' => 'Create',
+    'work_card_title' => 'Work cards',
+    'work_card_count' => ':count work cards',
     'status' => [
         'draft' => 'Draft',
         'in_progress' => 'In progress',

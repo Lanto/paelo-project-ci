@@ -13,7 +13,7 @@ use App\Models\Role;
 use Illuminate\Support\Facades\Route;
 
 if (! defined('CAN_ACCESS_WORK_CARD_ADMINISTRATION')) {
-    define('CAN_ACCESS_WORK_CARD_ADMINISTRATION', RoleMiddleware::class . ':' . Role::SUPERVISOR_ROLE_ID);
+    define('CAN_ACCESS_WORK_CARD_ADMINISTRATION', RoleMiddleware::class . ':' . implode(',', Role::CAN_ACCESS_WORK_CARD_ADMINISTRATION));
 }
 
 Route::middleware(['auth', 'access'])->group(function () {

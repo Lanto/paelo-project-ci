@@ -3,8 +3,19 @@
 @section('title', __('work_card.title'))
 
 @section('content')
-    @if(auth()->user()->role_user->role_id == App\Models\Role::SUPERVISOR_ROLE_ID)
-        <div class="row p-3">
+    <div class="card mx-2 mx-md-4 my-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="mb-4 mb-md-0">
+                    <h4 class="card-title">
+                        <iconify-icon icon="fluent-emoji-high-contrast:card-file-box"></iconify-icon>
+                        {{ __('work_card.work_card_title') }}
+                    </h4>
+                    <p class="text-muted">{{ __('work_card.work_card_count', ['count' => 3]) }}</p>
+                </div>
+            </div>
+    @if(in_array(auth()->user()->role_user->role_id, App\Models\Role::CAN_ACCESS_WORK_CARD_ADMINISTRATION))
+        <div class="row">
             <div class="dropdown d-flex justify-content-end">
                 <a href="#" class="btn btn-primary me-3">
                     <i class="fas fa-plus"></i> <span
@@ -29,7 +40,7 @@
             </div>
         </div>
     @endif
-    <div class="row px-3">
+    <div class="row my-3">
         <div class="accordion" id="search-advanced">
             <div class="accordion-item">
                 <h2 class="accordion-header" id="headingOne">
@@ -93,9 +104,9 @@
             </div>
         </div>
     </div>
-    <div class="row p-3 g-3">
+    <div class="row g-3">
         <div class="col-12 col-md-6 col-lg-4">
-            <div class="card h-100">
+            <div class="card shadow-lg h-100">
                 <div class="card-body pb-0">
                     <div class="d-flex justify-content-between align-items-start mb-2">
                         <h5 class="card-title mb-0">Maintenance</h5>
@@ -112,7 +123,7 @@
             </div>
         </div>
         <div class="col-12 col-md-6 col-lg-4">
-            <div class="card h-100">
+            <div class="card shadow-lg h-100">
                 <div class="card-body pb-0">
                     <div class="d-flex justify-content-between align-items-start mb-2">
                         <h5 class="card-title mb-0">Production</h5>
@@ -129,7 +140,7 @@
             </div>
         </div>
         <div class="col-12 col-md-6 col-lg-4">
-            <div class="card h-100">
+            <div class="card shadow-lg h-100">
                 <div class="card-body pb-0">
                     <div class="d-flex justify-content-between align-items-start mb-2">
                         <h5 class="card-title mb-0">Électricité</h5>
@@ -144,6 +155,8 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
         </div>
     </div>
 @endsection

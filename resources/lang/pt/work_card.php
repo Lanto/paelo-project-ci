@@ -20,6 +20,8 @@ return [
     'print' => 'Imprimir',
     'delete' => 'Eliminar',
     'create_button' => 'Criar',
+    'work_card_title' => 'Cartões de trabalho',
+    'work_card_count' => ':count cartões de trabalho',
     'status' => [
         'draft' => 'Rascunho',
         'in_progress' => 'Em curso',
