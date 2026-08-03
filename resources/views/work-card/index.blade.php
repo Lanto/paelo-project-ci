@@ -31,12 +31,12 @@
         <div class="accordion" id="search-advanced">
             <div class="accordion-item">
                 <h2 class="accordion-header" id="headingOne">
-                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne"
+                    <button class="accordion-button collapsed {{ request()->has('status') || request()->has('date') || request()->has('shift') || request()->has('worker') || request()->has('supervisor') ? 'show' : '' }}" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne"
                         aria-expanded="true" aria-controls="collapseOne">
                         Recherche avancée
                     </button>
                 </h2>
-                <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne"
+                <div id="collapseOne" class="accordion-collapse collapse {{ request()->has('status') || request()->has('date') || request()->has('shift') || request()->has('worker') || request()->has('supervisor') ? 'show' : '' }}" aria-labelledby="headingOne"
                     data-bs-parent="search-advanced">
                     <div class="accordion-body">
                         <form method="GET" class="row g-3 align-items-end">
