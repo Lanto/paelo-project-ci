@@ -36,7 +36,15 @@ Route::middleware(['auth', 'access'])->group(function () {
                 Route::delete('/{permit}', [PermitsController::class, 'destroy'])->name('work-card.permits.destroy');
             });
 
-            Route::get('/vehicles', [VehiclesController::class, 'index'])->name('work-card.vehicles.index');
+            Route::prefix('vehicles')->group(function () {
+                Route::get('/', [VehiclesController::class, 'index'])->name('work-card.vehicles.index');
+                Route::get('/create', [VehiclesController::class, 'create'])->name('work-card.vehicles.create');
+                Route::post('/', [VehiclesController::class, 'store'])->name('work-card.vehicles.store');
+                Route::get('/{vehicle}', [VehiclesController::class, 'show'])->name('work-card.vehicles.show');
+                Route::get('/{vehicle}/edit', [VehiclesController::class, 'edit'])->name('work-card.vehicles.edit');
+                Route::post('/{vehicle}', [VehiclesController::class, 'update'])->name('work-card.vehicles.update');
+                Route::delete('/{vehicle}', [VehiclesController::class, 'destroy'])->name('work-card.vehicles.destroy');
+            });
 
             Route::prefix('parkings')->group(function () {
                 Route::get('/', [ParkingsController::class, 'index'])->name('work-card.parkings.index');

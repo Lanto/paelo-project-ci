@@ -19,6 +19,7 @@ return [
     'complete' => 'Completar',
     'print' => 'Imprimir',
     'delete' => 'Eliminar',
+    'create_button' => 'Crear',
     'status' => [
         'draft' => 'Borrador',
         'in_progress' => 'En curso',
@@ -65,5 +66,17 @@ return [
         'created' => 'Parking creado con éxito.',
         'updated' => 'Parking actualizado con éxito.',
         'deleted' => 'Parking eliminado con éxito.',
+    ],
+    'vehicles' => [
+        'title' => 'Vehículos',
+        'subtitle' => 'Lista de vehículos',
+        'empty' => 'No hay vehículos por el momento.',
+        'loading' => 'Cargando…',
+        'end_of_list' => 'Fin de la lista',
+        'create' => 'Nuevo vehículo',
+        'name' => 'Nombre',
+        'created' => 'Vehículo creado con éxito.',
+        'updated' => 'Vehículo actualizado con éxito.',
+        'deleted' => 'Vehículo eliminado con éxito.',
     ],
 ];

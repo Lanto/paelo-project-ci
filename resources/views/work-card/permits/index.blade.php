@@ -94,7 +94,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="2" class="text-center">{{ __('app.empty_data') }}</td>
+                            <td colspan="2" class="text-center">{{ __('work_card.permits.empty') }}</td>
                         </tr>
                     @endforelse
                 </tbody>
