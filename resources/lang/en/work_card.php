@@ -42,4 +42,16 @@ return [
         'updated' => 'Tool updated successfully.',
         'deleted' => 'Tool deleted successfully.',
     ],
+    'permits' => [
+        'title' => 'Permits',
+        'subtitle' => 'Permit list',
+        'empty' => 'No permits yet.',
+        'loading' => 'Loading…',
+        'end_of_list' => 'End of list',
+        'create' => 'New permit',
+        'name' => 'Name',
+        'created' => 'Permit created successfully.',
+        'updated' => 'Permit updated successfully.',
+        'deleted' => 'Permit deleted successfully.',
+    ],
 ];

@@ -16,15 +16,25 @@ Route::middleware(['auth', 'access'])->group(function () {
             Route::get('/', [WorkCardController::class, 'index'])->name('work-card.index');
             Route::get('/complete', [WorkCardController::class, 'complete'])->name('work-card.complete');
 
-            Route::get('/tools', [ToolsController::class, 'index'])->name('work-card.tools.index');
-            Route::get('/tools/create', [ToolsController::class, 'create'])->name('work-card.tools.create');
-            Route::post('/tools', [ToolsController::class, 'store'])->name('work-card.tools.store');
-            Route::get('/tools/{tool}', [ToolsController::class, 'show'])->name('work-card.tools.show');
-            Route::get('/tools/{tool}/edit', [ToolsController::class, 'edit'])->name('work-card.tools.edit');
-            Route::post('/tools/{tool}', [ToolsController::class, 'update'])->name('work-card.tools.update');
-            Route::delete('/tools/{tool}', [ToolsController::class, 'destroy'])->name('work-card.tools.destroy');
+            Route::prefix('tools')->group(function () {
+                Route::get('/', [ToolsController::class, 'index'])->name('work-card.tools.index');
+                Route::get('/create', [ToolsController::class, 'create'])->name('work-card.tools.create');
+                Route::post('/', [ToolsController::class, 'store'])->name('work-card.tools.store');
+                Route::get('/{tool}', [ToolsController::class, 'show'])->name('work-card.tools.show');
+                Route::get('/{tool}/edit', [ToolsController::class, 'edit'])->name('work-card.tools.edit');
+                Route::post('/{tool}', [ToolsController::class, 'update'])->name('work-card.tools.update');
+                Route::delete('/{tool}', [ToolsController::class, 'destroy'])->name('work-card.tools.destroy');
+            });
 
-            Route::get('/permits', [PermitsController::class, 'index'])->name('work-card.permits.index');
+            Route::prefix('permits')->group(function () {
+                Route::get('/', [PermitsController::class, 'index'])->name('work-card.permits.index');
+                Route::get('/create', [PermitsController::class, 'create'])->name('work-card.permits.create');
+                Route::post('/', [PermitsController::class, 'store'])->name('work-card.permits.store');
+                Route::get('/{permit}', [PermitsController::class, 'show'])->name('work-card.permits.show');
+                Route::get('/{permit}/edit', [PermitsController::class, 'edit'])->name('work-card.permits.edit');
+                Route::post('/{permit}', [PermitsController::class, 'update'])->name('work-card.permits.update');
+                Route::delete('/{permit}', [PermitsController::class, 'destroy'])->name('work-card.permits.destroy');
+            });
 
             Route::get('/vehicles', [VehiclesController::class, 'index'])->name('work-card.vehicles.index');
 

@@ -41,4 +41,16 @@ return [
         'updated' => 'Ferramenta atualizada com sucesso.',
         'deleted' => 'Ferramenta excluída com sucesso.',
     ],
+    'permits' => [
+        'title' => 'Permisos',
+        'subtitle' => 'Lista de permis',
+        'empty' => 'Nenhum permis no momento.',
+        'loading' => 'Carregando…',
+        'end_of_list' => 'Fim da lista',
+        'create' => 'Novo permis',
+        'name' => 'Nome',
+        'created' => 'Permiso criado com sucesso.',
+        'updated' => 'Permiso atualizado com sucesso.',
+        'deleted' => 'Permiso excluído com sucesso.',
+    ],
 ];

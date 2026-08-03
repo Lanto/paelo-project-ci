@@ -42,4 +42,16 @@ return [
         'updated' => 'Matériel modifié avec succès.',
         'deleted' => 'Matériel supprimé avec succès.',
     ],
+    'permits' => [
+        'title' => 'Permis',
+        'subtitle' => 'Liste des permis',
+        'empty' => 'Aucun permis pour le moment.',
+        'loading' => 'Chargement…',
+        'end_of_list' => 'Fin de la liste',
+        'create' => 'Nouveau permis',
+        'name' => 'Nom',
+        'created' => 'Permis créé avec succès.',
+        'updated' => 'Permis modifié avec succès.',
+        'deleted' => 'Permis supprimé avec succès.',
+    ],
 ];

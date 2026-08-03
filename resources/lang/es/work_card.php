@@ -42,4 +42,16 @@ return [
         'created' => 'Herramienta creada con éxito.',
         'deleted' => 'Herramienta eliminada con éxito.',
     ],
+    'permits' => [
+        'title' => 'Permisos',
+        'subtitle' => 'Lista de permisos',
+        'empty' => 'No hay permisos por el momento.',
+        'loading' => 'Cargando…',
+        'end_of_list' => 'Fin de la lista',
+        'create' => 'Nuevo permiso',
+        'name' => 'Nombre',
+        'created' => 'Permiso creado con éxito.',
+        'updated' => 'Permiso actualizado con éxito.',
+        'deleted' => 'Permiso eliminado con éxito.',
+    ],
 ];
