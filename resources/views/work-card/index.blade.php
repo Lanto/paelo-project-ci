@@ -14,19 +14,15 @@
                 <i class="fas fa-cog"></i><span class="d-none d-sm-inline ms-2">Configurations</span>
             </button>
             <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
-                <li><a class="dropdown-item" href="{{ route('work-card.tools.index', app()->getLocale()) }}">Matériels
-                        requis</a></li>
-                <li><a class="dropdown-item" href="{{ route('work-card.permits.index', app()->getLocale()) }}">Permis</a>
+                <li><a class="dropdown-item" href="{{ route('work-card.tools.index', app()->getLocale()) }}">{{ __('work_card.tools.title') }}</a></li>
+                <li><a class="dropdown-item" href="{{ route('work-card.permits.index', app()->getLocale()) }}">{{ __('work_card.permits.title') }}</a>
                 </li>
-                <li><a class="dropdown-item" href="{{ route('work-card.vehicles.index', app()->getLocale()) }}">Equipements
-                        mobiles</a></li>
-                <li><a class="dropdown-item"
-                        href="{{ route('work-card.parkings.index', app()->getLocale()) }}">Stationnements</a></li>
-                <li><a class="dropdown-item" href="{{ route('work-card.risks.index', app()->getLocale()) }}">Risques</a>
+                <li><a class="dropdown-item" href="{{ route('work-card.vehicles.index', app()->getLocale()) }}">{{ __('work_card.vehicles.title') }}</a></li>
+                <li><a class="dropdown-item" href="{{ route('work-card.parkings.index', app()->getLocale()) }}">{{ __('work_card.parkings.title') }}</a></li>
+                <li><a class="dropdown-item" href="{{ route('work-card.risks.index', app()->getLocale()) }}">{{ __('work_card.risks.title') }}</a>
                 </li>
-                <li><a class="dropdown-item" href="{{ route('work-card.control-ways.index', app()->getLocale()) }}">Moyen de
-                        contrôles</a></li>
-                <li><a class="dropdown-item" href="{{ route('work-card.rules.index', app()->getLocale()) }}">Règles d'or</a>
+                <li><a class="dropdown-item" href="{{ route('work-card.control-ways.index', app()->getLocale()) }}">{{ __('work_card.control-ways.title') }}</a></li>
+                <li><a class="dropdown-item" href="{{ route('work-card.rules.index', app()->getLocale()) }}">{{ __('work_card.rules.title') }}</a>
                 </li>
             </ul>
         </div>
