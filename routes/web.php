@@ -31,11 +31,14 @@ require __DIR__ . '/etablissements.php';
 
 require __DIR__ . '/employer_documents.php';
 
+require __DIR__ . '/work-card.php';
+
 require __DIR__ . '/content.php';
 
 require __DIR__ . '/inspection.php';
 
 require __DIR__ . '/unblock-account.php';
+
 require __DIR__ . '/microsoft.php';
 require __DIR__ . '/api.php';
 

@@ -1,0 +1,43 @@
+<?php
+
+return [
+    'title' => 'Cartes de travail',
+    'subtitle' => 'Liste des cartes de travail',
+    'empty' => 'Aucune carte de travail pour le moment.',
+    'loading' => 'Chargement…',
+    'end_of_list' => 'Fin de la liste',
+    'create' => 'Nouvelle carte',
+    'worker' => 'Travailleur',
+    'supervisor' => 'Superviseur',
+    'department' => 'Département',
+    'subdepartment' => 'Sous-département',
+    'date' => 'Date',
+    'shift_label' => 'Quart',
+    'status_label' => 'Statut',
+    'view' => 'Voir',
+    'edit' => 'Modifier',
+    'complete' => 'Compléter',
+    'print' => 'Imprimer',
+    'delete' => 'Supprimer',
+    'status' => [
+        'draft' => 'Brouillon',
+        'in_progress' => 'En cours',
+        'locked' => 'Valide / Verrouillée',
+    ],
+    'shift' => [
+        '1' => 'Jour',
+        '2' => 'Nuit',
+    ],
+    'filter_all' => 'Tous les statuts',
+    'error_loading' => 'Impossible de charger les cartes suivantes.',
+    'tools' => [
+        'title' => 'Matériels',
+        'subtitle' => 'Liste des matériels',
+        'empty' => 'Aucun matériel pour le moment.',
+        'loading' => 'Chargement…',
+        'end_of_list' => 'Fin de la liste',
+        'create' => 'Nouveau matériel',
+        'name' => 'Nom',
+        'created' => 'Matériel créé avec succès.',
+    ],
+];

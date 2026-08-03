@@ -1,0 +1,43 @@
+<?php
+
+return [
+    'title' => 'Work cards',
+    'subtitle' => 'Work card list',
+    'empty' => 'No work cards yet.',
+    'loading' => 'Loading…',
+    'end_of_list' => 'End of list',
+    'create' => 'New card',
+    'worker' => 'Worker',
+    'supervisor' => 'Supervisor',
+    'department' => 'Department',
+    'subdepartment' => 'Sub-department',
+    'date' => 'Date',
+    'shift_label' => 'Shift',
+    'status_label' => 'Status',
+    'view' => 'View',
+    'edit' => 'Edit',
+    'complete' => 'Complete',
+    'print' => 'Print',
+    'delete' => 'Delete',
+    'status' => [
+        'draft' => 'Draft',
+        'in_progress' => 'In progress',
+        'locked' => 'Valid / Locked',
+    ],
+    'shift' => [
+        '1' => 'Day',
+        '2' => 'Night',
+    ],
+    'filter_all' => 'All statuses',
+    'error_loading' => 'Unable to load more work cards.',
+    'tools' => [
+        'title' => 'Tools',
+        'subtitle' => 'Tool list',
+        'empty' => 'No tools yet.',
+        'loading' => 'Loading…',
+        'end_of_list' => 'End of list',
+        'create' => 'New tool',
+        'name' => 'Name',
+        'created' => 'Tool created successfully.',
+    ],
+];
