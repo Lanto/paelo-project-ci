@@ -54,4 +54,16 @@ return [
         'updated' => 'Permiso actualizado con éxito.',
         'deleted' => 'Permiso eliminado con éxito.',
     ],
+    'parkings' => [
+        'title' => 'Parkings',
+        'subtitle' => 'Lista de parkings',
+        'empty' => 'No hay parkings por el momento.',
+        'loading' => 'Cargando…',
+        'end_of_list' => 'Fin de la lista',
+        'create' => 'Nuevo parking',
+        'name' => 'Nombre',
+        'created' => 'Parking creado con éxito.',
+        'updated' => 'Parking actualizado con éxito.',
+        'deleted' => 'Parking eliminado con éxito.',
+    ],
 ];

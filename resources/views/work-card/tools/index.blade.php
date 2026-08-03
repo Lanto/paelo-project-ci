@@ -38,7 +38,7 @@
                             <div class="col-12 col-md-6 col-lg-8">
                                 <label for="name" class="form-label">{{ __('app.name') }}</label>
                                 <input type="text" name="name" id="name" value="{{ request('name') }}"
-                                    class="form-control" placeholder="{{ __('Nom du matériel') }}">
+                                    class="form-control" placeholder="{{ __('work_card.tools.name') }}">
                             </div>
                             <div class="col-12 col-md-6 col-lg-4 text-end">
                                 <button type="submit" class="btn btn-primary">
