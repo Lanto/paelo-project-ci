@@ -103,4 +103,16 @@ return [
         'updated' => 'Moyen de contrôle modifié avec succès.',
         'deleted' => 'Moyen de contrôle supprimé avec succès.',
     ],
+    'rules' => [
+        'title' => 'Règles d\'or',
+        'subtitle' => 'Liste des règles d\'or',
+        'empty' => 'Aucune règle d\'or pour le moment.',
+        'loading' => 'Chargement…',
+        'end_of_list' => 'Fin de la liste',
+        'create' => 'Nouvelle règle d\'or',
+        'name' => 'La règle d\'or',
+        'created' => 'La règle d\'or créée avec succès.',
+        'updated' => 'La règle d\'or modifiée avec succès.',
+        'deleted' => 'La règle d\'or supprimée avec succès.',
+    ],
 ];

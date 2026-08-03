@@ -103,4 +103,16 @@ return [
         'updated' => 'Control way updated successfully.',
         'deleted' => 'Control way deleted successfully.',
     ],
+    'rules' => [
+        'title' => 'Gold rules',
+        'subtitle' => 'Gold rule list',
+        'empty' => 'No gold rules yet.',
+        'loading' => 'Loading…',
+        'end_of_list' => 'End of list',
+        'create' => 'New gold rule',
+        'name' => 'The gold rule',
+        'created' => 'Gold rule created successfully.',
+        'updated' => 'Gold rule updated successfully.',
+        'deleted' => 'Gold rule deleted successfully.',
+    ],
 ];

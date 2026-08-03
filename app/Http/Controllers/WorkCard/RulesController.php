@@ -11,9 +11,17 @@ class RulesController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $rules = Rules::latest('created_at')
+            ->when($request->has('name'), function ($query) use ($request) {
+                $query->where('name', 'like', '%' . $request->name . '%');
+            })
+            ->paginate(env('PAGINATION_DEFAULT_LIMIT', 10));
+
+        return view('work-card.rules.index', [
+            'rules' => $rules
+        ]);
     }
 
     /**
@@ -21,7 +29,7 @@ class RulesController extends Controller
      */
     public function create()
     {
-        //
+        return view('work-card.rules.create');
     }
 
     /**
@@ -29,38 +37,56 @@ class RulesController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'name' => 'required|string|max:255',
+        ]);
+
+        Rules::create($request->all());
+
+        return redirect()->route('work-card.rules.index', ['locale' => app()->getLocale()])->with('success', __('work-card.rules.created'));
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Rules $rules)
+    public function show($locale, Rules $rule)
     {
-        //
+        return view('work-card.rules.show', [
+            'rule' => $rule
+        ]);
     }
 
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Rules $rules)
+    public function edit($locale, Rules $rule)
     {
-        //
+        return view('work-card.rules.edit', [
+            'rule' => $rule
+        ]);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Rules $rules)
+    public function update($locale, Rules $rule, Request $request)
     {
-        //
+        $request->validate([
+            'name' => 'required|string|max:255',
+        ]);
+
+        $rule->update($request->all());
+
+        return redirect()->route('work-card.rules.index', ['locale' => app()->getLocale()])->with('success', __('work-card.rules.updated'));
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Rules $rules)
+    public function destroy($locale, Rules $rule)
     {
-        //
+        $rule->delete();
+
+        return redirect()->route('work-card.rules.index', ['locale' => app()->getLocale()])->with('success', __('work-card.rules.deleted'));
     }
 }

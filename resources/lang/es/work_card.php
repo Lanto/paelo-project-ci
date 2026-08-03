@@ -103,4 +103,16 @@ return [
         'updated' => 'Método de control actualizado con éxito.',
         'deleted' => 'Método de control eliminado con éxito.',
     ],
+    'rules' => [
+        'title' => 'Reglas de oro',
+        'subtitle' => 'Lista de reglas de oro',
+        'empty' => 'No hay reglas de oro por el momento.',
+        'loading' => 'Cargando…',
+        'end_of_list' => 'Fin de la lista',
+        'create' => 'Nueva regla de oro',
+        'name' => 'La regla de oro',
+        'created' => 'Regla de oro creada con éxito.',
+        'updated' => 'Regla de oro actualizada con éxito.',
+        'deleted' => 'Regla de oro eliminada con éxito.',
+    ],
 ];
