@@ -3,30 +3,32 @@
 @section('title', __('work_card.title'))
 
 @section('content')
-    <div class="row p-3">
-        <div class="dropdown d-flex justify-content-end">
-            <a href="#" class="btn btn-primary me-3">
-                <i class="fas fa-plus"></i> <span
-                    class="d-none d-sm-inline ms-2">{{ __('work_card.create_button', ['default' => 'Create Work Card']) }}</span>
-            </a>
-            <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown"
-                aria-expanded="false">
-                <i class="fas fa-cog"></i><span class="d-none d-sm-inline ms-2">Configurations</span>
-            </button>
-            <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
-                <li><a class="dropdown-item" href="{{ route('work-card.tools.index', app()->getLocale()) }}">{{ __('work_card.tools.title') }}</a></li>
-                <li><a class="dropdown-item" href="{{ route('work-card.permits.index', app()->getLocale()) }}">{{ __('work_card.permits.title') }}</a>
-                </li>
-                <li><a class="dropdown-item" href="{{ route('work-card.vehicles.index', app()->getLocale()) }}">{{ __('work_card.vehicles.title') }}</a></li>
-                <li><a class="dropdown-item" href="{{ route('work-card.parkings.index', app()->getLocale()) }}">{{ __('work_card.parkings.title') }}</a></li>
-                <li><a class="dropdown-item" href="{{ route('work-card.risks.index', app()->getLocale()) }}">{{ __('work_card.risks.title') }}</a>
-                </li>
-                <li><a class="dropdown-item" href="{{ route('work-card.control-ways.index', app()->getLocale()) }}">{{ __('work_card.control-ways.title') }}</a></li>
-                <li><a class="dropdown-item" href="{{ route('work-card.rules.index', app()->getLocale()) }}">{{ __('work_card.rules.title') }}</a>
-                </li>
-            </ul>
+    @if(auth()->user()->role_user->role_id == App\Models\Role::SUPERVISOR_ROLE_ID)
+        <div class="row p-3">
+            <div class="dropdown d-flex justify-content-end">
+                <a href="#" class="btn btn-primary me-3">
+                    <i class="fas fa-plus"></i> <span
+                        class="d-none d-sm-inline ms-2">{{ __('work_card.create_button', ['default' => 'Create Work Card']) }}</span>
+                </a>
+                <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown"
+                    aria-expanded="false">
+                    <i class="fas fa-cog"></i><span class="d-none d-sm-inline ms-2">Configurations</span>
+                </button>
+                <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
+                    <li><a class="dropdown-item" href="{{ route('work-card.tools.index', app()->getLocale()) }}">{{ __('work_card.tools.title') }}</a></li>
+                    <li><a class="dropdown-item" href="{{ route('work-card.permits.index', app()->getLocale()) }}">{{ __('work_card.permits.title') }}</a>
+                    </li>
+                    <li><a class="dropdown-item" href="{{ route('work-card.vehicles.index', app()->getLocale()) }}">{{ __('work_card.vehicles.title') }}</a></li>
+                    <li><a class="dropdown-item" href="{{ route('work-card.parkings.index', app()->getLocale()) }}">{{ __('work_card.parkings.title') }}</a></li>
+                    <li><a class="dropdown-item" href="{{ route('work-card.risks.index', app()->getLocale()) }}">{{ __('work_card.risks.title') }}</a>
+                    </li>
+                    <li><a class="dropdown-item" href="{{ route('work-card.control-ways.index', app()->getLocale()) }}">{{ __('work_card.control-ways.title') }}</a></li>
+                    <li><a class="dropdown-item" href="{{ route('work-card.rules.index', app()->getLocale()) }}">{{ __('work_card.rules.title') }}</a>
+                    </li>
+                </ul>
+            </div>
         </div>
-    </div>
+    @endif
     <div class="row px-3">
         <div class="accordion" id="search-advanced">
             <div class="accordion-item">

@@ -8,7 +8,13 @@ use App\Http\Controllers\WorkCard\RulesController;
 use App\Http\Controllers\WorkCard\ToolsController;
 use App\Http\Controllers\WorkCard\VehiclesController;
 use App\Http\Controllers\WorkCard\WorkCardController;
+use App\Http\Middleware\RoleMiddleware;
+use App\Models\Role;
 use Illuminate\Support\Facades\Route;
+
+if (! defined('CAN_ACCESS_WORK_CARD_ADMINISTRATION')) {
+    define('CAN_ACCESS_WORK_CARD_ADMINISTRATION', RoleMiddleware::class . ':' . Role::SUPERVISOR_ROLE_ID);
+}
 
 Route::middleware(['auth', 'access'])->group(function () {
     Route::prefix('{locale}')->group(function () {
@@ -16,7 +22,9 @@ Route::middleware(['auth', 'access'])->group(function () {
             Route::get('/', [WorkCardController::class, 'index'])->name('work-card.index');
             Route::get('/complete', [WorkCardController::class, 'complete'])->name('work-card.complete');
 
-            Route::prefix('tools')->group(function () {
+            Route::prefix('tools')
+            ->middleware(CAN_ACCESS_WORK_CARD_ADMINISTRATION)
+            ->group(function () {
                 Route::get('/', [ToolsController::class, 'index'])->name('work-card.tools.index');
                 Route::get('/create', [ToolsController::class, 'create'])->name('work-card.tools.create');
                 Route::post('/', [ToolsController::class, 'store'])->name('work-card.tools.store');
@@ -26,7 +34,9 @@ Route::middleware(['auth', 'access'])->group(function () {
                 Route::delete('/{tool}', [ToolsController::class, 'destroy'])->name('work-card.tools.destroy');
             });
 
-            Route::prefix('permits')->group(function () {
+            Route::prefix('permits')
+            ->middleware(CAN_ACCESS_WORK_CARD_ADMINISTRATION)
+            ->group(function () {
                 Route::get('/', [PermitsController::class, 'index'])->name('work-card.permits.index');
                 Route::get('/create', [PermitsController::class, 'create'])->name('work-card.permits.create');
                 Route::post('/', [PermitsController::class, 'store'])->name('work-card.permits.store');
@@ -36,7 +46,9 @@ Route::middleware(['auth', 'access'])->group(function () {
                 Route::delete('/{permit}', [PermitsController::class, 'destroy'])->name('work-card.permits.destroy');
             });
 
-            Route::prefix('vehicles')->group(function () {
+            Route::prefix('vehicles')
+            ->middleware(CAN_ACCESS_WORK_CARD_ADMINISTRATION)
+            ->group(function () {
                 Route::get('/', [VehiclesController::class, 'index'])->name('work-card.vehicles.index');
                 Route::get('/create', [VehiclesController::class, 'create'])->name('work-card.vehicles.create');
                 Route::post('/', [VehiclesController::class, 'store'])->name('work-card.vehicles.store');
@@ -46,7 +58,9 @@ Route::middleware(['auth', 'access'])->group(function () {
                 Route::delete('/{vehicle}', [VehiclesController::class, 'destroy'])->name('work-card.vehicles.destroy');
             });
 
-            Route::prefix('parkings')->group(function () {
+            Route::prefix('parkings')
+            ->middleware(CAN_ACCESS_WORK_CARD_ADMINISTRATION)
+            ->group(function () {
                 Route::get('/', [ParkingsController::class, 'index'])->name('work-card.parkings.index');
                 Route::get('/create', [ParkingsController::class, 'create'])->name('work-card.parkings.create');
                 Route::post('/', [ParkingsController::class, 'store'])->name('work-card.parkings.store');
@@ -56,7 +70,9 @@ Route::middleware(['auth', 'access'])->group(function () {
                 Route::delete('/{parking}', [ParkingsController::class, 'destroy'])->name('work-card.parkings.destroy');
             });
 
-            Route::prefix('risks')->group(function () {
+            Route::prefix('risks')
+            ->middleware(CAN_ACCESS_WORK_CARD_ADMINISTRATION)
+            ->group(function () {
                 Route::get('/', [RisksController::class, 'index'])->name('work-card.risks.index');
                 Route::get('/create', [RisksController::class, 'create'])->name('work-card.risks.create');
                 Route::post('/', [RisksController::class, 'store'])->name('work-card.risks.store');
@@ -66,7 +82,9 @@ Route::middleware(['auth', 'access'])->group(function () {
                 Route::delete('/{risk}', [RisksController::class, 'destroy'])->name('work-card.risks.destroy');
             });
 
-            Route::prefix('control-ways')->group(function () {
+            Route::prefix('control-ways')
+            ->middleware(CAN_ACCESS_WORK_CARD_ADMINISTRATION)
+            ->group(function () {
                 Route::get('/', [ControlWaysController::class, 'index'])->name('work-card.control-ways.index');
                 Route::get('/create', [ControlWaysController::class, 'create'])->name('work-card.control-ways.create');
                 Route::post('/', [ControlWaysController::class, 'store'])->name('work-card.control-ways.store');
@@ -76,7 +94,9 @@ Route::middleware(['auth', 'access'])->group(function () {
                 Route::delete('/{controlWay}', [ControlWaysController::class, 'destroy'])->name('work-card.control-ways.destroy');
             });
 
-            Route::prefix('rules')->group(function () {
+            Route::prefix('rules')
+            ->middleware(CAN_ACCESS_WORK_CARD_ADMINISTRATION)
+            ->group(function () {
                 Route::get('/', [RulesController::class, 'index'])->name('work-card.rules.index');
                 Route::get('/create', [RulesController::class, 'create'])->name('work-card.rules.create');
                 Route::post('/', [RulesController::class, 'store'])->name('work-card.rules.store');
