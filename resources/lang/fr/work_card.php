@@ -39,5 +39,7 @@ return [
         'create' => 'Nouveau matériel',
         'name' => 'Nom',
         'created' => 'Matériel créé avec succès.',
+        'updated' => 'Matériel modifié avec succès.',
+        'deleted' => 'Matériel supprimé avec succès.',
     ],
 ];

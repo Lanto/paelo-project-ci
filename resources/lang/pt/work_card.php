@@ -30,4 +30,15 @@ return [
     ],
     'filter_all' => 'Todos os estados',
     'error_loading' => 'Não foi possível carregar mais cartões.',
+    'tools' => [
+        'title' => 'Ferramentas',
+        'subtitle' => 'Lista de ferramentas',
+        'empty' => 'Nenhuma ferramenta no momento.',
+        'loading' => 'Carregando…',
+        'end_of_list' => 'Fim da lista',
+        'create' => 'Nova ferramenta',
+        'name' => 'Nome',
+        'updated' => 'Ferramenta atualizada com sucesso.',
+        'deleted' => 'Ferramenta excluída com sucesso.',
+    ],
 ];

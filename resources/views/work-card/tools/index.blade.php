@@ -69,16 +69,27 @@
                         <tr>
                             <td>{{ $tool->name }}</td>
                             <td class="text-center">
-                                <a href="{{ route('work-card.tools.edit', ['tool' => $tool->id, 'locale' => app()->getLocale()]) }}"
+                                <a href="{{ route('work-card.tools.edit', ['locale' => app()->getLocale(), 'tool' => $tool]) }}"
                                     class="btn btn-primary">
                                     <iconify-icon icon="tabler:edit"></iconify-icon> <span
                                         class="d-none d-md-inline ms-2">{{ __('app.edit') }}</span>
                                 </a>
-                                <a href="{{ route('work-card.tools.destroy', ['tool' => $tool->id, 'locale' => app()->getLocale()]) }}"
-                                    class="btn btn-danger">
-                                    <iconify-icon icon="tabler:trash"></iconify-icon> <span
-                                        class="d-none d-md-inline ms-2">{{ __('app.delete') }}</span>
-                                </a>
+                                @php
+                                    $action = route('work-card.tools.destroy', ['locale' => app()->getLocale(), 'tool' => $tool]);
+                                    $id = $tool->id;
+                                    $name = $tool->name;
+                                    $content = __('Voulez-vous vraiment supprimer le matériel "') . $name . __('" ?');
+                                    $message_question = __('message.confirmation_delete_item');
+                                    $message_warning = '';
+                                @endphp
+                                <a href="javascript:void(0)"
+                                onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ $message_warning }}', '{{ $message_question }}')"
+                                data-bs-toggle="modal"
+                                data-bs-target="#modal-dialog-delete"
+                                class="btn btn-danger">
+                                 <iconify-icon icon="tabler:trash"></iconify-icon>
+                                 <span class="d-none d-md-inline ms-2">{{ __('app.delete') }}</span>
+                             </a>
                             </td>
                         </tr>
                     @empty

@@ -21,7 +21,7 @@ Route::middleware(['auth', 'access'])->group(function () {
             Route::post('/tools', [ToolsController::class, 'store'])->name('work-card.tools.store');
             Route::get('/tools/{tool}', [ToolsController::class, 'show'])->name('work-card.tools.show');
             Route::get('/tools/{tool}/edit', [ToolsController::class, 'edit'])->name('work-card.tools.edit');
-            Route::put('/tools/{tool}', [ToolsController::class, 'update'])->name('work-card.tools.update');
+            Route::post('/tools/{tool}', [ToolsController::class, 'update'])->name('work-card.tools.update');
             Route::delete('/tools/{tool}', [ToolsController::class, 'destroy'])->name('work-card.tools.destroy');
 
             Route::get('/permits', [PermitsController::class, 'index'])->name('work-card.permits.index');

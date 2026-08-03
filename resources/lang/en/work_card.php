@@ -39,5 +39,7 @@ return [
         'create' => 'New tool',
         'name' => 'Name',
         'created' => 'Tool created successfully.',
+        'updated' => 'Tool updated successfully.',
+        'deleted' => 'Tool deleted successfully.',
     ],
 ];

@@ -30,4 +30,16 @@ return [
     ],
     'filter_all' => 'Todos los estados',
     'error_loading' => 'No se pudieron cargar más tarjetas.',
+    'tools' => [
+        'title' => 'Herramientas',
+        'subtitle' => 'Lista de herramientas',
+        'empty' => 'No hay herramientas por el momento.',
+        'loading' => 'Cargando…',
+        'end_of_list' => 'Fin de la lista',
+        'create' => 'Nueva herramienta',
+        'name' => 'Nombre',
+        'updated' => 'Herramienta actualizada con éxito.',
+        'created' => 'Herramienta creada con éxito.',
+        'deleted' => 'Herramienta eliminada con éxito.',
+    ],
 ];
