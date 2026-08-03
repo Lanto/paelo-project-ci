@@ -91,4 +91,16 @@ return [
         'updated' => 'Risque modifié avec succès.',
         'deleted' => 'Risque supprimé avec succès.',
     ],
+    'control-ways' => [
+        'title' => 'Moyens de contrôle',
+        'subtitle' => 'Liste des moyens de contrôle',
+        'empty' => 'Aucun moyen de contrôle pour le moment.',
+        'loading' => 'Chargement…',
+        'end_of_list' => 'Fin de la liste',
+        'create' => 'Nouveau moyen de contrôle',
+        'name' => 'Nom du moyen de contrôle',
+        'created' => 'Moyen de contrôle créé avec succès.',
+        'updated' => 'Moyen de contrôle modifié avec succès.',
+        'deleted' => 'Moyen de contrôle supprimé avec succès.',
+    ],
 ];

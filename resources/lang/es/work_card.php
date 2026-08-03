@@ -91,4 +91,16 @@ return [
         'updated' => 'Risque actualizado con éxito.',
         'deleted' => 'Risque eliminado con éxito.',
     ],
+    'control-ways' => [
+        'title' => 'Métodos de control',
+        'subtitle' => 'Lista de métodos de control',
+        'empty' => 'No hay métodos de control por el momento.',
+        'loading' => 'Cargando…',
+        'end_of_list' => 'Fin de la lista',
+        'create' => 'Nuevo método de control',
+        'name' => 'Nombre',
+        'created' => 'Método de control creado con éxito.',
+        'updated' => 'Método de control actualizado con éxito.',
+        'deleted' => 'Método de control eliminado con éxito.',
+    ],
 ];

@@ -66,9 +66,25 @@ Route::middleware(['auth', 'access'])->group(function () {
                 Route::delete('/{risk}', [RisksController::class, 'destroy'])->name('work-card.risks.destroy');
             });
 
-            Route::get('/control-ways', [ControlWaysController::class, 'index'])->name('work-card.control-ways.index');
+            Route::prefix('control-ways')->group(function () {
+                Route::get('/', [ControlWaysController::class, 'index'])->name('work-card.control-ways.index');
+                Route::get('/create', [ControlWaysController::class, 'create'])->name('work-card.control-ways.create');
+                Route::post('/', [ControlWaysController::class, 'store'])->name('work-card.control-ways.store');
+                Route::get('/{controlWay}', [ControlWaysController::class, 'show'])->name('work-card.control-ways.show');
+                Route::get('/{controlWay}/edit', [ControlWaysController::class, 'edit'])->name('work-card.control-ways.edit');
+                Route::post('/{controlWay}', [ControlWaysController::class, 'update'])->name('work-card.control-ways.update');
+                Route::delete('/{controlWay}', [ControlWaysController::class, 'destroy'])->name('work-card.control-ways.destroy');
+            });
 
-            Route::get('/rules', [RulesController::class, 'index'])->name('work-card.rules.index');
+            Route::prefix('rules')->group(function () {
+                Route::get('/', [RulesController::class, 'index'])->name('work-card.rules.index');
+                Route::get('/create', [RulesController::class, 'create'])->name('work-card.rules.create');
+                Route::post('/', [RulesController::class, 'store'])->name('work-card.rules.store');
+                Route::get('/{rule}', [RulesController::class, 'show'])->name('work-card.rules.show');
+                Route::get('/{rule}/edit', [RulesController::class, 'edit'])->name('work-card.rules.edit');
+                Route::post('/{rule}', [RulesController::class, 'update'])->name('work-card.rules.update');
+                Route::delete('/{rule}', [RulesController::class, 'destroy'])->name('work-card.rules.destroy');
+            });
         });
     });
 });

@@ -91,4 +91,16 @@ return [
         'updated' => 'Risk updated successfully.',
         'deleted' => 'Risk deleted successfully.',
     ],
+    'control-ways' => [
+        'title' => 'Control ways',
+        'subtitle' => 'Control way list',
+        'empty' => 'No control ways yet.',
+        'loading' => 'Loading…',
+        'end_of_list' => 'End of list',
+        'create' => 'New control way',
+        'name' => 'Name',
+        'created' => 'Control way created successfully.',
+        'updated' => 'Control way updated successfully.',
+        'deleted' => 'Control way deleted successfully.',
+    ],
 ];
