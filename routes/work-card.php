@@ -56,7 +56,15 @@ Route::middleware(['auth', 'access'])->group(function () {
                 Route::delete('/{parking}', [ParkingsController::class, 'destroy'])->name('work-card.parkings.destroy');
             });
 
-            Route::get('/risks', [RisksController::class, 'index'])->name('work-card.risks.index');
+            Route::prefix('risks')->group(function () {
+                Route::get('/', [RisksController::class, 'index'])->name('work-card.risks.index');
+                Route::get('/create', [RisksController::class, 'create'])->name('work-card.risks.create');
+                Route::post('/', [RisksController::class, 'store'])->name('work-card.risks.store');
+                Route::get('/{risk}', [RisksController::class, 'show'])->name('work-card.risks.show');
+                Route::get('/{risk}/edit', [RisksController::class, 'edit'])->name('work-card.risks.edit');
+                Route::post('/{risk}', [RisksController::class, 'update'])->name('work-card.risks.update');
+                Route::delete('/{risk}', [RisksController::class, 'destroy'])->name('work-card.risks.destroy');
+            });
 
             Route::get('/control-ways', [ControlWaysController::class, 'index'])->name('work-card.control-ways.index');
 

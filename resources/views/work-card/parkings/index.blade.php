@@ -44,7 +44,7 @@
                                 <button type="submit" class="btn btn-primary">
                                     <i class="fas fa-filter"></i> {{ __('app.filter') }}
                                 </button>
-                                <a href="{{ route('work-card.index', app()->getLocale()) }}" class="btn btn-link">
+                                <a href="{{ route('work-card.parkings.index', app()->getLocale()) }}" class="btn btn-link">
                                     {{ __('app.reset') }}
                                 </a>
                             </div>

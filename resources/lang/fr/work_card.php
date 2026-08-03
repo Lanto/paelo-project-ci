@@ -79,4 +79,16 @@ return [
         'updated' => 'Équipement mobile modifié avec succès.',
         'deleted' => 'Équipement mobile supprimé avec succès.',
     ],
+    'risks' => [
+        'title' => 'Risques',
+        'subtitle' => 'Liste des risques',
+        'empty' => 'Aucun risque pour le moment.',
+        'loading' => 'Chargement…',
+        'end_of_list' => 'Fin de la liste',
+        'create' => 'Nouveau risque',
+        'name' => 'Nom du risque',
+        'created' => 'Risque créé avec succès.',
+        'updated' => 'Risque modifié avec succès.',
+        'deleted' => 'Risque supprimé avec succès.',
+    ],
 ];

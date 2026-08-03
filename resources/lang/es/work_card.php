@@ -79,4 +79,16 @@ return [
         'updated' => 'Vehículo actualizado con éxito.',
         'deleted' => 'Vehículo eliminado con éxito.',
     ],
+    'risks' => [
+        'title' => 'Risques',
+        'subtitle' => 'Lista de risques',
+        'empty' => 'No hay risques por el momento.',
+        'loading' => 'Cargando…',
+        'end_of_list' => 'Fin de la lista',
+        'create' => 'Nuevo risque',
+        'name' => 'Nombre',
+        'created' => 'Risque creado con éxito.',
+        'updated' => 'Risque actualizado con éxito.',
+        'deleted' => 'Risque eliminado con éxito.',
+    ],
 ];

@@ -1,0 +1,41 @@
+@extends('layouts.app-bo')
+
+@section('title', __('work_card.risks.create'))
+
+@section('content')
+    <div class="row p-3">
+        <div class="col-12">
+            <h1>{{ __('work_card.risks.create') }}</h1>
+        </div>
+    </div>
+    <div class="row px-3 mb-3">
+        <div class="col">
+            <form action="{{ route('work-card.risks.store', ['locale' => app()->getLocale()]) }}" method="POST">
+                @csrf
+                <div class="row">
+                    <div class="col-12 col-md-6 col-lg-8 mb-3">
+                        <div class="form-group">
+                            <label for="name">{{ __('app.name') }}</label>
+                            <input type="text" name="name" id="name" class="form-control"
+                                placeholder="{{ __('work_card.risks.name') }}" required>
+                            @error('name')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4 text-end">
+                        <a href="{{ route('work-card.risks.index', ['locale' => app()->getLocale()]) }}"
+                            class="btn btn-secondary">
+                            <iconify-icon icon="tabler:arrow-left"></iconify-icon> <span
+                                class="ms-2">{{ __('app.back') }}</span>
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <iconify-icon icon="tabler:device-floppy"></iconify-icon> <span
+                                class="ms-2">{{ __('app.save') }}</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+@endsection
