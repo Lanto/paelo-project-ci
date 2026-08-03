@@ -3,11 +3,11 @@
 @section('title', __('work_card.risks.title'))
 
 @section('work-card-content')
-    <div class="row p-3">
-        <div class="col-12">
-            <h1>{{ __('work_card.risks.title') }}</h1>
-        </div>
-    </div>
+@include('work-card.partials.header', [
+    'title' => __('work_card.risks.title'),
+    'counter' => __('work_card.risks.count', ['count' => $risks->total()]),
+    'icon' => 'tabler:shield-lock',
+])
 
     <div class="row px-3 mb-3">
         <div class="col text-end">

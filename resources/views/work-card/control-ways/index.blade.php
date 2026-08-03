@@ -3,11 +3,11 @@
 @section('title', __('work_card.control-ways.title'))
 
 @section('work-card-content')
-    <div class="row p-3">
-        <div class="col-12">
-            <h1>{{ __('work_card.control-ways.title') }}</h1>
-        </div>
-    </div>
+@include('work-card.partials.header', [
+    'title' => __('work_card.control-ways.title'),
+    'counter' => __('work_card.control-ways.count', ['count' => $controlWays->total()]),
+    'icon' => 'tabler:route-square',
+])
 
     <div class="row px-3 mb-3">
         <div class="col text-end">

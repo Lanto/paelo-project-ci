@@ -46,6 +46,7 @@ return [
         'edited' => 'Matériel requis modifié avec succès.',
         'updated' => 'Matériel requis modifié avec succès.',
         'deleted' => 'Matériel requis supprimé avec succès.',
+        'count' => ':count matériels requis',
     ],
     'permits' => [
         'title' => 'Permis',
@@ -60,6 +61,7 @@ return [
         'edited' => 'Permis modifié avec succès.',
         'updated' => 'Permis modifié avec succès.',
         'deleted' => 'Permis supprimé avec succès.',
+        'count' => ':count permis',
     ],
     'parkings' => [
         'title' => 'Stationnements',
@@ -73,6 +75,7 @@ return [
         'created' => 'Stationnement créé avec succès.',
         'updated' => 'Stationnement modifié avec succès.',
         'deleted' => 'Stationnement supprimé avec succès.',
+        'count' => ':count stationnements',
     ],
     'vehicles' => [
         'title' => 'Equipements mobiles',
@@ -86,6 +89,7 @@ return [
         'created' => 'Équipement mobile créé avec succès.',
         'updated' => 'Équipement mobile modifié avec succès.',
         'deleted' => 'Équipement mobile supprimé avec succès.',
+        'count' => ':count équipements mobiles',
     ],
     'risks' => [
         'title' => 'Risques',
@@ -99,6 +103,7 @@ return [
         'created' => 'Risque créé avec succès.',
         'updated' => 'Risque modifié avec succès.',
         'deleted' => 'Risque supprimé avec succès.',
+        'count' => ':count risques',
     ],
     'control-ways' => [
         'title' => 'Moyens de contrôle',
@@ -112,6 +117,7 @@ return [
         'created' => 'Moyen de contrôle créé avec succès.',
         'updated' => 'Moyen de contrôle modifié avec succès.',
         'deleted' => 'Moyen de contrôle supprimé avec succès.',
+        'count' => ':count moyens de contrôle',
     ],
     'rules' => [
         'title' => 'Règles d\'or',
@@ -125,5 +131,6 @@ return [
         'created' => 'La règle d\'or créée avec succès.',
         'updated' => 'La règle d\'or modifiée avec succès.',
         'deleted' => 'La règle d\'or supprimée avec succès.',
+        'count' => ':count règles d\'or',
     ],
 ];

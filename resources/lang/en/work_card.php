@@ -45,6 +45,7 @@ return [
         'created' => 'Required tool created successfully.',
         'updated' => 'Required tool updated successfully.',
         'deleted' => 'Required tool deleted successfully.',
+        'count' => ':count required tools',
     ],
     'permits' => [
         'title' => 'Permits',
@@ -58,6 +59,7 @@ return [
         'created' => 'Permit created successfully.',
         'updated' => 'Permit updated successfully.',
         'deleted' => 'Permit deleted successfully.',
+        'count' => ':count permits',
     ],
     'parkings' => [
         'title' => 'Parkings',
@@ -71,6 +73,7 @@ return [
         'created' => 'Parking created successfully.',
         'updated' => 'Parking updated successfully.',
         'deleted' => 'Parking deleted successfully.',
+        'count' => ':count parkings',
     ],
     'vehicles' => [
         'title' => 'Vehicles',
@@ -84,6 +87,7 @@ return [
         'created' => 'Vehicle created successfully.',
         'updated' => 'Vehicle updated successfully.',
         'deleted' => 'Vehicle deleted successfully.',
+        'count' => ':count vehicles',
     ],
     'risks' => [
         'title' => 'Risks',
@@ -97,6 +101,7 @@ return [
         'created' => 'Risk created successfully.',
         'updated' => 'Risk updated successfully.',
         'deleted' => 'Risk deleted successfully.',
+        'count' => ':count risks',
     ],
     'control-ways' => [
         'title' => 'Control ways',
@@ -110,6 +115,7 @@ return [
         'created' => 'Control way created successfully.',
         'updated' => 'Control way updated successfully.',
         'deleted' => 'Control way deleted successfully.',
+        'count' => ':count control ways',
     ],
     'rules' => [
         'title' => 'Gold rules',
@@ -123,5 +129,6 @@ return [
         'created' => 'Gold rule created successfully.',
         'updated' => 'Gold rule updated successfully.',
         'deleted' => 'Gold rule deleted successfully.',
+        'count' => ':count gold rules',
     ],
 ];

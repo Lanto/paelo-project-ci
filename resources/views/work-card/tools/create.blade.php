@@ -23,7 +23,7 @@
                             @enderror
                         </div>
                     </div>
-                    <div class="col-12 col-md-6 col-lg-4 text-end">
+                    <div class="col-12 col-md-6 col-lg-4 text-end mt-4">
                         <a href="{{ route('work-card.tools.index', ['locale' => app()->getLocale()]) }}"
                             class="btn btn-secondary">
                             <iconify-icon icon="tabler:arrow-left"></iconify-icon> <span

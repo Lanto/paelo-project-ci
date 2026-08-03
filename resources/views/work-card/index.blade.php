@@ -3,15 +3,11 @@
 @section('title', __('work_card.title'))
 
 @section('work-card-content')
-<div class="row">
-    <div class="mb-4 mb-md-0">
-        <h4 class="card-title">
-            <iconify-icon icon="fluent-emoji-high-contrast:card-file-box"></iconify-icon>
-            {{ __('work_card.work_card_title') }}
-        </h4>
-        <p class="text-muted">{{ __('work_card.work_card_count', ['count' => 3]) }}</p>
-    </div>
-</div>
+@include('work-card.partials.header', [
+    'title' => __('work_card.work_card_title'),
+    'counter' => __('work_card.work_card_count', ['count' => 3]),
+    'icon' => 'fluent-emoji-high-contrast:card-file-box',
+])
 @if(in_array(auth()->user()->role_user->role_id, App\Models\Role::CAN_ACCESS_WORK_CARD_ADMINISTRATION))
 <div class="row">
 <div class="dropdown d-flex justify-content-end">

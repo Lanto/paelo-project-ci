@@ -3,11 +3,11 @@
 @section('title', __('work_card.vehicles.title'))
 
 @section('work-card-content')
-    <div class="row p-3">
-        <div class="col-12">
-            <h1>{{ __('work_card.vehicles.title') }}</h1>
-        </div>
-    </div>
+@include('work-card.partials.header', [
+    'title' => __('work_card.vehicles.title'),
+    'counter' => __('work_card.vehicles.count', ['count' => $vehicles->total()]),
+    'icon' => 'tabler:car',
+])
 
     <div class="row px-3 mb-3">
         <div class="col text-end">

@@ -43,6 +43,7 @@ return [
         'name' => 'Nome da ferramenta requerida',
         'updated' => 'Ferramenta requerida atualizada com sucesso.',
         'deleted' => 'Ferramenta requerida excluída com sucesso.',
+        'count' => ':count ferramentas requeridas',
     ],
     'permits' => [
         'title' => 'Permisos',
@@ -55,6 +56,7 @@ return [
         'created' => 'Permiso criado com sucesso.',
         'updated' => 'Permiso atualizado com sucesso.',
         'deleted' => 'Permiso excluído com sucesso.',
+        'count' => ':count permis',
     ],
     'parkings' => [
         'title' => 'Parkings',
@@ -67,6 +69,7 @@ return [
         'created' => 'Parking criado com sucesso.',
         'updated' => 'Parking atualizado com sucesso.',
         'deleted' => 'Parking excluído com sucesso.',
+        'count' => ':count parkings',
     ],
     'vehicles' => [
         'title' => 'Veículos',
@@ -79,6 +82,7 @@ return [
         'created' => 'Veículo criado com sucesso.',
         'updated' => 'Veículo atualizado com sucesso.',
         'deleted' => 'Veículo excluído com sucesso.',
+        'count' => ':count veículos',
     ],
     'risks' => [
         'title' => 'Riscos',
@@ -91,6 +95,7 @@ return [
         'created' => 'Risco criado com sucesso.',
         'updated' => 'Risco atualizado com sucesso.',
         'deleted' => 'Risco excluído com sucesso.',
+        'count' => ':count riscos',
     ],
     'control-ways' => [
         'title' => 'Métodos de controle',
@@ -103,6 +108,7 @@ return [
         'created' => 'Método de controle criado com sucesso.',
         'updated' => 'Método de controle atualizado com sucesso.',
         'deleted' => 'Método de controle excluído com sucesso.',
+        'count' => ':count métodos de controle',
     ],
     'rules' => [
         'title' => 'Regras de ouro',
@@ -115,5 +121,6 @@ return [
         'created' => 'Regra de ouro criada com sucesso.',
         'updated' => 'Regra de ouro atualizada com sucesso.',
         'deleted' => 'Regra de ouro excluída com sucesso.',
+        'count' => ':count regras de ouro',
     ],
 ];
