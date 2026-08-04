@@ -12,11 +12,22 @@ class Role extends Model
 
     protected $table = 'roles';
 
-    CONST SUPER_TRAINER_ROLE_ID = 1;
+    const SUPER_TRAINER_ROLE_ID = 1;
 
-    CONST SUPERVISOR_ROLE_ID = 2;
+    const SUPERVISOR_ROLE_ID = 2;
 
-    CONST CONTRACTOR_RESPONSIBLE_ROLE_ID = 6;
+    const ADMINISTRATOR_ROLE_ID = 7;
+
+    const TRAINER_ROLE_ID = 5;
+
+    const CONTRACTOR_RESPONSIBLE_ROLE_ID = 6;
+
+    const CAN_ACCESS_WORK_CARD_ADMINISTRATION = [
+        self::SUPERVISOR_ROLE_ID,
+        self::SUPER_TRAINER_ROLE_ID,
+        self::TRAINER_ROLE_ID,
+        self::ADMINISTRATOR_ROLE_ID
+    ];
 
 
     protected $fillable = [
@@ -29,12 +40,11 @@ class Role extends Model
      */
     protected static function booted(): void
     {
-        static::addGlobalScope('default_order', function (Builder $builder) 
-        {
+        static::addGlobalScope('default_order', function (Builder $builder) {
             $builder->orderBy('name', 'asc');
         });
     }
-    
+
     /**
      * Get the menus
      * 

@@ -424,6 +424,11 @@ $randomBackground = session('background_image');
                             <a href="{{ route('lockouts.index', [$locale]) }}" class="hover-img d-block overflow-hidden">
                                 <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ $category->name }}">
                             </a>
+                        @elseif ($category->id == 13)
+
+                            <a href="{{ route('work-card.index', [$locale]) }}" class="hover-img d-block overflow-hidden">
+                                <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ $category->name }}">
+                            </a>
                         @elseif ($category->id == 10000000)
                         <a href="{{ route('meeting-reports.create', [$locale, 'category_id' => $category->id]) }}" class="hover-img d-block overflow-hidden">
                             <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ $category->name }}">
@@ -491,6 +496,17 @@ $randomBackground = session('background_image');
                         </a>
                         @elseif ($category->id == 12)
                             <a href="{{ route('lockouts.index', [$locale]) }}" class="hover-img d-block overflow-hidden">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <h6 class="fw-semibold fs-4 mb-0">{{ __('other.click_here') }}</h6>
+                                    @if ($category_pending)
+                                        <span class="text-warning">
+                                    {{ __('app.pending') }} : {{ $category_pending }}
+                                </span>
+                                    @endif
+                                </div>
+                            </a>
+                        @elseif ($category->id == 13)
+                            <a href="{{ route('work-card.index', [$locale]) }}" class="hover-img d-block overflow-hidden">
                                 <div class="d-flex align-items-center justify-content-between">
                                     <h6 class="fw-semibold fs-4 mb-0">{{ __('other.click_here') }}</h6>
                                     @if ($category_pending)
