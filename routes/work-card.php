@@ -7,7 +7,7 @@ use App\Http\Controllers\WorkCard\RisksController;
 use App\Http\Controllers\WorkCard\RulesController;
 use App\Http\Controllers\WorkCard\ToolsController;
 use App\Http\Controllers\WorkCard\VehiclesController;
-use App\Http\Controllers\WorkCard\WorkCardController;
+use App\Http\Controllers\WorkCard\WorkCardsController;
 use App\Http\Middleware\RoleMiddleware;
 use App\Models\Role;
 use Illuminate\Support\Facades\Route;
@@ -19,8 +19,8 @@ if (! defined('CAN_ACCESS_WORK_CARD_ADMINISTRATION')) {
 Route::middleware(['auth', 'access'])->group(function () {
     Route::prefix('{locale}')->group(function () {
         Route::prefix('work-card')->group(function () {
-            Route::get('/', [WorkCardController::class, 'index'])->name('work-card.index');
-            Route::get('/complete', [WorkCardController::class, 'complete'])->name('work-card.complete');
+            Route::get('/', [WorkCardsController::class, 'index'])->name('work-card.index');
+            Route::get('/complete', [WorkCardsController::class, 'complete'])->name('work-card.complete');
 
             Route::prefix('tools')
             ->middleware(CAN_ACCESS_WORK_CARD_ADMINISTRATION)
