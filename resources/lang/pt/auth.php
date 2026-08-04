@@ -115,4 +115,9 @@ return [
     'temporary_shutdown_message' => "O aplicativo está temporariamente indisponível devido a um encerramento temporário. Por favor, tente novamente mais tarde ou entre em contato com support@paelo.ca para mais detalhes.",
     'technical_problem_message' => "O aplicativo está temporariamente indisponível por razões de manutenção técnica. Por favor, tente novamente mais tarde ou entre em contato com support@paelo.ca para mais detalhes.",
     'use_username_instead' => "Este endereço de e-mail está vinculado a várias contas. Por favor, use seu nome de usuário em vez do e-mail para fazer login.",
+
+    'confirm_reset_password' => "Deseja realmente redefinir a senha deste utilizador? Note que esta ação irá gerar uma nova senha temporária que será enviada para o e-mail associado ao seu perfil.",
+    'temporary_password_sent' => "A senha foi redefinida com sucesso e o utilizador foi notificado.",
+    'reset_password_button' => "Redefinir senha",
+    'password_changed_successfully' => "A senha foi alterada com sucesso.",
 ];

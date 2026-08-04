@@ -592,9 +592,9 @@ class StatisticController extends Controller
         // Filtre statut utilisateur (actif/inactif/tous)
         $user_status = $request->input('user_status');
         if ($user_status === 'active') {
-            $user_training_qb = $user_training_qb->where('users.status', 1);
+            $user_training_qb = $user_training_qb->whereIn('users.status', \App\Models\User::STATUSES_ACTIVE);
         } elseif ($user_status === 'inactive') {
-            $user_training_qb = $user_training_qb->where('users.status', '!=', 1);
+            $user_training_qb = $user_training_qb->whereIn('users.status', \App\Models\User::STATUSES_INACTIVE);
         }
 
         // Filtres par colonne (recherche server-side)

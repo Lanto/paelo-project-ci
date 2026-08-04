@@ -44,23 +44,13 @@ class GroupTrainingEmailJob implements ShouldQueue
             return;
         }
 
-        $email = $this->user->email ? $this->user->email : $this->user->email2;
+        $recipients = array_filter(array_unique([$this->user->email, $this->user->email2]));
 
-        $mailBuilder = null;
-
-        if(!is_null($email) && $email != ''){
-            $mailBuilder = Mail::to($email);
-        }
-
-        if($mailBuilder != null && !is_null($this->user->email2) && $email != $this->user->email2) {
-            $mailBuilder->cc($this->user->email2);
-        }
-
-        if($mailBuilder != null) {
+        if(!empty($recipients)) {
             try {
-                $mailBuilder->send(new AssignGroupTrainingEmail($this->user, $this->training_type));
+                Mail::to($recipients)->send(new AssignGroupTrainingEmail($this->user, $this->training_type));
             } catch (\Exception $e) {
-                $this->handleMailException($e, 'GroupTrainingEmailJob - user: ' . $email);
+                $this->handleMailException($e, 'GroupTrainingEmailJob - user: ' . implode(', ', $recipients));
             }
         }
     }

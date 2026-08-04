@@ -34,18 +34,13 @@ class BookletTraineeCompletedNotificationJob implements ShouldQueue
                 continue;
             }
 
-            $email = $instructorUser->email ?: $instructorUser->email2;
-            if (!$email) {
+            $recipients = array_filter(array_unique([$instructorUser->email, $instructorUser->email2]));
+            if (empty($recipients)) {
                 continue;
             }
 
-            $mailBuilder = Mail::to($email);
-            if ($instructorUser->email2 && $email !== $instructorUser->email2) {
-                $mailBuilder->cc($instructorUser->email2);
-            }
-
             try {
-                $mailBuilder->send(new BookletTraineeCompletedEmail(
+                Mail::to($recipients)->send(new BookletTraineeCompletedEmail(
                     $instructorUser,
                     $userTraining->training,
                     $userTraining->user

@@ -53,6 +53,7 @@ return [
     'visible_fields' => 'Visible Fields',
     'visible_in_results_page' => 'Visible in Results Page',
     'visible_in_supervisor_dashboard' => 'Visible in supervisor dashboard',
+    'visible_in_itinerary_dashboard' => 'Visible in itinerary dashboard',
     'visible_in_total_information_grid' => 'Visible in Total Information Grid',
     'visible_in_training_folder' => 'Visible in training folder',
     'visible_in_users_grid' => 'Visible in Users Grid',
@@ -97,4 +98,6 @@ return [
     "total_hours" => "Total Hours",
     "percentage_of_total_hours" => "Percentage of Total Hours",
     "job_family_id" => "Job family",
+    "confirm_preference_change" => "You are about to change the company preferences. This change may affect the application behavior for all users. Do you want to continue?",
+    "confirm_preference_field_change" => "You are about to change a field visibility setting. This change may affect the display for all users. Do you want to continue?",
 ];

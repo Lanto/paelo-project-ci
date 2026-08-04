@@ -14,6 +14,7 @@
     $loginSuffix = $loginCode ? '?login_code=' . $loginCode : '';
     $loginUrlFr = url('/fr/login' . $loginSuffix);
     $loginUrlEn = url('/en/login' . $loginSuffix);
+    $traineeName = trim(($trainee->fname ?? '') . ' ' . ($trainee->lname ?? ''));
 @endphp
 
 {{-- Version française --}}
@@ -27,12 +28,17 @@
     <div style="background-color: #e3f2fd; padding: 20px; border-radius: 8px; margin: 25px 0; border-left: 4px solid #1976d2; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
         <div style="margin-bottom: 15px;">
             <p style="margin: 5px 0;"><strong>{{ __('app.company_name', [], 'fr') }} :</strong><br>
-            <span style="font-size: 16px; color: #333;">{{ $user->company->name ?? '' }}</span></p>
+            <span style="font-size: 16px; color: #333;">{{ $trainee->company->name ?? $user->company->name ?? '' }}</span></p>
+        </div>
+
+        <div style="margin-bottom: 15px;">
+            <p style="margin: 5px 0;"><strong>{{ __('app.trainee', [], 'fr') }} :</strong><br>
+            <span style="font-size: 16px; color: #333;">{{ $traineeName }}</span></p>
         </div>
 
         <div style="margin-bottom: 15px;">
             <p style="margin: 5px 0;"><strong>{{ __('app.username', [], 'fr') }} :</strong><br>
-            <span style="font-size: 16px; color: #333;">{{ $user->username }}</span></p>
+            <span style="font-size: 16px; color: #333;">{{ $trainee->username }}</span></p>
         </div>
 
         <div style="margin-bottom: 0;">
@@ -61,12 +67,17 @@
     <div style="background-color: #e3f2fd; padding: 20px; border-radius: 8px; margin: 25px 0; border-left: 4px solid #1976d2; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
         <div style="margin-bottom: 15px;">
             <p style="margin: 5px 0;"><strong>{{ __('app.company_name', [], 'en') }} :</strong><br>
-            <span style="font-size: 16px; color: #333;">{{ $user->company->name ?? '' }}</span></p>
+            <span style="font-size: 16px; color: #333;">{{ $trainee->company->name ?? $user->company->name ?? '' }}</span></p>
+        </div>
+
+        <div style="margin-bottom: 15px;">
+            <p style="margin: 5px 0;"><strong>{{ __('app.trainee', [], 'en') }} :</strong><br>
+            <span style="font-size: 16px; color: #333;">{{ $traineeName }}</span></p>
         </div>
 
         <div style="margin-bottom: 15px;">
             <p style="margin: 5px 0;"><strong>{{ __('app.username', [], 'en') }} :</strong><br>
-            <span style="font-size: 16px; color: #333;">{{ $user->username }}</span></p>
+            <span style="font-size: 16px; color: #333;">{{ $trainee->username }}</span></p>
         </div>
 
         <div style="margin-bottom: 0;">

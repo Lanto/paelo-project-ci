@@ -52,6 +52,7 @@ return [
     'visible_fields' => 'Champs visibles',
     'visible_in_results_page' => 'Visible dans la page des résultats',
     'visible_in_supervisor_dashboard' => 'Visible dans le tableau de bord du superviseur',
+    'visible_in_itinerary_dashboard' => 'Visible dans le tableau de bord des itinéraires',
     'visible_in_total_information_grid' => 'Visible dans la grille d\'information totale',
     'visible_in_training_folder' => 'Visible dans le dossier de formation',
     'visible_in_users_grid' => 'Visible dans la grille des utilisateurs',
@@ -97,4 +98,6 @@ return [
     "percentage_of_total_hours" => "Pourcentage du total d'heures",
     "seniority_date" => "Date d'ancienneté",
     "job_family_id" => "Famille de poste",
+    "confirm_preference_change" => "Vous êtes sur le point de modifier les préférences de l'entreprise. Cette modification peut affecter le comportement de l'application pour tous les utilisateurs. Voulez-vous continuer ?",
+    "confirm_preference_field_change" => "Vous êtes sur le point de modifier la visibilité d'un champ. Cette modification peut affecter l'affichage pour tous les utilisateurs. Voulez-vous continuer ?",
 ];

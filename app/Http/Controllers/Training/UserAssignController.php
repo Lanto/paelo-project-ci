@@ -254,7 +254,7 @@ class UserAssignController extends Controller
             ->map(function($department) {
                 $userCount = User::where('company_id', $this->company->id)
                     ->where('department_id', $department->id)
-                    ->whereIn('status', [1, 2, 3, -10])->where('is_deleted', 0)
+                    ->whereIn('status', User::STATUSES_ACTIVE)->where('is_deleted', 0)
                     ->count();
                 $department->user_count = $userCount;
                 return $department;
@@ -267,7 +267,7 @@ class UserAssignController extends Controller
             ->map(function($group) {
                 $userCount = $group->users()
                     ->where('company_id', $this->company->id)
-                    ->whereIn('status', [1, 2, 3, -10])
+                    ->whereIn('status', User::STATUSES_ACTIVE)
                     ->where('is_deleted', 0)
                     ->count();
                 $group->user_count = $userCount;
@@ -281,7 +281,7 @@ class UserAssignController extends Controller
             ->map(function($employer) {
                 $userCount = User::where('company_id', $this->company->id)
                     ->where('employer_id', $employer->id)
-                    ->whereIn('status', [1, 2, 3, -10])->where('is_deleted', 0)
+                    ->whereIn('status', User::STATUSES_ACTIVE)->where('is_deleted', 0)
                     ->count();
                 $employer->user_count = $userCount;
                 return $employer;
@@ -411,23 +411,23 @@ class UserAssignController extends Controller
             // Assigner par département
             $users = User::where('company_id', $this->company->id)
                 ->where('department_id', $depVal)
-                ->whereIn('status', [1, 2, 3, -10])->where('is_deleted', 0)
+                ->whereIn('status', User::STATUSES_ACTIVE)->where('is_deleted', 0)
                 ->get();
         } elseif ($grVal) {
             // Assigner par groupe d'utilisateurs
             $group = Group::find($grVal);
             if ($group) {
-                $users = $group->users()->where('company_id', $this->company->id)->whereIn('status', [1, 2, 3, -10])->where('is_deleted', 0)->get();
+                $users = $group->users()->where('company_id', $this->company->id)->whereIn('status', User::STATUSES_ACTIVE)->where('is_deleted', 0)->get();
             }
         } elseif ($empVal) {
             // Assigner par employeur
             $users = User::where('company_id', $this->company->id)
                 ->where('employer_id', $empVal)
-                ->whereIn('status', [1, 2, 3, -10])->where('is_deleted', 0)
+                ->whereIn('status', User::STATUSES_ACTIVE)->where('is_deleted', 0)
                 ->get();
         } else {
             // Assigner par filtres avancés
-            $query = User::where('company_id', $this->company->id)->whereIn('status', [1, 2, 3, -10])->where('is_deleted', 0);
+            $query = User::where('company_id', $this->company->id)->whereIn('status', User::STATUSES_ACTIVE)->where('is_deleted', 0);
             
             if ($request->get('filterDepartment')) {
                 $query->where('department_id', $request->get('filterDepartment'));
@@ -522,7 +522,7 @@ class UserAssignController extends Controller
                 if ($value) {
                     $userIds = User::where('company_id', $this->company->id)
                         ->where('employer_id', $value)
-                        ->whereIn('status', [1, 2, 3, -10])->where('is_deleted', 0)
+                        ->whereIn('status', User::STATUSES_ACTIVE)->where('is_deleted', 0)
                         ->pluck('id');
                     
                     // Récupérer les formations assignées à ces utilisateurs
@@ -540,7 +540,7 @@ class UserAssignController extends Controller
                     if ($group) {
                         $userIds = $group->users()
                             ->where('company_id', $this->company->id)
-                            ->whereIn('status', [1, 2, 3, -10])
+                            ->whereIn('status', User::STATUSES_ACTIVE)
                             ->where('is_deleted', 0)
                             ->pluck('users.id');
                         
@@ -574,7 +574,7 @@ class UserAssignController extends Controller
                     // Filtrer par employeur via les utilisateurs
                     $userIds = User::where('company_id', $this->company->id)
                         ->where('employer_id', $employerId)
-                        ->whereIn('status', [1, 2, 3, -10])->where('is_deleted', 0)
+                        ->whereIn('status', User::STATUSES_ACTIVE)->where('is_deleted', 0)
                         ->pluck('id');
                     
                     $assignedTrainingIds = UserTraining::whereIn('user_id', $userIds)
@@ -611,7 +611,7 @@ class UserAssignController extends Controller
         }
 
         $query = User::where('company_id', $this->company->id)
-            ->whereIn('status', [1, 2, 3, -10])->where('is_deleted', 0);
+            ->whereIn('status', User::STATUSES_ACTIVE)->where('is_deleted', 0);
         
         // Appliquer tous les filtres
         if ($request->get('department')) {

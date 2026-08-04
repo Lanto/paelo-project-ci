@@ -23,26 +23,34 @@ use Illuminate\Support\Facades\Mail;
 class MailHelper
 {
     /**
-     * Résout le destinataire principal et le CC à partir du profil utilisateur.
-     * Priorité: email (professionnel), sinon email2 (personnel).
-     * Si les deux existent et sont différents, l'autre est mis en CC.
+     * Résout les destinataires à partir du profil utilisateur.
+     * Les deux emails (professionnel et personnel) reçoivent la notification.
+     * Retourne un tableau d'adresses pour le champ TO.
      *
      * @param object $user Utilisateur avec les propriétés email et email2
-     * @return array{to: ?string, cc: ?string}
+     * @return array{to: string|array|null, cc: ?string}
      */
     public static function resolveUserRecipients($user): array
     {
         $email = !empty($user->email) ? trim((string) $user->email) : null;
         $email2 = !empty($user->email2) ? trim((string) $user->email2) : null;
 
-        $to = $email ?: $email2;
-        $cc = null;
-
+        // Si les deux emails existent et sont différents, envoyer aux deux
         if ($email && $email2 && $email !== $email2) {
-            $cc = $email2;
+            return ['to' => [$email, $email2], 'cc' => null];
         }
 
-        return ['to' => $to ?: null, 'cc' => $cc];
+        // Sinon, envoyer à celui qui existe
+        $to = $email ?: $email2;
+        return ['to' => $to ?: null, 'cc' => null];
+    }
+
+    /**
+     * Convertit le destinataire (string ou array) en string pour le logging.
+     */
+    public static function recipientToString($to): string
+    {
+        return is_array($to) ? implode(', ', $to) : (string) ($to ?? '');
     }
 
     /**
@@ -51,11 +59,17 @@ class MailHelper
      * @param string|array $to Adresse(s) email du destinataire
      * @param \Illuminate\Mail\Mailable $mailable L'objet mailable à envoyer
      * @param string|array|null $cc Adresse(s) email en copie
-     * @param string $context Description du contexte pour le logging
+     * @param string|array $context Description du contexte pour le logging
      * @return array ['success' => bool, 'message' => string]
      */
     public static function send($to, $mailable, $cc = null, string $context = ''): array
     {
+        // Normaliser le contexte (peut contenir un array si $to est passé en concaténation)
+        if (is_array($context)) {
+            $context = implode(', ', $context);
+        }
+        $context = (string) $context;
+
         // Vérifier si Postmark outbound est opérationnel
         if (!PostmarkService::isOutboundOperational()) {
             $errorContext = $context ?: 'Envoi à ' . (is_array($to) ? implode(', ', $to) : $to);

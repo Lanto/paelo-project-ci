@@ -114,7 +114,7 @@
                                 <td><a href="{{ route('users.view', [$locale, $user->id]) }}">{{ $user->username }}</a></td>
                                 <td>{{ optional($user->department)->name }}</td>
                                 <td class="text-center">
-                                    @if ($user->status)
+                                    @if (in_array($user->status, \App\Models\User::STATUSES_ACTIVE))
                                     <i class="ti ti-circle-check fs-5 text-success"></i>
                                     @else
                                     <i class="ti ti-circle-x fs-5 text-danger"></i>

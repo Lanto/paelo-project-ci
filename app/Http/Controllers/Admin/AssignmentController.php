@@ -21,7 +21,7 @@ class AssignmentController extends Controller
         DB::statement("SET SESSION sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''))");
         $paginate = $this->setting->paginate;
         $qb_users = User::select('users.*')
-                    ->whereIn('users.status', [1, 3, -10])->where('users.is_deleted', 0)
+                    ->whereIn('users.status', User::STATUSES_ACTIVE)->where('users.is_deleted', 0)
                     ->leftJoin('users_roles', 'users_roles.user_id', '=', 'users.id');
 
         $request_data = request()->all();

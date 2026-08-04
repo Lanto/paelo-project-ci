@@ -39,21 +39,16 @@ class FriendlyReminderToCompleteMailJob implements ShouldQueue
         }
 
         $recipients = MailHelper::resolveUserRecipients($user);
-        $email = $recipients['to'];
+        $to = $recipients['to'];
 
-        if (is_null($email) || $email === '') {
+        if (empty($to)) {
             return;
         }
 
-        $mailBuilder = Mail::to($email);
-        if ($recipients['cc']) {
-            $mailBuilder->cc($recipients['cc']);
-        }
-
         try {
-            $mailBuilder->send(new FriendlyReminderToCompleteMail($user, $this->managerMessage, $recipients['cc']));
+            Mail::to($to)->send(new FriendlyReminderToCompleteMail($user, $this->managerMessage, $recipients['cc']));
         } catch (\Exception $e) {
-            $this->handleMailException($e, 'FriendlyReminderToCompleteMailJob - user: ' . $email);
+            $this->handleMailException($e, 'FriendlyReminderToCompleteMailJob - user: ' . MailHelper::recipientToString($to));
         }
     }
 }

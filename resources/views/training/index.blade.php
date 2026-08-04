@@ -293,4 +293,70 @@
 </script>
 @endif
 
+<!-- Modal de confirmation de suppression de formation -->
+<form action="#" method="POST" id="form-delete-training">
+    @csrf
+    @method('DELETE')
+    <input type="hidden" name="id" id="delete-training-id" value="" />
+    <div class="modal fade" id="modal-delete-training" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">
+                        <i class="ti ti-alert-triangle fs-4 me-2"></i>
+                        {{ __('app.delete_training_title') }}
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <h6 class="fw-bold mb-3" id="delete-training-name"></h6>
+                    <p>{!! __('app.delete_training_warning') !!}</p>
+                    <p class="text-muted small">{!! __('app.delete_training_note') !!}</p>
+                    <hr>
+                    <label class="form-label fw-bold">{{ __('app.delete_training_confirm_label') }}</label>
+                    <input type="text" class="form-control" id="delete-training-confirm-input" placeholder="{{ __('app.delete_confirm_placeholder') }}" autocomplete="off">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        {{ __('app.cancel') }}
+                    </button>
+                    <button type="submit" class="btn btn-danger" id="btn-confirm-delete-training" disabled>
+                        <i class="ti ti-trash fs-5 me-1"></i>
+                        {{ __('app.delete') }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<script type="text/javascript">
+    $(document).ready(function() {
+        $('.btn-delete-training').on('click', function() {
+            var trainingId = $(this).data('training-id');
+            var trainingName = $(this).data('training-name');
+            var action = $(this).data('action');
+            $('#delete-training-name').text(trainingName);
+            $('#delete-training-id').val(trainingId);
+            $('#form-delete-training').attr('action', action);
+            $('#delete-training-confirm-input').val('');
+            $('#btn-confirm-delete-training').prop('disabled', true);
+        });
+
+        $('#delete-training-confirm-input').on('input', function() {
+            var val = $(this).val().toLowerCase().trim();
+            if (val === 'supprimer' || val === 'delete' || val === 'eliminar') {
+                $('#btn-confirm-delete-training').prop('disabled', false);
+            } else {
+                $('#btn-confirm-delete-training').prop('disabled', true);
+            }
+        });
+
+        $('#modal-delete-training').on('hidden.bs.modal', function() {
+            $('#delete-training-confirm-input').val('');
+            $('#btn-confirm-delete-training').prop('disabled', true);
+        });
+    });
+</script>
+
 @endsection

@@ -9,7 +9,7 @@
                         </h4>
                     </div>
                 </div>
-                <form action="{{ route('admin-view.store-company', [$locale]) }}" method="POST">
+                <form action="{{ route('admin-view.store-company', [$locale]) }}" method="POST" class="preference-confirm-form">
                     @csrf
                     <div class="row">
                         <div class="col-md-6">

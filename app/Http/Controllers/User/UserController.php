@@ -226,10 +226,10 @@ class UserController extends Controller
         if (request()->filled('status')) {
             $statusFilter = request('status');
             if ($statusFilter === 'active') {
-                $users_qb->whereIn('users.status', [1, 2, 3, -10])
+                $users_qb->whereIn('users.status', User::STATUSES_ACTIVE)
                     ->where('is_deleted', '!=', 1);
             } elseif ($statusFilter === 'inactive') {
-                $users_qb->whereNotIn('users.status', [1, 2, 3, -10])
+                $users_qb->whereIn('users.status', User::STATUSES_INACTIVE)
                     ->where('is_deleted', '!=', 1);
             }
             // Si c'est un nombre (ex: pour compatibilité), on garde l'ancien comportement
@@ -775,7 +775,7 @@ class UserController extends Controller
         // ✅ 8. Envoi d’e-mail (si statut actif) — email pro + CC personnel si les 2 existent
         $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
         if ($recipients['to'] && !in_array($user->status, [0, '0'])) {
-            \App\Helper\MailHelper::send($recipients['to'], new UserCreated($user, $request->password, $recipients['to']), $recipients['cc'], 'User created - ' . $recipients['to']);
+            \App\Helper\MailHelper::send($recipients['to'], new UserCreated($user, $request->password, $recipients['to']), $recipients['cc'], 'User created - ' . \App\Helper\MailHelper::recipientToString($recipients['to']));
         }
 
 
@@ -1032,7 +1032,7 @@ class UserController extends Controller
                 LogService::logUserActivation($user, Auth::id());
                 $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
                 if ($recipients['to']) {
-                    \App\Helper\MailHelper::send($recipients['to'], new UserReactivated($user), $recipients['cc'], 'User reactivated - ' . $recipients['to']);
+                    \App\Helper\MailHelper::send($recipients['to'], new UserReactivated($user), $recipients['cc'], 'User reactivated - ' . \App\Helper\MailHelper::recipientToString($recipients['to']));
                 }
             }
 
@@ -1063,8 +1063,8 @@ class UserController extends Controller
                     $user->save(); // Sauvegarde ici pour avoir le nouveau mot de passe/status
 
                     // Envoyer la notification
-                    \App\Helper\MailHelper::send($recipients['to'], new UserCreated($user, $tempPassword, $recipients['to']), $recipients['cc'], 'User created (password change) - ' . $recipients['to']);
-                    \Log::info('Notification sent to: ' . $recipients['to']);
+                    \App\Helper\MailHelper::send($recipients['to'], new UserCreated($user, $tempPassword, $recipients['to']), $recipients['cc'], 'User created (password change) - ' . \App\Helper\MailHelper::recipientToString($recipients['to']));
+                    \Log::info('Notification sent to: ' . \App\Helper\MailHelper::recipientToString($recipients['to']));
                 } else {
                     \Log::info('No email found for user');
                 }
@@ -1135,7 +1135,7 @@ class UserController extends Controller
             Auth::id()
         );
 
-        $user_trainings = UserTraining::where('user_id', $user->id)->get();
+  /*      $user_trainings = UserTraining::where('user_id', $user->id)->get();
         foreach ($user_trainings as $user_training) {
             UserTrainingController::destroy_related($user_training, false);
         }
@@ -1144,7 +1144,7 @@ class UserController extends Controller
         foreach ($assigned_trainings as $assigned_training) {
             $assigned_training->delete();
         }
-
+*/
         return redirect()->route('users.index', [$locale, 0])
             ->with('success', __('message.successfully_deleted'));
     }
@@ -1338,6 +1338,12 @@ class UserController extends Controller
         // Récupérer le terme de recherche (ID de l'apprenti)
         $search = $request->input('search', '');
 
+        // Filtre statut utilisateur : actif par défaut
+        $statusFilter = $request->input('status', 'active');
+        if (!in_array($statusFilter, ['active', 'inactive', 'all'], true)) {
+            $statusFilter = 'active';
+        }
+
         $sortBy = $request->input('sort_by', 'fname');
         $sortDir = $request->input('sort_dir', 'asc');
         $allowedSort = ['lname', 'fname', 'uid'];
@@ -1352,11 +1358,13 @@ class UserController extends Controller
         if ($hasSupervisorAssignments || $hasInstructorAssignments) {
             $assignedTraineeIds = $this->getAssignedTraineeIds($this->user->id);
 
-            $buildAssignedQuery = function () use ($assignedTraineeIds) {
-                return User::withoutGlobalScope('default_order')
-                    ->select('id', 'fname', 'lname', 'uid')
+            $buildAssignedQuery = function () use ($assignedTraineeIds, $statusFilter) {
+                $query = User::withoutGlobalScope('default_order')
+                    ->select('id', 'fname', 'lname', 'uid', 'status')
                     ->where('is_deleted', 0)
                     ->whereIn('id', $assignedTraineeIds);
+
+                return $this->applyTraineeStatusFilter($query, $statusFilter);
             };
 
             $allTrainees = $this->applyTraineeListSort($buildAssignedQuery(), 'fname', 'asc')->get();
@@ -1373,9 +1381,10 @@ class UserController extends Controller
                 ->join('users', 'user_training.user_id', '=', 'users.id')
                 ->where('users.is_deleted', 0)
                 ->where('supervisors.user_id', $this->user->id)
-                ->select('users.id', 'users.fname', 'users.lname', 'users.uid')
-                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid');
+                ->select('users.id', 'users.fname', 'users.lname', 'users.uid', 'users.status')
+                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid', 'users.status');
 
+            $allTraineesQuery = $this->applyTraineeStatusFilter($allTraineesQuery, $statusFilter, 'users.status');
             $allTrainees = $this->applyTraineeListSort($allTraineesQuery, 'fname', 'asc', 'users')->get();
 
             $query = Supervisor::withoutGlobalScope('default_order')
@@ -1383,8 +1392,10 @@ class UserController extends Controller
                 ->join('users', 'user_training.user_id', '=', 'users.id')
                 ->where('users.is_deleted', 0)
                 ->where('supervisors.user_id', $this->user->id)
-                ->select('users.id', 'users.fname', 'users.lname', 'users.uid')
-                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid');
+                ->select('users.id', 'users.fname', 'users.lname', 'users.uid', 'users.status')
+                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid', 'users.status');
+
+            $query = $this->applyTraineeStatusFilter($query, $statusFilter, 'users.status');
 
             if ($search) {
                 $query->where('users.id', $search);
@@ -1396,17 +1407,20 @@ class UserController extends Controller
                 ->join('users', 'user_training.user_id', '=', 'users.id')
                 ->where('users.is_deleted', 0)
                 ->where('instructors.user_id', $this->user->id)
-                ->select('users.id', 'users.fname', 'users.lname', 'users.uid')
-                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid');
+                ->select('users.id', 'users.fname', 'users.lname', 'users.uid', 'users.status')
+                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid', 'users.status');
 
+            $allTraineesQuery = $this->applyTraineeStatusFilter($allTraineesQuery, $statusFilter, 'users.status');
             $allTrainees = $this->applyTraineeListSort($allTraineesQuery, 'fname', 'asc', 'users')->get();
 
             $query = Instructor::join('user_training', 'instructors.user_training_id', '=', 'user_training.id')
                 ->join('users', 'user_training.user_id', '=', 'users.id')
                 ->where('users.is_deleted', 0)
                 ->where('instructors.user_id', $this->user->id)
-                ->select('users.id', 'users.fname', 'users.lname', 'users.uid')
-                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid');
+                ->select('users.id', 'users.fname', 'users.lname', 'users.uid', 'users.status')
+                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid', 'users.status');
+
+            $query = $this->applyTraineeStatusFilter($query, $statusFilter, 'users.status');
 
             if ($search) {
                 $query->where('users.id', $search);
@@ -1414,19 +1428,18 @@ class UserController extends Controller
 
             $trainees = $this->applyTraineeListSort($query, $sortBy, $sortDir, 'users')->get();
         } else {
-            $allTrainees = $this->applyTraineeListSort(
-                User::withoutGlobalScope('default_order')
-                    ->select('id', 'fname', 'lname', 'uid')
-                    ->where('company_id', $this->user->company_id)
-                    ->where('is_deleted', 0),
-                'fname',
-                'asc'
-            )->get();
-
-            $query = User::withoutGlobalScope('default_order')
-                ->select('id', 'fname', 'lname', 'uid')
+            $allTraineesQuery = User::withoutGlobalScope('default_order')
+                ->select('id', 'fname', 'lname', 'uid', 'status')
                 ->where('company_id', $this->user->company_id)
                 ->where('is_deleted', 0);
+            $allTraineesQuery = $this->applyTraineeStatusFilter($allTraineesQuery, $statusFilter);
+            $allTrainees = $this->applyTraineeListSort($allTraineesQuery, 'fname', 'asc')->get();
+
+            $query = User::withoutGlobalScope('default_order')
+                ->select('id', 'fname', 'lname', 'uid', 'status')
+                ->where('company_id', $this->user->company_id)
+                ->where('is_deleted', 0);
+            $query = $this->applyTraineeStatusFilter($query, $statusFilter);
 
             if ($search) {
                 $query->where('id', $search);
@@ -1441,8 +1454,20 @@ class UserController extends Controller
             'allTrainees' => $allTrainees ?? collect(),
             'isSupervisor' => $isSupervisor,
             'isInstructor' => $isInstructor,
-            'search' => $search
+            'search' => $search,
+            'statusFilter' => $statusFilter,
         ]);
+    }
+
+    private function applyTraineeStatusFilter($query, string $statusFilter, string $column = 'status')
+    {
+        if ($statusFilter === 'active') {
+            $query->whereIn($column, User::STATUSES_ACTIVE);
+        } elseif ($statusFilter === 'inactive') {
+            $query->whereIn($column, User::STATUSES_INACTIVE);
+        }
+
+        return $query;
     }
 
     private function getAssignedTraineeIds(int $userId)
@@ -1914,13 +1939,13 @@ class UserController extends Controller
             }
         }
 
-        // Filtre status
+         // Filtre status
         if (request()->filled('status')) {
             $statusFilter = request('status');
             if ($statusFilter === 'active') {
-                $query->whereIn('users.status', [1, 3,-10]);
+                $query->whereIn('users.status', User::STATUSES_ACTIVE);
             } elseif ($statusFilter === 'inactive') {
-                $query->whereNotIn('users.status', [1, 3,-10,-1,-2]);
+                $query->whereIn('users.status', User::STATUSES_INACTIVE);
             } elseif (is_numeric($statusFilter)) {
                 $query->where('users.status', (int) $statusFilter);
             }
@@ -2259,7 +2284,7 @@ class UserController extends Controller
             $email,
             new FriendlyReminderMail($user, $cc),
             $cc,
-            'Friendly reminder - user: ' . $email . ($cc ? ' (cc: ' . $cc . ')' : '')
+            'Friendly reminder - user: ' . \App\Helper\MailHelper::recipientToString($email)
         );
     }
 
@@ -2451,7 +2476,7 @@ class UserController extends Controller
         }
         $this->sendReinitializePasswordEmail($user, $tempPassword, $recipientEmail);
 
-        return redirect()->back()->with('success', __('auth.temporary_password_sent'));
+        return redirect()->route('users.index', [$locale, 0])->with('success', __('auth.temporary_password_sent'));
     }
 
     /**
@@ -2487,7 +2512,10 @@ class UserController extends Controller
 
     private function sendReinitializePasswordEmail(User $user, $tempPassword, string $recipientEmail)
     {
-        \App\Helper\MailHelper::send($recipientEmail, new ReinitializePasswordMail($user, $tempPassword), null, 'Reinitialize password - ' . $recipientEmail);
+        $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
+        $to = $recipients['to'] ?: $recipientEmail;
+        $context = 'Reinitialize password - ' . (is_array($to) ? implode(', ', $to) : $to);
+        \App\Helper\MailHelper::send($to, new ReinitializePasswordMail($user, $tempPassword), $recipients['cc'], $context);
     }
 
     private function hasValidEmail(?string $email): bool
@@ -2855,7 +2883,10 @@ class UserController extends Controller
 
                     // Send account creation notification with temporary password
                     try {
-                        Mail::to($user->email)->send(new UserCreated($user, $temporaryPassword, $user->email));
+                        $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
+                        if ($recipients['to']) {
+                            \App\Helper\MailHelper::send($recipients['to'], new UserCreated($user, $temporaryPassword, $recipients['to']), $recipients['cc'], 'User created (import) - ' . \App\Helper\MailHelper::recipientToString($recipients['to']));
+                        }
                         $emailsSent++;
                     } catch (\Exception $e) {
                         Log::error('Erreur envoi email pour utilisateur ' . $user->uid . ': ' . $e->getMessage());
@@ -3007,7 +3038,10 @@ class UserController extends Controller
                     // Envoyer l'email de création de compte avec le mot de passe temporaire seulement si le checkbox est coché
                     if (isset($validated['send_notification']) && $validated['send_notification']) {
                         try {
-                            Mail::to($user->email)->send(new UserCreated($user, $temporaryPassword, $user->email));
+                            $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
+                            if ($recipients['to']) {
+                                \App\Helper\MailHelper::send($recipients['to'], new UserCreated($user, $temporaryPassword, $recipients['to']), $recipients['cc'], 'User created (import notification) - ' . \App\Helper\MailHelper::recipientToString($recipients['to']));
+                            }
                             $emailsSent++;
                         } catch (\Exception $e) {
                             Log::error('Erreur envoi email pour utilisateur ' . $user->uid . ': ' . $e->getMessage());
@@ -3697,10 +3731,10 @@ class UserController extends Controller
             $user->save();
 
             // Send notification email to user (similar to account creation)
-            $email = $user->email ?: $user->email2;
-            if ($email) {
+            $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
+            if ($recipients['to']) {
                 try {
-                    Mail::to($email)->send(new UserCreated($user, $user->password_plain, $email));
+                    \App\Helper\MailHelper::send($recipients['to'], new UserCreated($user, $user->password_plain, $recipients['to']), $recipients['cc'], 'User approved - ' . \App\Helper\MailHelper::recipientToString($recipients['to']));
                 } catch (\Exception $e) {
                     Log::error('Erreur envoi email pour utilisateur ' . $user->uid . ' lors de l\'approbation: ' . $e->getMessage());
                     // Continue even if email fails
@@ -3870,13 +3904,23 @@ class UserController extends Controller
 
         if ($request->filled('validity') && in_array($request->input('validity'), ['valid', 'expired'], true)) {
             if ($request->input('validity') === 'valid') {
-                $competencyUsers_qb->whereRaw(
-                    "DATE_ADD(user_competencies.date, INTERVAL user_competencies.validity YEAR) > CURDATE()"
-                );
+                // validity 0 ou NULL = valide à vie
+                $competencyUsers_qb->where(function ($q) {
+                    $q->whereNull('user_competencies.validity')
+                        ->orWhere('user_competencies.validity', 0)
+                        ->orWhereRaw(
+                            'user_competencies.date IS NOT NULL AND DATE_ADD(user_competencies.date, INTERVAL user_competencies.validity YEAR) >= CURDATE()'
+                        );
+                });
             } else {
-                $competencyUsers_qb->whereRaw(
-                    "(user_competencies.date IS NULL OR DATE_ADD(user_competencies.date, INTERVAL user_competencies.validity YEAR) <= CURDATE())"
-                );
+                $competencyUsers_qb->whereNotNull('user_competencies.validity')
+                    ->where('user_competencies.validity', '>', 0)
+                    ->where(function ($q) {
+                        $q->whereNull('user_competencies.date')
+                            ->orWhereRaw(
+                                'DATE_ADD(user_competencies.date, INTERVAL user_competencies.validity YEAR) < CURDATE()'
+                            );
+                    });
             }
         }
 
@@ -4224,7 +4268,7 @@ class UserController extends Controller
                     $recipients['to'],
                     new UserCreated($user, $user->password_plain, $recipients['to']),
                     $recipients['cc'],
-                    'User created (import) - ' . $recipients['to']
+                    'User created (import) - ' . \App\Helper\MailHelper::recipientToString($recipients['to'])
                 );
             }
         }
@@ -4417,7 +4461,7 @@ class UserController extends Controller
                     $recipients['to'],
                     new UserCreated($user, $user->password_plain, $recipients['to']),
                     $recipients['cc'],
-                    'User created (status change) - ' . $recipients['to']
+                    'User created (status change) - ' . \App\Helper\MailHelper::recipientToString($recipients['to'])
                 );
             }
         }
@@ -4523,7 +4567,7 @@ class UserController extends Controller
     public function countActiveUsers()
     {
         return User::where('company_id', $this->company->id)
-            ->whereIn('users.status', [1, 2, 3])
+            ->whereIn('users.status', User::STATUSES_ACTIVE)
             ->where('users.is_deleted', 0)
             ->count();
     }

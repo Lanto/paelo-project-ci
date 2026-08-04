@@ -60,6 +60,11 @@
                                     {{ __('users.users') }}{!! $sortIcon('user_name') !!}
                                 </a>
                             </th>
+                            <th class="col-1">
+                                <a href="{{ $sortUrl('user_status') }}" class="text-decoration-none text-dark">
+                                    {{ __('app.user_status') }}{!! $sortIcon('user_status') !!}
+                                </a>
+                            </th>
                             <th class="col-2">
                                 <a href="{{ $sortUrl('service_name') }}" class="text-decoration-none text-dark">
                                     {{ __('users.service_name') }}{!! $sortIcon('service_name') !!}
@@ -99,6 +104,13 @@
                                 <th class="col-1" style="display: none;"></th>
                                 <th class="col-2">
                                     <input type="text" name="user_name" class="form-control" placeholder="{{ __('users.users') }}" value="{{ request('user_name') }}">
+                                </th>
+                                <th class="col-1">
+                                    <select name="user_status" class="form-select">
+                                        <option value="">{{ __('other.all') }}</option>
+                                        <option value="1" {{ request('user_status') === '1' ? 'selected' : '' }}>{{ __('users.active') }}</option>
+                                        <option value="0" {{ request('user_status') === '0' ? 'selected' : '' }}>{{ __('users.inactive') }}</option>
+                                    </select>
                                 </th>
                                 <th class="col-2">
                                     <input type="text" name="service_name" class="form-control" placeholder="{{ __('users.service_name') }}" value="{{ request('service_name') }}">
@@ -158,15 +170,23 @@
                                     &mdash;
                                 @endif
                             </td>
+                            <td>
+                                @if($location->user)
+                                    @php
+                                        $isUserActive = \App\Models\User::isStatusActive((int) $location->user->status);
+                                    @endphp
+                                    <span class="badge {{ $isUserActive ? 'bg-success' : 'bg-danger' }}">
+                                        {{ \App\Models\User::statusLabel((int) $location->user->status) }}
+                                    </span>
+                                @else
+                                    &mdash;
+                                @endif
+                            </td>
                             <td>{{ $location->service->name ?? '—' }}</td>
                             <td>{{ $location->competency->name ?? '—' }}</td>
                             <td>{{ $location->date ?? '—' }}</td>
                             <td>
-                                @if($location->validity !== null && $location->validity !== '')
-                                    {{ $location->validity }} {{ __('users.years') }}
-                                @else
-                                    &mdash;
-                                @endif
+                                {{ $location->validity ?? 0 }} {{ __('users.years') }}
                             </td>
                             <td>
                                 @if($location->is_valid)
@@ -197,7 +217,7 @@
                                         data-competency-id="{{ $location->competency_id }}"
                                         data-service-id="{{ $location->service_id }}"
                                         data-date="{{ $location->date }}"
-                                        data-validity="{{ $location->validity }}"
+                                        data-validity="{{ $location->validity ?? 0 }}"
                                         title="{{ __('title.edit') }}">
                                         <i class="fa fa-pencil-alt"></i>
                                     </button>
@@ -292,7 +312,8 @@
                         <div class="col-md-3">
                             <div class="form-group">
                                 <label for="edit_validity" class="form-label">{{ __('users.Validity_in_years') }}</label>
-                                <input type="number" id="edit_validity" class="form-control" name="validity" min="0">
+                                <input type="number" id="edit_validity" class="form-control" name="validity" min="0" value="0" placeholder="0">
+                                <small class="form-text text-muted">{{ __('users.validity_lifetime_hint') }}</small>
                             </div>
                         </div>
                     </div>
@@ -369,7 +390,9 @@ $(document).ready(function () {
                 document.getElementById('edit_competency_id').value = button.dataset.competencyId || '';
                 document.getElementById('edit_service_id').value = button.dataset.serviceId || '';
                 document.getElementById('edit_date').value = button.dataset.date || '';
-                document.getElementById('edit_validity').value = button.dataset.validity || '';
+                document.getElementById('edit_validity').value = button.dataset.validity !== undefined && button.dataset.validity !== ''
+                    ? button.dataset.validity
+                    : '0';
                 document.getElementById('edit_declaration').checked = false;
             });
         });

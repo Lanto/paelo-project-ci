@@ -52,7 +52,8 @@ class BookletAttestorCompletedNotificationJob implements ShouldQueue
 
         $attestorUser = $trainer->user;
         $email = $attestorUser->email ?: $attestorUser->email2;
-        if (!$email) {
+        $recipients = array_filter(array_unique([$attestorUser->email, $attestorUser->email2]));
+        if (empty($recipients)) {
             \Log::warning('Notification attesteur carnet ignorée : formateur sans courriel', [
                 'user_training_id' => $userTraining->id,
                 'trainer_id' => $trainerId,
@@ -62,13 +63,8 @@ class BookletAttestorCompletedNotificationJob implements ShouldQueue
             return;
         }
 
-        $mailBuilder = Mail::to($email);
-        if ($attestorUser->email2 && $email !== $attestorUser->email2) {
-            $mailBuilder->cc($attestorUser->email2);
-        }
-
         try {
-            $mailBuilder->send(new BookletAttestorCompletedEmail(
+            Mail::to($recipients)->send(new BookletAttestorCompletedEmail(
                 $attestorUser,
                 $userTraining->training,
                 $userTraining->user

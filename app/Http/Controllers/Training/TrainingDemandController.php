@@ -933,20 +933,10 @@ class TrainingDemandController extends Controller
 
             if ($req_notification)
             {
-                $email = $user->email ? $user->email : $user->email2;
-                if ($email)
+                $recipients = array_filter(array_unique([$user->email, $user->email2]));
+                if (!empty($recipients))
                 {
-                    $mailBuilder = Mail::to($email);
-
-                    if($mailBuilder != null && !is_null($user->email2) && $email != $user->email2) 
-                    {
-                        $mailBuilder->cc($user->email2);
-                    }
-
-                    if($mailBuilder != null) 
-                    {
-                        $mailBuilder->send(new TrainingDemandNotificationEmail($data));
-                    } 
+                    Mail::to($recipients)->send(new TrainingDemandNotificationEmail($data));
                 }
             }
         }

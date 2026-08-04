@@ -140,7 +140,7 @@ class PresentielController extends Controller
         $data['trainees'] = DB::table('users')
                             // ->leftJoin('users_roles', 'users_roles.user_id', 'users.id')
                             // ->whereIn('users_roles.role_id', [4])
-                            ->whereIn('users.status', [1, 3,-10])
+                            ->whereIn('users.status', User::STATUSES_ACTIVE)
                             ->where('users.company_id', $this->company->id)
                             ->select(['users.id', 'users.fname', 'users.lname', 'users.uid'])
                             ->orderBy('users.fname', 'asc')
@@ -217,7 +217,7 @@ class PresentielController extends Controller
         $data['trainees'] = DB::table('users')
                             // ->leftJoin('users_roles', 'users_roles.user_id', 'users.id')
                             // ->whereIn('users_roles.role_id', [4])
-                            ->whereIn('users.status', [1, 3,-10])
+                            ->whereIn('users.status', User::STATUSES_ACTIVE)
                             ->where('users.company_id', $this->company->id)
                             ->select(['users.id', 'users.fname', 'users.lname', 'users.ref', 'users.uid'])
                             ->orderBy('users.fname', 'asc')
@@ -836,15 +836,15 @@ class PresentielController extends Controller
                     $this->check_company($assigned_training);
 
                     $user = $assigned_training->user;
-                    $email = $user->email ? $user->email : $user->email2;
-                    $mailBuilder = null;
-                    if($email && $cancel)
+                    if($cancel)
                     {
-                        $training = $assigned_training->training;
-                        $data = ['training_name' => $training->name];
-                        $mailBuilder = Mail::to($email);
-                        $mailBuilder->cc($user->email2);
-                        $mailBuilder->send(new CancelPresentielTrainingEmail($user, $data)); 
+                        $recipients = array_filter([$user->email, $user->email2]);
+                        $recipients = array_unique($recipients);
+                        if (!empty($recipients)) {
+                            $training = $assigned_training->training;
+                            $data = ['training_name' => $training->name];
+                            Mail::to($recipients)->send(new CancelPresentielTrainingEmail($user, $data));
+                        }
                     }
 
                     Activity::where('assigned_training_id', $assigned_training->id)->delete();

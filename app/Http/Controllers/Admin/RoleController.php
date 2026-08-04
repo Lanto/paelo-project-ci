@@ -68,7 +68,7 @@ class RoleController extends Controller
                 $selected_users_ids = collect($selected_users)->pluck('id')->all();
                 $available_users = User::select('id', 'lname', 'fname', 'ref', 'nas', 'uid')
                                     ->where('company_id', $this->company->id)
-                                    ->whereIn('status', [1, 3, -10])->where('is_deleted', 0)
+                                    ->whereIn('status', User::STATUSES_ACTIVE)->where('is_deleted', 0)
                                     ->whereNotIn('id', $selected_users_ids)
                                     ->get();
 

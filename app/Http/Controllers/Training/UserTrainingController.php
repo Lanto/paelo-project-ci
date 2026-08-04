@@ -2390,12 +2390,8 @@ class UserTrainingController extends Controller
 
         $data = array();
 
-        $category_id = $request->category_id;
-        $department_id = $request->department_id;
-        $subdepartment_id = $request->subdepartment_id;
-        $location_id = $request->location_id;
-        $employer_id = $request->employer_id;
-// Récupérer tous les paramètres de filtres
+        // Préférer le paramètre de route, fallback sur la requête
+        $category_id = $category_id ?? $request->category_id;
         $department_id = $request->query('department_id');
         $subdepartment_id = $request->query('subdepartment_id');
         $employer_id = $request->query('employer_id');
@@ -2494,18 +2490,35 @@ class UserTrainingController extends Controller
                 ->orderBy('lname', 'ASC')
                 ->get();
 
-            // Récupérer les formations disponibles pour cette catégorie
-            $trainings = Training::select('training.*')
-                ->where('training.category_id', $category->id)
-                ->where('training.company_id', $this->company->id)
-                ->where('training.active', 1)
-                ->where('training.paid', 0)
-                ->where('training.platform_id', 1)
-                // ->where('training.disable', 0)
-                ->orderBy('training.name', 'ASC')
-                ->get();
+            // Définir les catégories de formulaires et reports
+            $form_category_ids = [7, 9];
+            $report_category_ids = [8];
 
-          
+            // Récupérer les formations, formulaires ou reports disponibles pour cette catégorie
+            if (in_array((int) $category_id, $form_category_ids)) {
+                $trainings = Form::select('forms.*')
+                    ->where('forms.category_id', $category->id)
+                    ->where('forms.company_id', $this->company->id)
+                    ->where('forms.is_archived', 0)
+                    ->orderBy('forms.name', 'ASC')
+                    ->get();
+            } elseif (in_array((int) $category_id, $report_category_ids)) {
+                $trainings = Report::select('reports.*')
+                    ->where('reports.company_id', $this->company->id)
+                    ->where('reports.is_archived', 0)
+                    ->orderBy('reports.name', 'ASC')
+                    ->get();
+            } else {
+                $trainings = Training::select('training.*')
+                    ->where('training.category_id', $category->id)
+                    ->where('training.company_id', $this->company->id)
+                    ->where('training.active', 1)
+                    ->where('training.paid', 0)
+                    ->where('training.platform_id', 1)
+                    // ->where('training.disable', 0)
+                    ->orderBy('training.name', 'ASC')
+                    ->get();
+            }
 
             // Récupérer les informations des filtres pour l'affichage
             $filters_info = [];
@@ -3181,14 +3194,33 @@ class UserTrainingController extends Controller
             return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.no_users_match_filters'));
         }
 
-        // Récupérer les formations sélectionnées
-        $trainings = Training::whereIn('id', $training_ids)
-            ->where('category_id', $category->id)
-            ->where('company_id', $this->company->id)
-            ->where('is_archived', 0)
-            ->where('active', 1)
-            // ->where('disable', 0)
-            ->get();
+        // Définir les catégories de formulaires et reports
+        $form_category_ids = [7, 9];
+        $report_category_ids = [8];
+        $is_form_category = in_array((int) $category_id, $form_category_ids);
+        $is_report_category = in_array((int) $category_id, $report_category_ids);
+
+        // Récupérer les formations, formulaires ou reports sélectionnés
+        if ($is_form_category) {
+            $trainings = Form::whereIn('id', $training_ids)
+                ->where('category_id', $category->id)
+                ->where('company_id', $this->company->id)
+                ->where('is_archived', 0)
+                ->get();
+        } elseif ($is_report_category) {
+            $trainings = Report::whereIn('id', $training_ids)
+                ->where('company_id', $this->company->id)
+                ->where('is_archived', 0)
+                ->get();
+        } else {
+            $trainings = Training::whereIn('id', $training_ids)
+                ->where('category_id', $category->id)
+                ->where('company_id', $this->company->id)
+                ->where('is_archived', 0)
+                ->where('active', 1)
+                // ->where('disable', 0)
+                ->get();
+        }
 
         if ($trainings->isEmpty()) {
             return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.no_valid_trainings_selected'));
@@ -3202,16 +3234,19 @@ class UserTrainingController extends Controller
             'trainings_count' => $trainings->count(),
             'start_date' => $start_date,
             'end_date' => $end_date,
-            'training_ids' => $training_ids
+            'training_ids' => $training_ids,
+            'is_form_category' => $is_form_category,
+            'is_report_category' => $is_report_category,
         ]);
 
         foreach ($users as $user) {
             \Log::info('Traitement utilisateur', ['user_id' => $user->id, 'user_name' => $user->fname . ' ' . $user->lname]);
             foreach ($trainings as $training) {
                  \Log::info('Traitement formation', ['training_id' => $training->id, 'training_name' => $training->name]);
-                // Vérifier si la formation n'est pas déjà assignée à cet utilisateur
+                // Vérifier si l'élément n'est pas déjà assigné à cet utilisateur
                 $existing_assignment = UserTrainingQueue::where('user_id', $user->id)
                     ->where('training_id', $training->id)
+                    ->where('category_id', $category->id)
                     ->where('priority', 2)
                     ->where('completed', 0)
                     ->first();
@@ -3227,21 +3262,11 @@ class UserTrainingController extends Controller
                 }
 
                 try {
-                    // Récupérer le formateur par défaut
-                    $trainer = Trainer::where('company_id', $this->company->id)
-                        ->where('lname', $training->platform->type)
-                        ->first();
-
-                        \Log::info('Formateur trouvé', [
-                        'trainer_id' => $trainer ? $trainer->id : null,
-                        'trainer_name' => $trainer ? $trainer->fname . ' ' . $trainer->lname : 'Non trouvé',
-                        'platform_type' => $training->platform->type ?? 'Non défini'
-                    ]);
-
                     // Créer l'assignation
                     $queue = new UserTrainingQueue();
                     $queue->user_id = $user->id;
-                    $queue->category_id = $training->category_id;
+                    $queue->category_id = $category->id;
+                    // Pour formulaires/reports, training_id stocke l'ID du formulaire/report
                     $queue->training_id = $training->id;
                     $queue->date_start = $start_date;
                     $queue->date_due = $end_date;
@@ -3263,7 +3288,7 @@ class UserTrainingController extends Controller
                 }
             }
         }
-        if ($assigned_count > 0) {
+        if ($assigned_count > 0 && !$is_form_category && !$is_report_category) {
             LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
         }
 

@@ -42,7 +42,7 @@
                                     <td>{{ $user->username }}</td>
                                     <td>{{ $user->department->name }}</td>
                                     <td>
-                                        @if ($user->status)
+                                        @if (in_array($user->status, \App\Models\User::STATUSES_ACTIVE))
                                             <i class="fa fa-check text-success"></i>
                                         @else
                                             <i class="fa fa-times text-danger"></i>

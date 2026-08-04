@@ -971,21 +971,24 @@ foreach ($is_visible_list as $var => $val)
                                             </a>
                                             @endif
 
-                                            @if($user->status == 2 || $user->status == 3)
+                                            @if(in_array($user->status, \App\Models\User::STATUSES_ACTIVE))
                                             <a href="{{ route('users.reinitializePassword', [$locale, $user->id]) }}"
                                                 class="btn icon btn-secondary"
-                                                title="{{ __('menus.change_password') }}"
-                                                onclick="return confirm('{{ __('auth.confirm_reset_password') }}');">
+                                                title="{{ __('auth.reset_password_button') }}"
+                                                onclick="return confirm('{!! addslashes(__('auth.confirm_reset_password')) !!}');">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">
                                                     <path fill="currentColor" d="M12 4c-4.42 0-8 3.58-8 8s3.58 8 8 8s8-3.58 8-8h-2c0 3.31-2.69 6-6 6s-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35C16.17 4.78 14.2 4 12 4z" />
                                                 </svg>
                                             </a>
                                             @endif
 
-                                            <a href="{{ route('users.destroy', [$locale, $user->id]) }}"
-                                                class="btn icon btn-danger"
+                                            <a href="javascript:void(0)"
+                                                class="btn icon btn-danger btn-delete-user"
                                                 title="{{ __('app.delete') }}"
-                                                onclick="return confirm('{{ __('app.are_you_sure_delete_user') }}');">
+                                                data-user-id="{{ $user->id }}"
+                                                data-user-name="{{ $user->uid }} - {{ $user->lname }}, {{ $user->fname }}"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#modal-delete-user">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">
                                                     <path fill="currentColor" d="M19 6.41L17.59 5L12 10.59L6.41 5L5 6.41L10.59 12L5 17.59L6.41 19L12 13.41L17.59 19L19 17.59L13.41 12L19 6.41z" />
                                                 </svg>
@@ -1116,7 +1119,7 @@ foreach ($is_visible_list as $var => $val)
                                     @endif
                                     @if ($is_visible_status)
                                     {{-- <td><span class="badge {{ in_array($user->status, [1,2,3]) ? 'bg-success' : ($user->status == -10 ? 'bg-danger' : 'bg-warning') }}">{{ in_array($user->status, [1,2,3]) ? __('app.Active') : ($user->status == -10 ? __('app.Blocked') : __('app.Inactive')) }}</span></td> --}}
-                                    <td class="text-center"><span class="badge {{ in_array($user->status, [1,2,3]) ? 'bg-success' : 'bg-danger' }}">{{ in_array($user->status, [1, 3]) ? __('app.Yes') : __('app.No') }}</span></td>
+                                    <td class="text-center"><span class="badge {{ in_array($user->status, \App\Models\User::STATUSES_ACTIVE) ? 'bg-success' : 'bg-danger' }}">{{ in_array($user->status, \App\Models\User::STATUSES_ACTIVE) ? __('app.Yes') : __('app.No') }}</span></td>
                                     @endif
                                     <td>{{ $user->last_login_at }}</td>
                                 </tr>
@@ -1152,6 +1155,38 @@ foreach ($is_visible_list as $var => $val)
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('app.cancel') }}</button>
                 <button type="button" class="btn btn-primary" id="modal-confirm-button" onclick="performAction(document.getElementById('action').value)">{{ __('app.confirm') }}</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmation de suppression d'utilisateur -->
+<div class="modal fade" id="modal-delete-user" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">
+                    <i class="ti ti-alert-triangle fs-4 me-2"></i>
+                    {{ __('users.delete_user_title') }}
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <h6 class="fw-bold mb-3" id="delete-user-name"></h6>
+                <p>{!! __('users.delete_user_warning') !!}</p>
+                <p class="text-muted small">{!! __('users.delete_user_note') !!}</p>
+                <hr>
+                <label class="form-label fw-bold">{{ __('users.delete_user_confirm_label') }}</label>
+                <input type="text" class="form-control" id="delete-confirm-input" placeholder="{{ __('users.delete_user_confirm_placeholder') }}" autocomplete="off">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    {{ __('app.cancel') }}
+                </button>
+                <a href="#" class="btn btn-danger disabled" id="btn-confirm-delete-user">
+                    <i class="ti ti-trash fs-5 me-1"></i>
+                    {{ __('app.delete') }}
+                </a>
             </div>
         </div>
     </div>
@@ -1275,5 +1310,36 @@ foreach ($is_visible_list as $var => $val)
             });
         });
     }
+
+    // Modal de suppression d'utilisateur
+    $(document).ready(function() {
+        var deleteUserId = null;
+
+        $('.btn-delete-user').on('click', function() {
+            deleteUserId = $(this).data('user-id');
+            var userName = $(this).data('user-name');
+            $('#delete-user-name').text(userName);
+            $('#delete-confirm-input').val('');
+            $('#btn-confirm-delete-user').addClass('disabled').attr('href', '#');
+        });
+
+        $('#delete-confirm-input').on('input', function() {
+            var val = $(this).val().toLowerCase().trim();
+            if (val === 'supprimer' || val === 'delete' || val === 'eliminar') {
+                $('#btn-confirm-delete-user')
+                    .removeClass('disabled')
+                    .attr('href', '{{ url($locale . "/management/users/destroy") }}/' + deleteUserId);
+            } else {
+                $('#btn-confirm-delete-user').addClass('disabled').attr('href', '#');
+            }
+        });
+
+        // Reset on modal close
+        $('#modal-delete-user').on('hidden.bs.modal', function() {
+            $('#delete-confirm-input').val('');
+            $('#btn-confirm-delete-user').addClass('disabled').attr('href', '#');
+            deleteUserId = null;
+        });
+    });
 </script>
 @endsection

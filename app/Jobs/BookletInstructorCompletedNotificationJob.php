@@ -26,7 +26,7 @@ class BookletInstructorCompletedNotificationJob implements ShouldQueue
             return;
         }
 
-        $userTraining = $this->userTraining->load(['training', 'supervisors.user.company']);
+        $userTraining = $this->userTraining->load(['training', 'user.company', 'supervisors.user.company']);
 
         foreach ($userTraining->supervisors as $supervisor) {
             $supervisorUser = $supervisor->user;
@@ -34,20 +34,16 @@ class BookletInstructorCompletedNotificationJob implements ShouldQueue
                 continue;
             }
 
-            $email = $supervisorUser->email ?: $supervisorUser->email2;
-            if (!$email) {
+            $recipients = array_filter(array_unique([$supervisorUser->email, $supervisorUser->email2]));
+            if (empty($recipients)) {
                 continue;
             }
 
-            $mailBuilder = Mail::to($email);
-            if ($supervisorUser->email2 && $email !== $supervisorUser->email2) {
-                $mailBuilder->cc($supervisorUser->email2);
-            }
-
             try {
-                $mailBuilder->send(new BookletInstructorCompletedEmail(
+                Mail::to($recipients)->send(new BookletInstructorCompletedEmail(
                     $supervisorUser,
-                    $userTraining->training
+                    $userTraining->training,
+                    $userTraining->user
                 ));
             } catch (\Exception $e) {
                 $this->handleMailException($e, 'BookletInstructorCompletedNotificationJob - supervisor: ' . $supervisorUser->id);

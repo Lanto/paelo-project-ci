@@ -694,7 +694,7 @@ foreach ($is_visible_training_list as $var => $val)
                                     @if ($is_visible_email)<td>{{ $line_user->email }}</td>@endif
                                     @if ($is_visible_email2)<td>{{ $line_user->email2 }}</td>@endif
                                     @endif
-                                    @if ($is_visible_status)<td class="text-center">{!! $line_user->status ? '<i class="ti ti-circle-check text-success fs-4"></i>' : '' !!}</td>@endif
+                                    @if ($is_visible_status)<td class="text-center">{!! in_array($line_user->status, \App\Models\User::STATUSES_ACTIVE) ? '<i class="ti ti-circle-check text-success fs-4"></i>' : '' !!}</td>@endif
                                     @if (!in_array(auth()->user()->role_user->role->id, [2, 3, 5]))
                                     @if ($is_visible_place_of_birth_id)<td>{{ $line_user->place_of_birth->name }}</td>@endif
                                     @if ($is_visible_dateofbirth)<td>{{ $line_user->dateofbirth }}</td>@endif

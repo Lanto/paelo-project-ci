@@ -2,10 +2,12 @@
 @section('title', __('app.training'))
 @section('content')
 @php
-    $sortUrl = function (string $column): string {
+    $statusFilter = $statusFilter ?? request('status', 'active');
+    $sortUrl = function (string $column) use ($statusFilter): string {
         return request()->fullUrlWithQuery([
             'sort_by' => $column,
             'sort_dir' => (request('sort_by', 'fname') === $column && request('sort_dir', 'asc') === 'asc') ? 'desc' : 'asc',
+            'status' => $statusFilter,
         ]);
     };
     $sortIcon = function (string $column): string {
@@ -38,7 +40,7 @@
                     <form method="GET" action="{{ route('users.mytrainees', $locale) }}" class="mb-3" id="filterForm">
                         <input type="hidden" name="sort_by" value="{{ request('sort_by', 'fname') }}">
                         <input type="hidden" name="sort_dir" value="{{ request('sort_dir', 'asc') }}">
-                        <div class="row">
+                        <div class="row g-2">
                             <div class="col-md-4">
                                 <div class="d-flex gap-2">
                                     <div style="flex: 1;">
@@ -54,13 +56,22 @@
                                             @endforeach
                                         </select>
                                     </div>
-                                    @if($search ?? '')
-                                        <a href="{{ route('users.mytrainees', $locale) }}" class="btn btn-secondary" style="white-space: nowrap;">
-                                            <iconify-icon icon="ph:x-bold"></iconify-icon>
-                                            {{ __('app.reset') }}
-                                        </a>
-                                    @endif
                                 </div>
+                            </div>
+                            <div class="col-md-3">
+                                <select name="status" id="statusFilter" class="form-select">
+                                    <option value="active" {{ $statusFilter === 'active' ? 'selected' : '' }}>{{ __('users.active') }}</option>
+                                    <option value="inactive" {{ $statusFilter === 'inactive' ? 'selected' : '' }}>{{ __('users.inactive') }}</option>
+                                    <option value="all" {{ $statusFilter === 'all' ? 'selected' : '' }}>{{ __('app.all') }}</option>
+                                </select>
+                            </div>
+                            <div class="col-md-auto">
+                                @if(($search ?? '') || $statusFilter !== 'active')
+                                    <a href="{{ route('users.mytrainees', $locale) }}" class="btn btn-secondary" style="white-space: nowrap;">
+                                        <iconify-icon icon="ph:x-bold"></iconify-icon>
+                                        {{ __('app.reset') }}
+                                    </a>
+                                @endif
                             </div>
                         </div>
                     </form>
@@ -74,6 +85,7 @@
                                         {!! $sortIcon('fname') !!}
                                     </a>
                                 </th>
+                                <th>{{ __('app.status') }}</th>
                                 @if($isSupervisor || $isInstructor)
                                     <th>{{ __('app.progress') }}</th>
                                     <th>{{ __('app.attestations') }}</th>
@@ -91,6 +103,14 @@
                                         @if(!empty($trainee->uid))
                                             [{{ str_pad($trainee->uid, 3, '0', STR_PAD_LEFT) }}]
                                         @endif
+                                    </td>
+                                    <td>
+                                        @php
+                                            $isActive = in_array((int) $trainee->status, \App\Models\User::STATUSES_ACTIVE, true);
+                                        @endphp
+                                        <span class="badge {{ $isActive ? 'bg-success' : 'bg-danger' }}">
+                                            {{ \App\Models\User::statusLabel((int) $trainee->status) }}
+                                        </span>
                                     </td>
                                     
                                 @if($isSupervisor || $isInstructor)
@@ -173,7 +193,7 @@
 
                             @empty
                                 <tr>
-                                    <td colspan="3" class="text-center">{{ __('app.no_trainees_found') }}</td>
+                                    <td colspan="{{ ($isSupervisor || $isInstructor) ? 7 : 3 }}" class="text-center">{{ __('app.no_trainees_found') }}</td>
                                 </tr>
                             @endforelse
                             </tbody>
@@ -206,6 +226,10 @@
 
         // Auto-submit on change
         $('#traineeFilter').on('change', function() {
+            $('#filterForm').submit();
+        });
+
+        $('#statusFilter').on('change', function() {
             $('#filterForm').submit();
         });
     });

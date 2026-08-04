@@ -52,6 +52,7 @@ return [
     'visible_fields' => 'Campos visíveis',
     'visible_in_results_page' => 'Visível na página de resultados',
     'visible_in_supervisor_dashboard' => 'Visível no painel do supervisor',
+    'visible_in_itinerary_dashboard' => 'Visível no painel de itinerários',
     'visible_in_total_information_grid' => 'Visível na grelha de informações totais',
     'visible_in_training_folder' => 'Visível na pasta de formação',
     'visible_in_users_grid' => 'Visível na grelha de utilizadores',
@@ -96,4 +97,6 @@ return [
     "total_hours" => "Total de horas",
     "percentage_of_total_hours" => "Porcentagem do total de horas",
     "job_family_id" => "Família de cargos",
+    "confirm_preference_change" => "Está prestes a alterar as preferências da empresa. Esta alteração pode afetar o comportamento da aplicação para todos os utilizadores. Deseja continuar?",
+    "confirm_preference_field_change" => "Está prestes a alterar a visibilidade de um campo. Esta alteração pode afetar a visualização para todos os utilizadores. Deseja continuar?",
 ];

@@ -1291,10 +1291,40 @@ class TrainingController extends Controller
         // Pour les contenus SCORM/xAPI, sauvegarder en base car ils font des requêtes HTTP au LRS
         // qui ne partagent pas la session PHP
         if (in_array($task->data_type, ['scorm', 'xapi'])) {
+            // Créer un UserTraining temporaire pour satisfaire la contrainte FK
+            $preview_user_training = session()->get('preview_user_training_id');
+            if (!$preview_user_training || !UserTraining::find($preview_user_training)) {
+                $temp_ut = UserTraining::create([
+                    'user_id' => $this->user->id,
+                    'training_id' => $training->id,
+                    'company_id' => $this->company->id,
+                    'category_id' => $training->category_id,
+                    'name' => '[PREVIEW] ' . $training->name,
+                    'fname' => $this->user->fname ?? 'Preview',
+                    'lname' => $this->user->lname ?? 'User',
+                    'active' => 0,
+                    'assigned_date' => date('Y-m-d'),
+                    'progress' => 0,
+                    'attestation' => 0,
+                    'certification' => 0,
+                    'platform_id' => $training->platform_id ?? 1,
+                    'counter' => 0,
+                    'notification' => 0,
+                    'notification30' => 0,
+                    'notification0' => 0,
+                    'th_duration_taken' => 0,
+                    'pr_duration_taken' => 0,
+                    'reassigned' => 0,
+                    'expired' => 0,
+                ]);
+                $preview_user_training = $temp_ut->id;
+                session()->put('preview_user_training_id', $preview_user_training);
+            }
+
             $track_record = TrackRecord::create([
-                'user_training_id' => $user_training->id,
+                'user_training_id' => $preview_user_training,
                 'module_id' => $module->id,
-                'module_order' => $module->pivot->order,
+                'module_order' => $module->pivot->order ?? 0,
                 'module_name' => $module->name,
                 'task_id' => $task->id,
                 'task_order' => $task->order,

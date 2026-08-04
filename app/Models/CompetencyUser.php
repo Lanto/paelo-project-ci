@@ -52,17 +52,24 @@ class CompetencyUser extends Model
     }
 
     /**
-     * Get the is_valid attribute
-     * A competency is valid if the date + validity years is in the future
+     * Get the is_valid attribute.
+     * validity 0 or null = valid for life; otherwise valid until date + validity years.
      */
     public function getIsValidAttribute()
     {
-        if (!$this->date || !$this->validity) {
+        $years = $this->validity;
+
+        // 0 or null => valid for life
+        if ($years === null || $years === '' || (int) $years === 0) {
+            return true;
+        }
+
+        if (!$this->date) {
             return false;
         }
 
-        $expiryDate = \Carbon\Carbon::parse($this->date)->addYears($this->validity);
-        return $expiryDate->isFuture();
+        $expiryDate = \Carbon\Carbon::parse($this->date)->addYears((int) $years);
+        return $expiryDate->isFuture() || $expiryDate->isToday();
     }
 
     /**

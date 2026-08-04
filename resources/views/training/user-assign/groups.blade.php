@@ -389,15 +389,9 @@
                                                                             @continue
                                                                         @endif
                                                                     <li>
-                                                                        @if (in_array($category->id, array(7, 9)))
-                                                                        <a href="{{ route('user-form.create', [app()->getLocale(), 'user_id', $category->id]) }}" class="dropdown-item">
-                                                                            {{ __('menus.' . $category->code)}}
-                                                                        </a>
-                                                                        @else
                                                                         <a href="#" class="dropdown-item filters-training-link" data-category-id="{{ $category->id }}">
                                                                             {{ __('menus.' . $category->code)}}
                                                                         </a>
-                                                                        @endif
                                                                     </li>
                                                                     @endforeach
                                                                 </ul>

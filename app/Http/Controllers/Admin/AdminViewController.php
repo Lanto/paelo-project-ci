@@ -6,11 +6,112 @@ use App\Http\Controllers\Controller;
 use App\Models\AdminView;
 use App\Models\AdminViewTraining;
 use App\Models\RList;
+use App\Services\LogService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class AdminViewController extends Controller
 {
+    /**
+     * Labels des préférences company pour les journaux.
+     */
+    private function preferenceFieldLabels(): array
+    {
+        return [
+            'task_video_restrict_fstforward' => __('admin.restrict_video_fast_forward'),
+            'task_video_reminder' => __('admin.video_watching_reminder'),
+            'demand_require_team' => __('admin.require_the_team_before_submitting_a_demand'),
+            'demand_require_division' => __('admin.require_the_division_location_before_selecting_a_user'),
+            'meeting_tile_visible' => __('admin.meeting_tile_visible'),
+            'inspection_tile_visible' => __('admin.inspection_tile_visible'),
+            'temporary_profil' => __('admin.go_through_2_stages_authorization_approval'),
+            'approbation_process' => __('admin.directly_approved_profile'),
+        ];
+    }
+
+    /**
+     * Formate une valeur de préférence pour le commentaire du journal.
+     */
+    private function formatPreferenceValue($key, $value): string
+    {
+        if ($value === null || $value === '') {
+            return '-';
+        }
+
+        $yesNoFields = [
+            'task_video_restrict_fstforward',
+            'demand_require_team',
+            'demand_require_division',
+            'meeting_tile_visible',
+            'inspection_tile_visible',
+            'temporary_profil',
+            'approbation_process',
+        ];
+
+        if (in_array($key, $yesNoFields, true)) {
+            $list = RList::where('type', 'yes_or_no')->where('id', $value)->first();
+            if ($list) {
+                return __("app.{$list->name}");
+            }
+        }
+
+        return (string) $value;
+    }
+
+    /**
+     * Construit la liste des changements company pour le journal.
+     */
+    private function buildCompanyPreferenceChanges(array $newValues, array $oldValues): array
+    {
+        $labels = $this->preferenceFieldLabels();
+        $changes = [];
+
+        foreach ($newValues as $key => $newValue) {
+            if (!array_key_exists($key, $labels)) {
+                continue;
+            }
+
+            $oldValue = $oldValues[$key] ?? null;
+            if ((string) $oldValue === (string) $newValue) {
+                continue;
+            }
+
+            $changes[] = [
+                'label' => $labels[$key],
+                'old' => $this->formatPreferenceValue($key, $oldValue),
+                'new' => $this->formatPreferenceValue($key, $newValue),
+            ];
+        }
+
+        return $changes;
+    }
+
+    /**
+     * Déduit le libellé de section selon les champs modifiés.
+     */
+    private function resolvePreferenceSectionLabel(array $keys): string
+    {
+        $videoKeys = ['task_video_restrict_fstforward', 'task_video_reminder'];
+        $demandKeys = ['demand_require_team', 'demand_require_division'];
+        $temporaryKeys = ['temporary_profil', 'approbation_process'];
+        $meetingKeys = ['meeting_tile_visible', 'inspection_tile_visible'];
+
+        if (count(array_intersect($keys, $videoKeys)) > 0) {
+            return __('admin.video_preferences');
+        }
+        if (count(array_intersect($keys, $demandKeys)) > 0) {
+            return __('admin.training_demand_preferences');
+        }
+        if (count(array_intersect($keys, $temporaryKeys)) > 0) {
+            return __('admin.preference_for_temporary_profiles');
+        }
+        if (count(array_intersect($keys, $meetingKeys)) > 0) {
+            return __('admin.meeting_tile_preferences');
+        }
+
+        return __('menus.preferences');
+    }
+
     /**
      * index
      */
@@ -105,6 +206,8 @@ class AdminViewController extends Controller
         }
         $admin_view->$name = $is_checked;
         $admin_view->save();
+
+        LogService::logUserFieldPreference($admin_view, $name, (bool) $is_checked, Auth::user());
         
         // temporary_profil
         $company = $this->company;
@@ -134,6 +237,8 @@ class AdminViewController extends Controller
         $admin_view_training->$name = $is_checked;
         $admin_view_training->save();
 
+        LogService::logTrainingFieldPreference($admin_view_training, $name, (bool) $is_checked, Auth::user());
+
         return true;
     }
 
@@ -142,17 +247,28 @@ class AdminViewController extends Controller
      */
     public function store_company(Request $request)
     {
-        $request_data = $request->all();
-        unset($request_data['_token']);
-        $save = $request_data['save'];
-        unset($request_data['save']);
+        $request_data = $request->except(['_token', 'save']);
 
         $company = $this->company;
+        $oldValues = [];
+        foreach (array_keys($request_data) as $key) {
+            $oldValues[$key] = $company->$key;
+        }
+
         foreach ($request_data as $key => $val)
         {
             $company->$key = $val;
         }
         $company->save();
+
+        $changes = $this->buildCompanyPreferenceChanges($request_data, $oldValues);
+        if (!empty($changes)) {
+            LogService::logCompanyPreferenceChanges(
+                $changes,
+                $this->resolvePreferenceSectionLabel(array_keys($request_data)),
+                Auth::user()
+            );
+        }
 
         return redirect()->back()->with('success', __('message.successfully_registered'));
     }
@@ -162,9 +278,28 @@ class AdminViewController extends Controller
         $request_data = $request->all();
         unset($request_data['_token']);
         $company = $this->company;
+
+        $newValues = [
+            'temporary_profil' => $request->temporary_profil,
+            'approbation_process' => $request->approbation_process,
+        ];
+        $oldValues = [
+            'temporary_profil' => $company->temporary_profil,
+            'approbation_process' => $company->approbation_process,
+        ];
+
         $company->temporary_profil = $request->temporary_profil;
         $company->approbation_process = $request->approbation_process;
         $company->save();
+
+        $changes = $this->buildCompanyPreferenceChanges($newValues, $oldValues);
+        if (!empty($changes)) {
+            LogService::logCompanyPreferenceChanges(
+                $changes,
+                __('admin.preference_for_temporary_profiles'),
+                Auth::user()
+            );
+        }
 
         return redirect()->back()->with('success', __('message.successfully_registered'));
     }

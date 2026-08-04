@@ -66,7 +66,8 @@
                         <div class="col-md-3">
                             <div class="form-group">
                                 <label for="validity" class="form-label">{{ __('users.Validity_in_years') }}</label>
-                                <input type="number" id="validity" class="form-control" name="validity" min="0">
+                                <input type="number" id="validity" class="form-control" name="validity" min="0" value="0" placeholder="0">
+                                <small class="form-text text-muted">{{ __('users.validity_lifetime_hint') }}</small>
                             </div>
                         </div>
                     </div>

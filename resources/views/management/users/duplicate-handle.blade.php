@@ -116,7 +116,7 @@
                                 </tr>
                                 <tr>
                                     <td class="fw-bold text-muted">{{ __('users.status') }}</td>
-                                    <td class="border-end">{{ $user->status == 1 || $user->status == 3 ? 'Actif' : ($user->status == -10 ? 'Bloqué' : 'Inactif') }}</td>
+                                    <td class="border-end">{{ in_array($user->status, \App\Models\User::STATUSES_ACTIVE) ? __('users.active') : ($user->status == -10 ? __('app.blocked') : __('users.inactive')) }}</td>
                                 </tr>
                                 <tr>
                                     <td class="fw-bold text-muted">{{ __('users.corporate_e_mail') }}</td>

@@ -55,6 +55,14 @@ use Illuminate\Support\Facades\DB;
                     </div>
                     <div class="text-center mb-3">
                         <button type="button" id="btn-generate" class="btn btn-success" name="" value="" style="margin: 5px" onclick="generate()">{{ __("users.generate_username_password_matricule") }}</button>
+                        @if ($isEdit ?? false)
+                        <a href="{{ route('users.reinitializePassword', [$locale, $user->id]) }}"
+                            class="btn btn-danger" style="margin: 5px"
+                            onclick="return confirm('{!! addslashes(__('auth.confirm_reset_password')) !!}');">
+                            <i class="ti ti-refresh fs-5"></i>
+                            {{ __('auth.reset_password_button') }}
+                        </a>
+                        @endif
                     </div>
                     <div class="row mb-3">
                         <div class="col-lg-4">

@@ -25,7 +25,7 @@ class CompetencyUserController extends Controller
 
         $sortBy = $request->input('sort_by', 'user_name');
         $sortDir = strtolower($request->input('sort_dir', 'asc')) === 'desc' ? 'desc' : 'asc';
-        $allowedSort = ['user_name', 'service_name', 'competency_name', 'date_of_issue', 'validity', 'validate', 'certificate'];
+        $allowedSort = ['user_name', 'user_status', 'service_name', 'competency_name', 'date_of_issue', 'validity', 'validate', 'certificate'];
         if (!in_array($sortBy, $allowedSort, true)) {
             $sortBy = 'user_name';
         }
@@ -34,10 +34,15 @@ class CompetencyUserController extends Controller
             ->join('users', 'users.id', '=', 'user_competencies.user_id')
             ->select('user_competencies.*');
 
+        $activeStatuses = implode(',', array_map('intval', User::STATUSES_ACTIVE));
+
         match ($sortBy) {
             'user_name' => $orderedQuery
                 ->orderBy('users.fname', $sortDir)
                 ->orderBy('users.lname', $sortDir),
+            'user_status' => $orderedQuery->orderByRaw(
+                "CASE WHEN users.status IN ({$activeStatuses}) THEN 1 ELSE 0 END {$sortDir}"
+            ),
             'service_name' => $orderedQuery->orderBy(
                 TrainingService::select('name')->whereColumn('training_services.id', 'user_competencies.service_id')->limit(1),
                 $sortDir
@@ -49,7 +54,12 @@ class CompetencyUserController extends Controller
             'date_of_issue' => $orderedQuery->orderBy('user_competencies.date', $sortDir),
             'validity' => $orderedQuery->orderBy('user_competencies.validity', $sortDir),
             'validate' => $orderedQuery->orderByRaw(
-                'DATE_ADD(user_competencies.date, INTERVAL user_competencies.validity YEAR) ' . $sortDir
+                'CASE
+                    WHEN user_competencies.validity IS NULL OR user_competencies.validity = 0 THEN 1
+                    WHEN user_competencies.date IS NOT NULL
+                         AND DATE_ADD(user_competencies.date, INTERVAL user_competencies.validity YEAR) >= CURDATE() THEN 1
+                    ELSE 0
+                END ' . $sortDir
             ),
             'certificate' => $orderedQuery->orderBy('user_competencies.certification', $sortDir),
             default => $orderedQuery
@@ -160,7 +170,7 @@ class CompetencyUserController extends Controller
                 'competency_id' => 'required',
                 'service_id' => 'required',
                 'date' => 'required|date',
-                'validity' => 'required',
+                'validity' => 'nullable|integer|min:0',
                 'coursePlan' => 'nullable|mimes:pdf,docx,jpg,jpeg,png|max:2048',
             ]);
 
@@ -170,7 +180,8 @@ class CompetencyUserController extends Controller
             $competencyUser->competency_id = $request->input('competency_id');
             $competencyUser->service_id = $request->input('service_id');
             $competencyUser->date = $request->input('date');
-            $competencyUser->validity = $request->input('validity');
+            // 0 = valide à vie (défaut si non renseigné)
+            $competencyUser->validity = $request->filled('validity') ? (int) $request->input('validity') : 0;
             $competencyUser->company_id = auth()->user()->company_id;
 
             // Gestion du fichier 'coursePlan'
@@ -235,7 +246,7 @@ class CompetencyUserController extends Controller
                 'competency_id' => 'required',
                 'service_id' => 'required',
                 'date' => 'required|date',
-                'validity' => 'required',
+                'validity' => 'nullable|integer|min:0',
                 'coursePlan' => 'nullable|mimes:pdf,docx,jpg,jpeg,png|max:2048',
             ]);
 
@@ -247,7 +258,8 @@ class CompetencyUserController extends Controller
             $competencyUser->competency_id = $request->input('competency_id');
             $competencyUser->service_id = $request->input('service_id');
             $competencyUser->date = $request->input('date');
-            $competencyUser->validity = $request->input('validity');
+            // 0 = valide à vie (défaut si non renseigné)
+            $competencyUser->validity = $request->filled('validity') ? (int) $request->input('validity') : 0;
             $competencyUser->company_id = auth()->user()->company_id;
 
             // Gestion du fichier 'coursePlan'
@@ -318,12 +330,13 @@ class CompetencyUserController extends Controller
         $row = 1;
         $sheet->setCellValue('A' . $row, __('#'));
         $sheet->setCellValue('B' . $row, __('users.users'));
-        $sheet->setCellValue('C' . $row, __('users.competency'));
-        $sheet->setCellValue('D' . $row, __('users.service'));
-        $sheet->setCellValue('E' . $row, __('users.Date_of_issue'));
-        $sheet->setCellValue('F' . $row, __('users.Validity_in_years'));
-        $sheet->setCellValue('G' . $row, __('users.validate'));
-        $sheet->setCellValue('H' . $row, __('users.certificate'));
+        $sheet->setCellValue('C' . $row, __('app.user_status'));
+        $sheet->setCellValue('D' . $row, __('users.competency'));
+        $sheet->setCellValue('E' . $row, __('users.service'));
+        $sheet->setCellValue('F' . $row, __('users.Date_of_issue'));
+        $sheet->setCellValue('G' . $row, __('users.Validity_in_years'));
+        $sheet->setCellValue('H' . $row, __('users.validate'));
+        $sheet->setCellValue('I' . $row, __('users.certificate'));
 
         $competencyUsers = $this->buildListQuery($request)
             ->join('users', 'users.id', '=', 'user_competencies.user_id')
@@ -335,24 +348,29 @@ class CompetencyUserController extends Controller
 
         $row = 2;
         foreach ($competencyUsers as $index => $competencyUser) {
+            $userStatus = $competencyUser->user
+                ? User::statusLabel((int) $competencyUser->user->status)
+                : '—';
+
             $sheet->setCellValue('A' . $row, $index + 1);
             $sheet->setCellValue('B' . $row, optional($competencyUser->user)->fname . ' ' . optional($competencyUser->user)->lname);
-            $sheet->setCellValue('C' . $row, optional($competencyUser->competency)->name);
-            $sheet->setCellValue('D' . $row, optional($competencyUser->service)->name);
-            $sheet->setCellValue('E' . $row, $competencyUser->date);
-            $sheet->setCellValue('F' . $row, $competencyUser->validity . ' ' . __('users.years'));
-            $sheet->setCellValue('G' . $row, $competencyUser->is_valid ? __('app.yes') : __('app.no'));
-            $sheet->setCellValue('H' . $row, $competencyUser->has_certificate ? __('app.yes') : __('app.no'));
+            $sheet->setCellValue('C' . $row, $userStatus);
+            $sheet->setCellValue('D' . $row, optional($competencyUser->competency)->name);
+            $sheet->setCellValue('E' . $row, optional($competencyUser->service)->name);
+            $sheet->setCellValue('F' . $row, $competencyUser->date);
+            $sheet->setCellValue('G' . $row, ($competencyUser->validity ?? 0) . ' ' . __('users.years'));
+            $sheet->setCellValue('H' . $row, $competencyUser->is_valid ? __('app.yes') : __('app.no'));
+            $sheet->setCellValue('I' . $row, $competencyUser->has_certificate ? __('app.yes') : __('app.no'));
             $row++;
         }
 
         // Auto size columns
-        foreach (range('A', 'H') as $col) {
+        foreach (range('A', 'I') as $col) {
             $sheet->getColumnDimension($col)->setAutoSize(true);
         }
 
         // Auto filter first line
-        $sheet->setAutoFilter('A1:H1');
+        $sheet->setAutoFilter('A1:I1');
 
         // Create Excel file
         $writer = new Xlsx($spreadsheet);
@@ -394,6 +412,7 @@ class CompetencyUserController extends Controller
     private function buildListQuery(Request $request)
     {
         $searchUser        = $request->input('user_name');
+        $searchUserStatus  = $request->input('user_status');
         $searchService     = $request->input('service_name');
         $searchCompetency  = $request->input('competency_name');
         $searchDate        = $request->input('date_of_issue');
@@ -405,7 +424,7 @@ class CompetencyUserController extends Controller
             ->with([
                 'competency:id,name',
                 'service:id,name',
-                'user:id,fname,lname',
+                'user:id,fname,lname,status',
             ])
             ->where('user_competencies.company_id', $this->company->id);
 
@@ -421,6 +440,19 @@ class CompetencyUserController extends Controller
                     $sub->where('fname', 'like', "%{$searchUser}%")
                         ->orWhere('lname', 'like', "%{$searchUser}%");
                 });
+            });
+        }
+
+        if ($searchUserStatus !== null && $searchUserStatus !== '' && in_array($searchUserStatus, ['1', '0'], true)) {
+            $query->whereHas('user', function ($q) use ($searchUserStatus) {
+                if ($searchUserStatus === '1') {
+                    $q->whereIn('status', User::STATUSES_ACTIVE);
+                } else {
+                    $q->where(function ($sub) {
+                        $sub->whereNotIn('status', User::STATUSES_ACTIVE)
+                            ->orWhereNull('status');
+                    });
+                }
             });
         }
 
@@ -463,14 +495,26 @@ class CompetencyUserController extends Controller
             $val = (int) $searchValidate;
             $now = now()->format('Y-m-d');
 
+            // validity 0 ou NULL = valide à vie
             if ($val === 1) {
-                $query->whereRaw('DATE_ADD(user_competencies.date, INTERVAL user_competencies.validity YEAR) >= ?', [$now]);
-            } else {
                 $query->where(function ($q) use ($now) {
-                    $q->whereRaw('DATE_ADD(user_competencies.date, INTERVAL user_competencies.validity YEAR) < ?', [$now])
-                        ->orWhereNull('user_competencies.date')
-                        ->orWhereNull('user_competencies.validity');
+                    $q->whereNull('user_competencies.validity')
+                        ->orWhere('user_competencies.validity', 0)
+                        ->orWhereRaw(
+                            'user_competencies.date IS NOT NULL AND DATE_ADD(user_competencies.date, INTERVAL user_competencies.validity YEAR) >= ?',
+                            [$now]
+                        );
                 });
+            } else {
+                $query->whereNotNull('user_competencies.validity')
+                    ->where('user_competencies.validity', '>', 0)
+                    ->where(function ($q) use ($now) {
+                        $q->whereNull('user_competencies.date')
+                            ->orWhereRaw(
+                                'DATE_ADD(user_competencies.date, INTERVAL user_competencies.validity YEAR) < ?',
+                                [$now]
+                            );
+                    });
             }
         }
 

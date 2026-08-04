@@ -53,9 +53,31 @@ class User extends Authenticatable
     const STATUS_PASSWORDCHANGE = 3;
     const STATUS_ALL_ACTIVE_SEARCH = 100;
 
+        /** Tous les statuts considérés comme "actif" */
+    const STATUSES_ACTIVE = [self::STATUS_ACTIVE, self::STATUS_LOCKED, self::STATUS_PASSWORDRESET, self::STATUS_PASSWORDCHANGE];
+
+    /** Tous les statuts considérés comme "inactif" */
+    const STATUSES_INACTIVE = [self::STATUS_AUTHORIZED, self::STATUS_TEMPORARY, self::STATUS_INACTIVE];
+
+    /**
+     * Détermine si un statut donné est considéré comme actif.
+     */
+    public static function isStatusActive(int $status): bool
+    {
+        return in_array($status, self::STATUSES_ACTIVE, true);
+    }
+
+    /**
+     * Retourne le libellé "Actif" ou "Inactif" pour un statut donné.
+     */
+    public static function statusLabel(int $status): string
+    {
+        return self::isStatusActive($status) ? __('users.active') : __('users.inactive');
+    }
+
     public function isInactive(): bool
     {
-        return (int) $this->status === self::STATUS_INACTIVE;
+        return !in_array((int) $this->status, self::STATUSES_ACTIVE, true);
     }
 
     /**

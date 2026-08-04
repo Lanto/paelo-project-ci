@@ -166,14 +166,10 @@ class AuthClientController
                 $email = $user->email ?: $user->email2;
                 if ($user->status == 1 && $email)
                 {
-                    $email = $user->email ?: $user->email2;
-                    $email2 = $user->email2 ?: $user->email;
-                    $mailBuilder = Mail::to($email);
-                    if ($email != $email2)
-                    {
-                        $mailBuilder->cc($email2);
+                    $recipients = array_filter(array_unique([$user->email, $user->email2]));
+                    if (!empty($recipients)) {
+                        Mail::to($recipients)->send(new UserCreated($user, $request->password, $recipients));
                     }
-                    $mailBuilder->send(new UserCreated($user, $request->password, $email));
                 }
 
                 LogService::logUserCreation($user, $user_techical->id);
@@ -291,14 +287,10 @@ class AuthClientController
 
             if ($old_status == 0 && $new_status == 1)
             {
-                $email = $user->email ?: $user->email2;
-                $email2 = $user->email2 ?: $user->email;
-                $mailBuilder = Mail::to($email);
-                if ($email != $email2)
-                {
-                    $mailBuilder->cc($email2);
+                $recipients = array_filter(array_unique([$user->email, $user->email2]));
+                if (!empty($recipients)) {
+                    Mail::to($recipients)->send(new UserReactivated($user));
                 }
-                $mailBuilder->send(new UserReactivated($user));
             }
 
             $data = null;

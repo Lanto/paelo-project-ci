@@ -41,9 +41,16 @@
     }
 
     /* Colonne Actions globale : ne jamais couper les boutons */
-    .table-responsive table tbody td:first-child {
-        min-width: 200px;
-        overflow: visible;
+    .table-responsive table .table-actions {
+        white-space: nowrap;
+        width: 1%;
+        padding: 4px 8px;
+    }
+
+    /* Colonnes checkbox : largeur minimale */
+    .table-responsive table th input[type="checkbox"],
+    .table-responsive table td input[type="checkbox"] {
+        margin: 0;
     }
 
     .table-responsive table thead .daterange {

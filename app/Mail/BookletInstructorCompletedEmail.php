@@ -17,11 +17,13 @@ class BookletInstructorCompletedEmail extends Mailable
 
     public $supervisor;
     public $training;
+    public $trainee;
 
-    public function __construct(User $supervisor, Training $training)
+    public function __construct(User $supervisor, Training $training, User $trainee)
     {
         $this->supervisor = $supervisor;
         $this->training = $training;
+        $this->trainee = $trainee;
     }
 
     public function envelope(): Envelope
@@ -39,6 +41,7 @@ class BookletInstructorCompletedEmail extends Mailable
             with: [
                 'user' => $this->supervisor,
                 'training' => $this->training,
+                'trainee' => $this->trainee,
             ],
         );
     }

@@ -210,8 +210,8 @@
                                         @endif
                                     </td>
                                     <td>
-                                        <span class="badge {{ $employee->status == 1 || $employee->status == 2 ? 'bg-success' : 'bg-danger' }}">
-                                            {{ $employee->status == 1 || $employee->status == 2 ? __('app.active') : __('app.inactive') }}
+                                        <span class="badge {{ in_array($employee->status, \App\Models\User::STATUSES_ACTIVE) ? 'bg-success' : 'bg-danger' }}">
+                                            {{ in_array($employee->status, \App\Models\User::STATUSES_ACTIVE) ? __('app.active') : __('app.inactive') }}
                                         </span>
                                     </td>
                                 </tr>

@@ -172,16 +172,16 @@
                                     <td>{{ $competency->date ? date('Y-m-d', strtotime($competency->date)) : '-' }}</td>
                                     <td>
                                         @php
-                                            $refreshDate = $competency->date
-                                                ? date('Y-m-d', strtotime('+'.$competency->validity.' years', strtotime($competency->date)))
+                                            $years = (int) ($competency->validity ?? 0);
+                                            $isLifetime = $years === 0;
+                                            $refreshDate = (!$isLifetime && $competency->date)
+                                                ? date('Y-m-d', strtotime('+'.$years.' years', strtotime($competency->date)))
                                                 : null;
                                         @endphp
-                                        @if($competency->date)
-                                            @if($refreshDate > date('Y-m-d'))
-                                                <span class="badge bg-success">{{ __('app.valid') }}</span>
-                                            @else
-                                                <span class="badge bg-danger">{{ __('app.expired') }}</span>
-                                            @endif
+                                        @if($isLifetime || ($competency->date && $refreshDate >= date('Y-m-d')))
+                                            <span class="badge bg-success">{{ __('app.valid') }}</span>
+                                        @elseif($competency->date)
+                                            <span class="badge bg-danger">{{ __('app.expired') }}</span>
                                         @else
                                             <span class="badge badge-secondary">-</span>
                                         @endif

@@ -114,4 +114,8 @@ return [
     'temporary_shutdown_message' => "L'application n'est actuellement pas accessible en raison d'une fermeture temporaire. Veuillez réessayer plus tard ou contacter support@paelo.ca pour plus de détails.",
     'technical_problem_message' => "L'application n'est actuellement pas accessible pour des raisons de maintenance technique. Veuillez réessayer plus tard ou contacter support@paelo.ca pour plus de détails.",
     'use_username_instead' => "Cette adresse email est reliée à plusieurs comptes. Veuillez utiliser votre nom d'utilisateur au lieu de l'email pour vous connecter.",
+    'confirm_reset_password' => "Souhaitez-vous réellement réinitialiser le mot de passe de cet utilisateur? À noter que cette action va lui régénérer un nouveau mot de passe temporaire qui sera envoyé au courriel lié à son profil.",
+    'temporary_password_sent' => "Le mot de passe a bien été réinitialisé et l'utilisateur a été informé.",
+    'reset_password_button' => "Réinitialiser le mot de passe",
+    'password_changed_successfully' => "Le mot de passe a été modifié avec succès.",
 ];

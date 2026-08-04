@@ -454,4 +454,69 @@ class LogService
             $deletedBy
         );
     }
+
+    public static function logPreferenceModification($comment, $modifiedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['PREFERENCE_MODIFICATION'] ?? Logs::ACTION_PREFERENCE_MODIFICATION,
+            $comment,
+            $modifiedBy ?? Auth::user()
+        );
+    }
+
+    public static function logUserFieldPreference($adminView, $fieldName, $isChecked, $modifiedBy = null)
+    {
+        $fieldLabel = __('admin.' . $adminView->column_name);
+        $visibilityLabels = [
+            'visible' => __('admin.visible_in_supervisor_dashboard'),
+            'visible_total' => __('admin.visible_in_total_information_grid'),
+            'visible_users' => __('admin.visible_in_users_grid'),
+            'visible_results' => __('admin.visible_in_results_page'),
+        ];
+        $visibilityLabel = $visibilityLabels[$fieldName] ?? $fieldName;
+        $status = $isChecked ? __('app.yes') : __('app.no');
+
+        return self::logPreferenceModification(
+            __('admin.user_field_management') . " - {$fieldLabel} / {$visibilityLabel}: {$status}",
+            $modifiedBy
+        );
+    }
+
+    public static function logTrainingFieldPreference($adminViewTraining, $fieldName, $isChecked, $modifiedBy = null)
+    {
+        $columnName = str_replace('training_', '', $adminViewTraining->column_name);
+        $fieldLabel = __('admin.' . $columnName);
+        $visibilityLabels = [
+            'visible_trainings' => __('admin.visible_in_view_edit_trainings'),
+            'visible_results' => __('admin.visible_in_results_page'),
+            'visible_dashboard' => __('admin.visible_in_supervisor_dashboard'),
+            'visible_folder' => __('admin.visible_in_training_folder'),
+        ];
+        $visibilityLabel = $visibilityLabels[$fieldName] ?? $fieldName;
+        $status = $isChecked ? __('app.yes') : __('app.no');
+
+        return self::logPreferenceModification(
+            __('admin.training_field_management') . " - {$fieldLabel} / {$visibilityLabel}: {$status}",
+            $modifiedBy
+        );
+    }
+
+    public static function logCompanyPreferenceChanges(array $changes, $sectionLabel = null, $modifiedBy = null)
+    {
+        if (empty($changes)) {
+            return false;
+        }
+
+        $parts = [];
+        foreach ($changes as $change) {
+            $parts[] = "{$change['label']}: {$change['old']} -> {$change['new']}";
+        }
+
+        $prefix = $sectionLabel ?: __('menus.preferences');
+
+        return self::logPreferenceModification(
+            $prefix . ' - ' . implode('; ', $parts),
+            $modifiedBy
+        );
+    }
 }

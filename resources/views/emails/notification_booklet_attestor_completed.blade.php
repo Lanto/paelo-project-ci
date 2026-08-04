@@ -14,6 +14,7 @@
     $loginSuffix = $loginCode ? '?login_code=' . $loginCode : '';
     $loginUrlFr = url('/fr/login' . $loginSuffix);
     $loginUrlEn = url('/en/login' . $loginSuffix);
+    $traineeName = trim(($trainee->fname ?? '') . ' ' . ($trainee->lname ?? ''));
 @endphp
 
 {{-- Version française --}}
@@ -28,6 +29,11 @@
         <div style="margin-bottom: 15px;">
             <p style="margin: 5px 0;"><strong>{{ __('app.company_name', [], 'fr') }} :</strong><br>
             <span style="font-size: 16px; color: #333;">{{ $trainee->company->name ?? $user->company->name ?? '' }}</span></p>
+        </div>
+
+        <div style="margin-bottom: 15px;">
+            <p style="margin: 5px 0;"><strong>{{ __('app.trainee_name', [], 'fr') }} :</strong><br>
+            <span style="font-size: 16px; color: #333;">{{ $traineeName }}</span></p>
         </div>
 
         <div style="margin-bottom: 15px;">
@@ -62,6 +68,11 @@
         <div style="margin-bottom: 15px;">
             <p style="margin: 5px 0;"><strong>{{ __('app.company_name', [], 'en') }} :</strong><br>
             <span style="font-size: 16px; color: #333;">{{ $trainee->company->name ?? $user->company->name ?? '' }}</span></p>
+        </div>
+
+        <div style="margin-bottom: 15px;">
+            <p style="margin: 5px 0;"><strong>{{ __('app.trainee', [], 'en') }} :</strong><br>
+            <span style="font-size: 16px; color: #333;">{{ $traineeName }}</span></p>
         </div>
 
         <div style="margin-bottom: 15px;">

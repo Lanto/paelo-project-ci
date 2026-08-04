@@ -106,8 +106,8 @@
                                                         <td class="border-end">{{ $job ? $job['name'] : '' }}</td>
                                                         <td class="fw-bold text-muted">{{ __('users.status') }}</td>
                                                         <td>
-                                                            <span class="badge {{ $user->status == 1 || $user->status == 3 ? 'bg-success' : ($user->status == -10 ? 'bg-danger' : 'bg-warning') }}">
-                                                                {{ $user->status == 1 || $user->status == 3 ? 'Actif' : ($user->status == -10 ? 'Bloqué' : 'Inactif') }}
+                                                            <span class="badge {{ in_array($user->status, \App\Models\User::STATUSES_ACTIVE) ? 'bg-success' : ($user->status == -10 ? 'bg-danger' : 'bg-warning') }}">
+                                                                {{ in_array($user->status, \App\Models\User::STATUSES_ACTIVE) ? __('users.active') : ($user->status == -10 ? __('app.blocked') : __('users.inactive')) }}
                                                             </span>
                                                             
                                                         </td>
