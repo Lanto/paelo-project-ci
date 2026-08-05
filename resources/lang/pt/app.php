@@ -1209,4 +1209,10 @@ return [
     "delete_confirm_placeholder" => "eliminar",
     "notification_sent_successfully" => "A notificação foi enviada com sucesso.",
     "no_email_found" => "Nenhum endereço de e-mail encontrado para este utilizador.",
+    "pending_queued_trainings" => "Lista de formações em espera de atribuição",
+    "pending_queued_trainings_note" => "Atribuição automática às 20h da data de atribuição",
+    "no_pending_queued_trainings" => "Nenhuma formação em espera de atribuição",
+    "cancel_all" => "Cancelar tudo",
+    "cancel_selected" => "Cancelar seleção",
+    "modify_dates" => "Modificar as datas",
 ];

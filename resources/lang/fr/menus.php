@@ -45,6 +45,7 @@ return [
 	"lms_training_to_one_user" => "Formation LMS",
 	"lms_training_to_a_batch_of_users" => "Formation LMS pour un lot d'utilisateur",
 	"expired_trainings" => "Formations expirées",
+	"pending_queued_trainings" => "Formations en attente d'assignation",
 	"list_of_trainers" => "Liste des formateurs",
 	"categorie_of_training" => "Catégorie de formation",
 	"training_cost_types" => "Types de coûts de formation",

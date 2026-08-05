@@ -117,4 +117,6 @@ return [
     "mail_send_failed" => "L'envoi du courriel a échoué. Veuillez réessayer plus tard.",
     "mail_recipient_inactive" => "L'adresse courriel du destinataire est inactive (rebond ou plainte). Veuillez vérifier l'adresse courriel de l'utilisateur.",
     "stripe_payment_in_progress" => "La confirmation des achats par carte de crédit s’actualise dans PAELO en environ 5 minutes.",
+    "confirmation_cancel_queued_training" => "Êtes-vous sûr de vouloir annuler cette/ces formation(s) en attente d'assignation ?",
+    "confirmation_cancel_all_queued_trainings" => "Êtes-vous sûr de vouloir annuler toutes les formations en attente d'assignation pour cette compagnie ?",
 ];

@@ -39,6 +39,7 @@ use App\Http\Controllers\Training\UserFormController;
 use App\Http\Controllers\Training\UserGroupController;
 use App\Http\Controllers\Training\UserReportController;
 use App\Http\Controllers\Training\UserTrainingController;
+use App\Http\Controllers\Training\UserTrainingQueueController;
 use App\Http\Controllers\Training\UserTrainingJobController;
 use App\Models\TrainingDemandLevel;
 use Illuminate\Support\Facades\Route;
@@ -302,6 +303,18 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
 
         Route::get('/expired/{type?}', [UserTrainingController::class, 'expired'])
             ->name('user-training.expired');
+    });
+
+    Route::prefix('user-training-queue')->group(function ()
+    {
+        Route::get('/', [UserTrainingQueueController::class, 'index'])
+            ->name('user-training-queue.index');
+        Route::post('/cancel', [UserTrainingQueueController::class, 'cancel'])
+            ->name('user-training-queue.cancel');
+        Route::post('/cancel-all', [UserTrainingQueueController::class, 'cancelAll'])
+            ->name('user-training-queue.cancel-all');
+        Route::post('/update-dates', [UserTrainingQueueController::class, 'updateDates'])
+            ->name('user-training-queue.update-dates');
     });
 
     Route::prefix('user-form')->group(function ()

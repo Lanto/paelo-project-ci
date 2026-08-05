@@ -1211,4 +1211,10 @@ return [
     "delete_confirm_placeholder" => "eliminar",
     "notification_sent_successfully" => "La notificación se ha enviado con éxito.",
     "no_email_found" => "No se encontró ninguna dirección de correo electrónico para este usuario.",
+    "pending_queued_trainings" => "Lista de formaciones en espera de asignación",
+    "pending_queued_trainings_note" => "Asignación automática a las 20:00 de la fecha de asignación",
+    "no_pending_queued_trainings" => "No hay formaciones en espera de asignación",
+    "cancel_all" => "Cancelar todo",
+    "cancel_selected" => "Cancelar selección",
+    "modify_dates" => "Modificar las fechas",
 ];
