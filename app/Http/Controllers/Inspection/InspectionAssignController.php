@@ -61,10 +61,12 @@ class InspectionAssignController extends Controller
             $this->check_company($user);
             $data["user"] = $user;
             $data["user_inspections"] = $user->user_inspections()
-                ->rightJoin('inspections', 'user_inspections.inspection_id', '=', 'inspections.id')
-                ->whereNotNull('expiration_date')
-                ->where('expiration_date', '>=', now())
-                ->get();
+            ->rightJoin('inspections', 'user_inspections.inspection_id', '=', 'inspections.id')
+            ->select('user_inspections.*')
+            ->with('inspection')
+            ->whereNotNull('user_inspections.expiration_date')
+            ->where('user_inspections.expiration_date', '>=', now())
+            ->get();
 
             $data["locale"] = $locale;
 
