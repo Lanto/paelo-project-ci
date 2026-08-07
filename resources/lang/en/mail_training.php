@@ -39,4 +39,5 @@ return [
     'booklet_completed_attestor_message' => 'An Apprentice Booklet has been completed. Please login to your account to provide the attestation or certification.',
     'log_into_your_account_booklet_complete' => 'Please login to your account to complete it.',
     'log_into_your_account_booklet_attest' => 'Please login to your account to provide the attestation or certification.',
+    'vos_identifiants' => 'Your credentials',
 ];

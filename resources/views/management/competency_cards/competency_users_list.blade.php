@@ -274,7 +274,7 @@
                                 <label for="edit_user_id" class="form-label">{{ __('users.users') }}</label>
                                 <select id="edit_user_id" class="form-control select2" name="user_id" required>
                                     @foreach($users as $user)
-                                    <option value="{{ $user->id }}">{{ $user->fname }} {{ $user->lname }} [{{ $user->username }}]</option>
+                                    <option value="{{ $user->id }}">{{ $user->fname }} {{ $user->lname }} [{{ $user->uid }}]</option>
                                     @endforeach
                                 </select>
                             </div>

@@ -214,7 +214,9 @@
         var training_name = object.getAttribute("data-name");
         $("#training-confirmation-archive-id").val(training_id);
         $("#training-confirmation-archive-name").html(training_name);
-        $("#form-modal-dialog-archive-training").attr("action", url);
+        if (url) {
+            $("#form-modal-dialog-archive-training").attr("action", url);
+        }
     }
 
     function open_dialig_unarchive(object, url)
@@ -223,7 +225,9 @@
         var training_name = object.getAttribute("data-name");
         $("#training-confirmation-unarchive-id").val(training_id);
         $("#training-confirmation-unarchive-name").html(training_name);
-        $("#form-modal-dialog-unarchive-training").attr("action", url);
+        if (url) {
+            $("#form-modal-dialog-unarchive-training").attr("action", url);
+        }
     }
 
     function open_dialig_duplicate(object, url)

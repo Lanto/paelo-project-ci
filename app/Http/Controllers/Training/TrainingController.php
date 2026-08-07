@@ -1860,6 +1860,9 @@ class TrainingController extends Controller
                 }
 
                 if ($attestDate || $certDate) {
+                    $effectiveCompletionDate = $certDate ?: $attestDate;
+                    $refreshDate = $this->computeRefreshDateFromCompletion($training, $effectiveCompletionDate);
+
                     if ($attestDate) {
                         $userTraining->attestation = max(1, (int) $userTraining->attestation);
                         $userTraining->attest_assigner = Auth::id();
@@ -1871,6 +1874,9 @@ class TrainingController extends Controller
                         $userTraining->cert_date = $certDate;
                     }
                     $userTraining->progress = 100;
+                    if ($refreshDate) {
+                        $userTraining->refresh_date = $refreshDate;
+                    }
                     $userTraining->save();
 
                     $assignedTraining->attest_date = $attestDate ?: $assignedTraining->attest_date;
@@ -1878,13 +1884,17 @@ class TrainingController extends Controller
                     $assignedTraining->status = 'Completed';
                     $assignedTraining->completed = 1;
                     $assignedTraining->training_passed = 1;
+                    if ($refreshDate) {
+                        $assignedTraining->refresh_date = $refreshDate;
+                    }
                     $assignedTraining->save();
                     $this->markAssignedTrainingActivitiesCompleted($assignedTraining, $durationMinutes);
                     $importCompleted = true;
-                    $effectiveCompletionDate = $certDate ?: $attestDate;
 
                 }
                 if (!$attestDate && !$certDate && $completionDate) {
+                    $refreshDate = $this->computeRefreshDateFromCompletion($training, $completionDate);
+
                     if ((int) $training->result === 2) {
                         $userTraining->certification = max(1, (int) $userTraining->certification);
                         $userTraining->cert_assigner = Auth::id();
@@ -1895,6 +1905,9 @@ class TrainingController extends Controller
                         $userTraining->attest_date = $completionDate;
                     }
                     $userTraining->progress = 100;
+                    if ($refreshDate) {
+                        $userTraining->refresh_date = $refreshDate;
+                    }
                     $userTraining->save();
 
                     $assignedTraining->status = 'Completed';
@@ -1904,6 +1917,9 @@ class TrainingController extends Controller
                         $assignedTraining->cert_date = $completionDate;
                     } else {
                         $assignedTraining->attest_date = $completionDate;
+                    }
+                    if ($refreshDate) {
+                        $assignedTraining->refresh_date = $refreshDate;
                     }
                     $assignedTraining->save();
                     $this->markAssignedTrainingActivitiesCompleted($assignedTraining, $durationMinutes);
@@ -1941,6 +1957,26 @@ class TrainingController extends Controller
     private function normalizeTrainingPrefix($value): string
     {
         return strtolower(trim((string) $value));
+    }
+
+    /**
+     * Date de renouvellement = date de complétion + training.refresh (années).
+     * Restauré après régression (retirée dans 93d370a87).
+     */
+    private function computeRefreshDateFromCompletion($training, ?string $completionDate): ?string
+    {
+        $refreshYears = (int) ($training->refresh ?? 0);
+        if ($refreshYears <= 0 || !$completionDate) {
+            return null;
+        }
+
+        try {
+            $date = new \DateTime($completionDate);
+            $date->modify('+' . $refreshYears . ' year');
+            return $date->format('Y-m-d');
+        } catch (\Throwable $e) {
+            return null;
+        }
     }
 
     private function markAssignedTrainingActivitiesCompleted($assignedTraining, int $durationMinutes = 0): void

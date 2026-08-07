@@ -289,13 +289,17 @@ class UserTrainingController extends Controller
         {
             $this->check_company($user);
 
-            $trainings = Training::whereIn('id', $training_id)->get();
+            $trainings = Training::whereIn('id', $training_id)
+                ->where('is_archived', 0)
+                ->where('active', 1)
+                ->get();
 
             $trainer = Trainer::where('company_id', $this->company->id)
                             ->where('user_id', $user->id)
                             ->first();
             $survey = Training::where('company_id', $this->company->id)
                             ->where('category_id', 5)
+                            ->where('is_archived', 0)
                             ->where('active', 1)
                             ->first();
 
@@ -504,6 +508,7 @@ class UserTrainingController extends Controller
         $trainings = Training::whereIn('id', $training_ids)
             ->where('category_id', $category_id)
             ->where('company_id', $this->company->id)
+            ->where('is_archived', 0)
             ->where('active', 1)
             // ->where('disable', 0)
             ->get();
@@ -515,6 +520,7 @@ class UserTrainingController extends Controller
         // Récupérer le survey si nécessaire
         $survey = Training::where('company_id', $this->company->id)
             ->where('category_id', 5)
+            ->where('is_archived', 0)
             ->where('active', 1)
             ->first();
 
@@ -2512,6 +2518,7 @@ class UserTrainingController extends Controller
                 $trainings = Training::select('training.*')
                     ->where('training.category_id', $category->id)
                     ->where('training.company_id', $this->company->id)
+                    ->where('training.is_archived', 0)
                     ->where('training.active', 1)
                     ->where('training.paid', 0)
                     ->where('training.platform_id', 1)

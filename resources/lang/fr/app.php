@@ -1392,5 +1392,11 @@ return [
     "delete_confirm_placeholder" => "supprimer",
     "notification_sent_successfully" => "La notification a été envoyée avec succès.",
     "no_email_found" => "Aucune adresse courriel trouvée pour cet utilisateur.",
+    "pending_queued_trainings" => "Liste des formations en attente d'assignation",
+    "pending_queued_trainings_note" => "Assignation automatique à 20h du soir de la date d'assignation",
+    "no_pending_queued_trainings" => "Aucune formation en attente d'assignation",
+    "cancel_all" => "Tout annuler",
+    "cancel_selected" => "Annuler la sélection",
+    "modify_dates" => "Modifier les dates",
 ];
 

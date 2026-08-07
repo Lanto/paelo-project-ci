@@ -244,13 +244,15 @@ foreach ($is_visible_training_list as $var => $val)
                                                     <i class="ti ti-trash fs-5"></i>
                                                 </a>
                                             @endif
-                                            <a href="#" class="text-dark view" data-id="{{ $training->id }}" data-name="{{ $training->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-confirmation-archive" onclick="open_dialig_archive(this)" data-bs-toggle-tooltip="{{ __('title.archive') }}">
+                                            @php $url_archive = route('training.archive', [$locale]); @endphp
+                                            <a href="#" class="text-dark view" data-id="{{ $training->id }}" data-name="{{ $training->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-confirmation-archive" onclick="open_dialig_archive(this, '{{ $url_archive }}')" data-bs-toggle-tooltip="{{ __('title.archive') }}">
                                                 <i class="ti ti-file-zip fs-5"></i>
                                             </a>
                                             @endif
                                         @else
                                             @if ($user->username == 'strainer1')
-                                            <a href="#" class="text-primary view" data-id="{{ $training->id }}" data-name="{{ $training->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-confirmation-unarchive" onclick="open_dialig_unarchive(this)" data-bs-toggle-tooltip="{{ __('title.unarchive') }}">
+                                            @php $url_unarchive = route('training.unarchive', [$locale]); @endphp
+                                            <a href="#" class="text-primary view" data-id="{{ $training->id }}" data-name="{{ $training->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-confirmation-unarchive" onclick="open_dialig_unarchive(this, '{{ $url_unarchive }}')" data-bs-toggle-tooltip="{{ __('title.unarchive') }}">
                                                 <i class="ti ti-file-zip fs-5"></i>
                                             </a>
                                             @endif

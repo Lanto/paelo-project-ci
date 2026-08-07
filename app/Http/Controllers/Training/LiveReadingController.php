@@ -54,6 +54,7 @@ class LiveReadingController extends Controller
                 })
                 ->where('training.company_id', $this->company->id)
                 ->where('training.active', 1)
+                ->where('training.is_archived', 0)
                 ->whereNotIn('platform_id', [2])
                 ->where('training.paid', 0)
                 ->groupBy('training.id', 'training.name', 'training.prefix')
@@ -83,6 +84,7 @@ class LiveReadingController extends Controller
         $search_trainings = Training::select('id', 'name', 'prefix')
             ->where('company_id', $this->company->id)
             ->where('active', 1)
+            ->where('is_archived', 0)
             ->whereIn('category_id', [1, 2])
             ->get();
         $data['search_trainings'] = $search_trainings;

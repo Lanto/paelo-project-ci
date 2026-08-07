@@ -1370,4 +1370,10 @@ return [
     'delete_confirm_placeholder' => 'delete',
     'notification_sent_successfully' => 'The notification has been sent successfully.',
     'no_email_found' => 'No email address found for this user.',
+    'pending_queued_trainings' => 'List of trainings pending assignment',
+    'pending_queued_trainings_note' => 'Automatic assignment at 8:00 PM on the assignment date',
+    'no_pending_queued_trainings' => 'No trainings pending assignment',
+    'cancel_all' => 'Cancel all',
+    'cancel_selected' => 'Cancel selection',
+    'modify_dates' => 'Modify dates',
 ];

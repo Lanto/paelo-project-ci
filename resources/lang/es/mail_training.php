@@ -36,4 +36,5 @@ return [
     'booklet_completed_attestor_message' => 'Se ha completado un cuaderno de aprendiz interactivo. Inicie sesión en su cuenta para proporcionar la attestation o la certificación.',
     'log_into_your_account_booklet_complete' => 'Inicie sesión en su cuenta para completarlo.',
     'log_into_your_account_booklet_attest' => 'Inicie sesión en su cuenta para proporcionar la attestation o la certificación.',
+    'vos_identifiants' => 'Sus credenciales',
 ];

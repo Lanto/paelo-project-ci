@@ -117,4 +117,6 @@ return [
     "mail_service_unavailable" => "The email service is temporarily unavailable. Please try again later.",
     "mail_send_failed" => "The email could not be sent. Please try again later.",
     "mail_recipient_inactive" => "The recipient email address is inactive (hard bounce or spam complaint). Please verify the user's email address.",
+    "confirmation_cancel_queued_training" => "Are you sure you want to cancel this/these pending training assignment(s)?",
+    "confirmation_cancel_all_queued_trainings" => "Are you sure you want to cancel all pending training assignments for this company?",
 ];
