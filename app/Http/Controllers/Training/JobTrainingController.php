@@ -189,6 +189,8 @@ class JobTrainingController extends Controller
                                 ->whereNotIn('id', $training_ids)
                                 ->where('category_id', '<=', 6)
                                 ->where('platform_id', '<=', 2)
+                                ->where('is_archived', 0)
+                                ->where('active', 1)
                                 ->get();
         $new_trainings = [];
         foreach ($new_trainings_tmp as $training)
