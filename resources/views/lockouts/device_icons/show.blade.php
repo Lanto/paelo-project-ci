@@ -16,13 +16,14 @@
                     <p><strong>{{ __('DIC') }}:</strong> {{ $deviceIcon->id }}</p>
                     <p><strong>{{ __('device_icons.form.label.icon') }}:</strong> {{ $deviceIcon->icon }}</p>
                     <p><strong>{{ __('device_icons.form.label.description') }}:</strong><br> {!! $deviceIcon->descriptionFull !!}</p>
+                </div>
             </div>
         </div>
     </div>
 
     <div class="mt-4">
         <a href="{{ route('device_icons.index', app()->getLocale()) }}" class="btn btn-secondary">{{ __('app.button.back_to_list') }}</a>
-        @if(auth()->user()->company->id === $deviceIcon->company)
+        @if(auth()->user()->company->id === $deviceIcon->company && Auth::user()->is_lockout_resp)
             <a href="{{ route('device_icons.edit', [app()->getLocale(), $deviceIcon]) }}" class="btn btn-primary">{{ __('app.button.edit') }}</a>
             <form action="{{ route('device_icons.destroy', [app()->getLocale(), $deviceIcon]) }}" method="POST" class="d-inline">
                 @csrf

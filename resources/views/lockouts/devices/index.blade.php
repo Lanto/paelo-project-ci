@@ -16,10 +16,12 @@
                             <div class="mb-3 card-subtitle">{{ __('app.Total') }} <b>{{ count($devices) }}</b> {{ __('devices.items') }}</div>
                         </div>
                         <div class="d-flex align-items-center justify-content-between gap-6 mb-2">
+                            @if(Auth::user()->is_lockout_resp)
                             <a href="{{ route('devices.create', [$locale]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                                 <i class="ti ti-plus fs-4"></i>
                                 {{ __("app.button.add") }}
                             </a>
+                            @endif
                         </div>
                     </div>
                     <div class="{{ $setting->table_div_class }}">
@@ -48,6 +50,7 @@
                                             <a href="{{ route('devices.show', [$locale, 'device' => $device]) }}" class="text-primary view" title="{{ __('app.button.title.show') }}">
                                                 <i class="ti ti-eye fs-5"></i>
                                             </a>
+                                            @if(Auth::user()->is_lockout_resp)
                                             <a href="{{ route('devices.edit', [$locale, 'device' => $device]) }}" class="text-primary check" title="{{ __('app.button.title.edit') }}">
                                                 <i class="ti ti-edit fs-5 text-success"></i>
                                             </a>
@@ -58,6 +61,7 @@
                                                     <i class="ti ti-trash fs-5 text-danger" title="{{ __('app.button.title.delete') }}"></i>
                                                 </button>
                                             </form>
+                                            @endif
                                         </td>
                                         <td>{{ $device->id }}</td>
                                         <td>{{ $device->device_id }}</td>

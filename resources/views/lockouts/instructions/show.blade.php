@@ -21,7 +21,7 @@
 
     <div class="mt-4">
         <a href="{{ route('instructions.index', app()->getLocale()) }}" class="btn btn-secondary">{{ __('app.button.back_to_list') }}</a>
-        @if(auth()->user()->company->id === $instruction->company)
+        @if(auth()->user()->company->id === $instruction->company && Auth::user()->is_lockout_resp)
             <a href="{{ route('instructions.edit', [app()->getLocale(), $instruction]) }}" class="btn btn-primary">{{ __('app.button.edit') }}</a>
             <form action="{{ route('instructions.destroy', [app()->getLocale(), $instruction]) }}" method="POST" class="d-inline">
                 @csrf

@@ -201,9 +201,9 @@
         <div class="col-md-6">
             <div class="form-group mb-3">
                 <label for="equipment_image">{{ __('lockouts.form.label.equipment_image') }}</label>
-                <input type="file" class="form-control" id="equipment_image" name="equipment_image" value="{{ $lockout->equipment_image }}">
+                <input type="file" class="form-control" id="equipment_image" name="equipment_image" value="{{ $lockout->equipment_image_filepath }}">
                 @if ($lockout->equipment_image)
-                    <img src="{{ $lockout->equipment_image }}" alt="Image actuelle" class="img-thumbnail" style="max-width: 50px;">
+                    <img src="{{ $lockout->equipment_image_filepath }}" alt="Image actuelle" class="img-thumbnail" style="max-width: 50px;">
                 @endif
                 @error("equipment_image")
                 <div>{{ $message }}</div>

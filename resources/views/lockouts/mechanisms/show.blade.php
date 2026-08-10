@@ -22,7 +22,7 @@
 
     <div class="mt-4">
         <a href="{{ route('mechanisms.index', app()->getLocale()) }}" class="btn btn-secondary">{{ __('app.button.back_to_list') }}</a>
-        @if(auth()->user()->company->id === $mechanisms->company_id)
+        @if(auth()->user()->company->id === $mechanisms->company_id && Auth::user()->is_lockout_resp)
             <a href="{{ route('mechanisms.edit', [app()->getLocale(), $mechanisms]) }}" class="btn btn-primary">{{ __('app.button.edit') }}</a>
             <form action="{{ route('mechanisms.destroy', [app()->getLocale(), $mechanisms]) }}" method="POST" class="d-inline">
                 @csrf

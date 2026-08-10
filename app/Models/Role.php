@@ -22,6 +22,10 @@ class Role extends Model
 
     const CONTRACTOR_RESPONSIBLE_ROLE_ID = 6;
 
+    const CAN_ACCESS_LOCKOUTS_USER_ADMINISTRATION = [
+        self::SUPER_TRAINER_ROLE_ID
+    ];
+
     const CAN_ACCESS_WORK_CARD_ADMINISTRATION = [
         self::SUPERVISOR_ROLE_ID,
         self::SUPER_TRAINER_ROLE_ID,

@@ -190,7 +190,7 @@ class LockoutsController extends Controller
             dd($e->errors());
         }
 
-        if($validated) {
+        if ($validated) {
             if ($request->hasFile('equipment_image')) {
                 $equipment_image = $request->file('equipment_image');
                 if ($equipment_image->isValid()) {
@@ -478,11 +478,13 @@ class LockoutsController extends Controller
         })->get();
 
         $user_approvers = User::where('company_id', auth()->user()->company_id)
+            ->whereIn('status', User::STATUSES_ACTIVE)
             ->where('lockout_role', '=', User::LOCKOUT_ROLE_APPROVER)->get();
 
         $lockout_verifications = LockoutVerification::where('lockout_id', $lockout->id)->get();
 
         $user_verifiers = User::where('company_id', auth()->user()->company_id)
+            ->whereIn('status', User::STATUSES_ACTIVE)
             ->where('lockout_role', '=', User::LOCKOUT_ROLE_CHECKER)
             ->whereNotIn('id', LockoutVerification::where('lockout_id', $lockout->id)->pluck('user_id'))
             ->get();
@@ -1190,7 +1192,9 @@ class LockoutsController extends Controller
 
     public function users($locale)
     {
-        $users = User::where('company_id', Auth::user()->company_id)->get();
+        $users = User::where('company_id', Auth::user()->company_id)
+            ->whereIn('status', User::STATUSES_ACTIVE)
+            ->get();
         return view('lockouts.users', compact('users'));
     }
 

@@ -4,6 +4,7 @@ use App\Http\Middleware\AccessMiddleware;
 use App\Http\Middleware\AdminMiddleware;
 use App\Http\Middleware\AuthenticateMiddleware;
 use App\Http\Middleware\CheckCompanyDisabled;
+use App\Http\Middleware\LockoutMiddleware;
 use App\Http\Middleware\RoleMiddleware;
 use App\Http\Middleware\SecureHeaders;
 use App\Http\Middleware\UserMiddleware;
@@ -56,7 +57,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
             'abilities' => CheckAbilities::class,
             'ability' => CheckForAnyAbility::class,
             'role' => RoleMiddleware::class,
-        
+            'lockout' => LockoutMiddleware::class,
         ]);
 
         // 5. Middleware global web — déconnecter si compagnie désactivée

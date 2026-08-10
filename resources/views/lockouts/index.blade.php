@@ -20,7 +20,6 @@
     }
 </style>
 @section('content')
-
     <div class="main-content container-fluid">
         <section class="section">
             <div class="card" id="training-demand">
@@ -38,10 +37,12 @@
                                 <iconify-icon icon="streamline:download-file"></iconify-icon>
                                 {{ __("lockouts.links.blank_lockout_sheet") }}
                             </a>
+                            @if(Auth::user()->is_lockout_resp)
                             <a href="{{ route('lockouts.create', [$locale]) }}" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
                                 <iconify-icon icon="tabler:plus"></iconify-icon>
                                 {{ __("app.add") }}
                             </a>
+                            @endif
                         </div>
                     </div>
                     <div class="{{ $setting->table_div_class }}">
@@ -71,15 +72,18 @@
                                             <a href="{{ route('lockouts.show', [$locale, 'lockout' => $lockout]) }}" class="text-primary view" title="{{ __('lockouts.button.title_show') }}">
                                                 <i class="ti ti-eye fs-5"></i>
                                             </a>
+                                            @if(Auth::user()->is_lockout_resp)
                                             <a href="{{ route('lockouts.edit', [$locale, 'lockout' => $lockout]) }}" class="text-primary check" title="{{ __('lockouts.button.title_edit') }}">
                                                 <i class="ti ti-edit fs-5 text-success"></i>
                                             </a>
                                             <a href="{{ route('lockouts.configure', [$locale, 'lockout' => $lockout]) }}" class="text-primary check" title="{{ __('lockouts.button.title_configure') }}">
                                                 <i class="ti ti-settings fs-5 text-primary"></i>
                                             </a>
+                                            @endif
                                             <a href="{{ route('lockouts.print', [$locale, 'lockout' => $lockout]) }}" class="text-primary check" title="{{ __('lockouts.button.title_print') }}">
                                                 <i class="ti ti-printer fs-5 text-success"></i>
                                             </a>
+                                            @if(Auth::user()->is_lockout_resp)
                                             <a href="{{ route('lockouts.copy', [$locale, 'lockout' => $lockout]) }}" class="text-primary check" title="{{ __('lockouts.button.title_copy') }}">
                                                 <i class="ti ti-copy fs-5 text-success"></i>
                                             </a>
@@ -96,6 +100,7 @@
                                                     <i class="ti ti-trash fs-5 text-danger" title="{{ __('lockouts.button.title_delete') }}"></i>
                                                 </button>
                                             </form>
+                                            @endif
                                         </td>
                                         <td>{{ $lockout->id }}</td>
                                         <td>{{ $lockout->equipment_id }}&nbsp;<span class="badge bg-{{ $lockout->status }}">{{ __("lockouts.status.$lockout->status") }}</span></td>

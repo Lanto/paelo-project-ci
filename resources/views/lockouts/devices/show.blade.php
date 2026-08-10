@@ -29,7 +29,7 @@
 
     <div class="mt-4">
         <a href="{{ route('devices.index', app()->getLocale()) }}" class="btn btn-secondary">{{ __('app.button.back_to_list') }}</a>
-        @if(auth()->user()->company->id === $device->company_id)
+        @if(auth()->user()->company->id === $device->company_id && Auth::user()->is_lockout_resp)
             <a href="{{ route('devices.edit', [app()->getLocale(), $device]) }}" class="btn btn-primary">{{ __('app.button.edit') }}</a>
             <form action="{{ route('devices.destroy', [app()->getLocale(), $device]) }}" method="POST" class="d-inline">
                 @csrf
