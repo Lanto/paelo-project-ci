@@ -115,4 +115,8 @@ return [
     "mail_service_unavailable" => "El servicio de correo electrónico no está disponible temporalmente. Por favor, inténtelo de nuevo más tarde.",
     "mail_send_failed" => "No se pudo enviar el correo electrónico. Por favor, inténtelo de nuevo más tarde.",
     "mail_recipient_inactive" => "La dirección de correo electrónico del destinatario está inactiva (rebote o queja de spam). Por favor, verifique la dirección de correo del usuario.",
-];
+    "confirm_remove_attestation" => "Está a punto de anular la certificación o el certificado de formación de este usuario. ¿Desea confirmar?",
+    "confirm_remove_attestation_title" => "Anular certificación",
+    "confirmation_cancel_queued_training" => "¿Está seguro de que desea cancelar esta/estas formación(es) en espera de asignación?",
+    "confirmation_cancel_all_queued_trainings" => "¿Está seguro de que desea cancelar todas las formaciones en espera de asignación para esta compañía?",
+]

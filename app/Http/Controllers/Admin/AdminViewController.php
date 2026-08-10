@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Auth;
 
 class AdminViewController extends Controller
 {
-    /**
+   /**
      * Labels des préférences company pour les journaux.
      */
     private function preferenceFieldLabels(): array
@@ -111,7 +111,6 @@ class AdminViewController extends Controller
 
         return __('menus.preferences');
     }
-
     /**
      * index
      */
@@ -162,8 +161,8 @@ class AdminViewController extends Controller
         $preference_for_temporary_profiles_tab_name = $active_tab == "preference_for_temporary_profiles" ? "active" : "";
         $meeting_preferences_tab_name = $active_tab == "meeting_preferences" ? "active" : "";
         
-        $disabled_columns = ['fname', 'lname', 'uid'];
-        $disabled_columns_full = array_merge($disabled_columns, ['username']);
+        $disabled_columns = ['fname', 'lname', 'uid', 'username'];
+        $disabled_columns_full = $disabled_columns;
 
         $data = compact(
             'admin_views', 
@@ -206,8 +205,9 @@ class AdminViewController extends Controller
         }
         $admin_view->$name = $is_checked;
         $admin_view->save();
-
+        
         LogService::logUserFieldPreference($admin_view, $name, (bool) $is_checked, Auth::user());
+        
         
         // temporary_profil
         $company = $this->company;
@@ -236,8 +236,9 @@ class AdminViewController extends Controller
         }
         $admin_view_training->$name = $is_checked;
         $admin_view_training->save();
-
+        
         LogService::logTrainingFieldPreference($admin_view_training, $name, (bool) $is_checked, Auth::user());
+
 
         return true;
     }
@@ -245,7 +246,7 @@ class AdminViewController extends Controller
     /**
      * store_company
      */
-    public function store_company(Request $request)
+     public function store_company(Request $request)
     {
         $request_data = $request->except(['_token', 'save']);
 
@@ -269,11 +270,10 @@ class AdminViewController extends Controller
                 Auth::user()
             );
         }
-
         return redirect()->back()->with('success', __('message.successfully_registered'));
     }
 
-    public function store_temporary_profil(Request $request)
+     public function store_temporary_profil(Request $request)
     {
         $request_data = $request->all();
         unset($request_data['_token']);

@@ -66,7 +66,7 @@ class TrainingDemandController extends Controller
         $data['users'] = $users_qb->get();
         $data['platforms'] = Platform::whereIn('id', [1, 2])->get();
         $data['categories'] = Category::whereIn("id", [1, 2, 3, 6])->get();
-        $data['trainings'] = Training::where('company_id', $this->company->id)->where('active', 1)->select('id', 'name', 'prefix')->get();
+        $data['trainings'] = Training::where('company_id', $this->company->id)->where('active', 1)->where('is_archived', 0)->select('id', 'name', 'prefix')->get();
         $training_demand_levels = TrainingDemandLevel::select('training_demand_levels.*')
             ->leftJoin('users', 'users.id', '=', 'training_demand_levels.user_id')
             ->where('training_demand_levels.company_id', $this->company->id)
@@ -200,7 +200,7 @@ class TrainingDemandController extends Controller
         $data['users'] = User::where('company_id', $this->company->id)->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)->select('id', 'lname', 'fname', 'ref', 'nas', 'uid')->get();
         $data['platforms'] = Platform::whereIn('id', [1, 2])->get();
         $data['categories'] = Category::whereIn("id", [1, 2, 3, 6])->get();
-        $data['trainings'] = Training::where('company_id', $this->company->id)->where('active', 1)->select('id', 'name', 'prefix')->get();
+        $data['trainings'] = Training::where('company_id', $this->company->id)->where('active', 1)->where('is_archived', 0)->select('id', 'name', 'prefix')->get();
         $training_demand_levels = TrainingDemandLevel::where('company_id', $this->company->id)->get();
         $data['users_level1'] = [];
         $data['users_level2'] = [];
@@ -566,7 +566,7 @@ class TrainingDemandController extends Controller
         {
             if (in_array($category_id, $this->training_category_ids))
             {
-                $trainings_qb = Training::select('id', 'name', 'prefix')->where('company_id', $this->company->id)->where('active', 1);
+                $trainings_qb = Training::select('id', 'name', 'prefix')->where('company_id', $this->company->id)->where('active', 1)->where('is_archived', 0);
                 if ($platform_id)
                 {
                     $trainings_qb = $trainings_qb->where('platform_id', $platform_id);
@@ -578,7 +578,7 @@ class TrainingDemandController extends Controller
             }
             else if (in_array($category_id, $this->form_category_ids))
             {
-                $trainings_qb = Form::select('id', 'name')->where('company_id', $this->company->id);
+                $trainings_qb = Form::select('id', 'name')->where('company_id', $this->company->id)->where('is_archived', 0);
                 if ($category_id)
                 {
                     $trainings_qb = $trainings_qb->where('category_id', $category_id);
@@ -586,12 +586,12 @@ class TrainingDemandController extends Controller
             }
             else if (in_array($category_id, $this->report_category_ids))
             {
-                $trainings_qb = Report::select('id', 'name')->where('company_id', $this->company->id);
+                $trainings_qb = Report::select('id', 'name')->where('company_id', $this->company->id)->where('is_archived', 0);
             }
         }
         else
         {
-            $trainings_qb = Training::select('id', 'name', 'prefix')->where('company_id', $this->company->id)->where('active', 1);
+            $trainings_qb = Training::select('id', 'name', 'prefix')->where('company_id', $this->company->id)->where('active', 1)->where('is_archived', 0);
             if ($platform_id)
             {
                 $trainings_qb = $trainings_qb->where('platform_id', $platform_id);

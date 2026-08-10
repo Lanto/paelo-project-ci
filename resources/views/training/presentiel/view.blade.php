@@ -466,7 +466,7 @@
 </div>
 
 <!-- Modal dialog attestation participants -->
-<form action="{{ route('presentiel.complete', [$locale, $presentiel->id]) }}" method="get" id="modal-dialog-attestation-participants-form">
+<form action="{{ route('presentiel.complete', [$locale, $presentiel->id]) }}" method="POST" id="modal-dialog-attestation-participants-form">
     @csrf
     <div id="modal-dialog-attestation-participants" class="modal fade" tabindex="-1" aria-labelledby="modal-dialog-attestation-participants-label" aria-hidden="true">
         <div class="modal-dialog modal-dialog-scrollable modal-lg">
@@ -493,6 +493,25 @@
                         @endphp
                         <span class="badge {{ $badgeClass }} fs-4 m-2" style="cursor: pointer;">[{{ $assign_training->user->uid }} ] {{ $assign_training->user->lname }} {{ $assign_training->user->fname }}</span>
                         @endforeach
+                    </div>
+                    <hr>
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                                <input type="date" class="form-control" name="attestation_date" value="{{ date('Y-m-d') }}" />
+                                <label>{{ __('app.attestation_date') }}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                                <select class="form-select" name="trainer_id">
+                                    @foreach ($trainers as $trainer)
+                                    <option value="{{ $trainer->id }}" {{ $presentiel->trainer_id == $trainer->id ? 'selected' : '' }}>{{ $trainer->fname }} {{ $trainer->lname }}</option>
+                                    @endforeach
+                                </select>
+                                <label>{{ __('app.trainer') }}</label>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <hr />
@@ -681,6 +700,83 @@
             });
         }
     }
+</script>
+
+<!-- Modal confirmation suppression attestation -->
+<div id="modal-confirm-remove-attestation" class="modal fade" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius:16px;overflow:hidden;">
+            <div class="modal-header" style="background:linear-gradient(90deg,#36a3f7,#1d8cf8);border:none;">
+                <h5 class="modal-title text-white fw-bold">{{ __('message.confirm_remove_attestation_title') }}</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body py-4">
+                <p class="fs-5 text-center text-muted" id="remove-attestation-message">
+                    {{ __('message.confirm_remove_attestation') }}
+                </p>
+                <p class="text-center fw-bold" id="remove-attestation-user-name"></p>
+            </div>
+            <div class="modal-footer border-0 justify-content-center pb-4">
+                <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">
+                    <i class="ti ti-circle-x fs-5 me-1"></i>
+                    {{ __('app.cancel') }}
+                </button>
+                <a href="#" class="btn btn-primary px-4" id="btn-confirm-remove-attestation">
+                    <i class="ti ti-device-floppy fs-5 me-1"></i>
+                    {{ __('app.submit') }}
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+        // Modal suppression attestation
+        $('.btn-remove-attestation').on('click', function() {
+            var href = $(this).data('href');
+            var userName = $(this).data('user-name');
+            $('#btn-confirm-remove-attestation').attr('href', href).removeClass('disabled');
+            $('#remove-attestation-user-name').text(userName);
+        });
+
+        // Protection double-clic sur le bouton confirmer suppression attestation
+        $('#btn-confirm-remove-attestation').on('click', function(e) {
+            if ($(this).hasClass('disabled')) {
+                e.preventDefault();
+                return false;
+            }
+            $(this).addClass('disabled').html('<i class="ti ti-loader fs-5 me-1"></i> ...');
+        });
+
+        // Protection double-clic sur le formulaire d'attestation (bouton Soumettre)
+        $('#modal-dialog-assigned-training-form').on('submit', function() {
+            var $btn = $(this).find('button[type="submit"]');
+            if ($btn.prop('disabled')) return false;
+            $btn.prop('disabled', true).html('<i class="ti ti-loader fs-5 me-1"></i> ...');
+        });
+
+        // Protection double-clic sur "Attester la formation pour tous les participants"
+        $('#modal-dialog-attestation-participants-form').on('submit', function() {
+            var $btn = $(this).find('button[type="submit"]');
+            if ($btn.prop('disabled')) return false;
+            $btn.prop('disabled', true).html('<i class="ti ti-loader fs-5 me-1"></i> ...');
+        });
+
+        // Protection double-clic sur "Enregistrer et fermer" (ajout activité)
+        $('#modal-dialog-activity-presentiel-form').on('submit', function() {
+            var $btn = $(this).find('button[type="submit"]');
+            if ($btn.prop('disabled')) return false;
+            $btn.prop('disabled', true).html('<i class="ti ti-loader fs-5 me-1"></i> ...');
+        });
+
+        // Protection double-clic sur "Ajouter/supprimer apprentis"
+        $('#modal-dialog-trainee-form').on('submit', function() {
+            var $btn = $(this).find('button[type="submit"]');
+            if ($btn.prop('disabled')) return false;
+            $btn.prop('disabled', true).html('<i class="ti ti-loader fs-5 me-1"></i> ...');
+        });
+    });
 </script>
 
 @endsection

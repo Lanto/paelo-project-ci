@@ -14,8 +14,6 @@ foreach ($is_visible_list as $var => $val)
         $col_user_visible++;
     }
 }
-$col_training = 25;
-$cols = (!in_array(auth()->user()->role_user->role->id, [2, 3, 5])) ? $col_training + $col_user_visible : $col_training + $col_user_visible - 4;
 @endphp
 
 @php
@@ -30,7 +28,34 @@ foreach ($is_visible_training_list as $var => $val)
         $col_training_visible++;
     }
 }
-$cols += $col_training_visible;
+
+// Colonnes fixes (toujours affichées) = 25
+$col_fixed = 25;
+
+// Colonnes user visibles conditionnelles au rôle [2,3,5]
+$col_role_extra = 0;
+if (!in_array(auth()->user()->role_user->role->id, [2, 3, 5])) {
+    if ($is_visible_email ?? false) $col_role_extra++;
+    if ($is_visible_email2 ?? false) $col_role_extra++;
+    if ($is_visible_place_of_birth_id ?? false) $col_role_extra++;
+    if ($is_visible_dateofbirth ?? false) $col_role_extra++;
+    if ($is_visible_seniority_date ?? false) $col_role_extra++;
+}
+
+// Total colonnes = fixes + training conditionnelles + user conditionnelles (hors rôle) + rôle extra
+// col_user_visible inclut TOUTES les visibles. Les 5 restreintes par rôle sont aussi comptées dedans.
+// Pour les rôles [2,3,5], ces 5 colonnes ne s'affichent pas même si visibles.
+if (in_array(auth()->user()->role_user->role->id, [2, 3, 5])) {
+    // Retirer les 5 colonnes restreintes du comptage
+    $email_count = ($is_visible_email ?? false) ? 1 : 0;
+    $email2_count = ($is_visible_email2 ?? false) ? 1 : 0;
+    $pob_count = ($is_visible_place_of_birth_id ?? false) ? 1 : 0;
+    $dob_count = ($is_visible_dateofbirth ?? false) ? 1 : 0;
+    $sen_count = ($is_visible_seniority_date ?? false) ? 1 : 0;
+    $cols = $col_fixed + $col_training_visible + $col_user_visible - $email_count - $email2_count - $pob_count - $dob_count - $sen_count;
+} else {
+    $cols = $col_fixed + $col_training_visible + $col_user_visible;
+}
 @endphp
 
 <style>
@@ -536,7 +561,7 @@ $cols += $col_training_visible;
                                 $name = $assigned_training->training->name;
                                 $message_question = __('message.confirmation_delete_item');
                                 $message_warning = '';
-                                $job_status = isset($jobs_status[$assigned_training->user->job_status]) ? $jobs_status[$assigned_training->user->job_status] : false
+                                $job_status = isset($jobs_status[$assigned_training->user->job_status]) ? $jobs_status[$assigned_training->user->job_status] : false;
                                 @endphp
                                 <tr>
                                     <td class="sticky-search-button table-actions">
@@ -587,9 +612,10 @@ $cols += $col_training_visible;
                                         </button>
                                     </td>
                                     <td>{{ $assigned_training->training->platform->type }}</td>
-                                    @if ($is_visible_department_id)<td>{{ $assigned_training->training->department->name }}</td>@endif
-                                    @if ($is_visible_subdepartment_id)<td>{{ $assigned_training->training->subdepartment->name }}</td>@endif
-                                    @if ($is_visible_location_id)<td>{{ $assigned_training->training->location->name }}</td>@endif
+                                    {{-- ✅ CORRECTION : conditions training_* (et non user) pour les colonnes de la formation --}}
+                                    @if ($is_visible_training_department_id)<td>{{ $assigned_training->training->department->name }}</td>@endif
+                                    @if ($is_visible_training_subdepartment_id)<td>{{ $assigned_training->training->subdepartment->name }}</td>@endif
+                                    @if ($is_visible_training_location_id)<td>{{ $assigned_training->training->location->name }}</td>@endif
                                     <td>{{ $assigned_training->attest_date }}</td>
                                     <td>{{ $assigned_training->cert_date }}</td>
                                     <td class="text-center"><i class="ti ti-{{ $assigned_training->training->platform->type == 'LMS' && $assigned_training->theory ? 'circle-check text-success' : 'circle-x text-danger' }} fs-4"></i></td>
@@ -641,7 +667,8 @@ $cols += $col_training_visible;
                                     <td>{{ $assigned_training->status }}</td>
                                     <td>{{ $assigned_training->refresh_date }}</td>
                                     <td class="text-center">{!! $assigned_training->completed ? '<i class="ti ti-circle-check text-success fs-4"></i>' : '' !!}</td>
-                                    <td clss="table-reference" style="display: none;">{{ $assigned_training->id }}</td>
+                                    {{-- ✅ CORRECTION : typo clss -> class --}}
+                                    <td class="table-reference" style="display: none;">{{ $assigned_training->id }}</td>
                                 </tr>
                                 <tr class="accordion-collapse collapse" id="collapse-{{ $assigned_training->id }}">
                                     <td class="table-reference"></td>
@@ -766,7 +793,7 @@ $cols += $col_training_visible;
                         </div>
                         <div class="col-md-4">
                             <div class="form-floating mb-3">
-                                <select class="form-select" id="modal_category_id" name="category_id" aria-label="{{ __('app.category') }}" disabled>
+                                <select class="form-select" id="modal_category_id" name="category_id" disabled>
                                     <option value="">{{ __('app.select') }} ...</option>
                                     @foreach ($categories as $category)
                                     <option value="{{ $category->id }}">{{ $category->new_name }}</option>

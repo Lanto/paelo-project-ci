@@ -121,12 +121,10 @@ class ActivityPresentielController extends Controller
 
         if ($activity_presentiel) 
         {
+            // Supprimer uniquement les activités individuelles liées à cette activité présentielle
+            // Ne PAS supprimer les assigned_training ni user_training (les apprenants restent inscrits)
             foreach ($activity_presentiel->activities as $activity)
             {
-                $assigned_training = $activity->assigned_training;
-                
-                UserTrainingController::destroy_related($assigned_training->user_training, $assigned_training);
-                
                 $activity->delete();
             }
             $activity_presentiel->delete();

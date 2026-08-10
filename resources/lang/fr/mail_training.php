@@ -39,4 +39,5 @@ return [
     'booklet_completed_attestor_message' => 'Un carnet de compagnonnage interactif a été complété. Veuillez vous connecter à votre compte pour fournir l\'attestation ou la certification.',
     'log_into_your_account_booklet_complete' => 'Veuillez vous connecter à votre compte pour le compléter.',
     'log_into_your_account_booklet_attest' => 'Veuillez vous connecter à votre compte pour fournir l\'attestation ou la certification.',
+    'vos_identifiants' => 'Vos identifiants',
 ];

@@ -193,6 +193,8 @@ class TrainingGroupController extends Controller
                                 ->whereNotIn('id', $training_ids)
                                 ->where('category_id', '<=', 6)
                                 ->where('platform_id', '<=', 1)
+                                ->where('is_archived', 0)
+                                ->where('active', 1)
                                 ->get();
         $new_trainings = [];
         foreach ($new_trainings_tmp as $training)

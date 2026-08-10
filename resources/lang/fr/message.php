@@ -1,7 +1,7 @@
 <?php
 
 return [
-    "account_unlocked" => "Le compte de l’utilisateur a été déverrouillé avec succès.",
+    "account_unlocked" => "Le compte de l'utilisateur a été déverrouillé avec succès.",
     "add_modules_to_training" => "Ajouter des modules à la formation",
     "add_trainees_to_the_training_presentiel" => "Ajouter des apprentis à la formation présentielle",
     "add_training_cost" => "Ajouter le coût de la formation",
@@ -20,7 +20,7 @@ return [
     "confirmation_delete_job_training_group" => "Êtes-vous sûr de vouloir retirer la formation du groupe ?",
     "confirmation_remove_competency_from_job_itinerary" => "Êtes-vous sûr de vouloir retirer cette compétence de l'itinéraire par poste",
     "confirmation_delete_training_group" => "Êtes-vous sûr de vouloir retirer la formation du groupe ?",
-    "confirmation_disabled_training" => "Vous allez éditer cette formation. Cela désactivera la formation pour tous les utilisateurs. En outre, la formation ne pourra pas être assignée. Vous pouvez l'activer à partir de cette page après avoir fini de l’éditer.",
+    "confirmation_disabled_training" => "Vous allez éditer cette formation. Cela désactivera la formation pour tous les utilisateurs. En outre, la formation ne pourra pas être assignée. Vous pouvez l'activer à partir de cette page après avoir fini de l'éditer.",
     "confirmation_enable_training" => "Cela la rendra disponible à tous les utilisateurs auxquels elle a été attribuée.",
     "confirmation_remove" => "Êtes-vous sûr de vouloir supprimer cet élément ? Cette action est définitive. Toutes les données associées seront perdues de façon permanente et ne pourront pas être restaurées.",
     "confirmation_remove_attestation" => "Êtes-vous sûr de vouloir supprimer l'attestation ?",
@@ -105,16 +105,21 @@ return [
     "you_must_set_1_answer_correct" => "Vous devez indiquer une réponse correcte.",
     "your_browser_does_not_support_the_video_tag" => "Votre navigateur ne prend pas en charge la balise vidéo.",
     
-    "assign_attestation_for_module" => "Attribuer l’attestation au module",
+    "assign_attestation_for_module" => "Attribuer l'attestation au module",
     "message_processing" => "Traitement en cours…",
     "create_a_procedure" => "Créer une procédure",
     "confirmation_user_training_delete" => "Veuillez noter qu'une fois que vous aurez confirmé, ces informations seront définitivement supprimées et ne pourront pas être récupérées.",
-    "confirmation_user_training_reassign" => "Veuillez noter qu’une fois la confirmation effectuée, toutes les formations sélectionnées seront réattribuées !",
-    "expired_training_presentiel_note" => "<p><strong>Note :</strong></p><p>La réassignation automatique ne s’applique pas aux formations en présentiel. Pour renouveler une formation, vous devez créer une nouvelle session et y inscrire les utilisateurs afin de leur donner une nouvelle attestation.</p><p>Une fois la réassignation effectuée, confirmez l’action dans la colonne « Action » ; les formations expirées seront alors retirées de l’affichage.</p>",
+    "confirmation_user_training_reassign" => "Veuillez noter qu'une fois la confirmation effectuée, toutes les formations sélectionnées seront réattribuées !",
+    "expired_training_presentiel_note" => "<p><strong>Note :</strong></p><p>La réassignation automatique ne s'applique pas aux formations en présentiel. Pour renouveler une formation, vous devez créer une nouvelle session et y inscrire les utilisateurs afin de leur donner une nouvelle attestation.</p><p>Une fois la réassignation effectuée, confirmez l'action dans la colonne « Action » ; les formations expirées seront alors retirées de l'affichage.</p>",
     "confirmation_delete" => "Êtes-vous sûr de vouloir le(s) supprimer ?",
     "confirmation_delete_itinerary_display" => "Cette action n'efface que l'affichage de l'historique de l'itinéraire. Les formations attribuées restent intactes. La suppression complète des formations nécessite une suppression manuelle de la page de formation de l'utilisateur.",
     "mail_service_unavailable" => "Le service de courriel est temporairement indisponible. Veuillez réessayer plus tard.",
     "mail_send_failed" => "L'envoi du courriel a échoué. Veuillez réessayer plus tard.",
     "mail_recipient_inactive" => "L'adresse courriel du destinataire est inactive (rebond ou plainte). Veuillez vérifier l'adresse courriel de l'utilisateur.",
-    "stripe_payment_in_progress" => "La confirmation des achats par carte de crédit s’actualise dans PAELO en environ 5 minutes.",
+    "stripe_payment_in_progress" => "La confirmation des achats par carte de crédit s'actualise dans PAELO en environ 5 minutes.",
+    "confirm_remove_attestation" => "Vous etes sur le point d'annuler l'attestation ou la certification de formation de cet utilisateur. Souhaitez-vous confirmer?",
+    "confirm_remove_attestation_title" => "Annuler attestation",
+    "confirmation_cancel_queued_training" => "Êtes-vous sûr de vouloir annuler cette/ces formation(s) en attente d'assignation ?",
+    "confirmation_cancel_all_queued_trainings" => "Êtes-vous sûr de vouloir annuler toutes les formations en attente d'assignation pour cette compagnie ?",
+
 ];

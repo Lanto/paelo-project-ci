@@ -84,8 +84,10 @@ class CompetencyUserController extends Controller
 
         if ($canEditModal) {
             $usersQuery = User::where('company_id', $this->company->id)
-                ->select('id', 'fname', 'lname', 'username')
-                ->orderBy('fname');
+                ->where('is_deleted', 0)
+                ->select('id', 'fname', 'lname', 'uid')
+                ->orderBy('fname')
+                ->orderBy('lname');
 
             if (auth()->user()->role_user->role_id == 6) {
                 $usersQuery->where('employer_id', auth()->user()->employer_id);
@@ -134,7 +136,12 @@ class CompetencyUserController extends Controller
         }
         $competencies = Competency::where('company_id', $this->company->id)->get();;
         $services = TrainingService::where('company_id', $this->company->id)->get();
-        $users = User::where('company_id', $this->company->id)->get();
+        $users = User::where('company_id', $this->company->id)
+            ->whereIn('status', User::STATUSES_ACTIVE)
+            ->where('is_deleted', 0)
+            ->orderBy('fname')
+            ->orderBy('lname')
+            ->get();
         return view('management.competency_cards.competency_users', compact('competencyUsers', 'users', 'competencies', 'services'));
     }
 
@@ -145,11 +152,17 @@ class CompetencyUserController extends Controller
      */
     public function create()
     {
+        $usersQuery = User::where('company_id', auth()->user()->company_id)
+            ->whereIn('status', User::STATUSES_ACTIVE)
+            ->where('is_deleted', 0)
+            ->orderBy('fname')
+            ->orderBy('lname');
+
         if (auth()->user()->role_user->role_id == 6) {
-            $users = User::where(['company_id' => auth()->user()->company_id, 'employer_id' => auth()->user()->employer_id])->get();
-        } else {
-            $users = User::where('company_id', auth()->user()->company_id)->get();
+            $usersQuery->where('employer_id', auth()->user()->employer_id);
         }
+
+        $users = $usersQuery->get();
         $competencies = Competency::where('company_id', auth()->user()->company_id)->get(); // assuming you have a Competency model
         $services = TrainingService::where('company_id', auth()->user()->company_id)->get();
         return view('management.competency_cards.competency_users', compact('users', 'competencies', 'services'));

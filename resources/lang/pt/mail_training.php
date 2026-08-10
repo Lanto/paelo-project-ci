@@ -36,4 +36,5 @@ return [
     'booklet_completed_attestor_message' => 'Um caderno de aprendizagem interativo foi concluído. Faça login na sua conta para fornecer a attestation ou a certificação.',
     'log_into_your_account_booklet_complete' => 'Faça login na sua conta para concluí-lo.',
     'log_into_your_account_booklet_attest' => 'Faça login na sua conta para fornecer a attestation ou a certificação.',
+    'vos_identifiants' => 'As suas credenciais',
 ];

@@ -194,14 +194,60 @@ class AssignedTrainingController extends Controller
         {
             $this->check_company($assigned_training);
 
+            // Remettre l'assigned_training en état non-complété
             $assigned_training->attest_date = null;
             $assigned_training->cert_date = null;
+            $assigned_training->result = 0;
+            $assigned_training->status = 'In Progress';
+            $assigned_training->training_passed = 0;
+            $assigned_training->completed = 0;
             $assigned_training->save();
 
+            // Remettre les activités associées en état non-complété
+            foreach ($assigned_training->activities as $activity)
+            {
+                $activity->completed = 0;
+                $activity->status = 'Not Completed';
+                $activity->save();
+
+                // Remettre l'activity_presentiel parent si nécessaire
+                if ($activity->activity_presentiel_id)
+                {
+                    $activity_presentiel = \App\Models\ActivityPresentiel::find($activity->activity_presentiel_id);
+                    if ($activity_presentiel && $activity_presentiel->completed)
+                    {
+                        $activity_presentiel->completed = 0;
+                        $activity_presentiel->status = 'Not Completed';
+                        $activity_presentiel->save();
+                    }
+                }
+            }
+
+            // Remettre le présentiel en état non-complété pour permettre la ré-attestation
+            if ($presentiel_id)
+            {
+                $presentiel = \App\Models\Presentiel::find($presentiel_id);
+                if ($presentiel && $presentiel->completed)
+                {
+                    $presentiel->completed = 0;
+                    $presentiel->save();
+                }
+            }
+
+            // Propager au user_training (dossier utilisateur + suivi de formation)
             $user_training = $assigned_training->user_training;
-            $user_training->attest_date = null;
-            $user_training->cert_date = null;
-            $user_training->save();
+            if ($user_training && $user_training->id) {
+                $user_training->attestation = 0;
+                $user_training->attest_date = null;
+                $user_training->attest_assigner = null;
+                $user_training->certification = 0;
+                $user_training->cert_date = null;
+                $user_training->cert_assigner = null;
+                $user_training->prev_attestations = null;
+                $user_training->refresh_date = null;
+                $user_training->progress = 0;
+                $user_training->save();
+            }
         } 
         else 
         {

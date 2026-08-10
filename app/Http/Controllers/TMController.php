@@ -609,6 +609,9 @@ class TMController extends Controller
      */
     public function itinerary_job(Request $request, $locale)
     {
+        // Augmenter le timeout pour cette requête complexe (matrice croisée)
+        set_time_limit(120);
+
         $data = $this->set_data('itinerary_job');
         
         $request_data = $request->all();
@@ -618,6 +621,47 @@ class TMController extends Controller
         $data = $this->set_result('itinerary_job', $request_data, $data);
         
         $data['parameters'] = $parameters;
+
+        // Ne garder que les utilisateurs assignés à au moins un itinéraire affiché
+        $allUsers = $data['result_users'] ?? [];
+        $resultItineraryJob = $data['result_itinerary_job'] ?? [];
+        $filteredJtgIds = array_keys($data['result_job_training_groups'] ?? []);
+
+        if (count($filteredJtgIds) > 0) {
+            $allUsers = array_filter($allUsers, function ($user, $userId) use ($resultItineraryJob, $filteredJtgIds) {
+                $userItineraryIds = array_keys($resultItineraryJob[$userId] ?? []);
+                return !empty(array_intersect($userItineraryIds, $filteredJtgIds));
+            }, ARRAY_FILTER_USE_BOTH);
+        }
+
+        // Compter les utilisateurs par itinéraire (sur les utilisateurs filtrés)
+        $jtgUserCounts = [];
+        foreach ($allUsers as $userId => $user) {
+            $userJtgIds = array_keys($resultItineraryJob[$userId] ?? []);
+            foreach ($userJtgIds as $jtgId) {
+                if (in_array($jtgId, $filteredJtgIds)) {
+                    $jtgUserCounts[$jtgId] = ($jtgUserCounts[$jtgId] ?? 0) + 1;
+                }
+            }
+        }
+        $data['jtg_user_counts'] = $jtgUserCounts;
+
+        // Pagination des utilisateurs — l'utilisateur peut saisir le nombre voulu
+        $perPage = (int) $request->input('per_page', 100);
+        $perPage = in_array($perPage, [10, 50, 100, 200, 300, 400, 500]) ? $perPage : 100;
+        $currentPage = (int) ($request->input('page', 1));
+        $totalUsers = count($allUsers);
+        $offset = ($currentPage - 1) * $perPage;
+        $pagedUsers = array_slice($allUsers, $offset, $perPage, true);
+
+        $data['result_users'] = $pagedUsers;
+        $data['pagination'] = new \Illuminate\Pagination\LengthAwarePaginator(
+            $pagedUsers,
+            $totalUsers,
+            $perPage,
+            $currentPage,
+            ['path' => $request->url(), 'query' => $request->except('page')]
+        );
 
         return view('admin.dashboard.itinerary-job', $data);
     }

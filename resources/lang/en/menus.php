@@ -47,6 +47,7 @@ return [
     "lms_training_to_one_user" => "LMS Training",
     "lms_training_to_a_batch_of_users" => "LMS Training for a Batch of Users",
     "expired_trainings" => "Expired Trainings",
+    "pending_queued_trainings" => "Trainings Pending Assignment",
     "list_of_trainers" => "List of Trainers",
     "categorie_of_training" => "Training Category",
     "training_cost_types" => "Training Cost Types",

@@ -336,7 +336,7 @@
 </script>
 @endif
 
-@if ($completed_training && request()->get('ct'))
+@if ($completed_training && request()->get('ct') && ($user_training->attest_date || $user_training->cert_date))
     @include('components.confetti-celebration')
 @endif
 

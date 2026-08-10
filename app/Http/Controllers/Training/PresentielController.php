@@ -419,7 +419,7 @@ class PresentielController extends Controller
      */
     public function store_trainee(Request $request, $locale)
     {
-        $trainee_id = $request->input('trainee_id');
+        $trainee_id = $request->input('trainee_id') ?? [];
         $presentiel_id = $request->input('presentiel_id');
         $skip_notification = $request->input('skip_notification') ?? 0;
         $presentiel = Presentiel::find($presentiel_id);
@@ -427,6 +427,18 @@ class PresentielController extends Controller
         if ($presentiel)
         {
             $this->check_company($presentiel);
+
+            // Valider que trainee_id est un tableau
+            if (!is_array($trainee_id)) {
+                $trainee_id = [];
+            }
+
+            // Validation côté serveur : ne pas dépasser le nombre maximum de participants
+            $max_attendancy = $presentiel->training->max_attendancy ?? 0;
+            if ($max_attendancy > 0 && count($trainee_id) > $max_attendancy) {
+                return redirect()->route('presentiel.view', [$locale, $presentiel_id])
+                    ->with('error', __('app.max_attendancy_exceeded', ['max' => $max_attendancy, 'current' => count($trainee_id)]));
+            }
 
             $presentiel->trainees = serialize($trainee_id);
             $presentiel->save();
@@ -441,7 +453,9 @@ class PresentielController extends Controller
                     {
                         $activity->delete();
                     }
-                    $assign_training->user_form->delete();
+                    if ($assign_training->user_form && $assign_training->user_form->id) {
+                        $assign_training->user_form->delete();
+                    }
                     $assign_training->delete();
                 }
                 else
@@ -726,6 +740,10 @@ class PresentielController extends Controller
         {
             $this->check_company($presentiel);
 
+            // Récupérer la date et le formateur depuis le formulaire
+            $attestation_date = $request->input('attestation_date', date('Y-m-d'));
+            $trainer_id = $request->input('trainer_id', $presentiel->trainer_id);
+
             $presentiel->completed = 1;
             $presentiel->save();
 
@@ -737,21 +755,30 @@ class PresentielController extends Controller
 
                 foreach ($activity_presentiel->activities as $activity)
                 {
-                    $activity->status = 'Completed';
-                    $activity->completed = 1;
-                    $activity->save();
-                    
-                    AssignedTrainingController::complete($activity->assigned_training_id);
+                    // Ne ré-attester que les activités non complétées
+                    if (!$activity->completed)
+                    {
+                        $activity->status = 'Completed';
+                        $activity->completed = 1;
+                        $activity->save();
+                        
+                        AssignedTrainingController::complete($activity->assigned_training_id);
+                    }
                 }
             }
 
             foreach ($presentiel->assigned_training as $assigned_training)
             {
+                // Ne ré-attester que les participants non encore complétés
+                if ($assigned_training->completed)
+                {
+                    continue;
+                }
+
                 $user_training = $assigned_training->user_training;
                 $user_id = $assigned_training->user_id;
-                $date = $assigned_training->attest_date ? $assigned_training->attest_date : $assigned_training->cert_date;
-                $date = $date ? $date : date('Y-m-d');
-                AppController::save_training($user_training, $assigned_training, $user_id, $date);
+                $date = $attestation_date;
+                AppController::save_training($user_training, $assigned_training, $trainer_id, $date);
                 if ($user_training->reassigned)
                 {
                     TrackRecordController::reassign($user_training, $presentiel->training_id);

@@ -39,6 +39,7 @@ return [
     'equipment' => 'Equipamiento',
     'evaluation_forms' => 'Formularios de Evaluación',
     'expired_trainings' => 'Formaciones Expiradas',
+    'pending_queued_trainings' => 'Formaciones en espera de asignación',
     'external_presentiel' => 'Externo/Presencial',
     'presentiel_trainings' => 'Formaciones Presenciales',
     'for' => 'Para comenzar el tutorial',
