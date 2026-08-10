@@ -56,7 +56,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('presentiel.create');
         Route::get('/view/{id}', [PresentielController::class, 'view'])
             ->name('presentiel.view');
-        Route::get('/complete/{id}', [PresentielController::class, 'complete'])
+        Route::match(['get', 'post'], '/complete/{id}', [PresentielController::class, 'complete'])
             ->name('presentiel.complete');
         Route::post('/', [PresentielController::class, 'store'])
             ->name('presentiel.store');
@@ -208,8 +208,6 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-training.destroy');
         Route::get('/view-attestation/{id}', [PDFController::class, 'user_training_attestation'])
             ->name('user-training.view-attestation');
-        Route::get('/view-attestation-apsm/{id}', [PDFController::class, 'user_training_attestation_apsm'])
-            ->name('user-training.view-attestation-apsm');
         Route::get('/view-certification/{id}', [PDFController::class, 'user_training_certification'])
             ->name('user-training.view-certification');
         Route::get('/view-exam-sheet/{id}', [PDFController::class, 'user_training_exam_sheet'])
@@ -303,18 +301,6 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
 
         Route::get('/expired/{type?}', [UserTrainingController::class, 'expired'])
             ->name('user-training.expired');
-    });
-
-    Route::prefix('user-training-queue')->group(function ()
-    {
-        Route::get('/', [UserTrainingQueueController::class, 'index'])
-            ->name('user-training-queue.index');
-        Route::post('/cancel', [UserTrainingQueueController::class, 'cancel'])
-            ->name('user-training-queue.cancel');
-        Route::post('/cancel-all', [UserTrainingQueueController::class, 'cancelAll'])
-            ->name('user-training-queue.cancel-all');
-        Route::post('/update-dates', [UserTrainingQueueController::class, 'updateDates'])
-            ->name('user-training-queue.update-dates');
     });
 
     Route::prefix('user-form')->group(function ()

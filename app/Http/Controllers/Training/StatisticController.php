@@ -575,79 +575,114 @@ class StatisticController extends Controller
     protected function user_training_query(Request $request, &$data)
     {
         $start_date = $request->input('start_date') ?? $request->start_date;
-        $end_date = $request->input('end_date') ?? $request->end_date;
-        $type = $request->input('type') ?? $request->type;
-        $start = $start_date ?? date('Y-m-d');
-        $end = $end_date ?? date('Y-m-d');
+        $end_date   = $request->input('end_date')   ?? $request->end_date;
+        $type       = $request->input('type')       ?? $request->type;
 
-        $category = Category::where('code', $type)->first();
+        // ── Validation des dates ──────────────────────────────────────────
+        $start = ($start_date && preg_match('/^\d{4}-\d{2}-\d{2}$/', $start_date))
+            ? $start_date : date('Y-m-d');
+        $end   = ($end_date && preg_match('/^\d{4}-\d{2}-\d{2}$/', $end_date))
+            ? $end_date : date('Y-m-d');
 
-        $user_training_qb = UserTraining::select('user_training.*');
-        $user_training_qb = $user_training_qb->leftJoin('training', 'training.id', 'user_training.training_id');
-        $user_training_qb = $user_training_qb->leftJoin('users', 'users.id', 'user_training.user_id');
-        $user_training_qb = $user_training_qb->where('user_training.company_id', $this->company->id);
-        $user_training_qb = $user_training_qb->where('training.category_id', $category->id);
-        $user_training_qb = $user_training_qb->whereBetween('user_training.assigned_date', [$start, $end]);
-
-        // Filtre statut utilisateur (actif/inactif/tous)
-        $user_status = $request->input('user_status');
-        if ($user_status === 'active') {
-            $user_training_qb = $user_training_qb->whereIn('users.status', \App\Models\User::STATUSES_ACTIVE);
-        } elseif ($user_status === 'inactive') {
-            $user_training_qb = $user_training_qb->whereIn('users.status', \App\Models\User::STATUSES_INACTIVE);
+        // ── Validation du type (whitelist) ────────────────────────────────
+        $category = Category::where('code', $type)
+                            ->where('id', '>', 0)
+                            ->first();
+        if (!$category) {
+            $data['start_date']    = $start_date;
+            $data['end_date']      = $end_date;
+            $data['type']          = $type;
+            $data['user_trainings'] = UserTraining::whereRaw('1 = 0')
+                                        ->paginate($this->setting->paginate);
+            return $data['user_trainings'];
         }
 
-        // Filtres par colonne (recherche server-side)
+        // ── Requête basée sur assigned_training ───────────────────────────
+        // Seuls les assigned_training de la company de l'utilisateur connecté
+        // sont pris en compte (multi-tenant scoping via $this->company->id).
+        $assigned_training_ids = \DB::table('assigned_training')
+            ->leftJoin('users',    'users.id',    '=', 'assigned_training.user_id')
+            ->leftJoin('training', 'training.id', '=', 'assigned_training.training_id')
+            ->where('assigned_training.company_id', $this->company->id) // ← tenant scope
+            ->where('users.is_deleted', 0)
+            ->where('training.category_id', $category->id)
+            ->where('training.platform_id', 1)
+            ->whereBetween('assigned_training.start_date', [$start, $end])
+            ->whereNotNull('assigned_training.user_training_id')
+            ->where('assigned_training.user_training_id', '>', 0)
+            ->distinct()
+            ->pluck('assigned_training.user_training_id');
+
+        // ── Récupérer les user_training correspondants ────────────────────
+        // Le whereIn sur des IDs issus d'une requête filtrée par company_id
+        // garantit qu'aucune donnée cross-tenant ne peut être exposée.
+        $user_training_qb = UserTraining::select('user_training.*')
+            ->leftJoin('users',    'users.id',    'user_training.user_id')
+            ->leftJoin('training', 'training.id', 'user_training.training_id')
+            ->whereIn('user_training.id', $assigned_training_ids);
+
+        // ── Filtre statut utilisateur (actif / inactif / tous) ────────────
+        $user_status = $request->input('user_status');
+        if ($user_status === 'active') {
+            $user_training_qb->whereIn('users.status', \App\Models\User::STATUSES_ACTIVE);
+        } elseif ($user_status === 'inactive') {
+            $user_training_qb->whereIn('users.status', \App\Models\User::STATUSES_INACTIVE);
+        }
+
+        // ── Filtres colonnes server-side (recherche DataTable) ────────────
         if ($request->filled('filter_trainee')) {
             $filter = $request->input('filter_trainee');
-            $user_training_qb = $user_training_qb->where(function ($q) use ($filter) {
-                $q->where('users.fname', 'LIKE', "%{$filter}%")
-                  ->orWhere('users.lname', 'LIKE', "%{$filter}%");
+            $user_training_qb->where(function ($q) use ($filter) {
+                $q->where('users.fname', 'LIKE', '%' . $filter . '%')
+                  ->orWhere('users.lname', 'LIKE', '%' . $filter . '%');
             });
         }
         if ($request->filled('filter_training')) {
-            $user_training_qb = $user_training_qb->where('training.name', 'LIKE', '%' . $request->input('filter_training') . '%');
+            $user_training_qb->where('training.name', 'LIKE', '%' . $request->input('filter_training') . '%');
         }
         if ($request->filled('filter_start')) {
-            $user_training_qb = $user_training_qb->where('user_training.assigned_date', 'LIKE', '%' . $request->input('filter_start') . '%');
+            $user_training_qb->where('user_training.assigned_date', 'LIKE', '%' . $request->input('filter_start') . '%');
         }
         if ($request->filled('filter_status')) {
             $statusFilter = $request->input('filter_status');
             if ($statusFilter === '1') {
-                $user_training_qb = $user_training_qb->where('user_training.active', 1);
+                $user_training_qb->where('user_training.active', 1);
             } elseif ($statusFilter === '0') {
-                $user_training_qb = $user_training_qb->where('user_training.active', 0);
+                $user_training_qb->where('user_training.active', 0);
             }
         }
 
-        // Tri
-        $sort = $request->input('sort');
-        $direction = $request->input('direction', 'asc');
-        $direction = in_array($direction, ['asc', 'desc']) ? $direction : 'asc';
+        // ── Tri (whitelist des colonnes autorisées) ───────────────────────
+        $sort      = $request->input('sort');
+        $direction = in_array($request->input('direction'), ['asc', 'desc'])
+            ? $request->input('direction') : 'asc';
+
         if ($sort === 'trainee') {
-            $user_training_qb = $user_training_qb->orderBy('users.fname', $direction)->orderBy('users.lname', $direction);
+            $user_training_qb->orderBy('users.fname', $direction)->orderBy('users.lname', $direction);
         } elseif ($sort === 'start') {
-            $user_training_qb = $user_training_qb->orderBy('user_training.assigned_date', $direction);
+            $user_training_qb->orderBy('user_training.assigned_date', $direction);
         } elseif ($sort === 'training') {
-            $user_training_qb = $user_training_qb->orderBy('training.name', $direction);
+            $user_training_qb->orderBy('training.name', $direction);
         } else {
-            $user_training_qb = $user_training_qb->orderBy('users.fname', 'asc');
+            $user_training_qb->orderBy('users.fname', 'asc');
         }
 
-        // Pagination ou affichage de tous les résultats
+        // ── Pagination ────────────────────────────────────────────────────
         if ($request->input('show_all') === '1') {
             $user_trainings = $user_training_qb->get();
-            // Encapsuler dans un LengthAwarePaginator pour la compatibilité avec la vue
             $user_trainings = new \Illuminate\Pagination\LengthAwarePaginator(
-                $user_trainings, $user_trainings->count(), $user_trainings->count() ?: 1, 1
+                $user_trainings,
+                $user_trainings->count(),
+                $user_trainings->count() ?: 1,
+                1
             );
         } else {
             $user_trainings = $user_training_qb->paginate($this->setting->paginate);
         }
-        
-        $data['start_date'] = $start_date;
-        $data['end_date'] = $end_date;
-        $data['type'] = $type;
+
+        $data['start_date']    = $start_date;
+        $data['end_date']      = $end_date;
+        $data['type']          = $type;
         $data['user_trainings'] = $user_trainings;
 
         return $user_trainings;

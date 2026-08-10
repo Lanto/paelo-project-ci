@@ -142,7 +142,7 @@
     });
 </script>
 
-@if ($module_question_ok || $module_exam_ok)
+@if ($completed_training)
     @include('components.confetti-celebration')
 @endif
 

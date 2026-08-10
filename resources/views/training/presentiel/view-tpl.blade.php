@@ -405,7 +405,11 @@
                     <td class="table-actions sticky-search-button">
                         @if ($assign_training->user_training->training_id)
                             @if ($assign_training->attest_date || $assign_training->cert_date)
-                            <a href="{{ route('assigned-training.attestation-remove', [$locale, $presentiel->id, $assign_training->id]) }}" class="text-primary edit form-tra-edit" data-bs-toggle-tooltip="{{ __('title.attestation') }}">
+                            <a href="javascript:void(0)" class="text-primary edit form-tra-edit btn-remove-attestation"
+                                data-href="{{ route('assigned-training.attestation-remove', [$locale, $presentiel->id, $assign_training->id]) }}"
+                                data-user-name="{{ $assign_training->user->fname ?? '' }} {{ $assign_training->user->lname ?? '' }}"
+                                data-bs-toggle="modal" data-bs-target="#modal-confirm-remove-attestation"
+                                data-bs-toggle-tooltip="{{ __('title.attestation') }}">
                                 <i class="ti ti-star fs-5 text-success"></i>
                             </a>
                             @else

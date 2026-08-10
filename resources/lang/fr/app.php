@@ -53,6 +53,7 @@ return [
     "category" => "Catégorie",
     "training_id" => "ID de formation",
     "max_attendancy" => "Nombre maximum de participants",
+    "max_attendancy_exceeded" => "Le nombre maximum de participants est de :max, mais vous avez sélectionné :current participants.",
     "refresh_after_years" => "Période de renouvellement (années)",
     "select_result_of_training_competion" => "Sélectionner le résultat de la formation",
     "exam_threshold" => "Seuil d'examen",
@@ -748,6 +749,8 @@ return [
     "filter_by" => "Filtrer par",
     "training_level" => "Niveau de formation",
     "attestation_certification_date" => "Date d'attestation / de certification",
+    "attestation_date" => "Date d'attestation",
+    "already_completed" => "Cette session est déjà complétée.",
     "progress" => "Progression",
     "memo" => "Mémo",
     "color" => "Couleur",
@@ -1398,5 +1401,6 @@ return [
     "cancel_all" => "Tout annuler",
     "cancel_selected" => "Annuler la sélection",
     "modify_dates" => "Modifier les dates",
+    "not_assigned_to_itinerary" => "Non assigné à cet itinéraire",
 ];
 

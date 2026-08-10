@@ -115,6 +115,9 @@ return [
     "mail_service_unavailable" => "O serviço de e-mail está temporariamente indisponível. Por favor, tente novamente mais tarde.",
     "mail_send_failed" => "O e-mail não pôde ser enviado. Por favor, tente novamente mais tarde.",
     "mail_recipient_inactive" => "O endereço de e-mail do destinatário está inativo (rejeição ou reclamação de spam). Por favor, verifique o endereço de e-mail do usuário.",
+    "confirm_remove_attestation" => "Está prestes a anular a certificação ou o certificado de formação deste utilizador. Deseja confirmar?",
+    "confirm_remove_attestation_title" => "Anular certificação",
     "confirmation_cancel_queued_training" => "Tem a certeza de que deseja cancelar esta/estas formação(ões) em espera de atribuição?",
     "confirmation_cancel_all_queued_trainings" => "Tem a certeza de que deseja cancelar todas as formações em espera de atribuição para esta empresa?",
+
 ];

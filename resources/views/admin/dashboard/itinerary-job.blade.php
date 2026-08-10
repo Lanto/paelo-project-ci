@@ -13,6 +13,7 @@ foreach ($is_visible_list as $var => $val)
     #table-wrapper th:nth-child(2), #table-wrapper td:nth-child(2) { position: sticky; left: 184px; z-index: 8; min-width: 184px; max-width: 184px; }
     #table-wrapper th:nth-child(3), #table-wrapper td:nth-child(3) { position: sticky; left: 368px; z-index: 8; min-width: 184px; max-width: 184px; }
     #table-wrapper th:nth-child(4), #table-wrapper td:nth-child(4) { position: sticky; left: 552px; z-index: 8; min-width: 184px; max-width: 184px; }
+    #table-wrapper th:nth-child(5), #table-wrapper td:nth-child(5) { position: sticky; left: 736px; z-index: 8; min-width: 200px; }
     #table-wrapper td {text-wrap: auto;}
     .scrool-btn {
         position: fixed;
@@ -436,13 +437,23 @@ foreach ($is_visible_list as $var => $val)
             <div class="card">
                 <div class="d-md-flex align-items-center justify-content-between m-3">
                     <div class="mb-4 mb-md-0">
+                        @php
+                            $filtered_jtg_ids_count = array_keys($result_job_training_groups);
+                            $displayed_users_count = 0;
+                            foreach ($result_users as $uid => $u) {
+                                $u_itins = array_keys($result_itinerary_job[$uid] ?? []);
+                                if (!empty(array_intersect($u_itins, $filtered_jtg_ids_count)) || count($filtered_jtg_ids_count) == 0) {
+                                    $displayed_users_count++;
+                                }
+                            }
+                        @endphp
                         <h5 class="card-title">
                             <span>
-                                <i class="ti ti-user fs-6"></i>{{ __("app.users_number") }} : {{ count($result_users) }}
+                                <i class="ti ti-user fs-6"></i>{{ __("app.users_number") }} : {{ $pagination->total() ?? $displayed_users_count }}
                             </span>
                             <span class="ms-3 me-3">|</span>
                             <span>
-                                 <i class="ti ti-clipboard-list fs-6"></i></i>{{ __("app.job_itinerary_number") }} : {{ count($result_job_training_groups) }}
+                                 <i class="ti ti-clipboard-list fs-6"></i>{{ __("app.job_itinerary_number") }} : {{ count($result_job_training_groups) }}
                             </span>
                         </h5>
                     </div>
@@ -453,7 +464,69 @@ foreach ($is_visible_list as $var => $val)
                         </button>
                     </div>
                 </div>
-                @php $col_user = (!in_array(auth()->user()->role_user->role->id, [2, 3, 5])) ? 29 : 24; @endphp
+                @php
+                    // Calculer dynamiquement le nombre de colonnes utilisateur visibles
+                    $col_user = 5; // Matricule, Nom, Prénom, Username, Itinéraire (toujours visibles)
+                    if ($is_visible_person_id ?? true) $col_user++;
+                    if (!in_array(auth()->user()->role_user->role->id, [2, 3, 5])) {
+                        if ($is_visible_email ?? true) $col_user++;
+                        if ($is_visible_email2 ?? true) $col_user++;
+                    }
+                    if ($is_visible_status ?? true) $col_user++;
+                    if (!in_array(auth()->user()->role_user->role->id, [2, 3, 5])) {
+                        if ($is_visible_place_of_birth_id ?? true) $col_user++;
+                        if ($is_visible_dateofbirth ?? true) $col_user++;
+                        if ($is_visible_seniority_date ?? true) $col_user++;
+                    }
+                    if ($is_visible_sex ?? true) $col_user++;
+                    if ($is_visible_datestart ?? true) $col_user++;
+                    if ($is_visible_datestop ?? true) $col_user++;
+                    if ($is_visible_department_id ?? true) $col_user++;
+                    if ($is_visible_subdepartment_id ?? true) $col_user++;
+                    if ($is_visible_employer_id ?? true) $col_user++;
+                    if ($is_visible_supervisor ?? true) $col_user++;
+                    if ($is_visible_location_id ?? true) $col_user++;
+                    if ($is_visible_team_id ?? true) $col_user++;
+                    if ($is_visible_employe_category_id ?? true) $col_user++;
+                    if ($is_visible_minority ?? true) $col_user++;
+                    if ($is_visible_is_procedure_resp ?? true) $col_user++;
+                    if ($is_visible_is_lockout_resp ?? true) $col_user++;
+                    if ($is_visible_job_status ?? true) $col_user++;
+                    if ($is_visible_section_id ?? true) $col_user++;
+                    if ($is_visible_work_id ?? true) $col_user++;
+                    if ($is_visible_sub_job_id ?? true) $col_user++;
+                    if ($is_visible_job_family_id ?? true) $col_user++;
+                    if ($is_visible_lang ?? true) $col_user++;
+                    if ($is_visible_role ?? true) $col_user++;
+                    if ($is_visible_company_id ?? true) $col_user++;
+                    if ($is_visible_nap ?? true) $col_user++;
+                    if ($is_visible_port_attach_id ?? true) $col_user++;
+                @endphp
+                {{-- Légende des itinéraires --}}
+                @if (count($result_job_training_groups) > 0)
+                <div class="d-flex flex-wrap gap-3 m-3 p-3 bg-light rounded">
+                    @php
+                        $colors = ['#E57368', '#4299E1', '#48BB78', '#ED8936', '#9F7AEA', '#38B2AC', '#DD6B20', '#667EEA'];
+                    @endphp
+                    @foreach ($result_job_training_groups as $jtg_id => $jtg_data)
+                        @php $count = $jtg_user_counts[$jtg_id] ?? 0; @endphp
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge" style="background-color:{{ $colors[$loop->index % count($colors)] }};color:#fff;padding:5px 10px;">
+                                {{ $jtg_data['name'] }}
+                                <span class="ms-1 badge bg-light text-dark" style="font-size:10px;border-radius:50%;padding:2px 6px;">{{ $count }}</span>
+                            </span>
+                        </div>
+                    @endforeach
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge" style="background-color:#F7FAFC;color:#A0AEC0;border:1px dashed #CBD5E0;padding:5px 10px;">N/A</span>
+                        <small class="text-muted">{{ __('app.not_assigned_to_itinerary') }}</small>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge bg-success" style="padding:5px 10px;">100%</span>
+                        <small class="text-muted">{{ __('app.completed') }}</small>
+                    </div>
+                </div>
+                @endif
                 <div class="scrool-btn">
                     <button class="btn btn-info scrool-btn-left" type="button" onclick="document.getElementById('table-wrapper').scrollLeft -= 100;">
                         <i class="ti ti-arrow-big-left-line fs-6"></i>
@@ -463,21 +536,46 @@ foreach ($is_visible_list as $var => $val)
                     </button>
                 </div>
                 <div class="card-body">
-                    <div class="{{ $setting->table_div_class }}" id="table-wrapper">
+                    {{-- Contrôle du nombre d'éléments par page (server-side) --}}
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <label class="mb-0 text-muted small">{{ __('app.show') }}</label>
+                            <select class="form-select form-select-sm" id="per-page-select" style="width:auto;" onchange="changePerPage(this.value)">
+                                <option value="10" {{ (request('per_page', 100) == 10) ? 'selected' : '' }}>10</option>
+                                <option value="50" {{ (request('per_page', 100) == 50) ? 'selected' : '' }}>50</option>
+                                <option value="100" {{ (request('per_page', 100) == 100) ? 'selected' : '' }}>100</option>
+                                <option value="200" {{ (request('per_page', 100) == 200) ? 'selected' : '' }}>200</option>
+                                <option value="300" {{ (request('per_page', 100) == 300) ? 'selected' : '' }}>300</option>
+                                <option value="400" {{ (request('per_page', 100) == 400) ? 'selected' : '' }}>400</option>
+                                <option value="500" {{ (request('per_page', 100) == 500) ? 'selected' : '' }}>500</option>
+                            </select>
+                            <label class="mb-0 text-muted small">{{ __('app.items') }}</label>
+                        </div>
+                        @if (isset($pagination))
+                        <div class="text-muted small">
+                            {{ __('app.showing') }} {{ $pagination->firstItem() ?? 0 }} - {{ $pagination->lastItem() ?? 0 }} {{ __('app.of') }} {{ $pagination->total() }}
+                        </div>
+                        @endif
+                    </div>
+                    <div class="{{ $setting->table_div_class }}" id="table-wrapper" style="max-height:calc(100vh - 300px);overflow:auto;">
                         <table class="table mb-0 display text-nowrap table-bordered table-wrapper">
                             <thead class="{{ $setting->table_thead_class }}">
+                                @php $col_user_extra = max($col_user - 5, 0); @endphp
                                 <tr>
                                     <th class="sticky-search-button"></th>
                                     <th class="sticky-search-button text-center fs-5">{{ __('app.user') }}</th>
                                     <th class="sticky-search-button"></th>
                                     <th class="sticky-search-button"></th>
-                                    <td colspan="{{ $col_user - 4 }}" class="text-center fs-5"></td>
+                                    <th class="sticky-search-button"></th>
+                                    @if ($col_user_extra > 0)
+                                    <td colspan="{{ $col_user_extra }}" class="text-center fs-5"></td>
+                                    @endif
                                     @php $i = 0; @endphp
                                     @foreach ($result_job_training_groups as $job_training_group_id => $job_training_group_data)
-                                    @php $job_training_group_name = $job_training_group_data['name']; $job_training_group_vals = $job_training_group_data['vals']; $j = count($job_training_group_vals); @endphp
+                                    @php $job_training_group_name = $job_training_group_data['name']; $job_training_group_vals = $job_training_group_data['vals']; @endphp
                                         @php $colspan = 0; @endphp
                                         @foreach ($job_training_group_vals as $type_id => $categories)
-                                            @php $category_name = $categories['name']; $category_vals = $categories['vals']; $j++; $colspan += count($category_vals); @endphp
+                                            @php $colspan += count($categories['vals']); @endphp
                                         @endforeach
                                         <th colspan="{{ $colspan }}" class="text-center fs-5 {{ match($i%3) {0 => 'table-danger', 1 => 'table-warning', 2 => 'table-success'} }}">
                                             {{ $job_training_group_name }}
@@ -490,14 +588,16 @@ foreach ($is_visible_list as $var => $val)
                                     <th class="sticky-search-button text-center fs-5">{{ __('app.user') }}</th>
                                     <th class="sticky-search-button"></th>
                                     <th class="sticky-search-button"></th>
-                                    <td colspan="{{ $col_user - 4 }}" class="text-center fs-5"></td>
+                                    <th class="sticky-search-button"></th>
+                                    @if ($col_user_extra > 0)
+                                    <td colspan="{{ $col_user_extra }}" class="text-center fs-5"></td>
+                                    @endif
                                     @php $i = 0; @endphp
                                     @foreach ($result_job_training_groups as $job_training_group_id => $job_training_group_data)
                                         @php $job_training_group_vals = $job_training_group_data['vals'] ?? []; @endphp
                                         @foreach ($job_training_group_vals as $type_id => $categories)
-                                            @php $category_name = $categories['name']; $category_vals = $categories['vals']; @endphp
-                                            <th colspan="{{ count($category_vals) }}" class="text-center fs-5 {{ match($i%3) {0 => 'table-danger', 1 => 'table-warning', 2 => 'table-success'} }}">
-                                                {{ $category_name }}
+                                            <th colspan="{{ count($categories['vals']) }}" class="text-center fs-5 {{ match($i%3) {0 => 'table-danger', 1 => 'table-warning', 2 => 'table-success'} }}">
+                                                {{ $categories['name'] }}
                                             </th>
                                             @php $i++; @endphp
                                         @endforeach
@@ -508,6 +608,7 @@ foreach ($is_visible_list as $var => $val)
                                     <th class="sticky-search-button">{{ __("app.last_name") }}</th>
                                     <th class="sticky-search-button">{{ __("app.first_name") }}</th>
                                     <th class="sticky-search-button">{{ __("users.username") }}</th>
+                                    <th class="sticky-search-button">{{ __("app.job_itinerary") }}</th>
                                     @if ($is_visible_person_id ?? true)<th>{{ __("users.person_id") }}</th>@endif
                                     @if (!in_array(auth()->user()->role_user->role->id, [2, 3, 5]))
                                     @if ($is_visible_email ?? true)<th>{{ __('users.corporate_e_mail') }}</th>@endif
@@ -519,15 +620,16 @@ foreach ($is_visible_list as $var => $val)
                                     @if ($is_visible_dateofbirth ?? true)<th>{{ __('users.date_of_birth') }}</th>@endif
                                     @if ($is_visible_seniority_date ?? true)<th>{{ __('users.seniority_date') }}</th>@endif
                                     @endif
+                                    @if ($is_visible_sex ?? true)<th>{{ __('users.sex') }}</th>@endif
                                     @if ($is_visible_datestart ?? true)<th>{{ __('users.start_date') }}</th>@endif
                                     @if ($is_visible_datestop ?? true)<th>{{ __('users.stop_date') }}</th>@endif
                                     @if ($is_visible_department_id ?? true)<th>{{ __('users.department') }}</th>@endif
                                     @if ($is_visible_subdepartment_id ?? true)<th>{{ __('users.sub_department') }}</th>@endif
                                     @if ($is_visible_employer_id ?? true)<th>{{ __('users.employer') }}</th>@endif
+                                    @if ($is_visible_supervisor ?? true)<th>{{ __('users.supervisor') }}</th>@endif
                                     @if ($is_visible_location_id ?? true)<th>{{ __('users.location_division') }}</th>@endif
                                     @if ($is_visible_team_id ?? true)<th>{{ __('users.team') }}</th>@endif
                                     @if ($is_visible_employe_category_id ?? true)<th>{{ __('app.employee_category') }}</th>@endif
-                                    @if ($is_visible_supervisor ?? true)<th>{{ __('users.supervisor') }}</th>@endif
                                     @if ($is_visible_minority ?? true)<th>{{ __('app.minority') }}</th>@endif
                                     @if ($is_visible_is_procedure_resp ?? true)<th>{{ __('app.procedure_responsible') }}</th>@endif
                                     @if ($is_visible_is_lockout_resp ?? true)<th>{{ __('app.lockout_responsible') }}</th>@endif
@@ -536,7 +638,11 @@ foreach ($is_visible_list as $var => $val)
                                     @if ($is_visible_work_id ?? true)<th>{{ __('users.job') }}</th>@endif
                                     @if ($is_visible_sub_job_id ?? true)<th>{{ __('users.sub_posts') }}</th>@endif
                                     @if ($is_visible_job_family_id ?? true)<th>{{ __('users.job_family') }}</th>@endif
+                                    @if ($is_visible_lang ?? true)<th>{{ __("users.lang") }}</th>@endif
                                     @if ($is_visible_role ?? true)<th>{{ __("users.role") }}</th>@endif
+                                    @if ($is_visible_company_id ?? true)<th>{{ __("users.company") }}</th>@endif
+                                    @if ($is_visible_nap ?? true)<th>{{ __("users.nas") }}</th>@endif
+                                    @if ($is_visible_port_attach_id ?? true)<th>{{ __("users.portofregistry") }}</th>@endif
                                     @php $i = 0; @endphp
                                     @foreach ($result_job_training_groups as $job_training_group_id => $job_training_group_data)
                                         @php $job_training_group_vals = $job_training_group_data['vals'] ?? []; @endphp
@@ -557,6 +663,13 @@ foreach ($is_visible_list as $var => $val)
                             </thead>
                             <tbody class="{{ $setting->table_tbody_class }}">
                                 @foreach ($result_users as $user_id => $line_user)
+                                @php
+                                    // Ne pas afficher les utilisateurs qui ne sont assignés à aucun des itinéraires filtrés
+                                    $user_itinerary_ids = array_keys($result_itinerary_job[$user_id] ?? []);
+                                    $filtered_jtg_ids = array_keys($result_job_training_groups);
+                                    $user_has_filtered_itinerary = !empty(array_intersect($user_itinerary_ids, $filtered_jtg_ids));
+                                    if (!$user_has_filtered_itinerary && count($filtered_jtg_ids) > 0) continue;
+                                @endphp
                                 <tr>
                                     <td>{{ $line_user->uid }}</td>
                                     <td>
@@ -566,6 +679,23 @@ foreach ($is_visible_list as $var => $val)
                                     </td>
                                     <td>{{ $line_user->fname }}</td>
                                     <td>{{ $line_user->username }}</td>
+                                    <td style="white-space:nowrap;">
+                                        @php
+                                            $user_itinerary_ids = array_keys($result_itinerary_job[$user_id] ?? []);
+                                            $filtered_jtg_ids = array_keys($result_job_training_groups);
+                                            $colors = ['#E57368', '#4299E1', '#48BB78', '#ED8936', '#9F7AEA', '#38B2AC', '#DD6B20', '#667EEA'];
+                                        @endphp
+                                        @foreach ($filtered_jtg_ids as $idx => $jtg_id)
+                                            @php
+                                                $jtg_name = $result_job_training_groups[$jtg_id]['name'] ?? '';
+                                                $is_assigned = in_array($jtg_id, $user_itinerary_ids);
+                                                $color = $colors[$idx % count($colors)];
+                                            @endphp
+                                            @if ($is_assigned)
+                                                <span class="badge me-1" style="background-color:{{ $color }};color:#fff;font-size:10px;">{{ $jtg_name }}</span>
+                                             @endif
+                                        @endforeach
+                                    </td>
                                     @if ($is_visible_person_id ?? true)<td>{{ $line_user->person_id }}</td>@endif
                                     @if (!in_array(auth()->user()->role_user->role->id, [2, 3, 5]))
                                     @if ($is_visible_email ?? true)<td>{{ $line_user->email }}</td>@endif
@@ -577,19 +707,20 @@ foreach ($is_visible_list as $var => $val)
                                     @if ($is_visible_dateofbirth ?? true)<td>{{ $line_user->dateofbirth }}</td>@endif
                                     @if ($is_visible_seniority_date ?? true)<td>{{ $line_user->seniority_date }}</td>@endif
                                     @endif
+                                    @if ($is_visible_sex ?? true)<td>{{ $sexes[$line_user->sex] ?? '' }}</td>@endif
                                     @if ($is_visible_datestart ?? true)<td>{{ $line_user->datestart }}</td>@endif
                                     @if ($is_visible_datestop ?? true)<td>{{ $line_user->datestop }}</td>@endif
                                     @if ($is_visible_department_id ?? true)<td>{{ $line_user->department->name }}</td>@endif
                                     @if ($is_visible_subdepartment_id ?? true)<td>{{ $line_user->subdepartment->name }}</td>@endif
                                     @if ($is_visible_employer_id ?? true)<td>{{ $line_user->employer->name }}</td>@endif
-                                    @if ($is_visible_location_id ?? true)<td>{{ $line_user->location->name }}</td>@endif
-                                    @if ($is_visible_team_id ?? true)<td>{{ $line_user->team->name }}</td>@endif
-                                    @if ($is_visible_employe_category_id ?? true)<td>{{ $line_user->employee_category->name ?? '' }}</td>@endif
                                     @if ($is_visible_supervisor ?? true)<td>
                                         @foreach ($line_user->supervisors as $sup)
                                         <span class="badge bg-secondary m-1">{{ $sup->fullnames }}</span>
                                         @endforeach
                                     </td>@endif
+                                    @if ($is_visible_location_id ?? true)<td>{{ $line_user->location->name }}</td>@endif
+                                    @if ($is_visible_team_id ?? true)<td>{{ $line_user->team->name }}</td>@endif
+                                    @if ($is_visible_employe_category_id ?? true)<td>{{ $line_user->employee_category->name ?? '' }}</td>@endif
                                     @if ($is_visible_minority ?? true)<td class="text-center">{!! $line_user->minority ? '<i class="ti ti-circle-check text-success fs-4"></i>' : '' !!}</td>@endif
                                     @if ($is_visible_is_procedure_resp ?? true)<td class="text-center">{!! $line_user->is_procedure_resp ? '<i class="ti ti-circle-check text-success fs-4"></i>' : '' !!}</td>@endif
                                     @if ($is_visible_is_lockout_resp ?? true)<td class="text-center">{!! $line_user->is_lockout_resp ? '<i class="ti ti-circle-check text-success fs-4"></i>' : '' !!}</td>@endif
@@ -598,24 +729,38 @@ foreach ($is_visible_list as $var => $val)
                                     @if ($is_visible_work_id ?? true)<td>{{ $line_user->work->name ?? '' }}</td>@endif
                                     @if ($is_visible_sub_job_id ?? true)<td>{{ $line_user->subjob->name ?? '' }}</td>@endif
                                     @if ($is_visible_job_family_id ?? true)<td>{{ $line_user->job_family->name ?? '' }}</td>@endif
-                                    <td>{{ $line_user->role_user->role->name }}</td>
+                                    @if ($is_visible_lang ?? true)<td>{{ $line_user->LangCode ?? '' }}</td>@endif
+                                    @if ($is_visible_role ?? true)<td>{{ $line_user->role_user->role->name ?? '' }}</td>@endif
+                                    @if ($is_visible_company_id ?? true)<td>{{ $line_user->company->name ?? '' }}</td>@endif
+                                    @if ($is_visible_nap ?? true)<td>{{ $line_user->nas ?? '' }}</td>@endif
+                                    @if ($is_visible_port_attach_id ?? true)<td>{{ $line_user->port_attach->name ?? '' }}</td>@endif
                                     @foreach ($result_job_training_groups as $job_training_group_id => $job_training_group_data)
-                                        @php $i = 0; @endphp
-                                        @php $job_training_group_vals = $job_training_group_data['vals'] ?? []; @endphp
+                                        @php
+                                            $i = 0;
+                                            $job_training_group_vals = $job_training_group_data['vals'] ?? [];
+                                            $user_is_assigned_to_jtg = isset($result_itinerary_job[$user_id][$job_training_group_id]);
+                                        @endphp
                                         @foreach ($job_training_group_vals as $type_id => $categories)
                                             @php $category_name = $categories['name']; $category_vals = $categories['vals']; @endphp
                                             @foreach ($category_vals as $training_id => $training)
-                                                @php
-                                                    $state = $type_id === \App\Models\JobTrainingGroup::COMPETENCY_TYPE_ID
-                                                        ? ($result_itinerary_job[$user_id][$job_training_group_id][$type_id][$training->id] ?? false)
-                                                        : ($result_trainings_vals[$user_id][$type_id][$training->id] ?? false);
-                                                @endphp
-                                                <td class="text-center {{ $state ? $state['color'] : 'bg-light' }}"
-                                                    data-bs-toggle-tooltip="{{ $line_user->lname }} {{ $line_user->fname }} => {{ $training->name }}">
-                                                    @if ($type_id !== \App\Models\JobTrainingGroup::COMPETENCY_TYPE_ID && $state)
-                                                        {{ $state['value'] }}%
-                                                    @endif
-                                                </td>
+                                                @if (!$user_is_assigned_to_jtg)
+                                                    <td class="text-center" style="background-color:#F7FAFC;color:#A0AEC0;background-image:repeating-linear-gradient(45deg,#f0f0f0,#f0f0f0 10px,#ffffff 10px,#ffffff 20px);font-style:italic;"
+                                                        data-bs-toggle-tooltip="{{ $line_user->lname }} {{ $line_user->fname }} => {{ $training->name }} (N/A)">
+                                                        N/A
+                                                    </td>
+                                                @else
+                                                    @php
+                                                        $state = $type_id === \App\Models\JobTrainingGroup::COMPETENCY_TYPE_ID
+                                                            ? ($result_itinerary_job[$user_id][$job_training_group_id][$type_id][$training->id] ?? false)
+                                                            : ($result_trainings_vals[$user_id][$type_id][$training->id] ?? false);
+                                                    @endphp
+                                                    <td class="text-center {{ $state ? $state['color'] : 'bg-light' }}"
+                                                        data-bs-toggle-tooltip="{{ $line_user->lname }} {{ $line_user->fname }} => {{ $training->name }}">
+                                                        @if ($type_id !== \App\Models\JobTrainingGroup::COMPETENCY_TYPE_ID && $state)
+                                                            {{ $state['value'] }}%
+                                                        @endif
+                                                    </td>
+                                                @endif
                                             @endforeach
                                             @php $i++; @endphp
                                         @endforeach
@@ -632,6 +777,16 @@ foreach ($is_visible_list as $var => $val)
                             </tbody>
                         </table>
                     </div>
+                    @if (isset($pagination) && $pagination->lastPage() > 1)
+                    <div class="d-flex justify-content-between align-items-center mt-3 px-3 pb-3">
+                        <div>
+                            {{ __('app.showing') }} {{ $pagination->firstItem() ?? 0 }} {{ __('app.to') }} {{ $pagination->lastItem() ?? 0 }} {{ __('app.of') }} {{ $pagination->total() }} {{ __('app.results') }}
+                        </div>
+                        <div>
+                            {{ $pagination->links() }}
+                        </div>
+                    </div>
+                    @endif
                 </div>
             </div>
         </form>
@@ -718,6 +873,14 @@ foreach ($is_visible_list as $var => $val)
                 $('#' + id).find('option').prop('selected', false).trigger('change');
             }
         });
+    }
+
+    // Changement du nombre d'éléments par page (recharge server-side)
+    function changePerPage(value) {
+        var url = new URL(window.location.href);
+        url.searchParams.set('per_page', value);
+        url.searchParams.delete('page');
+        window.location.href = url.toString();
     }
 </script>
 @endsection

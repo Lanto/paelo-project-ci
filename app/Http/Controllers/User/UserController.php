@@ -1338,12 +1338,6 @@ class UserController extends Controller
         // Récupérer le terme de recherche (ID de l'apprenti)
         $search = $request->input('search', '');
 
-        // Filtre statut utilisateur : actif par défaut
-        $statusFilter = $request->input('status', 'active');
-        if (!in_array($statusFilter, ['active', 'inactive', 'all'], true)) {
-            $statusFilter = 'active';
-        }
-
         $sortBy = $request->input('sort_by', 'fname');
         $sortDir = $request->input('sort_dir', 'asc');
         $allowedSort = ['lname', 'fname', 'uid'];
@@ -1358,13 +1352,11 @@ class UserController extends Controller
         if ($hasSupervisorAssignments || $hasInstructorAssignments) {
             $assignedTraineeIds = $this->getAssignedTraineeIds($this->user->id);
 
-            $buildAssignedQuery = function () use ($assignedTraineeIds, $statusFilter) {
-                $query = User::withoutGlobalScope('default_order')
-                    ->select('id', 'fname', 'lname', 'uid', 'status')
+            $buildAssignedQuery = function () use ($assignedTraineeIds) {
+                return User::withoutGlobalScope('default_order')
+                    ->select('id', 'fname', 'lname', 'uid')
                     ->where('is_deleted', 0)
                     ->whereIn('id', $assignedTraineeIds);
-
-                return $this->applyTraineeStatusFilter($query, $statusFilter);
             };
 
             $allTrainees = $this->applyTraineeListSort($buildAssignedQuery(), 'fname', 'asc')->get();
@@ -1381,10 +1373,9 @@ class UserController extends Controller
                 ->join('users', 'user_training.user_id', '=', 'users.id')
                 ->where('users.is_deleted', 0)
                 ->where('supervisors.user_id', $this->user->id)
-                ->select('users.id', 'users.fname', 'users.lname', 'users.uid', 'users.status')
-                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid', 'users.status');
+                ->select('users.id', 'users.fname', 'users.lname', 'users.uid')
+                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid');
 
-            $allTraineesQuery = $this->applyTraineeStatusFilter($allTraineesQuery, $statusFilter, 'users.status');
             $allTrainees = $this->applyTraineeListSort($allTraineesQuery, 'fname', 'asc', 'users')->get();
 
             $query = Supervisor::withoutGlobalScope('default_order')
@@ -1392,10 +1383,8 @@ class UserController extends Controller
                 ->join('users', 'user_training.user_id', '=', 'users.id')
                 ->where('users.is_deleted', 0)
                 ->where('supervisors.user_id', $this->user->id)
-                ->select('users.id', 'users.fname', 'users.lname', 'users.uid', 'users.status')
-                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid', 'users.status');
-
-            $query = $this->applyTraineeStatusFilter($query, $statusFilter, 'users.status');
+                ->select('users.id', 'users.fname', 'users.lname', 'users.uid')
+                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid');
 
             if ($search) {
                 $query->where('users.id', $search);
@@ -1407,20 +1396,17 @@ class UserController extends Controller
                 ->join('users', 'user_training.user_id', '=', 'users.id')
                 ->where('users.is_deleted', 0)
                 ->where('instructors.user_id', $this->user->id)
-                ->select('users.id', 'users.fname', 'users.lname', 'users.uid', 'users.status')
-                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid', 'users.status');
+                ->select('users.id', 'users.fname', 'users.lname', 'users.uid')
+                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid');
 
-            $allTraineesQuery = $this->applyTraineeStatusFilter($allTraineesQuery, $statusFilter, 'users.status');
             $allTrainees = $this->applyTraineeListSort($allTraineesQuery, 'fname', 'asc', 'users')->get();
 
             $query = Instructor::join('user_training', 'instructors.user_training_id', '=', 'user_training.id')
                 ->join('users', 'user_training.user_id', '=', 'users.id')
                 ->where('users.is_deleted', 0)
                 ->where('instructors.user_id', $this->user->id)
-                ->select('users.id', 'users.fname', 'users.lname', 'users.uid', 'users.status')
-                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid', 'users.status');
-
-            $query = $this->applyTraineeStatusFilter($query, $statusFilter, 'users.status');
+                ->select('users.id', 'users.fname', 'users.lname', 'users.uid')
+                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid');
 
             if ($search) {
                 $query->where('users.id', $search);
@@ -1428,18 +1414,19 @@ class UserController extends Controller
 
             $trainees = $this->applyTraineeListSort($query, $sortBy, $sortDir, 'users')->get();
         } else {
-            $allTraineesQuery = User::withoutGlobalScope('default_order')
-                ->select('id', 'fname', 'lname', 'uid', 'status')
-                ->where('company_id', $this->user->company_id)
-                ->where('is_deleted', 0);
-            $allTraineesQuery = $this->applyTraineeStatusFilter($allTraineesQuery, $statusFilter);
-            $allTrainees = $this->applyTraineeListSort($allTraineesQuery, 'fname', 'asc')->get();
+            $allTrainees = $this->applyTraineeListSort(
+                User::withoutGlobalScope('default_order')
+                    ->select('id', 'fname', 'lname', 'uid')
+                    ->where('company_id', $this->user->company_id)
+                    ->where('is_deleted', 0),
+                'fname',
+                'asc'
+            )->get();
 
             $query = User::withoutGlobalScope('default_order')
-                ->select('id', 'fname', 'lname', 'uid', 'status')
+                ->select('id', 'fname', 'lname', 'uid')
                 ->where('company_id', $this->user->company_id)
                 ->where('is_deleted', 0);
-            $query = $this->applyTraineeStatusFilter($query, $statusFilter);
 
             if ($search) {
                 $query->where('id', $search);
@@ -1454,20 +1441,8 @@ class UserController extends Controller
             'allTrainees' => $allTrainees ?? collect(),
             'isSupervisor' => $isSupervisor,
             'isInstructor' => $isInstructor,
-            'search' => $search,
-            'statusFilter' => $statusFilter,
+            'search' => $search
         ]);
-    }
-
-    private function applyTraineeStatusFilter($query, string $statusFilter, string $column = 'status')
-    {
-        if ($statusFilter === 'active') {
-            $query->whereIn($column, User::STATUSES_ACTIVE);
-        } elseif ($statusFilter === 'inactive') {
-            $query->whereIn($column, User::STATUSES_INACTIVE);
-        }
-
-        return $query;
     }
 
     private function getAssignedTraineeIds(int $userId)
@@ -3904,23 +3879,13 @@ class UserController extends Controller
 
         if ($request->filled('validity') && in_array($request->input('validity'), ['valid', 'expired'], true)) {
             if ($request->input('validity') === 'valid') {
-                // validity 0 ou NULL = valide à vie
-                $competencyUsers_qb->where(function ($q) {
-                    $q->whereNull('user_competencies.validity')
-                        ->orWhere('user_competencies.validity', 0)
-                        ->orWhereRaw(
-                            'user_competencies.date IS NOT NULL AND DATE_ADD(user_competencies.date, INTERVAL user_competencies.validity YEAR) >= CURDATE()'
-                        );
-                });
+                $competencyUsers_qb->whereRaw(
+                    "DATE_ADD(user_competencies.date, INTERVAL user_competencies.validity YEAR) > CURDATE()"
+                );
             } else {
-                $competencyUsers_qb->whereNotNull('user_competencies.validity')
-                    ->where('user_competencies.validity', '>', 0)
-                    ->where(function ($q) {
-                        $q->whereNull('user_competencies.date')
-                            ->orWhereRaw(
-                                'DATE_ADD(user_competencies.date, INTERVAL user_competencies.validity YEAR) < CURDATE()'
-                            );
-                    });
+                $competencyUsers_qb->whereRaw(
+                    "(user_competencies.date IS NULL OR DATE_ADD(user_competencies.date, INTERVAL user_competencies.validity YEAR) <= CURDATE())"
+                );
             }
         }
 
