@@ -163,6 +163,7 @@ return [
     "task_accepted_files_zip" => "Accepted files: ZIP.",
     "training_accepted_files_image" => "Accepted files: JPG, JPEG, PNG, GIF.",
     "training_accepted_files_documents" => "Accepted files: PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, TXT.",
+    "import_accepted_files" => "Accepted files: XLSX, XLS.",
     "scorm_version" => "SCORM Version",
     "select" => "Select",
     "trainers" => "Trainers",

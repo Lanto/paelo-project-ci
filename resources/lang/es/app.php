@@ -1020,6 +1020,7 @@ return [
     'task_accepted_files_zip' => 'Archivos aceptados: ZIP.',
     'training_accepted_files_image' => 'Archivos aceptados: JPG, JPEG, PNG, GIF.',
     'training_accepted_files_documents' => 'Archivos aceptados: PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, TXT.',
+    'import_accepted_files' => 'Archivos aceptados: XLSX, XLS.',
     'upload_training_documents' => 'Subir documentos de formación',
     'uploaded_documents' => 'Documentos subidos',
     'url' => 'URL',

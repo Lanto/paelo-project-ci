@@ -1020,6 +1020,7 @@ return [
     'task_accepted_files_zip' => 'Ficheiros aceites: ZIP.',
     'training_accepted_files_image' => 'Ficheiros aceites: JPG, JPEG, PNG, GIF.',
     'training_accepted_files_documents' => 'Ficheiros aceites: PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, TXT.',
+    'import_accepted_files' => 'Ficheiros aceites: XLSX, XLS.',
     'upload_training_documents' => 'Carregar documentos de formação',
     'uploaded_documents' => 'Documentos carregados',
     'url' => 'URL',

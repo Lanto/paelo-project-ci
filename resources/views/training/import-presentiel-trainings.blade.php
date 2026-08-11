@@ -71,11 +71,14 @@
                             <div class="col-lg-6">
                                 <label for="presentiel_file"><b>Fichier Excel</b></label>
                                 <input type="file"
-                                       accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
+                                       accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
                                        name="presentiel_file"
                                        id="presentiel_file"
                                        class="form-control"
                                        required />
+                                <small class="form-text text-muted d-block mt-2">
+                                    <i class="ti ti-info-circle"></i> {{ __('app.import_accepted_files') }}
+                                </small>
                             </div>
                         </div>
 

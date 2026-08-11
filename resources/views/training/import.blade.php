@@ -462,9 +462,12 @@
                                     <div class="col-md-6 text-center">
                                         <h3>File Upload</h3>
                                         <input type="file"
-                                            accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
+                                            accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
                                             name="trainings_file" id="trainings_file" class="form-control"
                                             onchange="document.getElementById('submit_btn').disabled = false;" />
+                                        <small class="form-text text-muted d-block mt-2">
+                                            <i class="ti ti-info-circle"></i> {{ __('app.import_accepted_files') }}
+                                        </small>
                                     </div>
                                 </div>
 

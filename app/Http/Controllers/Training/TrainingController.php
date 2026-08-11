@@ -1532,7 +1532,7 @@ class TrainingController extends Controller
     public function importPresentielTrainingsHandle($locale, Request $request): RedirectResponse|View
     {
         $request->validate([
-            'presentiel_file' => 'required|file|mimes:xlsx,xls,csv',
+            'presentiel_file' => 'required|file|mimes:xlsx,xls',
             'worksheet' => 'nullable|string|max:255',
             'profile_col' => 'nullable|string|max:5|regex:/^[A-Za-z]+$/',
             'header_row' => 'nullable|integer|min:0',
