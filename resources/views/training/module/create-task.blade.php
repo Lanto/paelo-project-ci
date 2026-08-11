@@ -116,6 +116,16 @@
                                 <label class="form-label" for="upload">{{ __('app.upload') }}</label>
                                 <input class="form-control" type="file" id="upload" name="upload" placeholder="{{ __('app.upload') }}">
                                 @error('upload')<div class="alert alert-danger">{{ $message }}</div>@enderror
+                                <small class="form-text text-muted d-block mt-2" id="upload_accepted_files_note">
+                                    <i class="ti ti-info-circle"></i>
+                                    <span class="upload-accepted-files-text">
+                                        @if ($training->platform_id == 5)
+                                            {{ __('app.task_accepted_files_ppt') }}
+                                        @else
+                                            {{ __('app.task_accepted_files_media') }}
+                                        @endif
+                                    </span>
+                                </small>
                             </div>
                         </div>
                     </div>
@@ -188,6 +198,11 @@
 
 <script type="text/javascript">
     // Dropzone.autoDiscover = false;
+    var acceptedFilesMedia = @json(__('app.task_accepted_files_media'));
+    var acceptedFilesPpt = @json(__('app.task_accepted_files_ppt'));
+    var acceptedFilesZip = @json(__('app.task_accepted_files_zip'));
+    var isPlatformPpt = {{ $training->platform_id == 5 ? 'true' : 'false' }};
+
     $(function() {
         $("input[type='radio'].data_type").change(function() {
             var data_type = $(this).is(":checked") ? $(this).val() : "";
@@ -197,6 +212,21 @@
         var data_type = $("input[type='radio'].data_type:checked").val();
         change_data_type(data_type);
     });
+
+    function update_upload_accepted_files(data_type) {
+        var $note = $("#upload_accepted_files_note .upload-accepted-files-text");
+        var $input = $("#upload");
+        if (data_type === "scorm" || data_type === "xapi") {
+            $note.text(acceptedFilesZip);
+            $input.attr("accept", ".zip");
+        } else if (isPlatformPpt) {
+            $note.text(acceptedFilesPpt);
+            $input.attr("accept", ".ppt,.pptx");
+        } else {
+            $note.text(acceptedFilesMedia);
+            $input.attr("accept", ".pdf,.jpg,.jpeg,.png");
+        }
+    }
 
     function change_data_type(data_type) {
         var div_task = $("div.div_task");
@@ -242,6 +272,7 @@
                 div_extra_link.show();
                 break;
         }
+        update_upload_accepted_files(data_type);
     }
 </script>
 

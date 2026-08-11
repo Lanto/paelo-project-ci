@@ -115,6 +115,18 @@
                             <div class="form">
                                 <label class="form-label" for="upload">{{ __('app.upload') }}</label>
                                 <input class="form-control mb-3" type="file" id="upload" name="upload" placeholder="{{ __('app.upload') }}">
+                                <small class="form-text text-muted d-block mb-3" id="upload_accepted_files_note">
+                                    <i class="ti ti-info-circle"></i>
+                                    <span class="upload-accepted-files-text">
+                                        @if ($training->platform_id == 5)
+                                            {{ __('app.task_accepted_files_ppt') }}
+                                        @elseif (in_array($task->data_type ?? '', ['scorm', 'xapi']))
+                                            {{ __('app.task_accepted_files_zip') }}
+                                        @else
+                                            {{ __('app.task_accepted_files_media') }}
+                                        @endif
+                                    </span>
+                                </small>
                                 <div class="text-center">
                                     @if ($task->data_type == 'image' && $data_path_name)
                                     <img src="{{ $data_path }}" style="max-width:70%;height:auto;" title="{{ $data_path_name }}">

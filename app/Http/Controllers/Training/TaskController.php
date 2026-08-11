@@ -143,11 +143,7 @@ class TaskController extends Controller
                     }
                     else 
                     {
-                        $validation['upload'] = 'required|file|mimes:pdf,jpg,jpeg,png,bmp,gif,svg,webp,mp4,mov,avi,wmv,flv,m3u8,ts,3gp';
-                        if ($training->category->id == 2)
-                        {
-                            $validation['upload'] .= ',pdf';
-                        }
+                        $validation['upload'] = 'required|file|mimes:pdf,jpg,jpeg,png';
                     }
                 }
                 else
@@ -209,8 +205,12 @@ class TaskController extends Controller
                     $path_directories .= $file_name . '/';
                     if (Storage::makeDirectory($path_directories))
                     {
-                        $images_path = PDFController::pdf_to_images($filepath, $path_directories); 
-                        $file_paths = $images_path; 
+                        try {
+                            $images_path = PDFController::pdf_to_images($filepath, $path_directories);
+                            $file_paths = $images_path;
+                        } catch (\RuntimeException $e) {
+                            return redirect()->back()->withInput()->with('error', $e->getMessage());
+                        }
                     }
                 }
                 else if ($data_type == 'media' && in_array($data_extension, ['ppt', 'pptx']))
