@@ -75,8 +75,10 @@
                                 </small>
                             </div>
                         @endif
-                        <input type="file" class="form-control @error('coursePlan') is-invalid @enderror" name="coursePlan" id="coursePlan">
-                        <div class="form-text">{{ __('users.coursePlan_help') }}</div>
+                        <input type="file" class="form-control @error('coursePlan') is-invalid @enderror" name="coursePlan" id="coursePlan" accept=".pdf,.docx,.jpg,.jpeg,.png">
+                        <small class="form-text text-muted d-block mt-2">
+                            <i class="ti ti-info-circle"></i> {{ __('users.accepted_file_types_competency_card') }}
+                        </small>
                         @error('coursePlan')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
