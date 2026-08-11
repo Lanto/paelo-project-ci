@@ -162,6 +162,8 @@ return [
     "task_accepted_files_media" => "Fichiers acceptés : PDF, JPG, JPEG, PNG.",
     "task_accepted_files_ppt" => "Fichiers acceptés : PPT, PPTX.",
     "task_accepted_files_zip" => "Fichiers acceptés : ZIP.",
+    "training_accepted_files_image" => "Fichiers acceptés : JPG, JPEG, PNG, GIF.",
+    "training_accepted_files_documents" => "Fichiers acceptés : PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, TXT.",
     "scorm_version" => "Version SCORM",
     "select" => "Sélectionner",
     "trainers" => "Formateurs",
