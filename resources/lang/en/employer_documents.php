@@ -73,6 +73,7 @@ return [
     'updated_at' => 'Updated At',
     'updated_success' => 'Employer document has been updated successfully.',
     'upload_proof' => 'Upload Proof (PDF, JPG, PNG)',
+    'accepted_files' => 'Accepted files: PDF, JPG, JPEG, PNG. Maximum size: 2 MB.',
     'validate' => 'Validate',
     'validity' => 'Due date',
     'validity_after_date' => 'The due date must be after the issue date.',

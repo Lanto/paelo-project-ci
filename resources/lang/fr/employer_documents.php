@@ -73,6 +73,7 @@ return [
     'updated_at' => 'Mis à jour le',
     'updated_success' => 'Le document de l\'employeur a été mis à jour avec succès.',
     'upload_proof' => 'Télécharger une preuve (PDF, JPG, PNG)',
+    'accepted_files' => 'Fichiers acceptés : PDF, JPG, JPEG, PNG. Taille maximale : 2 Mo.',
     'validate' => 'Valider',
     'validity' => 'Date d\'échéance',
     'validity_after_date' => 'La date d\'échéance doit être postérieure à la date d\'émission.',

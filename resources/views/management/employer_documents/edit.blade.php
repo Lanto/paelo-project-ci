@@ -99,8 +99,10 @@
                                     </div>
                                 @endif
                                 <input type="file" class="form-control @error('proof') is-invalid @enderror" 
-                                       name="proof" id="proof">
-                                <div class="form-text">{{ __('employer_documents.upload_proof') }}</div>
+                                       name="proof" id="proof" accept=".pdf,.jpg,.jpeg,.png">
+                                <small class="form-text text-muted d-block mt-2">
+                                    <i class="ti ti-info-circle"></i> {{ __('employer_documents.accepted_files') }}
+                                </small>
                                 @error('proof')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
