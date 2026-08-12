@@ -482,6 +482,24 @@ class LogService
         );
     }
 
+    public static function logCompetencyCardDeletion($competencyUser, $deletedBy = null)
+    {
+        $user = $competencyUser->user;
+        $competency = $competencyUser->competency;
+        $userLabel = $user
+            ? trim(($user->fname ?? '') . ' ' . ($user->lname ?? '')) . (!empty($user->uid) ? " ({$user->uid})" : '')
+            : (string) $competencyUser->user_id;
+        $competencyLabel = $competency
+            ? "{$competency->name}" . (!empty($competency->prefix) ? " ({$competency->prefix})" : '')
+            : (string) $competencyUser->competency_id;
+
+        return self::log(
+            Logs::ACTIVITY_TYPES['COMPETENCY_CARD_DELETION'] ?? Logs::ACTION_COMPETENCY_CARD_DELETION,
+            "Suppression de la carte de compétence '{$competencyLabel} [{$competencyUser->id}]' de {$userLabel}",
+            $deletedBy
+        );
+    }
+
     public static function logPreferenceModification($comment, $modifiedBy = null)
     {
         return self::log(

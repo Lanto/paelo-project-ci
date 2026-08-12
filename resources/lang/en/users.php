@@ -532,6 +532,7 @@ return [
     "form_deletion" => "Form deletion",
     "module_deletion" => "Training module deletion",
     "task_deletion" => "Task deletion",
+    "competency_card_deletion" => "Competency card deletion",
     "preference_modification" => "Preference modification",
     "delete_user_title" => "Delete this user?",
     "delete_user_warning" => "You are about to permanently delete this user.<br>This action will delete all data associated with this user, including their profile, history, and any related records.",
