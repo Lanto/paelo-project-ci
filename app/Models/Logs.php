@@ -93,6 +93,8 @@ class Logs extends Model
             self::ACTION_FORM_CREATION     => __('users.form_creation'),
             self::ACTION_FORM_DELETION     => __('users.form_deletion'),
             self::ACTION_PREFERENCE_MODIFICATION => __('users.preference_modification'),
+            self::ACTION_MODULE_DELETION   => __('users.module_deletion'),
+            self::ACTION_TASK_DELETION     => __('users.task_deletion'),
         ];
     }
 
@@ -131,6 +133,8 @@ class Logs extends Model
         32 => 'Création de formulaire',
         33 => 'Suppression de formulaire',
         34 => 'Modification de préférences',
+        35 => 'Suppression de module de formation',
+        36 => 'Suppression de tâche',
     ];
 
     // Actions constants
@@ -168,6 +172,8 @@ class Logs extends Model
     const ACTION_FORM_CREATION = 32;
     const ACTION_FORM_DELETION = 33;
     const ACTION_PREFERENCE_MODIFICATION = 34;
+    const ACTION_MODULE_DELETION = 35;
+    const ACTION_TASK_DELETION = 36;
 
     /**
      * Get the company that owns the log.

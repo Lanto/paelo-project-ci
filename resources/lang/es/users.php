@@ -515,6 +515,8 @@ return [
     'temporary_shutdown' => 'Cierre temporal',    
     "form_creation" => "Creación de formulario",
     "form_deletion" => "Eliminación de formulario",
+    "module_deletion" => "Eliminación de módulo de formación",
+    "task_deletion" => "Eliminación de tarea",
     "preference_modification" => "Modificación de preferencias",
     "delete_user_title" => "¿Eliminar este usuario?",
     "delete_user_warning" => "Está a punto de eliminar permanentemente este usuario.<br>Esta acción eliminará todos los datos asociados a este usuario (perfil, historial, datos relacionados, etc.).",

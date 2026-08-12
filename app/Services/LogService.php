@@ -455,6 +455,33 @@ class LogService
         );
     }
 
+    public static function logModuleDeletion($module, $training = null, $deletedBy = null)
+    {
+        $trainingInfo = $training
+            ? " de la formation '{$training->name} ({$training->prefix}) [{$training->id}]'"
+            : '';
+
+        return self::log(
+            Logs::ACTIVITY_TYPES['MODULE_DELETION'] ?? Logs::ACTION_MODULE_DELETION,
+            "Suppression du module de formation '{$module->name} [{$module->id}]'{$trainingInfo}",
+            $deletedBy
+        );
+    }
+
+    public static function logTaskDeletion($task, $module = null, $training = null, $deletedBy = null)
+    {
+        $moduleInfo = $module ? " du module '{$module->name} [{$module->id}]'" : '';
+        $trainingInfo = $training
+            ? " de la formation '{$training->name} ({$training->prefix}) [{$training->id}]'"
+            : '';
+
+        return self::log(
+            Logs::ACTIVITY_TYPES['TASK_DELETION'] ?? Logs::ACTION_TASK_DELETION,
+            "Suppression de la tâche '{$task->title} [{$task->id}]'{$moduleInfo}{$trainingInfo}",
+            $deletedBy
+        );
+    }
+
     public static function logPreferenceModification($comment, $modifiedBy = null)
     {
         return self::log(

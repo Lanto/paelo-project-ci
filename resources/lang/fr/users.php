@@ -524,6 +524,8 @@ return [
     "nomadis_import_verification" => "Les utilisateurs sélectionnés vont être importés. Cette opération est IRRÉVERSIBLE! Voulez-vous continuer?",
     "form_creation" => "Création de formulaire",
     "form_deletion" => "Suppression de formulaire",
+    "module_deletion" => "Suppression de module de formation",
+    "task_deletion" => "Suppression de tâche",
     "preference_modification" => "Modification de préférences",
     "delete_user_title" => "Supprimer cet utilisateur ?",
     "delete_user_warning" => "Vous êtes sur le point de supprimer définitivement cet utilisateur.<br>Cette action entraînera la suppression de toutes les données associées à cet utilisateur (profil, historiques, données liées, etc.).",
