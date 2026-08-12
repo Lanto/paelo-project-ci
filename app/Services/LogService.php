@@ -500,6 +500,24 @@ class LogService
         );
     }
 
+    public static function logDuplicateUserMerge(User $srcUser, User $dstUser, string $action, $mergedBy = null)
+    {
+        $actionLabels = [
+            'copy_personnal' => 'copie des informations personnelles',
+            'move_training' => 'transfert des formations',
+            'move_competency' => 'transfert des compétences',
+        ];
+        $actionLabel = $actionLabels[$action] ?? $action;
+        $srcLabel = trim(($srcUser->fname ?? '') . ' ' . ($srcUser->lname ?? '')) . " ({$srcUser->uid}) [{$srcUser->id}]";
+        $dstLabel = trim(($dstUser->fname ?? '') . ' ' . ($dstUser->lname ?? '')) . " ({$dstUser->uid}) [{$dstUser->id}]";
+
+        return self::log(
+            Logs::ACTIVITY_TYPES['DUPLICATE_USER_MERGE'] ?? Logs::ACTION_DUPLICATE_USER_MERGE,
+            "Fusion d'utilisateur doublon ({$actionLabel}) de {$srcLabel} vers {$dstLabel}",
+            $mergedBy ?? Auth::user()
+        );
+    }
+
     public static function logPreferenceModification($comment, $modifiedBy = null)
     {
         return self::log(

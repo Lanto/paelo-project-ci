@@ -518,6 +518,7 @@ return [
     "module_deletion" => "Eliminación de módulo de formación",
     "task_deletion" => "Eliminación de tarea",
     "competency_card_deletion" => "Eliminación de tarjeta de competencia",
+    "duplicate_user_merge" => "Fusión de usuario duplicado",
     "preference_modification" => "Modificación de preferencias",
     "delete_user_title" => "¿Eliminar este usuario?",
     "delete_user_warning" => "Está a punto de eliminar permanentemente este usuario.<br>Esta acción eliminará todos los datos asociados a este usuario (perfil, historial, datos relacionados, etc.).",
