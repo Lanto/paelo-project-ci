@@ -21,12 +21,17 @@ foreach ($is_visible_training_list as $var => $val)
                 </h4>
                 @php $count_category_id = '$count_category_id_' . $category_id; eval('$count_category_id = ' . $count_category_id . ';')@endphp
                 <div class="mb-3 card-subtitle inline-block">
-                    <select class="" id="page_number-{{ $category_id }}" onchange="change_page_number(this.value)">
+                    <select class="" id="page_number-{{ $category_id }}" onchange="change_page_number_{{ $category_id }}(this.value)">
                         @foreach ($page_numbers as $key => $val)
                         <option value="{{ $key }}" {{ $key == $page_number ? 'selected' : '' }}>{{ $val }}</option>
                         @endforeach
                     </select>
-                    {{ __('app.Total') }} <b>{{ $count_category_id }}</b> {{ __('app.items') }} 
+                    {{ __('app.Total') }} <b>{{ $count_category_id }}</b> {{ __('app.items') }}
+                    @if ($trainings instanceof \Illuminate\Pagination\LengthAwarePaginator && $trainings->lastPage() > 1)
+                    <span class="ms-3">
+                        {{ __('app.page') }} <b>{{ $trainings->currentPage() }}</b> {{ __('app.of') }} <b>{{ $trainings->lastPage() }}</b>
+                    </span>
+                    @endif
                 </div>
             </div>
             <div class="d-flex align-items-center justify-content-between">
@@ -308,6 +313,11 @@ foreach ($is_visible_training_list as $var => $val)
                     </tbody>
                 </table>
             </div>
+            @if ($trainings instanceof \Illuminate\Pagination\LengthAwarePaginator && $trainings->lastPage() > 1)
+            <div class="d-flex justify-content-center mt-3">
+                {{ $trainings->appends(request()->except('page_cat_' . $category_id))->links() }}
+            </div>
+            @endif
         </form>
     </div>
 </div>
@@ -361,7 +371,7 @@ foreach ($is_visible_training_list as $var => $val)
         <?php } ?>
     });
 
-    function change_page_number(page_number)
+    function change_page_number_{{ $category_id }}(page_number)
     {
         let form = $("#form-search-{{ $category_id }}");
         $("input[name='page_number']").val(page_number);

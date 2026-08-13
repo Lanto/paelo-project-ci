@@ -603,6 +603,7 @@ return [
     'number_of_seconds_for_timer' => 'Número de segundos para el temporizador',
     'number_of_trainings' => 'Número de formaciones',
     'of' => 'de',
+    'page' => 'Página',
     'ok' => 'OK',
     'one_day' => 'Un día',
     'one_month' => 'Un mes',

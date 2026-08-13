@@ -77,6 +77,11 @@
                 return;
             }
 
+            // Ne pas afficher le loading si le formulaire s'ouvre dans un nouvel onglet
+            if (form.target === '_blank') {
+                return;
+            }
+
             let action = form.action;
             let list = ['export'];
             if (list.every(text => !action.includes(text))) {

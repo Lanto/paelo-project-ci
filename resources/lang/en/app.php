@@ -142,6 +142,7 @@ return [
     "answers" => "Answers",
     "showing" => "Show",
     "of" => "of",
+    "page" => "Page",
     "answer" => "Answer",
     "correct" => "Correct",
     "feedback" => "Feedback",

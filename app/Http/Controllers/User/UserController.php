@@ -1028,7 +1028,7 @@ class UserController extends Controller
             }
 
             // check user has been actived (le statut 1 est le statut final "actif")
-            if ($oldStatus != $newStatus && $newStatus == 1) {
+            if ($oldStatus != $newStatus && $newStatus == 3) {
                 LogService::logUserActivation($user, Auth::id());
                 $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
                 if ($recipients['to']) {
@@ -4937,10 +4937,6 @@ class UserController extends Controller
                     }
                 }            
             }
-        }
-
-        if (in_array($action, ['copy_personnal', 'move_training', 'move_competency'], true) && isset($src_user, $dst_user)) {
-            LogService::logDuplicateUserMerge($src_user, $dst_user, $action, Auth::id());
         }
 
         return redirect()->back()->with('success', __('message.successfully_registered'));
