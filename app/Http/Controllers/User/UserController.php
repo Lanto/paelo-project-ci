@@ -4938,6 +4938,10 @@ class UserController extends Controller
                 }            
             }
         }
+        
+        if (in_array($action, ['copy_personnal', 'move_training', 'move_competency'], true) && isset($src_user, $dst_user)) {
+            LogService::logDuplicateUserMerge($src_user, $dst_user, $action, Auth::id());
+        }
 
         return redirect()->back()->with('success', __('message.successfully_registered'));
     }
