@@ -237,7 +237,7 @@ foreach ($is_visible_list as $var => $val)
                                         </a>
                                     </th>
 
-                                    {{-- Nom d’utilisateur --}}
+                                    {{-- Nom d'utilisateur --}}
                                     @if($is_visible_username)
                                     <th>
                                         <a href="{{ route('users.index', array_merge([
@@ -1052,7 +1052,8 @@ foreach ($is_visible_list as $var => $val)
                                     @if ($is_visible_datestart)
                                     <td>{{ $user->datestart }}</td>
                                     @endif
-                                    @if ($is_visible_datestart)
+                                    {{-- ✅ CORRECTION : condition datestop (et non datestart) --}}
+                                    @if ($is_visible_datestop)
                                     <td>{{ $user->datestop }}</td>
                                     @endif
                                     @if ($is_visible_department_id)

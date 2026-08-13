@@ -248,7 +248,7 @@
                                 <td>{{ $training->name }}</td>
                                 @if (!$show_simple)
                                 <td class="text-center">
-                                    {{ App\Helper\Times::sec_to_time_full($user_training->th_duration_taken + $user_training->pr_duration_taken) }}
+                                    {{ App\Helper\Times::sec_to_time_full($user_training->track_records_duration_sum ?? ($user_training->th_duration_taken + $user_training->pr_duration_taken)) }}
                                 </td>
                                 @endif
                             </tr>

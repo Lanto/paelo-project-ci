@@ -486,7 +486,7 @@ class StatisticController extends Controller
                     $progress_s . '%',
                     $user_training->attest_date ?? $user_training->cert_date ?? '',
                     $training->name,
-                    Times::sec_to_time_full($user_training->th_duration_taken + $user_training->pr_duration_taken),
+                    Times::sec_to_time_full($user_training->track_records_duration_sum ?? ($user_training->th_duration_taken + $user_training->pr_duration_taken)),
                 ];
             }
             $rows[] = $row;
@@ -617,6 +617,7 @@ class StatisticController extends Controller
         // Le whereIn sur des IDs issus d'une requête filtrée par company_id
         // garantit qu'aucune donnée cross-tenant ne peut être exposée.
         $user_training_qb = UserTraining::select('user_training.*')
+            ->withSum('track_records as track_records_duration_sum', 'duration')
             ->leftJoin('users',    'users.id',    'user_training.user_id')
             ->leftJoin('training', 'training.id', 'user_training.training_id')
             ->whereIn('user_training.id', $assigned_training_ids);

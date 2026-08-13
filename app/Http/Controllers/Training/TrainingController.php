@@ -211,7 +211,8 @@ class TrainingController extends Controller
             $count_category_id = 'count_category_id_' . $category_id;
             $data['count_category_id_' . $category_id] = $count_trining->$count_category_id;
             $data['training_' . $category_id] = [];
-            $trainings = $this->get_qb($company_ids, $is_archived, $category_id)->limit($page_number)->get();
+            $currentCatPage = (int) $request->input('page_cat_' . $category_id, 1);
+            $trainings = $this->get_qb($company_ids, $is_archived, $category_id)->paginate($page_number, ['*'], 'page_cat_' . $category_id, $currentCatPage);
             foreach ($trainings as $i => $training)
             {
                 $training->duration_th = $this->minute_to_time($training->duration_th); // #conversion-time (sec_to_time)
@@ -231,14 +232,8 @@ class TrainingController extends Controller
                         $training->log_inactive = implode(', ', $log_inactive);
                     }
                 }
-                $data['training_' . $training->category_id][$i] = $training;
-                /*
-                $count_all_training++;
-                if ($training->active == 0) $count_disable_training++;
-                if ($training->paid) $count_paid_training++;
-                if ($training->is_immutable) $count_immutable_training++;
-                */
             }
+            $data['training_' . $category_id] = $trainings;
         }
         
         $data['count_all_training'] = $count_all_training;
@@ -1532,7 +1527,7 @@ class TrainingController extends Controller
     public function importPresentielTrainingsHandle($locale, Request $request): RedirectResponse|View
     {
         $request->validate([
-            'presentiel_file' => 'required|file|mimes:xlsx,xls',
+            'presentiel_file' => 'required|file|mimes:xlsx,xls,csv',
             'worksheet' => 'nullable|string|max:255',
             'profile_col' => 'nullable|string|max:5|regex:/^[A-Za-z]+$/',
             'header_row' => 'nullable|integer|min:0',

@@ -143,6 +143,7 @@ return [
     "answers" => "Réponses",
     "showing" => "Afficher",
     "of" => "de",
+    "page" => "Page",
     "answer" => "Réponse",
     "correct" => "Correct",
     "feedback" => "Retour d'information",
