@@ -67,10 +67,12 @@
                                 <i class="ti ti-file-zip fs-5"></i>
                             </a>
                             @else
+                            @if ($user->username == 'strainer1')
                             @php $url_unarchive = route('form.unarchive', [$locale]); @endphp
                             <a href="#" class="text-primary view" data-id="{{ $form->id }}" data-name="{{ $form->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-confirmation-unarchive" onclick="open_dialig_unarchive(this, '{{ $url_unarchive }}')" data-bs-toggle-tooltip="{{ __('title.unarchive') }}">
                                 <i class="ti ti-file-zip fs-5"></i>
                             </a>
+                            @endif
                             @endif
                         </td>
                         @endif

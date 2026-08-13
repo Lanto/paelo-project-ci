@@ -125,6 +125,7 @@ class PresentielController extends Controller
         $data['trainings'] = Training::select('id', 'name', 'prefix', 'max_attendancy')
                                     ->where('company_id', $this->company->id)
                                     ->where('active', 1)
+                                    ->where('is_archived', 0)
                                     // ->where('disable', 0)
                                     ->where('platform_id', 2)
                                     ->get();
@@ -308,7 +309,16 @@ class PresentielController extends Controller
             else
             {
                 $training_id = $data["training_id"] ?? false;
-                $training = Training::find($training_id);
+                $training = Training::where('id', $training_id)
+                    ->where('company_id', $this->company->id)
+                    ->where('active', 1)
+                    ->where('is_archived', 0)
+                    ->where('platform_id', 2)
+                    ->first();
+
+                if (!$training) {
+                    return redirect()->back()->with('error', __('app.no_valid_trainings_selected'));
+                }
 
                 $data = $this->get_not_null($data);
                 
