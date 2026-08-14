@@ -188,6 +188,10 @@ class AnswerController extends Controller
 
         $answer = Answer::find($id);
 
+        $request->validate([
+            'file' => 'nullable|file|mimes:jpg,jpeg,png,gif',
+        ]);
+
         if ($request->hasFile('file'))
         {
             if ($answer && $answer->filepath)

@@ -378,7 +378,10 @@
                             </div>
                             <br />
                             -->
-                            <input class="form-control" id="documents" name="documents[]" type="file" placeholder="{{ __('app.select_files') }}" multiple />
+                            <input class="form-control" id="documents" name="documents[]" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt" placeholder="{{ __('app.select_files') }}" multiple />
+                            <small class="form-text text-muted d-block mt-2">
+                                <i class="ti ti-info-circle"></i> {{ __('app.training_accepted_files_documents') }}
+                            </small>
                         </div>
                     </div>
                 </div>
@@ -422,7 +425,10 @@
                             </div>
                             <br />
                             -->
-                            <input class="form-control" id="documents" name="documents[]" type="file" placeholder="{{ __('app.select_files') }}" multiple />
+                            <input class="form-control" id="documents" name="documents[]" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt" placeholder="{{ __('app.select_files') }}" multiple />
+                            <small class="form-text text-muted d-block mt-2">
+                                <i class="ti ti-info-circle"></i> {{ __('app.training_accepted_files_documents') }}
+                            </small>
                         </div>
                     </div>
                 </div>

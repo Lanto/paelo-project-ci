@@ -717,6 +717,10 @@ class PresentielController extends Controller
 
             if ($request->hasFile('documents'))
             {
+                $request->validate([
+                    'documents.*' => 'file|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,txt',
+                ]);
+
                 $file_paths = $this->store_files($request->file('documents'), 'documents');
 
                 $data = [];
