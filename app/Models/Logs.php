@@ -96,6 +96,7 @@ class Logs extends Model
             self::ACTION_MODULE_DELETION   => __('users.module_deletion'),
             self::ACTION_TASK_DELETION     => __('users.task_deletion'),
             self::ACTION_COMPETENCY_CARD_DELETION => __('users.competency_card_deletion'),
+            self::ACTION_USER_COMPETENCY_CARD_DELETION => __('users.user_competency_card_deletion'),
             self::ACTION_DUPLICATE_USER_MERGE => __('users.duplicate_user_merge'),
         ];
     }
@@ -139,6 +140,7 @@ class Logs extends Model
         36 => 'Suppression de tâche',
         37 => 'Suppression de carte de compétence',
         38 => 'Fusion d\'utilisateur doublon',
+        39 => 'Suppression de carte de compétence utilisateur',
     ];
 
     // Actions constants
@@ -180,6 +182,7 @@ class Logs extends Model
     const ACTION_TASK_DELETION = 36;
     const ACTION_COMPETENCY_CARD_DELETION = 37;
     const ACTION_DUPLICATE_USER_MERGE = 38;
+    const ACTION_USER_COMPETENCY_CARD_DELETION = 39;
 
     /**
      * Get the company that owns the log.

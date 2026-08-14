@@ -482,6 +482,18 @@ class LogService
         );
     }
 
+    public static function logCompetencyDeletion($competency, $deletedBy = null)
+    {
+        $competencyLabel = $competency->name
+            . (!empty($competency->prefix) ? " ({$competency->prefix})" : '');
+
+        return self::log(
+            Logs::ACTIVITY_TYPES['COMPETENCY_CARD_DELETION'] ?? Logs::ACTION_COMPETENCY_CARD_DELETION,
+            "Suppression de la carte de compétence '{$competencyLabel} [{$competency->id}]'",
+            $deletedBy
+        );
+    }
+
     public static function logCompetencyCardDeletion($competencyUser, $deletedBy = null)
     {
         $user = $competencyUser->user;
@@ -494,7 +506,7 @@ class LogService
             : (string) $competencyUser->competency_id;
 
         return self::log(
-            Logs::ACTIVITY_TYPES['COMPETENCY_CARD_DELETION'] ?? Logs::ACTION_COMPETENCY_CARD_DELETION,
+            Logs::ACTIVITY_TYPES['USER_COMPETENCY_CARD_DELETION'] ?? Logs::ACTION_USER_COMPETENCY_CARD_DELETION,
             "Suppression de la carte de compétence '{$competencyLabel} [{$competencyUser->id}]' de {$userLabel}",
             $deletedBy
         );

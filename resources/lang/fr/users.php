@@ -527,6 +527,7 @@ return [
     "module_deletion" => "Suppression de module de formation",
     "task_deletion" => "Suppression de tâche",
     "competency_card_deletion" => "Suppression de carte de compétence",
+    "user_competency_card_deletion" => "Suppression de carte de compétence utilisateur",
     "duplicate_user_merge" => "Fusion d'utilisateur doublon",
     "preference_modification" => "Modification de préférences",
     "delete_user_title" => "Supprimer cet utilisateur ?",

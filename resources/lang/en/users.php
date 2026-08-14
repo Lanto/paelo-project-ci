@@ -533,6 +533,7 @@ return [
     "module_deletion" => "Training module deletion",
     "task_deletion" => "Task deletion",
     "competency_card_deletion" => "Competency card deletion",
+    "user_competency_card_deletion" => "User competency card deletion",
     "duplicate_user_merge" => "Duplicate user merge",
     "preference_modification" => "Preference modification",
     "delete_user_title" => "Delete this user?",

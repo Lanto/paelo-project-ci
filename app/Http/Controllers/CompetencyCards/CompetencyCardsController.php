@@ -4,7 +4,9 @@ namespace App\Http\Controllers\CompetencyCards;
 
 use App\Http\Controllers\Controller;
 use App\Models\Competency;
+use App\Services\LogService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class CompetencyCardsController extends Controller
 {
@@ -133,7 +135,11 @@ class CompetencyCardsController extends Controller
      */
     public function destroy($locale,string $id)
     {
-        $competency = Competency::findOrFail($id);
+        $competency = Competency::where('id', $id)
+            ->where('company_id', $this->company->id)
+            ->firstOrFail();
+
+        LogService::logCompetencyDeletion($competency, Auth::id());
         $competency->delete();
 
         return redirect()->route('competency.index', $locale)->with('success', 'competency deleted successfully.');
