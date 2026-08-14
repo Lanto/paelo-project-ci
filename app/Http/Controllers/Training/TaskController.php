@@ -147,7 +147,11 @@ class TaskController extends Controller
                     }
                     else 
                     {
-                        $validation['upload'] = 'required|file|mimes:pdf,jpg,jpeg,png';
+                        $mediaMimes = 'pdf,jpg,jpeg,png';
+                        if (in_array($training->category->id, [1, 3])) {
+                            $mediaMimes .= ',mp4';
+                        }
+                        $validation['upload'] = 'required|file|mimes:' . $mediaMimes;
                     }
                 }
                 else

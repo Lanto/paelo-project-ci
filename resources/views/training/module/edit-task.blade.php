@@ -122,6 +122,8 @@
                                             {{ __('app.task_accepted_files_ppt') }}
                                         @elseif (in_array($task->data_type ?? '', ['scorm', 'xapi']))
                                             {{ __('app.task_accepted_files_zip') }}
+                                        @elseif (in_array($training->category->id, [1, 3]))
+                                            {{ __('app.task_accepted_files_media_mp4') }}
                                         @else
                                             {{ __('app.task_accepted_files_media') }}
                                         @endif

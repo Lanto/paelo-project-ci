@@ -160,6 +160,7 @@ return [
     "scorm_quiz_2004_version" => "Please note that to grade a SCORM quiz, the SCORM package needs to be in 2004 version!",
     "upload_scorm_package_zip_file" => "Please upload the SCORM package in a ZIP file.",
     "task_accepted_files_media" => "Accepted files: PDF, JPG, JPEG, PNG.",
+    "task_accepted_files_media_mp4" => "Accepted files: PDF, JPG, JPEG, PNG, MP4.",
     "task_accepted_files_ppt" => "Accepted files: PPT, PPTX.",
     "task_accepted_files_zip" => "Accepted files: ZIP.",
     "training_accepted_files_image" => "Accepted files: JPG, JPEG, PNG, GIF.",

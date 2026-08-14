@@ -1017,6 +1017,7 @@ return [
     'update' => '✏️ Actualizar',
     'upload_scorm_package_zip_file' => 'Por favor suba el paquete SCORM en un archivo ZIP.',
     'task_accepted_files_media' => 'Archivos aceptados: PDF, JPG, JPEG, PNG.',
+    'task_accepted_files_media_mp4' => 'Archivos aceptados: PDF, JPG, JPEG, PNG, MP4.',
     'task_accepted_files_ppt' => 'Archivos aceptados: PPT, PPTX.',
     'task_accepted_files_zip' => 'Archivos aceptados: ZIP.',
     'training_accepted_files_image' => 'Archivos aceptados: JPG, JPEG, PNG, GIF.',
