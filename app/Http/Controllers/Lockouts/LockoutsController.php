@@ -80,7 +80,7 @@ class LockoutsController extends Controller
             $lockout->code = $validated['code'];
             $lockout->version = $validated['version'];
             $lockout->title = $validated['title'];
-            $lockout->status = 'draft';
+            $lockout->status = $validated['status'];
             $lockout->created_by = auth()->user()->id;
             $lockout->company_id = auth()->user()->company_id;
             $lockout->department_id = $validated['department_id'];
@@ -104,6 +104,7 @@ class LockoutsController extends Controller
             'code' => 'required|string|max:255',
             'version' => 'required|string|max:255',
             'title' => 'required|string|max:255',
+            'status' => 'required|in:draft,writed',
             'department_id' => 'required|exists:departments,id',
             'sub_department_id' => 'required|exists:subdepartments,id',
             'location_id' => 'required|exists:locations,id',
@@ -134,12 +135,16 @@ class LockoutsController extends Controller
             'code' => 'required|string|max:255',
             'version' => 'required|string|max:255',
             'title' => 'required|string|max:255',
+            'status' => 'nullable|in:draft,writed',
             'department_id' => 'required|exists:departments,id',
             'sub_department_id' => 'required|exists:subdepartments,id',
             'location_id' => 'required|exists:locations,id',
         ]);
 
         if ($validated) {
+            if (! in_array($lockout->status, ['draft', 'writed'], true)) {
+                unset($validated['status']);
+            }
             if ($request->hasFile('equipment_image')) {
                 $equipment_image = $request->file('equipment_image');
 
@@ -302,26 +307,16 @@ class LockoutsController extends Controller
         $validated = $this->validateOnCreate($request, true);
 
         // if image was uploaded on copy
-        if ($request->hasFile('equipment_image')) {
-            $equipment_image = $request->file('equipment_image');
-
-            if ($equipment_image->isValid()) {
-                $imageName = time() . '.' . $request->equipment_image->extension();
-                $request->equipment_image->move(Lockouts::STORAGE, $imageName);
-
-                $validated['equipment_image'] = $imageName;
+        if ($request->hasFile('equipment_image') && $request->file('equipment_image')->isValid()) {
+            $imageName = time() . '_' . uniqid() . '.' . $request->equipment_image->extension();
+            $destinationDir = public_path(Lockouts::STORAGE);
+            if (! is_dir($destinationDir)) {
+                mkdir($destinationDir, 0755, true);
             }
-        } else if ($lockout->equipment_image !== Lockouts::DEFAULT_IMAGE) {
-            // copy image from parent lockout
-            //duplicate image file, rename new file for this lockout
-            $extension = pathinfo($lockout->equipment_image, PATHINFO_EXTENSION);
-            $newImageName = time() . '.' . $extension;
-            // Copy image file from parent lockout to new image
-            if (file_exists($lockout->equipment_image_filepath)) {
-                copy($lockout->equipment_image_filepath, Lockouts::PUBLIC_STORAGE . '/' . $newImageName);
-            }
-
-            $validated['equipment_image'] = $newImageName;
+            $request->equipment_image->move($destinationDir, $imageName);
+            $validated['equipment_image'] = $imageName;
+        } else {
+            $validated['equipment_image'] = $this->duplicateEquipmentImage($lockout->equipment_image);
         }
 
         //create lockout and save to database
@@ -332,7 +327,7 @@ class LockoutsController extends Controller
             'code' => $validated['code'],
             'version' => $validated['version'],
             'title' => $validated['title'],
-            'status' => 'draft',
+            'status' => $validated['status'],
             'created_by' => auth()->user()->id,
             'company_id' => auth()->user()->company_id,
             'department_id' => $validated['department_id'],
@@ -418,6 +413,7 @@ class LockoutsController extends Controller
         $newLockout = $this->duplicateLockout($lockout, true);
 
         $newLockout->created_by = auth()->user()->id;
+        $newLockout->equipment_image = $this->duplicateEquipmentImage($lockout->equipment_image);
         $newLockout->save();
 
         // Fusionner les trades
@@ -856,6 +852,7 @@ class LockoutsController extends Controller
         $lockout->sub_department_id = $lockout_parent->sub_department_id;
 
         $lockout->company_id = auth()->user()->company_id;
+        $lockout->created_by = auth()->id();
 
         $lockout->linked_lockout_id = $lockout_parent->linked_lockout_id;
         $lockout->created_at = now();
@@ -874,6 +871,52 @@ class LockoutsController extends Controller
         }
 
         return $newName;
+    }
+
+    private function duplicateEquipmentImage(?string $filename): string
+    {
+        if ($filename === null || $filename === '' || $filename === Lockouts::DEFAULT_IMAGE) {
+            return Lockouts::DEFAULT_IMAGE;
+        }
+
+        $sourcePath = $this->resolveEquipmentImagePath($filename);
+        $extension = pathinfo($filename, PATHINFO_EXTENSION) ?: 'png';
+        $newImageName = time() . '_' . uniqid() . '.' . $extension;
+
+        if ($sourcePath === null) {
+            return $filename;
+        }
+
+        $destinationDir = public_path(Lockouts::STORAGE);
+        if (! is_dir($destinationDir)) {
+            mkdir($destinationDir, 0755, true);
+        }
+
+        $copied = copy($sourcePath, $destinationDir . DIRECTORY_SEPARATOR . $newImageName);
+
+        return $copied ? $newImageName : $filename;
+    }
+
+    private function resolveEquipmentImagePath(string $filename): ?string
+    {
+        $filename = ltrim($filename, '/');
+        $relative = Lockouts::STORAGE . '/' . $filename;
+
+        $candidates = [
+            public_path($relative),
+            public_path('assets/lockouts/equipment/images/' . $filename),
+            storage_path('app/' . $relative),
+            storage_path('app/public/' . $relative),
+            base_path($relative),
+        ];
+
+        foreach ($candidates as $path) {
+            if (is_file($path)) {
+                return $path;
+            }
+        }
+
+        return null;
     }
 
     private function duplicateLockoutTrades(Lockouts $lockout_parent, Lockouts $newLockout)

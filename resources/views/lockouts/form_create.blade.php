@@ -80,6 +80,28 @@
     <div class="row">
         <div class="col-md-6">
             <div class="form-group mb-3">
+                <label for="status" class="form-label">{{ __('lockouts.table.status') }}</label>
+                <select class="form-control" id="status" name="status" required>
+                    <option value="draft" {{ old('status', 'draft') === 'draft' ? 'selected' : '' }}>{{ __('lockouts.status.draft') }}</option>
+                    <option value="writed" {{ old('status') === 'writed' ? 'selected' : '' }}>{{ __('lockouts.status.writed') }}</option>
+                </select>
+                @error("status")
+                <div>{{ $message }}</div>
+                @enderror
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group mb-3">
+                <label for="created_at" class="form-label">{{ __('lockouts.date_de_creation') }}</label>
+                <input type="text" class="form-control" id="created_at" value="{{ now()->format('d/m/Y H:i') }}" disabled>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group mb-3">
                 <label for="department_id" class="form-label">{{ __('lockouts.form.label.department') }}</label>
                 <select class="form-control" id="department_id" name="department_id" required>
                     @foreach ($departments as $department)
