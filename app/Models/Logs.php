@@ -93,6 +93,9 @@ class Logs extends Model
             self::ACTION_FORM_CREATION     => __('users.form_creation'),
             self::ACTION_FORM_DELETION     => __('users.form_deletion'),
             self::ACTION_PREFERENCE_MODIFICATION => __('users.preference_modification'),
+            self::ACTION_WORK_CARD_CATALOG_CREATION => __('users.work_card_catalog_creation'),
+            self::ACTION_WORK_CARD_CATALOG_MODIFICATION => __('users.work_card_catalog_modification'),
+            self::ACTION_WORK_CARD_CATALOG_DELETION => __('users.work_card_catalog_deletion'),
         ];
     }
 
@@ -131,6 +134,9 @@ class Logs extends Model
         32 => 'Création de formulaire',
         33 => 'Suppression de formulaire',
         34 => 'Modification de préférences',
+        35 => 'Création catalogue carte de travail',
+        36 => 'Modification catalogue carte de travail',
+        37 => 'Suppression catalogue carte de travail',
     ];
 
     // Actions constants
@@ -168,6 +174,9 @@ class Logs extends Model
     const ACTION_FORM_CREATION = 32;
     const ACTION_FORM_DELETION = 33;
     const ACTION_PREFERENCE_MODIFICATION = 34;
+    const ACTION_WORK_CARD_CATALOG_CREATION = 35;
+    const ACTION_WORK_CARD_CATALOG_MODIFICATION = 36;
+    const ACTION_WORK_CARD_CATALOG_DELETION = 37;
 
     /**
      * Get the company that owns the log.

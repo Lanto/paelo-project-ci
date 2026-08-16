@@ -10,7 +10,10 @@
     </div>
     <div class="row justify-content-center">
         <div class="col-12 px-5">
-            @include('work-card.partials.bs-steps', ['workCard' => $workCard ?? null])
+            @include('work-card.partials.bs-steps', [
+                'workCard' => $workCard ?? null,
+                'departments' => $departments ?? null
+            ])
         </div>
     </div>
 @endsection

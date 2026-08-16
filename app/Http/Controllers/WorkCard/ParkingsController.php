@@ -3,89 +3,78 @@
 namespace App\Http\Controllers\WorkCard;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\WorkCard\Concerns\EnsuresCurrentCompany;
+use App\Http\Requests\WorkCard\CatalogItemRequest;
 use App\Models\Parkings;
+use App\Services\LogService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class ParkingsController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    use EnsuresCurrentCompany;
+
     public function index(Request $request)
     {
-        $parkings = Parkings::latest('created_at')
-            ->when($request->has('name'), function ($query) use ($request) {
-                $query->where('name', 'like', '%' . $request->name . '%');
+        $parkings = Parkings::query()
+            ->forCurrentCompany()
+            ->latest('created_at')
+            ->when($request->filled('name'), function ($query) use ($request) {
+                $query->where('name', 'like', '%'.$request->name.'%');
             })
-            ->paginate(env('PAGINATION_DEFAULT_LIMIT', 10));
+            ->paginate(env('PAGINATION_DEFAULT_LIMIT', 10))
+            ->appends($request->query());
 
         return view('work-card.parkings.index', [
-            'parkings' => $parkings
+            'parkings' => $parkings,
         ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         return view('work-card.parkings.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(CatalogItemRequest $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-        ]);
-
-        Parkings::create($request->all());
+        $parking = Parkings::create($request->validated());
+        LogService::logWorkCardCatalog('created', $parking, Auth::user());
 
         return redirect()->route('work-card.parkings.index', ['locale' => app()->getLocale()])->with('success', __('work-card.parkings.created'));
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show($locale, Parkings $parking)
     {
+        $this->ensureCurrentCompany($parking);
+
         return view('work-card.parkings.show', [
-            'parking' => $parking
+            'parking' => $parking,
         ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit($locale, Parkings $parking)
     {
+        $this->ensureCurrentCompany($parking);
+
         return view('work-card.parkings.edit', [
-            'parking' => $parking
+            'parking' => $parking,
         ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update($locale, Parkings $parking, Request $request)
+    public function update($locale, Parkings $parking, CatalogItemRequest $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-        ]);
-
-        $parking->update($request->all());
+        $this->ensureCurrentCompany($parking);
+        $parking->update($request->validated());
+        LogService::logWorkCardCatalog('updated', $parking, Auth::user());
 
         return redirect()->route('work-card.parkings.index', ['locale' => app()->getLocale()])->with('success', __('work-card.parkings.updated'));
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy($locale, Parkings $parking)
     {
-            $parking->delete();
+        $this->ensureCurrentCompany($parking);
+        LogService::logWorkCardCatalog('deleted', $parking, Auth::user());
+        $parking->delete();
 
         return redirect()->route('work-card.parkings.index', ['locale' => app()->getLocale()])->with('success', __('work-card.parkings.deleted'));
     }

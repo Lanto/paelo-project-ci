@@ -3,88 +3,77 @@
 namespace App\Http\Controllers\WorkCard;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\WorkCard\Concerns\EnsuresCurrentCompany;
+use App\Http\Requests\WorkCard\CatalogItemRequest;
 use App\Models\ControlWays;
+use App\Services\LogService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class ControlWaysController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    use EnsuresCurrentCompany;
+
     public function index(Request $request)
     {
-        $controlWays = ControlWays::latest('created_at')
-            ->when($request->has('name'), function ($query) use ($request) {
-                $query->where('name', 'like', '%' . $request->name . '%');
+        $controlWays = ControlWays::query()
+            ->forCurrentCompany()
+            ->latest('created_at')
+            ->when($request->filled('name'), function ($query) use ($request) {
+                $query->where('name', 'like', '%'.$request->name.'%');
             })
-            ->paginate(env('PAGINATION_DEFAULT_LIMIT', 10));
+            ->paginate(env('PAGINATION_DEFAULT_LIMIT', 10))
+            ->appends($request->query());
 
         return view('work-card.control-ways.index', [
-            'controlWays' => $controlWays
+            'controlWays' => $controlWays,
         ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         return view('work-card.control-ways.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(CatalogItemRequest $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-        ]);
-
-        ControlWays::create($request->all());
+        $controlWay = ControlWays::create($request->validated());
+        LogService::logWorkCardCatalog('created', $controlWay, Auth::user());
 
         return redirect()->route('work-card.control-ways.index', ['locale' => app()->getLocale()])->with('success', __('work-card.control-ways.created'));
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show($locale, ControlWays $controlWay)
     {
+        $this->ensureCurrentCompany($controlWay);
+
         return view('work-card.control-ways.show', [
-            'controlWay' => $controlWay
+            'controlWay' => $controlWay,
         ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit($locale, ControlWays $controlWay)
     {
+        $this->ensureCurrentCompany($controlWay);
+
         return view('work-card.control-ways.edit', [
-            'controlWay' => $controlWay
+            'controlWay' => $controlWay,
         ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update($locale, ControlWays $controlWay, Request $request)
+    public function update($locale, ControlWays $controlWay, CatalogItemRequest $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-        ]);
-
-        $controlWay->update($request->all());
+        $this->ensureCurrentCompany($controlWay);
+        $controlWay->update($request->validated());
+        LogService::logWorkCardCatalog('updated', $controlWay, Auth::user());
 
         return redirect()->route('work-card.control-ways.index', ['locale' => app()->getLocale()])->with('success', __('work-card.control-ways.updated'));
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy($locale, ControlWays $controlWay)
     {
+        $this->ensureCurrentCompany($controlWay);
+        LogService::logWorkCardCatalog('deleted', $controlWay, Auth::user());
         $controlWay->delete();
 
         return redirect()->route('work-card.control-ways.index', ['locale' => app()->getLocale()])->with('success', __('work-card.control-ways.deleted'));

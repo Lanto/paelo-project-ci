@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Logs;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 
 class LogService
@@ -517,6 +518,25 @@ class LogService
         return self::logPreferenceModification(
             $prefix . ' - ' . implode('; ', $parts),
             $modifiedBy
+        );
+    }
+
+    public static function logWorkCardCatalog(string $action, Model $item, $user = null)
+    {
+        $types = [
+            'created' => Logs::ACTION_WORK_CARD_CATALOG_CREATION,
+            'updated' => Logs::ACTION_WORK_CARD_CATALOG_MODIFICATION,
+            'deleted' => Logs::ACTION_WORK_CARD_CATALOG_DELETION,
+        ];
+
+        $label = class_basename($item);
+        $name = $item->name ?? '';
+
+        return self::logWithId(
+            $types[$action],
+            "{$label}: {$name} [{$item->id}]",
+            $user ?? Auth::user(),
+            $item->id
         );
     }
 }
