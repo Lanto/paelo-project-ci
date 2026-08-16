@@ -40,7 +40,7 @@ class ControlWaysController extends Controller
         $controlWay = ControlWays::create($request->validated());
         LogService::logWorkCardCatalog('created', $controlWay, Auth::user());
 
-        return redirect()->route('work-card.control-ways.index', ['locale' => app()->getLocale()])->with('success', __('work-card.control-ways.created'));
+        return redirect()->route('work-card.control-ways.index', ['locale' => app()->getLocale()])->with('success', __('work_card.control-ways.created'));
     }
 
     public function show($locale, ControlWays $controlWay)
@@ -67,7 +67,7 @@ class ControlWaysController extends Controller
         $controlWay->update($request->validated());
         LogService::logWorkCardCatalog('updated', $controlWay, Auth::user());
 
-        return redirect()->route('work-card.control-ways.index', ['locale' => app()->getLocale()])->with('success', __('work-card.control-ways.updated'));
+        return redirect()->route('work-card.control-ways.index', ['locale' => app()->getLocale()])->with('success', __('work_card.control-ways.updated'));
     }
 
     public function destroy($locale, ControlWays $controlWay)
@@ -76,6 +76,6 @@ class ControlWaysController extends Controller
         LogService::logWorkCardCatalog('deleted', $controlWay, Auth::user());
         $controlWay->delete();
 
-        return redirect()->route('work-card.control-ways.index', ['locale' => app()->getLocale()])->with('success', __('work-card.control-ways.deleted'));
+        return redirect()->route('work-card.control-ways.index', ['locale' => app()->getLocale()])->with('success', __('work_card.control-ways.deleted'));
     }
 }

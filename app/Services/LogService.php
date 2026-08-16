@@ -2,8 +2,15 @@
 
 namespace App\Services;
 
+use App\Models\ControlWays;
 use App\Models\Logs;
+use App\Models\Parkings;
+use App\Models\Permits;
+use App\Models\Risks;
+use App\Models\Rules;
+use App\Models\Tools;
 use App\Models\User;
+use App\Models\Vehicles;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 
@@ -523,18 +530,67 @@ class LogService
 
     public static function logWorkCardCatalog(string $action, Model $item, $user = null)
     {
-        $types = [
-            'created' => Logs::ACTION_WORK_CARD_CATALOG_CREATION,
-            'updated' => Logs::ACTION_WORK_CARD_CATALOG_MODIFICATION,
-            'deleted' => Logs::ACTION_WORK_CARD_CATALOG_DELETION,
+        $map = [
+            Tools::class => [
+                'created' => Logs::ACTION_TOOL_CREATION,
+                'updated' => Logs::ACTION_TOOL_MODIFICATION,
+                'deleted' => Logs::ACTION_TOOL_DELETION,
+                'label' => 'du matériel requis',
+            ],
+            Permits::class => [
+                'created' => Logs::ACTION_PERMIT_CREATION,
+                'updated' => Logs::ACTION_PERMIT_MODIFICATION,
+                'deleted' => Logs::ACTION_PERMIT_DELETION,
+                'label' => 'du permis',
+            ],
+            Vehicles::class => [
+                'created' => Logs::ACTION_VEHICLE_CREATION,
+                'updated' => Logs::ACTION_VEHICLE_MODIFICATION,
+                'deleted' => Logs::ACTION_VEHICLE_DELETION,
+                'label' => 'de l\'équipement mobile',
+            ],
+            Parkings::class => [
+                'created' => Logs::ACTION_PARKING_CREATION,
+                'updated' => Logs::ACTION_PARKING_MODIFICATION,
+                'deleted' => Logs::ACTION_PARKING_DELETION,
+                'label' => 'du stationnement',
+            ],
+            Risks::class => [
+                'created' => Logs::ACTION_RISK_CREATION,
+                'updated' => Logs::ACTION_RISK_MODIFICATION,
+                'deleted' => Logs::ACTION_RISK_DELETION,
+                'label' => 'du risque',
+            ],
+            ControlWays::class => [
+                'created' => Logs::ACTION_CONTROL_WAY_CREATION,
+                'updated' => Logs::ACTION_CONTROL_WAY_MODIFICATION,
+                'deleted' => Logs::ACTION_CONTROL_WAY_DELETION,
+                'label' => 'du moyen de contrôle',
+            ],
+            Rules::class => [
+                'created' => Logs::ACTION_RULE_CREATION,
+                'updated' => Logs::ACTION_RULE_MODIFICATION,
+                'deleted' => Logs::ACTION_RULE_DELETION,
+                'label' => 'de la règle d\'or',
+            ],
         ];
 
-        $label = class_basename($item);
+        $config = $map[$item::class] ?? null;
+        if ($config === null || ! isset($config[$action])) {
+            return false;
+        }
+
+        $verbs = [
+            'created' => 'Création',
+            'updated' => 'Modification',
+            'deleted' => 'Suppression',
+        ];
+
         $name = $item->name ?? '';
 
         return self::logWithId(
-            $types[$action],
-            "{$label}: {$name} [{$item->id}]",
+            $config[$action],
+            "{$verbs[$action]} {$config['label']} '{$name}' [{$item->id}]",
             $user ?? Auth::user(),
             $item->id
         );

@@ -40,7 +40,7 @@ class ParkingsController extends Controller
         $parking = Parkings::create($request->validated());
         LogService::logWorkCardCatalog('created', $parking, Auth::user());
 
-        return redirect()->route('work-card.parkings.index', ['locale' => app()->getLocale()])->with('success', __('work-card.parkings.created'));
+        return redirect()->route('work-card.parkings.index', ['locale' => app()->getLocale()])->with('success', __('work_card.parkings.created'));
     }
 
     public function show($locale, Parkings $parking)
@@ -67,7 +67,7 @@ class ParkingsController extends Controller
         $parking->update($request->validated());
         LogService::logWorkCardCatalog('updated', $parking, Auth::user());
 
-        return redirect()->route('work-card.parkings.index', ['locale' => app()->getLocale()])->with('success', __('work-card.parkings.updated'));
+        return redirect()->route('work-card.parkings.index', ['locale' => app()->getLocale()])->with('success', __('work_card.parkings.updated'));
     }
 
     public function destroy($locale, Parkings $parking)
@@ -76,6 +76,6 @@ class ParkingsController extends Controller
         LogService::logWorkCardCatalog('deleted', $parking, Auth::user());
         $parking->delete();
 
-        return redirect()->route('work-card.parkings.index', ['locale' => app()->getLocale()])->with('success', __('work-card.parkings.deleted'));
+        return redirect()->route('work-card.parkings.index', ['locale' => app()->getLocale()])->with('success', __('work_card.parkings.deleted'));
     }
 }

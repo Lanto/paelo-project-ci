@@ -5,7 +5,7 @@
 @section('content')
     <div class="row p-3">
         <div class="col-12">
-            <h1>Compléter la carte de travail</h1>
+            <h1>{{ __('work_card.complete.title') }}</h1>
         </div>
     </div>
     <div class="row justify-content-center">

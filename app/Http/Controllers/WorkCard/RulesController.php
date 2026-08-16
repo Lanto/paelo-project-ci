@@ -40,7 +40,7 @@ class RulesController extends Controller
         $rule = Rules::create($request->validated());
         LogService::logWorkCardCatalog('created', $rule, Auth::user());
 
-        return redirect()->route('work-card.rules.index', ['locale' => app()->getLocale()])->with('success', __('work-card.rules.created'));
+        return redirect()->route('work-card.rules.index', ['locale' => app()->getLocale()])->with('success', __('work_card.rules.created'));
     }
 
     public function show($locale, Rules $rule)
@@ -67,7 +67,7 @@ class RulesController extends Controller
         $rule->update($request->validated());
         LogService::logWorkCardCatalog('updated', $rule, Auth::user());
 
-        return redirect()->route('work-card.rules.index', ['locale' => app()->getLocale()])->with('success', __('work-card.rules.updated'));
+        return redirect()->route('work-card.rules.index', ['locale' => app()->getLocale()])->with('success', __('work_card.rules.updated'));
     }
 
     public function destroy($locale, Rules $rule)
@@ -76,6 +76,6 @@ class RulesController extends Controller
         LogService::logWorkCardCatalog('deleted', $rule, Auth::user());
         $rule->delete();
 
-        return redirect()->route('work-card.rules.index', ['locale' => app()->getLocale()])->with('success', __('work-card.rules.deleted'));
+        return redirect()->route('work-card.rules.index', ['locale' => app()->getLocale()])->with('success', __('work_card.rules.deleted'));
     }
 }

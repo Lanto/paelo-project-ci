@@ -40,7 +40,7 @@ class RisksController extends Controller
         $risk = Risks::create($request->validated());
         LogService::logWorkCardCatalog('created', $risk, Auth::user());
 
-        return redirect()->route('work-card.risks.index', ['locale' => app()->getLocale()])->with('success', __('work-card.risks.created'));
+        return redirect()->route('work-card.risks.index', ['locale' => app()->getLocale()])->with('success', __('work_card.risks.created'));
     }
 
     public function show($locale, Risks $risk)
@@ -67,7 +67,7 @@ class RisksController extends Controller
         $risk->update($request->validated());
         LogService::logWorkCardCatalog('updated', $risk, Auth::user());
 
-        return redirect()->route('work-card.risks.index', ['locale' => app()->getLocale()])->with('success', __('work-card.risks.updated'));
+        return redirect()->route('work-card.risks.index', ['locale' => app()->getLocale()])->with('success', __('work_card.risks.updated'));
     }
 
     public function destroy($locale, Risks $risk)
@@ -76,6 +76,6 @@ class RisksController extends Controller
         LogService::logWorkCardCatalog('deleted', $risk, Auth::user());
         $risk->delete();
 
-        return redirect()->route('work-card.risks.index', ['locale' => app()->getLocale()])->with('success', __('work-card.risks.deleted'));
+        return redirect()->route('work-card.risks.index', ['locale' => app()->getLocale()])->with('success', __('work_card.risks.deleted'));
     }
 }

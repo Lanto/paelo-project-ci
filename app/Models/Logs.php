@@ -93,9 +93,27 @@ class Logs extends Model
             self::ACTION_FORM_CREATION     => __('users.form_creation'),
             self::ACTION_FORM_DELETION     => __('users.form_deletion'),
             self::ACTION_PREFERENCE_MODIFICATION => __('users.preference_modification'),
-            self::ACTION_WORK_CARD_CATALOG_CREATION => __('users.work_card_catalog_creation'),
-            self::ACTION_WORK_CARD_CATALOG_MODIFICATION => __('users.work_card_catalog_modification'),
-            self::ACTION_WORK_CARD_CATALOG_DELETION => __('users.work_card_catalog_deletion'),
+            self::ACTION_TOOL_CREATION => __('work_card.tools.activity.creation'),
+            self::ACTION_TOOL_MODIFICATION => __('work_card.tools.activity.modification'),
+            self::ACTION_TOOL_DELETION => __('work_card.tools.activity.deletion'),
+            self::ACTION_PERMIT_CREATION => __('work_card.permits.activity.creation'),
+            self::ACTION_PERMIT_MODIFICATION => __('work_card.permits.activity.modification'),
+            self::ACTION_PERMIT_DELETION => __('work_card.permits.activity.deletion'),
+            self::ACTION_VEHICLE_CREATION => __('work_card.vehicles.activity.creation'),
+            self::ACTION_VEHICLE_MODIFICATION => __('work_card.vehicles.activity.modification'),
+            self::ACTION_VEHICLE_DELETION => __('work_card.vehicles.activity.deletion'),
+            self::ACTION_PARKING_CREATION => __('work_card.parkings.activity.creation'),
+            self::ACTION_PARKING_MODIFICATION => __('work_card.parkings.activity.modification'),
+            self::ACTION_PARKING_DELETION => __('work_card.parkings.activity.deletion'),
+            self::ACTION_RISK_CREATION => __('work_card.risks.activity.creation'),
+            self::ACTION_RISK_MODIFICATION => __('work_card.risks.activity.modification'),
+            self::ACTION_RISK_DELETION => __('work_card.risks.activity.deletion'),
+            self::ACTION_CONTROL_WAY_CREATION => __('work_card.control-ways.activity.creation'),
+            self::ACTION_CONTROL_WAY_MODIFICATION => __('work_card.control-ways.activity.modification'),
+            self::ACTION_CONTROL_WAY_DELETION => __('work_card.control-ways.activity.deletion'),
+            self::ACTION_RULE_CREATION => __('work_card.rules.activity.creation'),
+            self::ACTION_RULE_MODIFICATION => __('work_card.rules.activity.modification'),
+            self::ACTION_RULE_DELETION => __('work_card.rules.activity.deletion'),
         ];
     }
 
@@ -134,9 +152,27 @@ class Logs extends Model
         32 => 'Création de formulaire',
         33 => 'Suppression de formulaire',
         34 => 'Modification de préférences',
-        35 => 'Création catalogue carte de travail',
-        36 => 'Modification catalogue carte de travail',
-        37 => 'Suppression catalogue carte de travail',
+        35 => 'Création de matériel requis',
+        36 => 'Modification de matériel requis',
+        37 => 'Suppression de matériel requis',
+        38 => 'Création de permis',
+        39 => 'Modification de permis',
+        40 => 'Suppression de permis',
+        41 => 'Création d\'équipement mobile',
+        42 => 'Modification d\'équipement mobile',
+        43 => 'Suppression d\'équipement mobile',
+        44 => 'Création de stationnement',
+        45 => 'Modification de stationnement',
+        46 => 'Suppression de stationnement',
+        47 => 'Création de risque',
+        48 => 'Modification de risque',
+        49 => 'Suppression de risque',
+        50 => 'Création de moyen de contrôle',
+        51 => 'Modification de moyen de contrôle',
+        52 => 'Suppression de moyen de contrôle',
+        53 => 'Création de règle d\'or',
+        54 => 'Modification de règle d\'or',
+        55 => 'Suppression de règle d\'or',
     ];
 
     // Actions constants
@@ -174,9 +210,27 @@ class Logs extends Model
     const ACTION_FORM_CREATION = 32;
     const ACTION_FORM_DELETION = 33;
     const ACTION_PREFERENCE_MODIFICATION = 34;
-    const ACTION_WORK_CARD_CATALOG_CREATION = 35;
-    const ACTION_WORK_CARD_CATALOG_MODIFICATION = 36;
-    const ACTION_WORK_CARD_CATALOG_DELETION = 37;
+    const ACTION_TOOL_CREATION = 35;
+    const ACTION_TOOL_MODIFICATION = 36;
+    const ACTION_TOOL_DELETION = 37;
+    const ACTION_PERMIT_CREATION = 38;
+    const ACTION_PERMIT_MODIFICATION = 39;
+    const ACTION_PERMIT_DELETION = 40;
+    const ACTION_VEHICLE_CREATION = 41;
+    const ACTION_VEHICLE_MODIFICATION = 42;
+    const ACTION_VEHICLE_DELETION = 43;
+    const ACTION_PARKING_CREATION = 44;
+    const ACTION_PARKING_MODIFICATION = 45;
+    const ACTION_PARKING_DELETION = 46;
+    const ACTION_RISK_CREATION = 47;
+    const ACTION_RISK_MODIFICATION = 48;
+    const ACTION_RISK_DELETION = 49;
+    const ACTION_CONTROL_WAY_CREATION = 50;
+    const ACTION_CONTROL_WAY_MODIFICATION = 51;
+    const ACTION_CONTROL_WAY_DELETION = 52;
+    const ACTION_RULE_CREATION = 53;
+    const ACTION_RULE_MODIFICATION = 54;
+    const ACTION_RULE_DELETION = 55;
 
     /**
      * Get the company that owns the log.

@@ -40,7 +40,7 @@ class PermitsController extends Controller
         $permit = Permits::create($request->validated());
         LogService::logWorkCardCatalog('created', $permit, Auth::user());
 
-        return redirect()->route('work-card.permits.index', ['locale' => app()->getLocale()])->with('success', __('work-card.permits.created'));
+        return redirect()->route('work-card.permits.index', ['locale' => app()->getLocale()])->with('success', __('work_card.permits.created'));
     }
 
     public function show($locale, Permits $permit)
@@ -67,7 +67,7 @@ class PermitsController extends Controller
         $permit->update($request->validated());
         LogService::logWorkCardCatalog('updated', $permit, Auth::user());
 
-        return redirect()->route('work-card.permits.index', ['locale' => app()->getLocale()])->with('success', __('work-card.permits.updated'));
+        return redirect()->route('work-card.permits.index', ['locale' => app()->getLocale()])->with('success', __('work_card.permits.updated'));
     }
 
     public function destroy($locale, Permits $permit)
@@ -76,6 +76,6 @@ class PermitsController extends Controller
         LogService::logWorkCardCatalog('deleted', $permit, Auth::user());
         $permit->delete();
 
-        return redirect()->route('work-card.permits.index', ['locale' => app()->getLocale()])->with('success', __('work-card.permits.deleted'));
+        return redirect()->route('work-card.permits.index', ['locale' => app()->getLocale()])->with('success', __('work_card.permits.deleted'));
     }
 }

@@ -78,7 +78,6 @@
                                     $action = route('work-card.control-ways.destroy', ['locale' => app()->getLocale(), 'controlWay' => $controlWay]);
                                     $id = $controlWay->id;
                                     $name = $controlWay->name;
-                                    $content = __('Voulez-vous vraiment supprimer le matériel "') . $name . __('" ?');
                                     $message_question = __('message.confirmation_delete_item');
                                     $message_warning = '';
                                 @endphp

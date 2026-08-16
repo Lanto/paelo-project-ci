@@ -40,7 +40,7 @@ class VehiclesController extends Controller
         $vehicle = Vehicles::create($request->validated());
         LogService::logWorkCardCatalog('created', $vehicle, Auth::user());
 
-        return redirect()->route('work-card.vehicles.index', ['locale' => app()->getLocale()])->with('success', __('work-card.vehicles.created'));
+        return redirect()->route('work-card.vehicles.index', ['locale' => app()->getLocale()])->with('success', __('work_card.vehicles.created'));
     }
 
     public function show($locale, Vehicles $vehicle)
@@ -67,7 +67,7 @@ class VehiclesController extends Controller
         $vehicle->update($request->validated());
         LogService::logWorkCardCatalog('updated', $vehicle, Auth::user());
 
-        return redirect()->route('work-card.vehicles.index', ['locale' => app()->getLocale()])->with('success', __('work-card.vehicles.updated'));
+        return redirect()->route('work-card.vehicles.index', ['locale' => app()->getLocale()])->with('success', __('work_card.vehicles.updated'));
     }
 
     public function destroy($locale, Vehicles $vehicle)
@@ -76,6 +76,6 @@ class VehiclesController extends Controller
         LogService::logWorkCardCatalog('deleted', $vehicle, Auth::user());
         $vehicle->delete();
 
-        return redirect()->route('work-card.vehicles.index', ['locale' => app()->getLocale()])->with('success', __('work-card.vehicles.deleted'));
+        return redirect()->route('work-card.vehicles.index', ['locale' => app()->getLocale()])->with('success', __('work_card.vehicles.deleted'));
     }
 }
