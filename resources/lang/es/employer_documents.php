@@ -73,6 +73,7 @@ return [
     'updated_at' => 'Actualizado el',
     'updated_success' => 'El documento del empleador ha sido actualizado exitosamente.',
     'upload_proof' => 'Subir prueba (PDF, JPG, PNG)',
+    'accepted_files' => 'Archivos aceptados: PDF, JPG, JPEG, PNG. Tamaño máximo: 2 MB.',
     'validate' => 'Validar',
     'validity' => 'Fecha de vencimiento',
     'validity_after_date' => 'La fecha de vencimiento debe ser posterior a la fecha de emisión.',

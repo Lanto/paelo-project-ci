@@ -463,6 +463,81 @@ class LogService
         );
     }
 
+    public static function logModuleDeletion($module, $training = null, $deletedBy = null)
+    {
+        $trainingInfo = $training
+            ? " de la formation '{$training->name} ({$training->prefix}) [{$training->id}]'"
+            : '';
+
+        return self::log(
+            Logs::ACTIVITY_TYPES['MODULE_DELETION'] ?? Logs::ACTION_MODULE_DELETION,
+            "Suppression du module de formation '{$module->name} [{$module->id}]'{$trainingInfo}",
+            $deletedBy
+        );
+    }
+
+    public static function logTaskDeletion($task, $module = null, $training = null, $deletedBy = null)
+    {
+        $moduleInfo = $module ? " du module '{$module->name} [{$module->id}]'" : '';
+        $trainingInfo = $training
+            ? " de la formation '{$training->name} ({$training->prefix}) [{$training->id}]'"
+            : '';
+
+        return self::log(
+            Logs::ACTIVITY_TYPES['TASK_DELETION'] ?? Logs::ACTION_TASK_DELETION,
+            "Suppression de la tâche '{$task->title} [{$task->id}]'{$moduleInfo}{$trainingInfo}",
+            $deletedBy
+        );
+    }
+
+    public static function logCompetencyDeletion($competency, $deletedBy = null)
+    {
+        $competencyLabel = $competency->name
+            . (!empty($competency->prefix) ? " ({$competency->prefix})" : '');
+
+        return self::log(
+            Logs::ACTIVITY_TYPES['COMPETENCY_CARD_DELETION'] ?? Logs::ACTION_COMPETENCY_CARD_DELETION,
+            "Suppression de la carte de compétence '{$competencyLabel} [{$competency->id}]'",
+            $deletedBy
+        );
+    }
+
+    public static function logCompetencyCardDeletion($competencyUser, $deletedBy = null)
+    {
+        $user = $competencyUser->user;
+        $competency = $competencyUser->competency;
+        $userLabel = $user
+            ? trim(($user->fname ?? '') . ' ' . ($user->lname ?? '')) . (!empty($user->uid) ? " ({$user->uid})" : '')
+            : (string) $competencyUser->user_id;
+        $competencyLabel = $competency
+            ? "{$competency->name}" . (!empty($competency->prefix) ? " ({$competency->prefix})" : '')
+            : (string) $competencyUser->competency_id;
+
+        return self::log(
+            Logs::ACTIVITY_TYPES['USER_COMPETENCY_CARD_DELETION'] ?? Logs::ACTION_USER_COMPETENCY_CARD_DELETION,
+            "Suppression de la carte de compétence '{$competencyLabel} [{$competencyUser->id}]' de {$userLabel}",
+            $deletedBy
+        );
+    }
+
+    public static function logDuplicateUserMerge(User $srcUser, User $dstUser, string $action, $mergedBy = null)
+    {
+        $actionLabels = [
+            'copy_personnal' => 'copie des informations personnelles',
+            'move_training' => 'transfert des formations',
+            'move_competency' => 'transfert des compétences',
+        ];
+        $actionLabel = $actionLabels[$action] ?? $action;
+        $srcLabel = trim(($srcUser->fname ?? '') . ' ' . ($srcUser->lname ?? '')) . " ({$srcUser->uid}) [{$srcUser->id}]";
+        $dstLabel = trim(($dstUser->fname ?? '') . ' ' . ($dstUser->lname ?? '')) . " ({$dstUser->uid}) [{$dstUser->id}]";
+
+        return self::log(
+            Logs::ACTIVITY_TYPES['DUPLICATE_USER_MERGE'] ?? Logs::ACTION_DUPLICATE_USER_MERGE,
+            "Fusion d'utilisateur doublon ({$actionLabel}) de {$srcLabel} vers {$dstLabel}",
+            $mergedBy ?? Auth::user()
+        );
+    }
+
     public static function logPreferenceModification($comment, $modifiedBy = null)
     {
         return self::log(

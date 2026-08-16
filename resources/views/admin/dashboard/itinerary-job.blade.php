@@ -90,7 +90,7 @@ foreach ($is_visible_list as $var => $val)
                 </div>
             </div>
         </div>
-        <form action="{{ route('dashboard.itinerary-job', $locale) }}" method="GET" id="form-search">
+        <form action="{{ route('dashboard.itinerary-job', $locale) }}" method="GET" id="form-search" target="_blank">
             <div class="card">
                 <div class="accordion" id="accordion_filters">
                     <div class="accordion-item">
@@ -509,10 +509,13 @@ foreach ($is_visible_list as $var => $val)
                         $colors = ['#E57368', '#4299E1', '#48BB78', '#ED8936', '#9F7AEA', '#38B2AC', '#DD6B20', '#667EEA'];
                     @endphp
                     @foreach ($result_job_training_groups as $jtg_id => $jtg_data)
-                        @php $count = $jtg_user_counts[$jtg_id] ?? 0; @endphp
+                        @php
+                            $count = $jtg_user_counts[$jtg_id] ?? 0;
+                            $jtg_legend_label = !empty($jtg_data['prefix']) ? $jtg_data['prefix'] . ' - ' . $jtg_data['name'] : $jtg_data['name'];
+                        @endphp
                         <div class="d-flex align-items-center gap-2">
                             <span class="badge" style="background-color:{{ $colors[$loop->index % count($colors)] }};color:#fff;padding:5px 10px;">
-                                {{ $jtg_data['name'] }}
+                                {{ $jtg_legend_label }}
                                 <span class="ms-1 badge bg-light text-dark" style="font-size:10px;border-radius:50%;padding:2px 6px;">{{ $count }}</span>
                             </span>
                         </div>
@@ -687,12 +690,14 @@ foreach ($is_visible_list as $var => $val)
                                         @endphp
                                         @foreach ($filtered_jtg_ids as $idx => $jtg_id)
                                             @php
+                                                $jtg_prefix = $result_job_training_groups[$jtg_id]['prefix'] ?? '';
                                                 $jtg_name = $result_job_training_groups[$jtg_id]['name'] ?? '';
+                                                $jtg_label = $jtg_prefix ? $jtg_prefix . ' - ' . $jtg_name : $jtg_name;
                                                 $is_assigned = in_array($jtg_id, $user_itinerary_ids);
                                                 $color = $colors[$idx % count($colors)];
                                             @endphp
                                             @if ($is_assigned)
-                                                <span class="badge me-1" style="background-color:{{ $color }};color:#fff;font-size:10px;">{{ $jtg_name }}</span>
+                                                <span class="badge me-1" style="background-color:{{ $color }};color:#fff;font-size:10px;">{{ $jtg_label }}</span>
                                              @endif
                                         @endforeach
                                     </td>
@@ -850,6 +855,41 @@ foreach ($is_visible_list as $var => $val)
                     $("#modal-body-content-user-detail").html(response);
                 }
             });
+        });
+
+        // ✅ INTERCEPTER LA SOUMISSION DU FORMULAIRE POUR OUVRIR DANS UN NOUVEL ONGLET
+        $('#form-search').on('submit', function(e) {
+            e.preventDefault(); // Empêche le comportement par défaut
+            
+            // Récupérer tous les paramètres du formulaire
+            const formData = new FormData(this);
+            const params = new URLSearchParams();
+            
+            // Construire les paramètres en gérant correctement les tableaux (select multiple)
+            for (let [key, value] of formData.entries()) {
+                if (key.endsWith('[]')) {
+                    // Pour les selects multiples
+                    const baseKey = key.replace('[]', '');
+                    params.append(key, value);
+                } else {
+                    params.append(key, value);
+                }
+            }
+            
+            // Construire l'URL
+            const baseUrl = this.action.split('?')[0];
+            const queryString = params.toString();
+            const url = baseUrl + (queryString ? '?' + queryString : '');
+            
+            // Ouvrir dans un nouvel onglet
+            const newWindow = window.open(url, '_blank');
+            
+            // Vérifier si le pop-up a été bloqué
+            if (!newWindow || newWindow.closed || typeof newWindow.closed === 'undefined') {
+                alert('Pop-up bloqué. Veuillez autoriser les pop-ups pour ce site.');
+            }
+            
+            // Rester sur la page actuelle (aucune action supplémentaire nécessaire)
         });
     });
 

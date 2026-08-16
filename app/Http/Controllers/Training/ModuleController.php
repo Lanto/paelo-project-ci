@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Module;
 use App\Models\Training;
 use App\Models\TrainingModule;
+use App\Services\LogService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
 
@@ -76,6 +78,8 @@ class ModuleController extends Controller
         if ($module) 
         {
             $this->check_company($module);
+
+            LogService::logModuleDeletion($module, $training, Auth::id());
 
             $module->trainings()->detach();
             

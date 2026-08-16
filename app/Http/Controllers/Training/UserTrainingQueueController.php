@@ -79,7 +79,8 @@ class UserTrainingQueueController extends Controller
 
         $sortable = [
             'uid' => 'users.uid',
-            'fname' => 'users.lname',
+            'fname' => 'users.fname',
+            'lname' => 'users.lname',
             'prefix' => 'training.prefix',
             'training_name' => 'training_name',
             'date_start' => 'user_training_queue.date_start',
@@ -94,14 +95,16 @@ class UserTrainingQueueController extends Controller
             $sort_dir = 'asc';
         }
 
-        if ($sort_by === 'fname') {
-            $query->orderBy('users.lname', $sort_dir)->orderBy('users.fname', $sort_dir);
-        } else {
-            $query->orderBy($sortable[$sort_by], $sort_dir);
-        }
+        $query->orderBy($sortable[$sort_by], $sort_dir);
         $query->orderBy('user_training_queue.id', 'asc');
 
-        $queue_items = $query->paginate($paginate);
+        $perPage = $request->input('per_page');
+        if ($perPage === 'all') {
+            $count = (clone $query)->count();
+            $queue_items = $query->paginate($count ?: 1);
+        } else {
+            $queue_items = $query->paginate($paginate);
+        }
 
         return view('training.user-training-queue.index', [
             'queue_items' => $queue_items,

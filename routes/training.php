@@ -44,10 +44,8 @@ use App\Http\Controllers\Training\UserTrainingJobController;
 use App\Models\TrainingDemandLevel;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
-{
-    Route::prefix('presentiel')->group(function ()
-    {
+Route::middleware('auth', 'access')->prefix('{locale}')->group(function () {
+    Route::prefix('presentiel')->group(function () {
         Route::get('/', [PresentielController::class, 'index'])
             ->name('presentiel.list');
         Route::get('/list/{is_archive}', [PresentielController::class, 'index'])
@@ -78,8 +76,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('presentiel.export-trainings');
     });
 
-    Route::prefix('training-cost')->group(function ()
-    {
+    Route::prefix('training-cost')->group(function () {
         Route::get('/', [TrainingCostController::class, 'index'])
             ->name('training-cost.list');
         Route::get('/add', [TrainingCostController::class, 'add'])
@@ -90,14 +87,12 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training-cost.destroy');
     });
 
-    Route::prefix('assign-groups')->group(function ()
-    {
+    Route::prefix('assign-groups')->group(function () {
         Route::get('/', [UserAssignController::class, 'groups'])
             ->name('assign-groups.list');
     });
 
-    Route::prefix('activity-presentiel')->group(function ()
-    {
+    Route::prefix('activity-presentiel')->group(function () {
         Route::get('/', [ActivityPresentielController::class, 'index'])
             ->name('activity-presentiel.list');
         Route::get('/create', [ActivityPresentielController::class, 'create'])
@@ -114,8 +109,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('activity-presentiel.get');
     });
 
-    Route::prefix('activity')->group(function ()
-    {
+    Route::prefix('activity')->group(function () {
         Route::get('/list/{assigned_training_id}', [ActivityController::class, 'index'])
             ->name('activity.list');
         Route::get('/create/{assigned_training_id}', [ActivityController::class, 'create'])
@@ -136,8 +130,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('activity.get');
     });
 
-    Route::prefix('assigned-training')->group(function ()
-    {
+    Route::prefix('assigned-training')->group(function () {
         Route::get('/attestation/{presentiel_id}/{assigned_training_id}', [AssignedTrainingController::class, 'attestation_remove'])
             ->name('assigned-training.attestation-remove');
         Route::post('/attestation', [AssignedTrainingController::class, 'attestation_update'])
@@ -166,10 +159,9 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('assigned-training.documents');
         Route::post('/documents/delete', [AssignedTrainingController::class, 'delete_document'])
             ->name('assigned-training.document.delete');
-        });
+    });
 
-    Route::prefix('assign-users')->group(function ()
-    {
+    Route::prefix('assign-users')->group(function () {
         Route::get('/', [UserAssignController::class, 'users'])
             ->name('assign-users.list');
         Route::get('/groups', [UserAssignController::class, 'groups'])
@@ -184,8 +176,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('assign-users.view');
     });
 
-    Route::prefix('user-training')->group(function ()
-    {
+    Route::prefix('user-training')->group(function () {
         Route::get('/create/{user_id}/{category_id}', [UserTrainingController::class, 'create'])
             ->name('user-training.create');
         Route::post('/create', [UserTrainingController::class, 'store'])
@@ -224,7 +215,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-training.store-supervisor');
         Route::post('/instructor', [UserTrainingController::class, 'store_instructor'])
             ->name('user-training.store-instructor');
-        
+
         Route::post('/assign', [UserTrainingController::class, 'assign'])
             ->name('user-training.assign');
         Route::post('/reassign', [UserTrainingController::class, 'reassign'])
@@ -291,7 +282,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-training.attestation-module');
         Route::post('/save-signature', [UserTrainingController::class, 'save_signature'])
             ->name('user-training.save-signature');
-      
+
         Route::get('/upload/{id}', [UserTrainingController::class, 'upload'])
             ->name('user-training.upload');
         Route::post('/store-upload', [UserTrainingController::class, 'store_upload'])
@@ -303,8 +294,18 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-training.expired');
     });
 
-    Route::prefix('user-form')->group(function ()
-    {
+    Route::prefix('user-training-queue')->group(function () {
+        Route::get('/', [UserTrainingQueueController::class, 'index'])
+            ->name('user-training-queue.index');
+        Route::post('/cancel', [UserTrainingQueueController::class, 'cancel'])
+            ->name('user-training-queue.cancel');
+        Route::post('/cancel-all', [UserTrainingQueueController::class, 'cancelAll'])
+            ->name('user-training-queue.cancel-all');
+        Route::post('/update-dates', [UserTrainingQueueController::class, 'updateDates'])
+            ->name('user-training-queue.update-dates');
+    });
+
+    Route::prefix('user-form')->group(function () {
         Route::get('/create/presentiel/{assigned_training_id}', [UserFormController::class, 'create_presentiel'])
             ->name('user-form.create-presentiel');
         Route::get('/create/{user_id}/{category_id}', [UserFormController::class, 'create'])
@@ -349,8 +350,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-form.print');
     });
 
-    Route::prefix('user-report')->group(function ()
-    {
+    Route::prefix('user-report')->group(function () {
         Route::get('/create/{user_id}/{category_id}', [UserReportController::class, 'create'])
             ->name('user-report.create');
         Route::get('/view/{id}', [UserReportController::class, 'view'])
@@ -365,8 +365,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-report.disable');
     });
 
-    Route::prefix('training')->group(function ()
-    {
+    Route::prefix('training')->group(function () {
         Route::get('/', [TrainingController::class, 'index'])
             ->name('training.index');
         Route::get('/archive/{is_archived}', [TrainingController::class, 'index'])
@@ -430,8 +429,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training.duplicate');
     });
 
-    Route::prefix('form')->group(function ()
-    {
+    Route::prefix('form')->group(function () {
         Route::get('/create/{category_id}', [FormController::class, 'create'])
             ->name('form.create');
         Route::post('/', [FormController::class, 'store'])
@@ -450,8 +448,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('form.unarchive');
     });
 
-    Route::prefix('form-field')->group(function ()
-    {
+    Route::prefix('form-field')->group(function () {
         Route::get('/create/{form_id}', [FormFieldController::class, 'create'])
             ->name('form-field.create');
         Route::get('/edit/{form_id}/{id}', [FormFieldController::class, 'edit'])
@@ -466,8 +463,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('form-field.update.order');
     });
 
-    Route::prefix('form-image')->group(function ()
-    {
+    Route::prefix('form-image')->group(function () {
         Route::get('/{form_id}', [FormImageController::class, 'index'])
             ->name('form-image.index');
         Route::post('/', [FormImageController::class, 'store'])
@@ -476,8 +472,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('form-image.destroy');
     });
 
-    Route::prefix('report')->group(function ()
-    {
+    Route::prefix('report')->group(function () {
         Route::get('/create', [ReportController::class, 'create'])
             ->name('report.create');
         Route::post('/', [ReportController::class, 'store'])
@@ -496,8 +491,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('report.unarchive');
     });
 
-    Route::prefix('report-entry')->group(function ()
-    {
+    Route::prefix('report-entry')->group(function () {
         Route::get('/create/{report_id}', [ReportEntryController::class, 'create'])
             ->name('report-entry.create');
         Route::get('/edit/{report_id}/{id}', [ReportEntryController::class, 'edit'])
@@ -514,8 +508,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('report-entry.move');
     });
 
-    Route::prefix('module')->group(function ()
-    {
+    Route::prefix('module')->group(function () {
         Route::get('/create', [ModuleController::class, 'create'])
             ->name('module.create');
         Route::post('/', [ModuleController::class, 'store'])
@@ -534,8 +527,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('module.view');
     });
 
-    Route::prefix('task')->group(function ()
-    {
+    Route::prefix('task')->group(function () {
         Route::get('/{training}/{module}/create', [TaskController::class, 'create'])
             ->name('task.create');
         Route::post('/', [TaskController::class, 'store'])
@@ -558,8 +550,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('task.question.store');
     });
 
-    Route::prefix('answer')->group(function ()
-    {
+    Route::prefix('answer')->group(function () {
         Route::get('/{training}/{module}/{task}', [AnswerController::class, 'index'])
             ->name('answer.index');
         Route::delete('/{training_id}/{module_id}/{task_id}', [AnswerController::class, 'destroy'])
@@ -574,8 +565,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('answer.store');
     });
 
-    Route::prefix('trainer')->group(function ()
-    {
+    Route::prefix('trainer')->group(function () {
         Route::get('/', [TrainerController::class, 'index'])
             ->name('trainer.list');
         Route::post('/', [TrainerController::class, 'store'])
@@ -586,8 +576,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('trainer.get');
     });
 
-    Route::prefix('training-category')->group(function ()
-    {
+    Route::prefix('training-category')->group(function () {
         Route::get('/', [TrainingCategoryController::class, 'index'])
             ->name('training-category.list');
         Route::post('/', [TrainingCategoryController::class, 'store'])
@@ -596,7 +585,6 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training-category.destroy');
         Route::get('/get', [AppController::class, 'get_object'])
             ->name('training-category.get');
-
     });
 
     /*
@@ -619,8 +607,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('trainings.get-by-category');
     });
 
-    Route::prefix('training-cost-type')->group(function ()
-    {
+    Route::prefix('training-cost-type')->group(function () {
         Route::get('/', [TrainingCostTypeController::class, 'index'])
             ->name('training-cost-type.list');
         Route::post('/', [TrainingCostTypeController::class, 'store'])
@@ -631,8 +618,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training-cost-type.get');
     });
 
-    Route::prefix('training-level')->group(function ()
-    {
+    Route::prefix('training-level')->group(function () {
         Route::get('/', [TrainingLevelController::class, 'index'])
             ->name('training-level.list');
         Route::post('/', [TrainingLevelController::class, 'store'])
@@ -643,8 +629,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training-level.get');
     });
 
-    Route::prefix('training-signer')->group(function ()
-    {
+    Route::prefix('training-signer')->group(function () {
         Route::get('/', [TrainingSignerController::class, 'index'])
             ->name('training-signer.list');
         Route::get('/create', [TrainingSignerController::class, 'create'])
@@ -657,8 +642,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training-signer.destroy');
     });
 
-    Route::prefix('job-training')->group(function ()
-    {
+    Route::prefix('job-training')->group(function () {
         Route::get('/', [JobTrainingController::class, 'index'])
             ->name('job-training.list');
         Route::post('/', [JobTrainingController::class, 'store'])
@@ -679,14 +663,12 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('job-training.competency.detach');
     });
 
-    Route::prefix('user-training-job')->group(function ()
-    {
+    Route::prefix('user-training-job')->group(function () {
         Route::delete('/{user_id}', [UserTrainingJobController::class, 'destroy'])
             ->name('user-training-job.destroy');
     });
 
-    Route::prefix('training-demand')->group(function ()
-    {
+    Route::prefix('training-demand')->group(function () {
         Route::get('/', [TrainingDemandController::class, 'index'])
             ->name('training-demand.list');
         Route::get('/all-closed/{is_closed}', [TrainingDemandController::class, 'index'])
@@ -711,8 +693,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training-demand.export');
     });
 
-    Route::prefix('training-demand-level')->group(function ()
-    {
+    Route::prefix('training-demand-level')->group(function () {
         Route::get('/', [TrainingDemandLevelController::class, 'index'])
             ->name('training-demand-level.list');
         Route::get('/create/{level}', [TrainingDemandLevelController::class, 'create'])
@@ -722,11 +703,10 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
         Route::delete('/', [TrainingDemandLevelController::class, 'destroy'])
             ->name('training-demand-level.destroy');
         Route::post('/step_notification', [TrainingDemandLevelController::class, 'store_step_notification'])
-                ->name('training-demand-level.store-step-notification');
+            ->name('training-demand-level.store-step-notification');
     });
 
-    Route::prefix('training-group')->group(function ()
-    {
+    Route::prefix('training-group')->group(function () {
         Route::get('/', [TrainingGroupController::class, 'index'])
             ->name('training-group.list');
         Route::get('/create', [TrainingGroupController::class, 'create'])
@@ -747,8 +727,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training-group.get');
     });
 
-    Route::prefix('user-group')->group(function ()
-    {
+    Route::prefix('user-group')->group(function () {
         Route::get('/', [UserGroupController::class, 'index'])
             ->name('user-group.list');
         Route::post('/', [UserGroupController::class, 'store'])
@@ -763,8 +742,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-group.get');
     });
 
-    Route::prefix('training-report')->group(function ()
-    {
+    Route::prefix('training-report')->group(function () {
         Route::get('/', [TrainingReportController::class, 'index'])
             ->name('training-report.list');
         Route::get('/view/{id}', [TrainingReportController::class, 'view'])
@@ -781,8 +759,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training-report.generate');
     });
 
-    Route::prefix('training-subreport')->group(function ()
-    {
+    Route::prefix('training-subreport')->group(function () {
         Route::get('/create/{training_report_id}', [TrainingSubReportController::class, 'create'])
             ->name('training-subreport.create');
         Route::get('/edit/{id}', [TrainingSubReportController::class, 'edit'])
@@ -832,8 +809,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
     });
     */
 
-    Route::prefix('/trainings/live-reading')->group(function ()
-    {
+    Route::prefix('/trainings/live-reading')->group(function () {
         Route::match(['get', 'post'], '/', [LiveReadingController::class, 'index'])
             ->name('training.live-reading.index');
         Route::get('/select-trainees/{training_id}', [LiveReadingController::class, 'select_trainees'])
@@ -860,8 +836,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
         */
     });
 
-    Route::prefix('trainings/reminder')->group(function ()
-    {
+    Route::prefix('trainings/reminder')->group(function () {
         Route::get('/create', [UserTrainingController::class, 'create_reminder'])
             ->name('training-reminder.create');
         Route::post('/store', [UserTrainingController::class, 'store_reminder'])
@@ -870,8 +845,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training-reminder.get-filtered-users');
     });
 
-    Route::prefix('training-purchase')->group(function ()
-    {
+    Route::prefix('training-purchase')->group(function () {
         Route::get('/', [TrainingPurchaseController::class, 'index'])
             ->name('training-purchase.index');
         Route::delete('/', [TrainingPurchaseController::class, 'destroy'])
@@ -894,14 +868,12 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training-purchase.select-trainees.store');
     });
 
-    Route::prefix('statistics')->group(function ()
-    {
+    Route::prefix('statistics')->group(function () {
         Route::get('/trainings', [TrainingStatisticController::class, 'index'])
             ->name('statistic-training.index');
     });
 
-    Route::prefix('notifications')->group(function ()
-    {
+    Route::prefix('notifications')->group(function () {
         Route::get('/', [NotificationController::class, 'index'])
             ->name('notifications.index');
         Route::get('/create', [NotificationController::class, 'create'])

@@ -59,6 +59,7 @@ class UserFormController extends Controller
                             ->whereNull('user_forms.id')
                             ->where('forms.category_id', $category->id)
                             ->where('forms.company_id', $this->company->id)
+                            ->where('forms.is_archived', 0)
                             ->where('forms.presentiel', 0)
                             ->whereIn('forms.contractor_assign', $contractor_assign)
                             ->orderBy('forms.name', 'ASC')
@@ -672,7 +673,9 @@ class UserFormController extends Controller
         {
             $this->check_company($user);
 
-            $forms = Form::whereIn('id', $form_id)->get();
+            $forms = Form::whereIn('id', $form_id)
+                ->where('is_archived', 0)
+                ->get();
             foreach ($forms as $form)
             {
                 $user_form = new UserForm();

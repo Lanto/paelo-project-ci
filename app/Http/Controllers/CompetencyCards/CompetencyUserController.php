@@ -8,8 +8,10 @@ use App\Models\CompetencyUser;
 use App\Models\TrainingService;
 use App\Models\User;
 use App\Models\Competency; // assuming you have a Competency model
+use App\Services\LogService;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Response;
 
 class CompetencyUserController extends Controller
@@ -317,9 +319,12 @@ class CompetencyUserController extends Controller
     public function destroy($locale, $id)
     {
         try {
-            $competencyUser = CompetencyUser::where('id', $id)
+            $competencyUser = CompetencyUser::with(['user', 'competency'])
+                ->where('id', $id)
                 ->where('company_id', $this->company->id)
                 ->firstOrFail();
+
+            LogService::logCompetencyCardDeletion($competencyUser, Auth::id());
             
             $competencyUser->delete();
             

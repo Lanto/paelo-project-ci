@@ -75,7 +75,10 @@
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label for="coursePlan" class="form-label">{{ __('users.download_certificate') }}</label>
-                                <input type="file" id="coursePlan" class="form-control file-loading" name="coursePlan" data-krajee-fileinput="fileinput_4b998240">
+                                <input type="file" id="coursePlan" class="form-control file-loading" name="coursePlan" accept=".pdf,.docx,.jpg,.jpeg,.png" data-krajee-fileinput="fileinput_4b998240">
+                                <small class="form-text text-muted d-block mt-2">
+                                    <i class="ti ti-info-circle"></i> {{ __('users.accepted_file_types_competency_card') }}
+                                </small>
                             </div>
                         </div>
                     </div>

@@ -163,8 +163,11 @@
                                 <div class="col-md-6 text-center">
                                     <h4>Fichier Excel</h4>
                                     <input type="file"
-                                        accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
+                                        accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
                                         name="online_users_file" id="online_users_file" class="form-control" required />
+                                    <small class="form-text text-muted d-block mt-2">
+                                        <i class="ti ti-info-circle"></i> {{ __('app.import_accepted_files') }}
+                                    </small>
                                 </div>
                             </div>
 

@@ -66,7 +66,11 @@
                         <div class="col-md-12">
                             <div class="form">
                                 <label class="form-label" for="file">{{ __('app.filename') }}</label>
-                                <input class="form-control" type="file" id="file" name="file" placeholder="{{ __('app.filename') }}">
+                                <input class="form-control" type="file" id="file" name="file" accept=".jpg,.jpeg,.png,.gif" placeholder="{{ __('app.filename') }}">
+                                <small class="form-text text-muted d-block mt-2">
+                                    <i class="ti ti-info-circle"></i> {{ __('app.training_accepted_files_image') }}
+                                </small>
+                                @error('file')<div class="alert alert-danger mt-2">{{ $message }}</div>@enderror
                                 @if (isset($answer) && $answer->filepath)
                                 <div class="mt-3">
                                     <img src="{{ $answer->filepath }}" style="max-width:70%;height:auto;" title="{{ $answer->filename }}">

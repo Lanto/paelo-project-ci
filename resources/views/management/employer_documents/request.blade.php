@@ -84,8 +84,10 @@
                             <div class="col-md-6 mb-3">
                                 <label for="proof" class="form-label required">{{ __('employer_documents.proof') }} <span class="text-danger">*</span></label>
                                 <input type="file" class="form-control @error('proof') is-invalid @enderror" 
-                                    id="proof" name="proof" required>
-                                <div class="form-text">{{ __('employer_documents.upload_proof') }}</div>
+                                    id="proof" name="proof" accept=".pdf,.jpg,.jpeg,.png" required>
+                                <small class="form-text text-muted d-block mt-2">
+                                    <i class="ti ti-info-circle"></i> {{ __('employer_documents.accepted_files') }}
+                                </small>
                                 <div id="file-preview" class="file-preview"></div>
                                 @error('proof')
                                     <div class="invalid-feedback">{{ $message }}</div>

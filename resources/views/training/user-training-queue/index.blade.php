@@ -34,6 +34,7 @@
                 <form action="{{ route('user-training-queue.index', [$locale]) }}" method="GET" id="form-search">
                     <input type="hidden" name="sort_by" id="sort_by" value="{{ $sort_by }}">
                     <input type="hidden" name="sort_dir" id="sort_dir" value="{{ $sort_dir }}">
+                    <input type="hidden" name="per_page" id="per_page" value="{{ request('per_page') }}">
                     <div class="row mb-3">
                         <div class="col-md-4">
                             <div class="input-group">
@@ -67,8 +68,14 @@
                                             <i class="ti ti-arrow-{{ $sort_dir == 'asc' ? 'up' : 'down' }} fs-5"></i>
                                         @endif
                                     </th>
+                                    <th class="sortable" data-sort="lname" style="cursor:pointer;">
+                                        {{ __('users.last_name') }}
+                                        @if($sort_by == 'lname')
+                                            <i class="ti ti-arrow-{{ $sort_dir == 'asc' ? 'up' : 'down' }} fs-5"></i>
+                                        @endif
+                                    </th>
                                     <th class="sortable" data-sort="fname" style="cursor:pointer;">
-                                        {{ __('app.full_name') }}
+                                        {{ __('users.first_name') }}
                                         @if($sort_by == 'fname')
                                             <i class="ti ti-arrow-{{ $sort_dir == 'asc' ? 'up' : 'down' }} fs-5"></i>
                                         @endif
@@ -107,10 +114,10 @@
                                         <input type="text" class="form-control form-control-sm" id="uid" name="uid" />
                                     </th>
                                     <th>
-                                        <div class="d-flex gap-1">
-                                            <input type="text" class="form-control form-control-sm" id="lname" name="lname" placeholder="{{ __('users.last_name') }}" />
-                                            <input type="text" class="form-control form-control-sm" id="fname" name="fname" placeholder="{{ __('users.first_name') }}" />
-                                        </div>
+                                        <input type="text" class="form-control form-control-sm" id="lname" name="lname"  }}" />
+                                    </th>
+                                    <th>
+                                        <input type="text" class="form-control form-control-sm" id="fname" name="fname"  }}" />
                                     </th>
                                     <th>
                                         <input type="text" class="form-control form-control-sm" id="prefix" name="prefix" />
@@ -124,6 +131,9 @@
                                         <button class="btn bg-success-subtle text-success" type="submit" title="{{ __('app.search') }}">
                                             <i class="ti ti-search fs-4"></i>
                                         </button>
+                                        <button class="btn bg-primary-subtle text-primary" type="submit" name="per_page" value="all" title="{{ __('groups.show_all') }}">
+                                            {{ __('groups.show_all') }}
+                                        </button>
                                     </th>
                                 </tr>
                             </thead>
@@ -134,7 +144,8 @@
                                         <input type="checkbox" class="form-check-input row-checkbox" value="{{ $item->id }}">
                                     </td>
                                     <td>{{ $item->matricule }}</td>
-                                    <td>{{ trim(($item->lname ?? '') . ' ' . ($item->fname ?? '')) }}</td>
+                                    <td>{{ $item->lname }}</td>
+                                    <td>{{ $item->fname }}</td>
                                     <td>{{ $item->training_prefix }}</td>
                                     <td>{{ $item->training_name }}</td>
                                     <td>{{ $item->date_start ? \Carbon\Carbon::parse($item->date_start)->format('Y-m-d') : '' }}</td>
@@ -160,7 +171,7 @@
                                 </tr>
                                 @empty
                                 <tr>
-                                    <td colspan="8">
+                                    <td colspan="9">
                                         {{ __('app.no_pending_queued_trainings') }}
                                     </td>
                                 </tr>
@@ -278,7 +289,7 @@
 <script type="text/javascript">
     $(function() {
         <?php foreach ($parameters as $key => $val) { ?>
-            <?php if (!in_array($key, ['locale', 'sort_by', 'sort_dir', 'page'])) { ?>
+            <?php if (!in_array($key, ['locale', 'sort_by', 'sort_dir', 'page', 'per_page'])) { ?>
                 $("#<?= $key ?>").val(<?= json_encode($val) ?>);
             <?php } ?>
         <?php } ?>

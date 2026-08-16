@@ -8,7 +8,9 @@ use App\Http\Controllers\User\ScromController;
 use App\Models\Module;
 use App\Models\Task;
 use App\Models\Training;
+use App\Services\LogService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -41,6 +43,9 @@ class TaskController extends Controller
      */
     public function destroy(Request $request, $locale, $module_id, $training_id)
     {
+        $module = Module::findOrFail($module_id);
+        $training = Training::findOrFail($training_id);
+
         $id = $request->id;
         $ids = explode(",", $id);
         foreach ($ids as $id) 
@@ -48,6 +53,8 @@ class TaskController extends Controller
             $task = Task::find($id);
             if ($task) 
             {
+                LogService::logTaskDeletion($task, $module, $training, Auth::id());
+
                 $data_path = $this->unserialize($task->data_path);
                 $result_delete = $this->delete_paths($data_path);
                 
@@ -68,9 +75,6 @@ class TaskController extends Controller
                 $task->delete();
             }
         }
-
-        $module = Module::findOrFail($module_id);
-        $training = Training::findOrFail($training_id);
         if ($task) 
         {
             return redirect()->route('module.view', [$locale, $module, $training])->with('success', __('message.successfully_deleted'));
@@ -143,11 +147,11 @@ class TaskController extends Controller
                     }
                     else 
                     {
-                        $validation['upload'] = 'required|file|mimes:pdf,jpg,jpeg,png,bmp,gif,svg,webp,mp4,mov,avi,wmv,flv,m3u8,ts,3gp';
-                        if ($training->category->id == 2)
-                        {
-                            $validation['upload'] .= ',pdf';
+                        $mediaMimes = 'pdf,jpg,jpeg,png';
+                        if (in_array($training->category->id, [1, 3])) {
+                            $mediaMimes .= ',mp4';
                         }
+                        $validation['upload'] = 'required|file|mimes:' . $mediaMimes;
                     }
                 }
                 else
@@ -209,8 +213,12 @@ class TaskController extends Controller
                     $path_directories .= $file_name . '/';
                     if (Storage::makeDirectory($path_directories))
                     {
-                        $images_path = PDFController::pdf_to_images($filepath, $path_directories); 
-                        $file_paths = $images_path; 
+                        try {
+                            $images_path = PDFController::pdf_to_images($filepath, $path_directories);
+                            $file_paths = $images_path;
+                        } catch (\RuntimeException $e) {
+                            return redirect()->back()->withInput()->with('error', $e->getMessage());
+                        }
                     }
                 }
                 else if ($data_type == 'media' && in_array($data_extension, ['ppt', 'pptx']))
