@@ -99,7 +99,7 @@
 <div id="modal-dialog-module-review" class="modal fade" tabindex="-1" aria-labelledby="modal-dialog-module-review-label" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable modal-lg">
         <div class="modal-content">
-            <div class="modal-header modal-colored-header bg-{{ $module_question_ok ? 'success' : 'danger' }} text-white">
+            <div class="modal-header modal-colored-header bg-{{ ($module_question_ok || $module_exam_ok) ? 'success' : 'danger' }} text-white">
                 <h4 class="modal-title text-white" id="modal-dialog-module-review-label">
                     {{ __('message.note') }} : {{ $module->name }}
                 </h4>
@@ -120,7 +120,11 @@
                     </span>
                     @endif
                     @if ($module_question_ok || $module_exam_ok)
-                    {!! __("message.congratulation_module_go_next") !!}
+                        @if ($completed_training)
+                            {!! __("message.congratulation_training_completed", ['score' => $training_score ?? 100]) !!}
+                        @else
+                            {!! __("message.congratulation_module_go_next") !!}
+                        @endif
                     @endif
                 </div>
             </div>
@@ -142,7 +146,7 @@
     });
 </script>
 
-@if ($completed_training)
+@if ($completed_training && ($module_question_ok || $module_exam_ok))
     @include('components.confetti-celebration')
 @endif
 

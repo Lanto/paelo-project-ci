@@ -174,13 +174,19 @@
                         </div>
                         <div class="col-md-6">
                             <div class="form-floating mb-3">
-                                <select class="form-select" id="task_video_restrict_fstforward" name="task_video_restrict_fstforward" aria-label="{{ __('app.task_video_restrict_fstforward') }}">
+                                <select class="form-select" id="task_video_restrict_fstforward" name="task_video_restrict_fstforward" aria-label="{{ __('app.task_video_restrict_fstforward') }}" {{ (int)$company->task_video_restrict_fstforward === 1 ? 'disabled' : '' }}>
                                     <option></option>
                                     @foreach ($yes_or_no_lists as $yes_or_no)
                                     <option value="{{ $yes_or_no->id }}" {{ old('task_video_restrict_fstforward') === $yes_or_no->id ? 'selected' : (isset($training) && $training->task_video_restrict_fstforward === $yes_or_no->id ? 'selected' : '') }}>{{ __("app.$yes_or_no->name") }}</option>
                                     @endforeach
                                 </select>
                                 <label for="task_video_restrict_fstforward">{{ __('app.task_video_restrict_fstforward') }}</label>
+                                @if ((int)$company->task_video_restrict_fstforward === 1)
+                                <div class="text-danger mt-1 fs-2">
+                                    <i class="ti ti-alert-circle"></i>
+                                    {{ __('message.restrict_fast_forward_enabled_in_preferences') }}
+                                </div>
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -427,6 +433,7 @@
 
 <script type="text/javascript">
     // Dropzone.autoDiscover = false;
+    var companyRestrictFstForward = {{ (int)$company->task_video_restrict_fstforward === 1 ? 'true' : 'false' }};
     $(function() {
         $("#platform_id").change(function() {
             var platform_id = $(this).val();
@@ -460,7 +467,9 @@
                 $("#paid").removeAttr("disabled");
                 $("#self_assign").removeAttr("disabled");
                 $("#contractor_assign").removeAttr("disabled");
-                $("#task_video_restrict_fstforward").removeAttr("disabled");
+                if (!companyRestrictFstForward) {
+                    $("#task_video_restrict_fstforward").removeAttr("disabled");
+                }
             }
 
             if (platform_id == 5) {
@@ -477,18 +486,24 @@
                 $("#task_video_restrict_fstforward").attr("disabled", true);
             } else {
                 $("#refresh").removeAttr("disabled");
-                if (platform_id != 2) {
+                if (platform_id != 2 && !companyRestrictFstForward) {
                     $("#task_video_restrict_fstforward").removeAttr("disabled");
                 }
             }
 
             // Logique pour is_immutable : disponible seulement si platform_id == 1
             if (platform_id == 1) {
-                $("#requires_theory").removeAttr("disabled");
+                $("#requires_theory").val(1).attr("disabled", true);
                 $("#duration_th").removeAttr("disabled");
                 $("#needs_exam_th").removeAttr("disabled");
                 $("#is_immutable").removeAttr("disabled");
                 $("#signature_required").removeAttr("disabled");
+            } else if (platform_id == 5) {
+                $("#requires_theory").val(1).attr("disabled", true);
+                $("#duration_th").removeAttr("disabled");
+                $("#needs_exam_th").removeAttr("disabled");
+                $("#is_immutable").attr("disabled", true);
+                $("#signature_required").attr("disabled", true);
             } else {
                 $("#requires_theory").attr("disabled", true);
                 $("#duration_th").attr("disabled", true);
@@ -498,6 +513,18 @@
                     $("#requires_theory").removeAttr("disabled");
                 }
                 $("#signature_required").attr("disabled", true);
+            }
+
+            // Déclencher le change de requires_theory pour mettre à jour les champs dépendants
+            $("#requires_theory").change();
+
+            // Ajouter un input hidden pour transmettre la valeur quand le select est disabled
+            if (platform_id == 1 || platform_id == 5) {
+                if (!$("#requires_theory_hidden").length) {
+                    $("#requires_theory").after('<input type="hidden" id="requires_theory_hidden" name="requires_theory" value="1" />');
+                }
+            } else {
+                $("#requires_theory_hidden").remove();
             }
         }).change();
 

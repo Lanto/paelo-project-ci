@@ -32,7 +32,7 @@
                                 title="{{ $data_path_name }}"
                                 autoplay controls disablePictureInPicture
                                 oncontextmenu="return false;"
-                                controlslist="nodownload {{ ($company->task_video_restrict_fstforward || $training->task_video_restrict_fstforward) && $training->category_id == 1 ? 'noplaybackrate' : '' }}"
+                                controlslist="nodownload {{ ((int)$company->task_video_restrict_fstforward === 1 || (int)$training->task_video_restrict_fstforward === 1) && $training->category_id == 1 ? 'noplaybackrate' : '' }}"
                                 style="width:75%;height:auto;margin:auto;display:block;">
                                 {{ __('message.your_browser_does_not_support_the_video_tag') }}
                             </video>
@@ -40,7 +40,7 @@
                                 document.addEventListener("DOMContentLoaded", function() {
                                     const task_video = document.getElementById("task-video");
                                     
-                                    <?php if (($company->task_video_restrict_fstforward || $training->task_video_restrict_fstforward) && $training->category_id == 1) { ?>
+                                    <?php if (((int)$company->task_video_restrict_fstforward === 1 || (int)$training->task_video_restrict_fstforward === 1) && $training->category_id == 1) { ?>
                                     let lastTime = 0;
                                     task_video.addEventListener("timeupdate", () => {
                                         if (task_video.currentTime > lastTime + 1) {

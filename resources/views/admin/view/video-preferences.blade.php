@@ -16,7 +16,7 @@
                             <div class="form-floating mb-3">
                                 <select class="form-select" id="task_video_restrict_fstforward" name="task_video_restrict_fstforward" aria-label="{{ __('admin.restrict_video_fast_forward') }}">
                                     @foreach ($yes_or_no_lists as $yes_or_no)
-                                    <option value="{{ $yes_or_no->id }}" {{ $company->task_video_restrict_fstforward === $yes_or_no->id ? 'selected' : '' }}>{{ __("app.$yes_or_no->name") }}</option>
+                                    <option value="{{ $yes_or_no->id }}" {{ (int)$company->task_video_restrict_fstforward === (int)$yes_or_no->id ? 'selected' : '' }}>{{ __("app.$yes_or_no->name") }}</option>
                                     @endforeach
                                 </select>
                                 <label for="task_video_restrict_fstforward">{{ __('admin.restrict_video_fast_forward') }}</label>

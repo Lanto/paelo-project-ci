@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\UserTrainingModule;
 use App\Services\LogService;
 use Carbon\Carbon;
 use DateTime;
@@ -194,7 +195,8 @@ class AppController extends Controller
 
         $score = 0;
         $nombre = 0;
-        foreach ($user_training->user_training_modules as $user_training_module)
+        $all_user_training_modules = UserTrainingModule::where('user_training_id', $user_training->id)->get();
+        foreach ($all_user_training_modules as $user_training_module)
         {
             if ($user_training_module->type == 'Exam')
             {
@@ -298,7 +300,9 @@ class AppController extends Controller
             $assigned_training_result = false;
             foreach ($assigned_trainings as $assigned_training)
             {
-                $assigned_training_result = $assigned_training->training->result;
+                if ($assigned_training) {
+                    $assigned_training_result = $assigned_training->training->result;
+                }
             }
 
             if ($score >= 80)
@@ -378,6 +382,9 @@ class AppController extends Controller
         {
             if (!$user_training)
             {
+                if (!$assigned_training) {
+                    continue;
+                }
                 $user_training = $assigned_training->user_training;
                 $completed_info = AppController::completed_info($user_training);
                 $score = $completed_info['score'];

@@ -39,12 +39,12 @@
                             @if ($i == 0)
                             <td rowspan="{{ count($tasks[$module->id]) }}">
                                 {{ $module->name }}
-                                @if ($is_completed)
-                                    @if ($score >= 80)
-                                        <div class="text-primary">
+                            @if ($is_completed)
+                                    @if ($module->type != 'Exam' || $score >= 80)
+                                        <div class="text-success">
                                             {{ __('app.completed') }}
                                         </div>
-                                        <div class="text-primary">
+                                        <div class="text-success">
                                             @if ($module->type == 'Exam') ({{ $score }}%) @endif {{ $completed_date }}
                                         </div>
                                     @else

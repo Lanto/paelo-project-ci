@@ -114,6 +114,50 @@
         width: 100%;
         height: 100%;
     }
+    /* ===== Conteneur SCORM responsive ===== */
+#scorm-iframe-container {
+    width: 100%;
+    height: calc(100vh - 300px);
+    min-height: 400px;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+}
+#scorm-iframe-container iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+}
+
+/* ===== Mode plein écran SCORM ===== */
+#contentTable:fullscreen,
+#contentTable:-webkit-full-screen {
+    background: #ffffff;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+}
+#contentTable:fullscreen #scorm-iframe-container,
+#contentTable:-webkit-full-screen #scorm-iframe-container {
+    flex: 1;
+    height: auto;
+    border: none;
+    border-radius: 0;
+    margin-bottom: 80px; /* espace pour les boutons flottants */
+}
+#contentTable:fullscreen::backdrop,
+#contentTable:-webkit-full-screen::backdrop {
+    background: #ffffff;
+}
+
+@media (max-width: 768px) {
+    #scorm-iframe-container {
+        height: calc(100vh - 250px);
+        min-height: 300px;
+    }
+}
 
     /* Bouton soumettre mobile : sticky en haut */
     @media (max-width: 768px) {
@@ -134,6 +178,20 @@
         .mobile-sticky-submit .btn-row-mobile > div {
             flex: 1;
         }
+    }
+        /* Permettre les clics sur la vidéo même avec l'overlay */
+    #data-path-col video,
+    #data-path-col video * {
+        position: relative;
+        z-index: 1060; /* Plus élevé que l'overlay (1040) et scorm-active-zone (1050) */
+        pointer-events: auto !important;
+    }
+
+    /* S'assurer que le conteneur de la vidéo accepte les clics */
+    #data-path-row,
+    #data-path-col {
+        position: relative;
+        z-index: 1060;
     }
 </style>
 
@@ -207,14 +265,22 @@
                             @endif
 
                             @if ($displayType === 'video' && $data_path_name)
-                            <div class="text-center">
+                            @php
+                                $is_video_restricted = false;
+                                if (isset($company) && (int)$company->task_video_restrict_fstforward === 1) {
+                                    $is_video_restricted = true;
+                                } elseif (isset($track_record->user_training->training->task_video_restrict_fstforward) && (int)$track_record->user_training->training->task_video_restrict_fstforward === 1) {
+                                    $is_video_restricted = true;
+                                }
+                            @endphp
+                            <div class="text-center" style="position: relative; z-index: 1060;">
                                 <video id="task-video"
                                     src="{{ $data_path }}"
                                     title="{{ $data_path_name }}"
                                     autoplay controls disablePictureInPicture
                                     oncontextmenu="return false;"
-                                    controlslist="nodownload {{ (isset($company) && $company->task_video_restrict_fstforward) || ($track_record->user_training->training->task_video_restrict_fstforward ?? false) ? 'noplaybackrate' : '' }}"
-                                    style="width:75%;height:auto;margin:auto;display:block;">
+                                    controlslist="nodownload {{ $is_video_restricted ? 'noplaybackrate' : '' }}"
+                                    style="width:75%;height:auto;margin:auto;display:block; position: relative; z-index: 1060; pointer-events: auto;">
                                     {{ __('message.your_browser_does_not_support_the_video_tag') }}
                                 </video>
                                 <script>
@@ -222,11 +288,20 @@
                                         const task_video = document.getElementById("task-video");
                                         const submit_store = document.getElementById("submit_store");
                                         const submit_store_link = document.getElementById("submit_store_link");
+                                        
+                                        // Injection propre de la variable PHP en booléen JavaScript
+                                        const isRestricted = {{ $is_video_restricted ? 'true' : 'false' }};
+                                        
+                                        // DEBUG : Ouvrez la console du navigateur (F12) pour vérifier cette valeur
+                                        console.log("Restriction avance rapide vidéo active :", isRestricted);
+
+                                        // Ce comportement reste TOUJOURS actif (désactiver le bouton jusqu'à la fin de la vidéo)
                                         if (submit_store) submit_store.disabled = true;
                                         if (submit_store_link) {
                                             submit_store_link.style.pointerEvents = 'none';
                                             submit_store_link.style.opacity = '0.5';
                                         }
+
                                         task_video.addEventListener("ended", () => {
                                             if (submit_store) submit_store.disabled = false;
                                             if (submit_store_link) {
@@ -234,19 +309,22 @@
                                                 submit_store_link.style.opacity = '';
                                             }
                                         });
+
                                         task_video.addEventListener("play", () => {
                                             if (typeof bouton !== 'undefined') bouton.disabled = true;
                                         });
-                                        <?php if ((isset($company) && $company->task_video_restrict_fstforward) || ($track_record->user_training->training->task_video_restrict_fstforward ?? false)) { ?>
-                                        let lastTime = 0;
-                                        task_video.addEventListener("timeupdate", () => {
-                                            if (task_video.currentTime > lastTime + 1) {
-                                                task_video.currentTime = lastTime;
-                                            } else {
-                                                lastTime = task_video.currentTime;
-                                            }
-                                        });
-                                        <?php } ?>
+
+                                        // La restriction d'avance rapide (timeupdate) ne s'applique QUE si isRestricted est true
+                                        if (isRestricted) {
+                                            let lastTime = 0;
+                                            task_video.addEventListener("timeupdate", () => {
+                                                if (task_video.currentTime > lastTime + 1) {
+                                                    task_video.currentTime = lastTime;
+                                                } else {
+                                                    lastTime = task_video.currentTime;
+                                                }
+                                            });
+                                        }
                                     });
                                 </script>
                             </div>
@@ -339,11 +417,11 @@
                                 }
                             @endphp
                             <div class="p-3 text-center" id="contentTable" oncontextmenu="return false;" style="position: relative;">
-                                <div class="mb-1">
-                                    <button type="button" class="btn btn-success btn-lg mb-4" onclick="openFullscreenContainer();">
-                                        {{ __('app.click_here_to_enlarge') }}
-                                        &nbsp;
-                                        <i class="ti ti-arrows-maximize"></i>
+                                {{-- Bouton fullscreen aligné à droite comme pour l'URL externe --}}
+                                <div class="mb-2 text-end">
+                                    <button type="button" class="btn btn-success btn-sm" onclick="openFullscreenContainer();" title="{{ __('app.fullscreen') }}">
+                                        <i class="ti ti-arrows-maximize fs-5"></i>
+                                        {{ __('app.fullscreen') }}
                                     </button>
                                 </div>
                                 {{-- Boutons flottants fullscreen : Soumettre à gauche, Arrêter à droite --}}
@@ -355,14 +433,16 @@
                                         <i class="ti ti-player-stop fs-4"></i> {{ __('app.stop_training') }}
                                     </button>
                                 </div>
-                                <iframe id="extContent"
-                                    width="1024"
-                                    height="576"
-                                    src="{{ $data_path }}{{ $launch }}{{ $launchQuery }}"
-                                    frameborder="0"
-                                    allowfullscreen=""
-                                    allow-same-origin="">
-                                </iframe>
+                                {{-- Conteneur responsive de l'iframe SCORM --}}
+                                <div id="scorm-iframe-container">
+                                    <iframe id="extContent"
+                                        src="{{ $data_path }}{{ $launch }}{{ $launchQuery }}"
+                                        frameborder="0"
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                        allowfullscreen
+                                        allow-same-origin>
+                                    </iframe>
+                                </div>
                             </div>
                             @endforeach
                             @if ($scorm_debug)
@@ -388,10 +468,6 @@
                                     }
 
                                     if (cont) {
-                                        var w = document.getElementById("contentTable").offsetWidth;
-                                        cont.style.width = 853 * w / 853;
-                                        cont.style.height = 480 * w / 853;
-
                                         cont.addEventListener('load', function() {
                                             try {
                                                 var iframeWindow = cont.contentWindow;
@@ -474,25 +550,20 @@
                     </div>
                     @php $is_survey_task = ($track_record->user_training->training->category_id == 5); @endphp
                     @php
-                        // Récupérer la réponse précédente du sondage pour pré-sélection
                         $previous_survey_answer = null;
                         if ($is_survey_task) {
                             if ($task->answer_type == 1) {
-                                // Grade : vérifier answer, puis trainee (données migrées)
                                 $raw = $track_record->answer;
                                 if (is_numeric($raw) && $raw >= 1 && $raw <= 5) {
                                     $previous_survey_answer = (int) $raw;
                                 } elseif (is_numeric($raw) && $raw > 5) {
-                                    // answer est un ID de réponse
                                     $previous_survey_answer = $raw;
                                 } elseif ((int) $track_record->trainee >= 1 && $track_record->answer_points <= 1) {
-                                    // Données migrées : le rating est dans trainee
                                     $previous_survey_answer = min(5, (int) $track_record->trainee);
                                 } elseif ($track_record->answer_points > 1 && $track_record->answer_points <= 5) {
                                     $previous_survey_answer = (int) $track_record->answer_points;
                                 }
                             } elseif ($task->answer_type == 2) {
-                                // Texte : récupérer le commentaire existant
                                 $previous_survey_answer = $track_record->comments ?? '';
                             }
                         }
@@ -508,7 +579,6 @@
                         @switch ($task->answer_type)
                         @case (1)
                         @if ($is_survey_task)
-                        {{-- Sondage personnel : affichage étoiles/émojis horizontal --}}
                         <b>{{ __('app.select') }} : </b>
                         <div class="exam">
                             @php $emojis = ['😟', '😕', '😐', '🙂', '😃']; @endphp
@@ -531,7 +601,6 @@
                             </div>
                         </div>
                         @elseif (count($task->answers_random))
-                        {{-- Formations normales : QCM classique --}}
                         <b>{{ __('app.select_the_correct_answer') }} : </b>
                         <div class="exam">
                             @foreach ($task->answers_random as $answer)
@@ -547,7 +616,6 @@
                         @break
                         @case (2)
                         @if ($is_survey_task)
-                        {{-- Sondage : champ texte libre --}}
                         <b>{{ __('app.free_text') }} : </b>
                         <div class="exam">
                             <textarea class="form-control" name="answer" id="answer-text" rows="5" placeholder="{{ __('app.comment') }}..." style="min-height:120px;">{{ $previous_survey_answer }}</textarea>
@@ -670,7 +738,6 @@
             </div>
             <div class="card mobile-sticky-submit">
                 <div class="card-body">
-                    {{-- Ajout de la classe btn-row-mobile pour inverser l'ordre sur mobile --}}
                     <div class="row btn-row-mobile">
                         <div class="col-md-6 text-center">
                             @if ($track_record->id < 0)
@@ -952,18 +1019,10 @@
             if (document.fullscreenElement === document.getElementById('contentTable')) {
                 floatingBtns.style.display = 'flex';
                 if (enlargeBtn) enlargeBtn.style.display = 'none';
-                if (iframe) {
-                    iframe.style.width = '100%';
-                    iframe.style.height = 'calc(100vh - 80px)';
-                }
                 syncFloatingSubmit();
             } else {
                 floatingBtns.style.display = 'none';
                 if (enlargeBtn) enlargeBtn.style.display = '';
-                if (iframe) {
-                    iframe.style.width = '1024px';
-                    iframe.style.height = '576px';
-                }
             }
         });
 
@@ -1003,7 +1062,6 @@
             }, 200);
         });
 
-        // Drag & Drop pour les boutons flottants
         var isDragging = false;
         var dragOffsetX = 0;
         var dragOffsetY = 0;
@@ -1029,7 +1087,6 @@
             isDragging = false;
         });
 
-        // Support tactile pour le drag sur mobile
         floatingBtns.addEventListener('touchstart', function(e) {
             if (e.target.closest('.btn')) return;
             isDragging = true;
