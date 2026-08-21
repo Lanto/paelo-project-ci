@@ -20,6 +20,7 @@ return [
     "training_name" => "Training Name",
     "certificate_date" => "Certificate Date",
     "signature_manager" => "Signature Manager",
+    "recognized_duration" => "Recognized Duration",
     "certificate_of_completion" => "Certificate of Completion",
     "we_certify_that" => "We certify that",
     "successfully_completed_training" => "has successfully completed the training",

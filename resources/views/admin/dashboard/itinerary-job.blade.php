@@ -697,7 +697,7 @@ foreach ($is_visible_list as $var => $val)
                                                 $color = $colors[$idx % count($colors)];
                                             @endphp
                                             @if ($is_assigned)
-                                                <span class="badge me-1" style="background-color:{{ $color }};color:#fff;font-size:10px;">{{ $jtg_label }}</span>
+                                                <span class="badge d-block mb-1" style="background-color:{{ $color }};color:#fff;font-size:10px;text-align:left;">{{ $jtg_label }}</span>
                                              @endif
                                         @endforeach
                                     </td>

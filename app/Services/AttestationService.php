@@ -67,6 +67,7 @@ class AttestationService
             'signer_name' => $signer_name,
             'attest_date' => $attest_date,
             'refresh_date' => $refresh_date,
+            'duration' => \App\Helper\Times::minute_to_time(($training->duration_th ?? 0) + ($training->duration_pr ?? 0)),
         ];
 
         // APSM-FI-25 : attestation spéciale TMD
