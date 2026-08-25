@@ -116,12 +116,15 @@
                                                     <a href="{{ route('lockouts.show', [$locale, $lockout->linkedLockout]) }}" class="text-primary">
                                                         {{ $lockout->linkedLockout->code }} - {{ $lockout->linkedLockout->title }}
                                                     </a>
-                                                    <form action="{{ route('lockouts.unlink', [$locale, $lockout]) }}" method="POST" class="d-inline">
-                                                        @csrf
-                                                        <button type="submit" class="btn btn-link p-0" onclick="return confirm('{{ __('lockouts.message.confirm.unlink') }}')">
-                                                            <i class="ti ti-link-off fs-5 text-danger" title="{{ __('lockouts.button.title.unlink') }}"></i>
-                                                        </button>
-                                                    </form>
+
+                                                    @if(Auth::user()->is_lockout_resp)
+                                                        <form action="{{ route('lockouts.unlink', [$locale, $lockout]) }}" method="POST" class="d-inline">
+                                                            @csrf
+                                                            <button type="submit" class="btn btn-link p-0" onclick="return confirm('{{ __('lockouts.message.confirm.unlink') }}')">
+                                                                <i class="ti ti-link-off fs-5 text-danger" title="{{ __('lockouts.button.title.unlink') }}"></i>
+                                                            </button>
+                                                        </form>
+                                                    @endif
                                                 </div>
                                             @endif
                                         </td>

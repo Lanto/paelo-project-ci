@@ -4,6 +4,7 @@ use App\Http\Middleware\AccessMiddleware;
 use App\Http\Middleware\AdminMiddleware;
 use App\Http\Middleware\AuthenticateMiddleware;
 use App\Http\Middleware\CheckCompanyDisabled;
+use App\Http\Middleware\LockoutMiddleware;
 use App\Http\Middleware\SecureHeaders;
 use App\Http\Middleware\UserMiddleware;
 use App\Http\Middleware\VerifyCsrfToken;
@@ -57,6 +58,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
             'abilities' => CheckAbilities::class,
             'ability' => CheckForAnyAbility::class,
             'role' => RoleMiddleware::class,
+            'lockout' => LockoutMiddleware::class,
         
         ]);
 
