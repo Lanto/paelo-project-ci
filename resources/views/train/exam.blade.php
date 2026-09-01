@@ -671,9 +671,9 @@
                         <div class="exam">{!! $question !!}</div>
                         @break
                         @case (6)
-                        @php $seconds = 5; @endphp
+                        @php $seconds = (int) ($task->duration ?? 0) > 0 ? (int) $task->duration : 5; @endphp
                         <div class="text-center fs-7 down-timer">
-                            <b>{{ __('app.time_left') }} <span id="seconds" class="text-danger">{{ $seconds }}</span> {{ __('app.seconds') }}</b>
+                            <b>{{ __('app.time_left') }} <span id="seconds" class="text-danger" data-timer="{{ $seconds }}">{{ $seconds }}</span> {{ __('app.seconds') }}</b>
                         </div>
                         <div class="progress down-timer" style="height: 30px;">
                             <div class="progress-bar text-bg-danger" role="progressbar" style="width: 100%;" id="progress-bar"></div>
@@ -965,11 +965,13 @@
             $("div#data-path-col").css("opacity", "100%");
             $("div#data-path-row").css("border", "solid 0px");
 
-            let pregress;
-            let seconds = 5;
+            let progress;
+            // Récupérer le délai configuré depuis l'attribut data-timer (durée de la tâche)
+            let totalSeconds = parseInt($('#seconds').attr('data-timer')) || 5;
+            let seconds = totalSeconds;
             setInterval(function() {
                 seconds--;
-                progress = Math.round(100 / 5 * seconds);
+                progress = Math.round(100 / totalSeconds * seconds);
                 if (seconds < 0) {
                     location.reload();
                 } else {

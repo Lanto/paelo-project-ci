@@ -54,12 +54,20 @@ class Task extends Model
 
     /**
      * Get the answers_random
+     * Mélange les réponses aléatoirement UNIQUEMENT pour le type "Réorganiser" (answer_type = 3).
+     * Pour tous les autres types, retourne les réponses dans l'ordre de création.
      * 
      * @return Answer Object
      */
     public function answers_random()
     {
-        return $this->hasMany(Answer::class, 'task_id', 'id')->inRandomOrder();
+        $query = $this->hasMany(Answer::class, 'task_id', 'id');
+
+        if ((int) $this->answer_type === 3) {
+            return $query->inRandomOrder();
+        }
+
+        return $query->orderBy('id');
     }
     
     /**

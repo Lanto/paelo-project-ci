@@ -105,7 +105,7 @@
                     <div class="row div_duration">
                         <div class="col-md-12">
                             <div class="form-floating mb-3">
-                                <input type="number" class="form-control" id="duration" name="duration" value="5" placeholder="{{ __('app.number_of_seconds_for_timer') }}" />
+                                <input type="number" class="form-control" id="duration" name="duration" value="{{ old('duration', (isset($task) && $task->duration > 0) ? $task->duration : 5) }}" min="1" placeholder="{{ __('app.number_of_seconds_for_timer') }}" />
                                 <label for="duration">{{ __('app.number_of_seconds_for_timer') }}</label>
                             </div>
                         </div>

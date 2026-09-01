@@ -235,6 +235,7 @@ class AssignedTrainingController extends Controller
             }
 
             // Propager au user_training (dossier utilisateur + suivi de formation)
+            // Supprimer TOUTES les attestations/certifications partout, sans toucher au progrès ni ajouter de date de renouvellement
             $user_training = $assigned_training->user_training;
             if ($user_training && $user_training->id) {
                 $user_training->attestation = 0;
@@ -245,9 +246,45 @@ class AssignedTrainingController extends Controller
                 $user_training->cert_assigner = null;
                 $user_training->prev_attestations = null;
                 $user_training->refresh_date = null;
-                $user_training->progress = 0;
+                $user_training->expired = null;
+                // Ne pas remettre le progrès à 0 (garder l'état actuel), ne pas ajouter de date de renouvellement
                 $user_training->save();
+
+                // Supprimer les attestations dans TOUS les assigned_trainings du même user_training
+                foreach ($user_training->assigned_trainings as $at) {
+                    $at->attest_date = null;
+                    $at->cert_date = null;
+                    $at->save();
+                }
+
+                // Supprimer aussi les attestations réassignées à d'autres formations
+                // identiques (même utilisateur + même formation) pour ce trainee
+                $relatedUserTrainings = \App\Models\UserTraining::where('user_id', $user_training->user_id)
+                    ->where('training_id', $user_training->training_id)
+                    ->where('id', '!=', $user_training->id)
+                    ->get();
+                foreach ($relatedUserTrainings as $related) {
+                    $related->attestation = 0;
+                    $related->attest_date = null;
+                    $related->attest_assigner = null;
+                    $related->certification = 0;
+                    $related->cert_date = null;
+                    $related->cert_assigner = null;
+                    $related->prev_attestations = null;
+                    $related->refresh_date = null;
+                    $related->expired = null;
+                    $related->save();
+
+                    foreach ($related->assigned_trainings as $at) {
+                        $at->attest_date = null;
+                        $at->cert_date = null;
+                        $at->save();
+                    }
+                }
             }
+
+            // Log de la suppression d'attestation
+            \App\Services\LogService::logUserTrainingAttestation($user_training, \Illuminate\Support\Facades\Auth::id());
         } 
         else 
         {

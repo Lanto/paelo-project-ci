@@ -102,6 +102,12 @@
                         <div class="col-md-12 mt-3">
                             <div class="form-label">
                                 <label>{{ __('app.trainees') }} : </label>
+                                <span id="attendancy-counter" class="ms-2 fw-bold" style="display:none;">
+                                    {{ __('app.max_attendancy') }} : <span id="number_attendancy">0</span>/<span id="max_attendancy_display">0</span>
+                                </span>
+                                <span id="attendancy-warning" class="ms-2 badge bg-danger" style="display:none;">
+                                    <i class="ti ti-alert-circle"></i> {{ __('app.max_attendancy_reached') }}
+                                </span>
                             </div>
                             <div class="form-floating mb-3">
                                 <select class="form-select select2 ajax-users-select2-multiple" id="trainees" name="trainees[]" aria-label="{{ __('app.trainees') }}" multiple disabled>
@@ -201,8 +207,19 @@
             var training_id = $(this).val();
             if (training_id) {
                 $("#trainees").removeAttr("disabled");
+                // Mettre à jour le max pour la nouvelle formation
+                var max = training_max_attendancy[training_id] || 0;
+                if (max > 0) {
+                    $("#attendancy-counter").show();
+                    $("#max_attendancy_display").html(max);
+                } else {
+                    $("#attendancy-counter").hide();
+                }
+                $("#attendancy-warning").hide();
             } else {
                 $("#trainees").attr("disabled", true);
+                $("#attendancy-counter").hide();
+                $("#attendancy-warning").hide();
             }
             $("#trainees").change();
         });
@@ -230,18 +247,31 @@
             var training_id = $("#training_id").val();
             var max_attendancy = 0;
             if (training_id) {
-                max_attendancy = training_max_attendancy[training_id];
+                max_attendancy = training_max_attendancy[training_id] || 0;
             }
-            console.log(max_attendancy);
             var selected = $(this).find('option:selected').length;
             var options = $(this).find('option');
 
-            if (selected >= max_attendancy) {
-                options.not(':selected').prop('disabled', true);
+            // Afficher le compteur si max_attendancy > 0
+            if (max_attendancy > 0) {
+                $("#attendancy-counter").show();
+                $("#max_attendancy_display").html(max_attendancy);
+                $("#number_attendancy").html(selected);
+
+                if (selected >= max_attendancy) {
+                    options.not(':selected').prop('disabled', true);
+                    $("#attendancy-warning").show();
+                    $("#number_attendancy").css('color', '#e55252');
+                } else {
+                    options.prop('disabled', false);
+                    $("#attendancy-warning").hide();
+                    $("#number_attendancy").css('color', '#11a965');
+                }
             } else {
+                $("#attendancy-counter").hide();
+                $("#attendancy-warning").hide();
                 options.prop('disabled', false);
             }
-            $("#number_attendancy").html(selected);
         }).change();
     });
 </script>
