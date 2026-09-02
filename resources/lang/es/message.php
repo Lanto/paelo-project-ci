@@ -121,4 +121,4 @@ return [
     "confirm_remove_attestation_title" => "Anular certificación",
     "confirmation_cancel_queued_training" => "¿Está seguro de que desea cancelar esta/estas formación(es) en espera de asignación?",
     "confirmation_cancel_all_queued_trainings" => "¿Está seguro de que desea cancelar todas las formaciones en espera de asignación para esta compañía?",
-]
+];

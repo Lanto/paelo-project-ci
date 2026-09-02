@@ -888,3 +888,32 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function () {
             ->name('notifications.destroy');
     });
 });
+
+// ─── Rapport de formation V2 ─────────────────────────────────────────────────
+use App\Http\Controllers\Training\TrainingReportV2Controller;
+
+Route::middleware(['auth', 'access'])->prefix('{locale}')->group(function () {
+    Route::prefix('rapport-v2')->group(function () {
+        Route::get('/choix', [TrainingReportV2Controller::class, 'choice'])
+            ->name('reporting-v2.choice');
+        Route::get('/builder', [TrainingReportV2Controller::class, 'builder'])
+            ->name('reporting-v2.builder');
+        Route::post('/generer', [TrainingReportV2Controller::class, 'generate'])
+            ->name('reporting-v2.generate');
+        Route::get('/generer', function ($locale) {
+            return redirect()->route('reporting-v2.builder', ['locale' => $locale]);
+        });
+        Route::post('/exporter', [TrainingReportV2Controller::class, 'export'])
+            ->name('reporting-v2.export');
+        Route::post('/exporter-csv', [TrainingReportV2Controller::class, 'exportCsv'])
+            ->name('reporting-v2.export-csv');
+        Route::post('/exporter-excel', [TrainingReportV2Controller::class, 'exportExcel'])
+            ->name('reporting-v2.export-excel');
+        Route::post('/sauvegarder', [TrainingReportV2Controller::class, 'save'])
+            ->name('reporting-v2.save');
+        Route::get('/charger/{id}', [TrainingReportV2Controller::class, 'load'])
+            ->name('reporting-v2.load');
+        Route::delete('/supprimer/{id}', [TrainingReportV2Controller::class, 'destroy'])
+            ->name('reporting-v2.destroy');
+    });
+});

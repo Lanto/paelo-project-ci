@@ -597,6 +597,13 @@ class TaskController extends Controller
         $task->title = $request->input('title');
         $task->question = $request->input('question');
         $task->answer_type = $request->input('answer_type');
+
+        // Sauvegarder le délai du chronomètre pour le type "Choix unique chronométré" (type 6)
+        if ($request->input('answer_type') == 6) {
+            $duration = (int) $request->input('duration', 0);
+            $task->duration = $duration > 0 ? $duration : 5;
+        }
+
         $saved = $task->save();
         $data['task'] = $task;
 
