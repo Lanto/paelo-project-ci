@@ -783,6 +783,10 @@ public static function get_xapi_launch_path($package_path)
      * Record a completion statement (common xAPI verb)
      * POST /scrom/xapi/completed
      */
+    /**
+     * Record a completion statement (common xAPI verb)
+     * CORRECTION : Ne plus forcer 'success' => true par défaut
+     */
     public function recordCompletion(Request $request)
     {
         try {
@@ -799,7 +803,7 @@ public static function get_xapi_launch_path($package_path)
                 return response()->json(['success' => false, 'error' => 'Track record not found'], 404);
             }
 
-            $actor = json_decode($track_record->xapi_statements, true) ? json_decode($track_record->xapi_statements, true)[0]['actor'] ?? [] : [];
+            $actor = json_decode($track_record->xapi_statements, true)[0]['actor'] ?? [];
             if (empty($actor)) {
                 $user = $track_record->user_training->user;
                 $actor = [
@@ -809,7 +813,16 @@ public static function get_xapi_launch_path($package_path)
                 ];
             }
 
-            // Create completed statement
+            // CORRECTION : On ne force plus 'success' => true. On utilise ce que le module envoie, 
+            // ou on met des valeurs neutres si rien n'est fourni.
+            $default_result = [
+                'completion' => true,
+                'duration' => 'PT' . $this->secondsToScorm2004Time($track_record->duration ?? 0),
+            ];
+            
+            // Si le module n'envoie pas de score, on ne prétend pas qu'il a réussi
+            $final_result = array_merge($default_result, $result);
+
             $statement = XAPIService::createStatement(
                 actor: $actor,
                 verb: [
@@ -824,15 +837,15 @@ public static function get_xapi_launch_path($package_path)
                         'description' => ['en-US' => 'SCORM xAPI Module'],
                     ],
                 ],
-                result: $result ?: [
-                    'completion' => true,
-                    'success' => true,
-                    'duration' => 'PT' . $this->secondsToScorm2004Time($track_record->duration ?? 0),
-                ]
+                result: $final_result
             );
 
-            // Store the statement
             XAPIService::storeStatement($track_record, $statement);
+            
+            // On réévalue l'état après l'ajout de cette statement
+            $learning_data = XAPIService::extractLearningData($statement);
+            $this->updateTrackRecordFromXAPI($track_record, $learning_data);
+
             $track_record->xapi_last_activity = now();
             $track_record->save();
 
@@ -850,44 +863,106 @@ public static function get_xapi_launch_path($package_path)
     /**
      * Update track record from extracted xAPI learning data
      */
+    /**
+     * Update track record from extracted xAPI learning data
+     * CORRECTION : Ajout de la validation du seuil de 80% avant de marquer comme "soumettable"
+     */
+    /**
+     * Update track record from extracted xAPI learning data
+     * Gère dynamiquement : Sans question, Avec score requis, Sans score requis
+     */
     private function updateTrackRecordFromXAPI(TrackRecord $track_record, $learning_data)
     {
         try {
             $scorm_data = json_decode($track_record->scorm_data, true) ?? [];
-
             if (!isset($scorm_data['cmi'])) {
                 $scorm_data['cmi'] = [];
             }
 
-            // Map xAPI data to SCORM format
             $version = $track_record->xapi_standard === 'SCORM2004' ? 2004 : 1;
+            
+            // 1. Récupération des données de score
+            $score_scaled = $learning_data['score_scaled'] ?? null;
+            $score_raw = $learning_data['score_raw'] ?? null;
+            $score_max = $learning_data['score_max'] ?? 100;
+            $score_min = $learning_data['score_min'] ?? 0;
+            $success_status = $learning_data['success_status'] ?? null;
+            $completion_status = $learning_data['completion_status'] ?? '';
 
-            if (isset($learning_data['score_raw'])) {
-                if ($version == 1) {
-                    $scorm_data['cmi']['cmi.core.score.raw'] = $learning_data['score_raw'];
-                    if (isset($learning_data['score_max'])) {
-                        $scorm_data['cmi']['cmi.core.score.max'] = $learning_data['score_max'];
-                    }
-                } else {
-                    $scorm_data['cmi']['cmi.score.raw'] = $learning_data['score_raw'];
-                    if (isset($learning_data['score_scaled'])) {
-                        $scorm_data['cmi']['cmi.score.scaled'] = $learning_data['score_scaled'];
-                    }
+            // 2. Détection et calcul du score (entre 0.0 et 1.0)
+            $has_score = ($score_scaled !== null || $score_raw !== null);
+            $calculated_score = 0.0;
+            
+            if ($has_score) {
+                if ($score_scaled !== null && is_numeric($score_scaled)) {
+                    $calculated_score = max(0.0, min(1.0, (float)$score_scaled));
+                } elseif ($score_raw !== null && is_numeric($score_raw) && $score_max > $score_min) {
+                    $calculated_score = max(0.0, min(1.0, ((float)$score_raw - (float)$score_min) / ((float)$score_max - (float)$score_min)));
                 }
             }
 
-            if (isset($learning_data['completion_status'])) {
-                if ($version == 1) {
-                    $scorm_data['cmi']['cmi.core.lesson_status'] = $learning_data['completion_status'];
-                } else {
-                    $scorm_data['cmi']['cmi.completion_status'] = $learning_data['completion_status'];
+            // On stocke le score pour l'affichage frontend
+            $scorm_data['calculated_score_percentage'] = round($calculated_score * 100, 2);
+            $scorm_data['can_submit'] = false; // Sécurité par défaut
+
+            // 3. Détermination du seuil requis
+            // ⚠️ IMPORTANT : Adaptez 'passing_score' selon votre modèle. 
+            // Si votre tâche n'a pas de score requis, assurez-vous que ce champ vaut 0 ou null.
+            $required_score = $track_record->passing_score ?? 0.8; // Défaut à 80% si non spécifié
+
+            // 4. Logique de validation des 3 cas de test
+            $is_completed = in_array($completion_status, ['completed', 'passed']);
+            $is_explicitly_successful = ($success_status === 'passed');
+            $score_condition_met = false;
+            
+            if (!$has_score) {
+                // ✅ TEST 01 : Module sans question (vidéo, PDF). Pas de score envoyé.
+                // On valide uniquement sur la complétion.
+                $score_condition_met = true;
+            } else {
+                // ✅ TEST 02 & 03 : Un score est présent dans la statement xAPI
+                
+                // ✅ TEST 03 : Module "sans score requis" (seuil à 0) OU le module déclare explicitement "success: true"
+                if ($required_score <= 0 || $is_explicitly_successful) {
+                    $score_condition_met = true;
+                } 
+                // ✅ TEST 02 : Module "avec score requis". On vérifie si le score atteint le seuil (ex: 80%)
+                else {
+                    $score_condition_met = ($calculated_score >= $required_score);
                 }
             }
 
-            if (isset($learning_data['success_status'])) {
-                if (isset($version) && $version == 2004) {
-                    $scorm_data['cmi']['cmi.success_status'] = $learning_data['success_status'];
+            // 5. Activation finale de la soumission
+            if ($is_completed && $score_condition_met) {
+                $scorm_data['can_submit'] = true;
+                
+                // Marquer comme complété dans votre logique métier
+                if ($track_record->answer_points == -1) {
+                    $track_record->answer_points = $track_record->task_id;
                 }
+            }
+
+            // 6. Mise à jour des champs SCORM standards (pour rétrocompatibilité)
+            if ($score_raw !== null) {
+                if ($version == 1) {
+                    $scorm_data['cmi']['cmi.core.score.raw'] = $score_raw;
+                    $scorm_data['cmi']['cmi.core.score.max'] = $score_max;
+                } else {
+                    $scorm_data['cmi']['cmi.score.raw'] = $score_raw;
+                    $scorm_data['cmi']['cmi.score.scaled'] = $score_scaled ?? $calculated_score;
+                }
+            }
+
+            if ($is_completed) {
+                if ($version == 1) {
+                    $scorm_data['cmi']['cmi.core.lesson_status'] = $completion_status;
+                } else {
+                    $scorm_data['cmi']['cmi.completion_status'] = $completion_status;
+                }
+            }
+
+            if ($success_status !== null && $version == 2004) {
+                $scorm_data['cmi']['cmi.success_status'] = $success_status;
             }
 
             if (isset($learning_data['session_time'])) {
@@ -898,19 +973,9 @@ public static function get_xapi_launch_path($package_path)
                 }
             }
 
-            // Si le SCORM est marqué comme complété, mettre à jour answer_points
-            if (isset($learning_data['completion_status']) && 
-                in_array($learning_data['completion_status'], ['completed', 'passed', 'failed']))
-            {
-                // Marquer le SCORM comme complété en mettant answer_points à l'ID de la tâche
-                if ($track_record->answer_points == -1)
-                {
-                    $track_record->answer_points = $track_record->task_id;
-                }
-            }
-
             $track_record->scorm_data = json_encode($scorm_data);
             $track_record->save();
+            
         } catch (\Exception $e) {
             Log::error('Error updating track record from xAPI: ' . $e->getMessage());
         }
@@ -924,20 +989,12 @@ public static function get_xapi_launch_path($package_path)
     {
         try {
             Log::info('getXAPISummary called with track_record_id: ' . $track_record_id);
-            Log::info('Session track_records: ' . json_encode(array_keys(session()->get('track_records', []))));
             
-            // Utiliser la même résolution que les autres endpoints xAPI
             $track_record = $this->findTrackRecordIncludingSession($track_record_id);
             
             if (!$track_record) {
-                Log::warning('Track record not found for ID: ' . $track_record_id);
-                
-                // Try to find it directly in database as fallback
                 $track_record = TrackRecord::find($track_record_id);
                 if (!$track_record) {
-                    Log::warning('Track record still not found after direct query for ID: ' . $track_record_id);
-                    
-                    // Return empty summary instead of 404 - the SCORM player will keep polling
                     return response()->json([
                         'success' => true,
                         'summary' => [
@@ -948,23 +1005,26 @@ public static function get_xapi_launch_path($package_path)
                             'score_raw' => 0,
                             'score_scaled' => 0,
                             'last_activity' => null,
+                            'can_submit' => false, // Ajouté
+                            'calculated_score_percentage' => 0, // Ajouté
                         ],
                         'verb_counts' => [],
                     ]);
                 }
             }
 
-            Log::info('Track record found: ' . $track_record->id);
-
-            // Note: xAPI endpoints don't check company since they use Basic Auth
-            // The track record is already validated by the xAPI authentication
-
             $summary = XAPIService::getStatementsSummary($track_record);
             $verb_counts = XAPIService::getStatementCountByVerb($track_record);
+            
+            // Récupérer les flags calculés dynamiquement par updateTrackRecordFromXAPI
+            $scorm_data = json_decode($track_record->scorm_data, true) ?? [];
 
             return response()->json([
                 'success' => true,
-                'summary' => $summary,
+                'summary' => array_merge($summary, [
+                    'can_submit' => $scorm_data['can_submit'] ?? false,
+                    'calculated_score_percentage' => $scorm_data['calculated_score_percentage'] ?? 0,
+                ]),
                 'verb_counts' => $verb_counts,
             ]);
         } catch (\Exception $e) {
@@ -979,6 +1039,8 @@ public static function get_xapi_launch_path($package_path)
                     'score_raw' => 0,
                     'score_scaled' => 0,
                     'last_activity' => null,
+                    'can_submit' => false,
+                    'calculated_score_percentage' => 0,
                 ],
                 'verb_counts' => [],
             ]);

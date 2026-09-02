@@ -520,10 +520,14 @@
                                                 .then(result => {
                                                     if (!result || !result.success || !result.summary) return;
                                                     const summary = result.summary;
-                                                    const isCompleted = Boolean(summary.completed || (summary.passed && (summary.score_scaled >= 1.0 || summary.score_raw >= 100)));
-                                                    if (submitButton) submitButton.disabled = !isCompleted;
+                                                    
+                                                    // ✅ NOUVELLE LOGIQUE : On utilise le flag 'can_submit' calculé par le backend.
+                                                    // Ce flag gère automatiquement les 3 cas : sans question, avec score requis, sans score requis.
+                                                    const canSubmit = Boolean(summary.can_submit);
+                                                    
+                                                    if (submitButton) submitButton.disabled = !canSubmit;
                                                     if (submitLink) {
-                                                        if (isCompleted) {
+                                                        if (canSubmit) {
                                                             submitLink.style.pointerEvents = '';
                                                             submitLink.style.opacity = '';
                                                             submitLink.removeAttribute('aria-disabled');
@@ -533,13 +537,21 @@
                                                             submitLink.setAttribute('aria-disabled', 'true');
                                                         }
                                                     }
-                                                    if (isCompleted && xapiPoller) {
+                                                    
+                                                    // Debug optionnel : affiche le score en temps réel dans la console (F12)
+                                                    if (debug && summary.calculated_score_percentage !== undefined) {
+                                                        console.log(`[xAPI Debug] Score: ${summary.calculated_score_percentage}%, Can Submit: ${canSubmit}`);
+                                                    }
+
+                                                    // Arrêter le polling une fois que le bouton est activé pour économiser les ressources
+                                                    if (canSubmit && xapiPoller) {
                                                         clearInterval(xapiPoller);
                                                         xapiPoller = null;
                                                     }
                                                 })
                                                 .catch(error => debug ? console.error("xAPI summary error:", error) : false);
                                         };
+                                        
                                         refreshXapiSubmitState();
                                         xapiPoller = setInterval(refreshXapiSubmitState, 3000);
                                     }
