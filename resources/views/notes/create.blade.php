@@ -20,7 +20,7 @@
                                 <div class="col-md-6">
                                     <div class="form-group mb-3">
                                         <label for="label_fr">{{ __('notes.form.label.label_fr') }}</label>
-                                        <input type="text" class="form-control" id="label_fr" name="label_fr" value="{{ old('label_fr') }}">
+                                        <textarea class="form-control tinymce-label" id="label_fr" name="label_fr" rows="4">{{ old('label_fr') }}</textarea>
                                         @error("label_fr")
                                         <div>{{ $message }}</div>
                                         @enderror
@@ -31,7 +31,7 @@
                                 <div class="col-md-6">
                                     <div class="form-group mb-3">
                                         <label for="label_en">{{ __('notes.form.label.label_en') }}</label>
-                                        <input type="text" class="form-control" id="label_en" name="label_en" value="{{ old('label_en') }}">
+                                        <textarea class="form-control tinymce-label" id="label_en" name="label_en" rows="4">{{ old('label_en') }}</textarea>
                                         @error("label_en")
                                         <div>{{ $message }}</div>
                                         @enderror
@@ -62,3 +62,7 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+    @include('notes.partials.tinymce-labels')
+@endpush

@@ -9,12 +9,13 @@
         <div class="card-body">
             <div class="row">
                 <div class="col-md-4">
-                    <img src="{{ $note->image }}" alt="{{ $note->label_fr }}" title="{{ $note->label_fr }}" class="img-fluid" style="max-width: 100px;">
+                    <img src="{{ $note->image }}" alt="{{ $note->label_plain }}" title="{{ $note->label_plain }}" class="img-fluid" style="max-width: 100px;">
                 </div>
                 <div class="col-md-8">
                     <h2>{{ $note->label }}</h2>
                     <p><strong>{{ __('ID') }}:</strong> {{ $note->id }}</p>
-                    <p><strong>{{ __('notes.form.label.label') }}:</strong> <br>{!!  $note->labelFull !!} </p>
+                    <p><strong>{{ __('notes.form.label.label') }}:</strong></p>
+                    <div class="note-label-full">{!! $note->labelFull !!}</div>
                 </div>
             </div>
         </div>

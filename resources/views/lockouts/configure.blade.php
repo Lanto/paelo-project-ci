@@ -31,6 +31,28 @@
     .bg-color-approved h3 {
         color: #fff !important;
     }
+
+    td.note-label-full,
+    .note-label-full {
+        white-space: normal !important;
+    }
+
+    .note-label-full {
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+
+    .note-label-line {
+        display: block !important;
+        width: 100%;
+        white-space: normal !important;
+    }
+
+    .note-label-content p,
+    .note-label-line p {
+        display: inline;
+        margin: 0;
+    }
 </style>
 @section('content')
 

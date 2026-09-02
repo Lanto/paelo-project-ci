@@ -170,6 +170,7 @@ return [
         'title_print' => 'Print',
         'title_copy' => 'Copy',
         'title_link' => 'Link',
+        'title_unlink' => 'Unlink',
         'title_merge' => 'Merge',
     ],
     'statistics' => 'Statistics',

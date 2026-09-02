@@ -169,6 +169,7 @@ return [
         'title_print' => 'Imprimir',
         'title_copy' => 'Copiar',
         'title_link' => 'Vincular',
+        'title_unlink' => 'Desvincular',
         'title_merge' => 'Fundir',
     ],
     'statistics' => 'Estatísticas',

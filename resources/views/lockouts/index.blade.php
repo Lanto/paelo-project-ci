@@ -49,6 +49,7 @@
                                 {{ __("app.add") }}
                             </a>
                             @endif
+                            <a href="{{ route('dashboard', $locale) }}" class="btn btn-secondary d-flex align-items-center gap-1 fs-3 py-2 px-9">{{ __('app.back') }}</a>
                         </div>
                     </div>
                     <div class="{{ $setting->table_div_class }}">

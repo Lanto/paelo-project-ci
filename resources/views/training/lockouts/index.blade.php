@@ -91,7 +91,7 @@
                                         <td>{{ $lockout->location->name }}</td>
                                         <td>{{ $lockout->department->name }}</td>
                                         <td>{{ $lockout->subDepartment->name }}</td>
-                                        <td>{{ $lockout->createdBy->name }}</td>
+                                        <td>{{ $lockout->createdBy->fname . ' ' . $lockout->createdBy->lname }}</td>
                                         <td class="sticky-search-button table-actions">
                                             <a href="{{ route('lockouts.show', [$locale, 'lockout' => $lockout]) }}" class="text-primary view" title="{{ __('app.button.title.show') }}">
                                                 <i class="ti ti-eye fs-5"></i>

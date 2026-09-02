@@ -75,7 +75,7 @@
                 @elseif ($lockout->isNote($item))
                     <tr>
                         <td>{{ $item->order }}</td>
-                        <td colspan="9">
+                        <td colspan="9" class="note-label-full">
                             
                     {{-- @dd($item->itemable) --}}
                             {!! $item->itemable->labelFull !!}

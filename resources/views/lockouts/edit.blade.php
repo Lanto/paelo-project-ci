@@ -12,7 +12,6 @@
             <div class="card w-100">
                 <div class="card-body">
                     <section class="section">
-                        {{--note form --}}
                         @include('lockouts.form_edit')
                     </section>
                 </div>
