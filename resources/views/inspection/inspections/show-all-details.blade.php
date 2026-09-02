@@ -73,15 +73,15 @@
                     </div>
                 </div>
 
-                <div class="table-responsive inspection-table-wrapper">
+                <div class="inspection-table-wrapper">
                     <table class="table inspection-table">
                         <thead>
                             <tr>
-                                <th style="width: 20%;z-index:auto">{{ __('inspection.level') }}</th>
-                                <th style="width: 20%;z-index:auto">{{ __('inspection.table.location_name') }}</th>
-                                <th style="width: 20%;z-index:auto">{{ __('inspection.table.component_name') }}</th>
-                                <th style="width: 30%;z-index:auto">{{ __('inspection.table.details_name') }}</th>
-                                <th class="text-center" style="width: 10%;z-index:auto">{{ __('inspection.table.conform') }}</th>
+                                <th style="z-index:auto">{{ __('inspection.level') }}</th>
+                                <th style="z-index:auto">{{ __('inspection.table.location_name') }}</th>
+                                <th style="z-index:auto">{{ __('inspection.table.component_name') }}</th>
+                                <th style="z-index:auto">{{ __('inspection.table.details_name') }}</th>
+                                <th class="text-center" style="z-index:auto">{{ __('inspection.table.conform') }}</th>
                             </tr>
                         </thead>
                             @foreach($inspection->levels as $levelIndex => $level)
