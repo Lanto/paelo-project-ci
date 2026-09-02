@@ -97,6 +97,9 @@ return [
         'verification_not_found' => 'Verification not found',
         'confirm_delete_verification' => 'Are you sure you want to delete this verification?',
         'confirm_delete' => 'Are you sure you want to delete this lockout sheet?',
+        'confirm' => [
+            'unlink' => 'Are you sure you want to unlink these lockout sheets?',
+        ],
     ],
     'sections' => [
         'business' => 'Trades',

@@ -1,5 +1,5 @@
 @extends('layouts.app-bo')
-@section('title', __('mechanisms.mechanism_management'))
+@section('title', __('notes.notes_management'))
 
 @section('content')
 

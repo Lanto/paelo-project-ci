@@ -143,7 +143,7 @@
                                         <td>{{ $lockout->location?->name }}</td>
                                         <td>{{ $lockout->department->name }}</td>
                                         <td>{{ $lockout->subDepartment->name }}</td>
-                                        <td>{{ $lockout->createdBy->name }}</td>
+                                        <td>{{ $lockout->createdBy->fname . ' ' . $lockout->createdBy->lname }}</td>
                                     </tr>
                                 @endforeach
                             </tbody>

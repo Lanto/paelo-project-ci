@@ -97,6 +97,9 @@ return [
         'verification_not_found' => 'Verificación no encontrada',
         'confirm_delete_verification' => '¿Está seguro que desea eliminar esta verificación?',
         'confirm_delete' => '¿Está seguro que desea eliminar esta hoja de consignación?',
+        'confirm' => [
+            'unlink' => '¿Está seguro que desea eliminar el vínculo entre estas hojas de consignación?',
+        ],
     ],
     'sections' => [
         'business' => 'Ocupaciones',
