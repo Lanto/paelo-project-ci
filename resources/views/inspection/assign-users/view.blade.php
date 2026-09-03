@@ -116,6 +116,15 @@
                         </select>
                     </div>
                     <div class="mb-3">
+                        <label for="assigned_date" class="form-label">{{ __('inspection.assigned_date') }}</label>
+                        <input type="date"
+                               class="form-control"
+                               id="assigned_date"
+                               name="assigned_date"
+                               value="{{ old('assigned_date', now()->startOfMonth()->toDateString()) }}"
+                               required>
+                    </div>
+                    <div class="mb-3">
                         <label for="periodicity" class="form-label">{{ __('inspection.assignment_periodicity') }}</label>
                         <select class="form-select" id="periodicity" name="periodicity" required>
                             <option value="">{{ __('inspection.select_periodicity') }}</option>

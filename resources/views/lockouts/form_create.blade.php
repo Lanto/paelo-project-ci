@@ -147,8 +147,9 @@
 
     <div class="row">
         <div class="col-md6">
-            <input class="btn btn-primary" type="submit" name="valider" value="Valider" >
-            <a href="{{ route('lockouts.index', $locale)  }}" class="btn btn-secondary">Annuler</a>
+            <input class="btn btn-primary" type="submit" name="valider" value="{{ __('app.validate') }}" >
+            <a href="{{ route('lockouts.index', $locale)  }}" class="btn btn-secondary">{{ __('app.cancel') }}</a>
+            <a href="{{ route('dashboard', $locale) }}" class="btn btn-secondary">{{ __('app.back') }}</a>
         </div>
     </div>
 </form>

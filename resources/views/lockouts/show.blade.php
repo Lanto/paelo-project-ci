@@ -21,7 +21,7 @@
                     <p><strong>{{ __('lockouts.form.label.lieu_division') }}:</strong> {{ $lockout->location->name }}</p>
                     <p><strong>{{ __('lockouts.form.label.department') }}:</strong> {{ $lockout->department->name }}</p>
                     <p><strong>{{ __('lockouts.form.label.sub_department') }}:</strong> {{ $lockout->subDepartment->name }}</p>
-                    <p><strong>{{ __('lockouts.form.label.created_by') }}:</strong> {{ $lockout->createdBy->name }}</p>
+                    <p><strong>{{ __('lockouts.form.label.created_by') }}:</strong> {{ $lockout->createdBy->fname . ' ' . $lockout->createdBy->lname }}</p>
                 </div>
             </div>
         </div>

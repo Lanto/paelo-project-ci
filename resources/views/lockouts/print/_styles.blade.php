@@ -47,4 +47,42 @@
     .border-bottom {
         border-bottom: 1px solid #333 !important;
     }
+
+    .note-label-full {
+        white-space: normal !important;
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+
+    .note-label-full p {
+        margin: 0;
+    }
+
+    .note-label-full strong,
+    .note-label-full em {
+        font-weight: bold;
+        font-style: italic;
+    }
+
+    .note-label-line {
+        display: block !important;
+        width: 100%;
+        white-space: normal !important;
+        margin-bottom: 0.35rem;
+    }
+
+    .note-label-line:last-child {
+        margin-bottom: 0;
+    }
+
+    .note-label-lang {
+        font-weight: 600;
+    }
+
+    .note-label-content p,
+    .note-label-line p {
+        display: inline;
+        margin: 0;
+    }
 </style>

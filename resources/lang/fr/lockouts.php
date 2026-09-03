@@ -97,6 +97,9 @@ return [
         'verification_not_found' => 'Vérification non trouvée',
         'confirm_delete_verification' => 'Êtes-vous sûr de vouloir supprimer cette vérification ?',
         'confirm_delete' => 'Êtes-vous sûr de vouloir supprimer cette fiche de cadenassage ?',
+        'confirm' => [
+            'unlink' => 'Êtes-vous sûr de vouloir retirer le lien entre ces fiches de cadenassage ?',
+        ],
     ],
     'sections' => [
         'business' => 'Métiers',
@@ -167,6 +170,7 @@ return [
         'title_print' => 'Imprimer',
         'title_copy' => 'Copier',
         'title_link' => 'Lier',
+        'title_unlink' => 'Retirer le lien',
         'title_merge' => 'Fusionner',
     ],
     'statistics' => 'Statistiques',

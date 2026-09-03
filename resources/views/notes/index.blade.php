@@ -1,5 +1,5 @@
 @extends('layouts.app-bo')
-@section('title', __('mechanisms.mechanism_management'))
+@section('title', __('notes.notes_management'))
 
 @section('content')
 
@@ -51,7 +51,7 @@
                                         </form>
                                     </td>
                                     <td>{{ $note->id }}</td>
-                                    <td>{!! $note->labelFull !!}</td>
+                                    <td class="note-label-full">{!! $note->labelFull !!}</td>
                                     <td>
                                         <img src="{{ $note->image }}" alt="{{ $note->title }}" title="{{ $note->title }}" class="img-thumbnail" style="max-width: 100px;">
                                     </td>

@@ -14,7 +14,7 @@
                 @foreach ($lockout->notesDeconsignation as $note)
                     <tr>
                         <td>{{ $note->pivot->order }}</td>
-                        <td>{{ $note->label }}</td>
+                        <td class="note-label-full">{!! $note->labelFull !!}</td>
                     </tr>
                 @endforeach
             </tbody>

@@ -49,6 +49,7 @@
                                 {{ __("app.add") }}
                             </a>
                             @endif
+                            <a href="{{ route('dashboard', $locale) }}" class="btn btn-secondary d-flex align-items-center gap-1 fs-3 py-2 px-9">{{ __('app.back') }}</a>
                         </div>
                     </div>
                     <div class="{{ $setting->table_div_class }}">
@@ -143,7 +144,7 @@
                                         <td>{{ $lockout->location?->name }}</td>
                                         <td>{{ $lockout->department->name }}</td>
                                         <td>{{ $lockout->subDepartment->name }}</td>
-                                        <td>{{ $lockout->createdBy->name }}</td>
+                                        <td>{{ $lockout->createdBy->fname . ' ' . $lockout->createdBy->lname }}</td>
                                     </tr>
                                 @endforeach
                             </tbody>

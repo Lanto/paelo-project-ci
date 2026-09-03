@@ -97,6 +97,9 @@ return [
         'verification_not_found' => 'Verificação não encontrada',
         'confirm_delete_verification' => 'Tem certeza de que deseja excluir esta verificação?',
         'confirm_delete' => 'Tem certeza de que deseja excluir esta ficha de bloqueio?',
+        'confirm' => [
+            'unlink' => 'Tem certeza de que deseja remover o vínculo entre estas fichas de bloqueio?',
+        ],
     ],
     'sections' => [
         'business' => 'Ocupações',
@@ -166,6 +169,7 @@ return [
         'title_print' => 'Imprimir',
         'title_copy' => 'Copiar',
         'title_link' => 'Vincular',
+        'title_unlink' => 'Desvincular',
         'title_merge' => 'Fundir',
     ],
     'statistics' => 'Estatísticas',
