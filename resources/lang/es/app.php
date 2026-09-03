@@ -1334,6 +1334,7 @@ return [
     "performance_trend" => "Tendencia de rendimiento",
     "area_chart_description" => "Evolución de la tasa de completado por categoría de formación.",
     "max_attendancy_reached" => "Se alcanzó el número máximo de participantes",
+    "session_to_schedule" => "Sesión por planificar",
     "show_all" => "Mostrar todo",
     "show_less" => "Mostrar menos",
 ];

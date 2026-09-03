@@ -54,6 +54,7 @@ return [
     "training_id" => "ID de formation",
     "max_attendancy" => "Nombre maximum de participants",
     "max_attendancy_reached" => "Le nombre maximum de participants est atteint",
+    "session_to_schedule" => "Session à planifier",
     "max_attendancy_exceeded" => "Le nombre maximum de participants est de :max, mais vous avez sélectionné :current participants.",
     "refresh_after_years" => "Période de renouvellement (années)",
     "select_result_of_training_competion" => "Sélectionner le résultat de la formation",

@@ -37,10 +37,10 @@ foreach ($is_visible_list as $var => $val)
                         </h4>
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
-                        <a href="{{ route('dashboard.itinerary-job.export-csv', [$locale]) }}" class="btn btn-danger d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                       <!-- <a href="{{ route('dashboard.itinerary-job.export-csv', [$locale]) }}" class="btn btn-danger d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-file-export fs-4"></i>
                             {{ __("app.export_to_csv") }}
-                        </a>
+                        </a>-->
                         <a href="{{ route('dashboard.itinerary-job.export-excel', [$locale]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-file-type-xls fs-4"></i>
                             {{ __("app.export_to_excel") }}
@@ -64,25 +64,25 @@ foreach ($is_visible_list as $var => $val)
                             <div class="col-md-3">
                                 <button type="button" class="btn d-flex bg-light-subtle w-100 d-block text-dark">
                                     {{ __('app.not_assigned') }}
-                                    <span class="badge ms-auto text-bg-light">{{ $result_legend['not_assigned'] }}</span>
+                                   <!--  <span class="badge ms-auto text-bg-light">{{ $result_legend['not_assigned'] }}</span>-->
                                 </button>
                             </div>
                             <div class="col-md-4">
                                 <button type="button" class="btn d-flex bg-danger-subtle w-100 d-block text-danger">
                                     {{ __('app.assigned_but_no_activity_done') }}
-                                    <span class="badge ms-auto text-bg-danger">{{ $result_legend['assigned_but_no_activity_done'] }}</span>
+                                    <!-- <span class="badge ms-auto text-bg-danger">{{ $result_legend['assigned_but_no_activity_done'] }}</span> -->
                                 </button>
                             </div>
                             <div class="col-md-3">
                                 <button type="button" class="btn d-flex bg-warning-subtle w-100 d-block text-warning">
                                     {{ __('app.assigned_and_in_progress') }}
-                                    <span class="badge ms-auto text-bg-warning">{{ $result_legend['assigned_and_in_progress'] }}</span>
+                                   <!--  <span class="badge ms-auto text-bg-warning">{{ $result_legend['assigned_and_in_progress'] }}</span> -->
                                 </button>
                             </div>
                             <div class="col-md-2">
                                 <button type="button" class="btn d-flex bg-success-subtle w-100 d-block text-success">
                                     {{ __('app.finished') }}
-                                    <span class="badge ms-auto text-bg-success">{{ $result_legend['finished'] }}</span>
+                                   <!--  <span class="badge ms-auto text-bg-success">{{ $result_legend['finished'] }}</span> -->
                                 </button>
                             </div>
                         </div>
@@ -144,7 +144,8 @@ foreach ($is_visible_list as $var => $val)
                                             <select class="form-select select2" id="role_id" name="role_id" aria-label="{{ __('users.role') }}">
                                                 <option value="">{{ __('app.select') }} ...</option>
                                                 @foreach ($roles as $role)
-                                                <option value="{{ $role->id }}">{{ $role->name }}</option>
+                                                @php $roleKey = 'users.' . $role->name; $roleLabel = __($roleKey); if ($roleLabel === $roleKey) { $roleLabel = $role->name; } @endphp
+                                                <option value="{{ $role->id }}">{{ $roleLabel }}</option>
                                                 @endforeach
                                             </select>
                                             <label for="role_id">{{ __('users.role') }}</label>
@@ -520,14 +521,7 @@ foreach ($is_visible_list as $var => $val)
                             </span>
                         </div>
                     @endforeach
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="badge" style="background-color:#F7FAFC;color:#A0AEC0;border:1px dashed #CBD5E0;padding:5px 10px;">N/A</span>
-                        <small class="text-muted">{{ __('app.not_assigned_to_itinerary') }}</small>
-                    </div>
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="badge bg-success" style="padding:5px 10px;">100%</span>
-                        <small class="text-muted">{{ __('app.completed') }}</small>
-                    </div>
+                   
                 </div>
                 @endif
                 <div class="scrool-btn">
@@ -735,7 +729,7 @@ foreach ($is_visible_list as $var => $val)
                                     @if ($is_visible_sub_job_id ?? true)<td>{{ $line_user->subjob->name ?? '' }}</td>@endif
                                     @if ($is_visible_job_family_id ?? true)<td>{{ $line_user->job_family->name ?? '' }}</td>@endif
                                     @if ($is_visible_lang ?? true)<td>{{ $line_user->LangCode ?? '' }}</td>@endif
-                                    @if ($is_visible_role ?? true)<td>{{ $line_user->role_user->role->name ?? '' }}</td>@endif
+                                    @if ($is_visible_role ?? true)<td>@php $rn = $line_user->role_user->role->name ?? ''; $rk = 'users.' . $rn; $rl = $rn ? __($rk) : ''; if ($rl === $rk) { $rl = $rn; } @endphp{{ $rl }}</td>@endif
                                     @if ($is_visible_company_id ?? true)<td>{{ $line_user->company->name ?? '' }}</td>@endif
                                     @if ($is_visible_nap ?? true)<td>{{ $line_user->nas ?? '' }}</td>@endif
                                     @if ($is_visible_port_attach_id ?? true)<td>{{ $line_user->port_attach->name ?? '' }}</td>@endif
@@ -759,9 +753,21 @@ foreach ($is_visible_list as $var => $val)
                                                             ? ($result_itinerary_job[$user_id][$job_training_group_id][$type_id][$training->id] ?? false)
                                                             : ($result_trainings_vals[$user_id][$type_id][$training->id] ?? false);
                                                     @endphp
-                                                    <td class="text-center {{ $state ? $state['color'] : 'bg-light' }}"
-                                                        data-bs-toggle-tooltip="{{ $line_user->lname }} {{ $line_user->fname }} => {{ $training->name }}">
-                                                        @if ($type_id !== \App\Models\JobTrainingGroup::COMPETENCY_TYPE_ID && $state)
+                                                    @php
+                                                        // Détecter une formation présentielle (platform_id = 2) sans session planifiée
+                                                        $is_presentiel = false;
+                                                        if ($type_id !== \App\Models\JobTrainingGroup::COMPETENCY_TYPE_ID) {
+                                                            $type_parts = explode('|', $type_id);
+                                                            $is_presentiel = isset($type_parts[1]) && (int) $type_parts[1] === 2;
+                                                        }
+                                                        $to_schedule = $is_presentiel && !$state;
+                                                    @endphp
+                                                    <td class="text-center {{ $to_schedule ? 'bg-secondary-subtle text-muted' : ($state ? $state['color'] : 'bg-light') }}"
+                                                        style="{{ $to_schedule ? 'font-style:italic;' : '' }}"
+                                                        data-bs-toggle-tooltip="{{ $line_user->lname }} {{ $line_user->fname }} => {{ $training->name }}{{ $to_schedule ? ' (' . __('app.session_to_schedule') . ')' : '' }}">
+                                                        @if ($to_schedule)
+                                                            {{ __('app.session_to_schedule') }}
+                                                        @elseif ($type_id !== \App\Models\JobTrainingGroup::COMPETENCY_TYPE_ID && $state)
                                                             {{ $state['value'] }}%
                                                         @endif
                                                     </td>

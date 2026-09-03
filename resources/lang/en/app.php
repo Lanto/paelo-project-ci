@@ -53,6 +53,7 @@ return [
     "training_id" => "Training ID",
     "max_attendancy" => "Maximum Attendance",
     "max_attendancy_reached" => "Maximum number of participants reached",
+    "session_to_schedule" => "Session to schedule",
     "max_attendancy_exceeded" => "The maximum number of attendees is :max, but you selected :current participants.",
     "refresh_after_years" => "Renewal Period (years)",
     "select_result_of_training_competion" => "Select Result of Training Completion",

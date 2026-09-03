@@ -1332,6 +1332,7 @@ return [
     "performance_trend" => "Tendência de desempenho",
     "area_chart_description" => "Evolução da taxa de conclusão por categoria de formação.",
     "max_attendancy_reached" => "O número máximo de participantes foi atingido",
+    "session_to_schedule" => "Sessão a planificar",
     "show_all" => "Mostrar tudo",
     "show_less" => "Mostrar menos",
     "no_data" => "Sem dados"
