@@ -942,7 +942,10 @@ public static function get_xapi_launch_path($package_path)
                         $score_condition_met = true;
                     } else {
                         // Cas 02 : Score requis (ex: 80%). 0.2 >= 0.8 est FALSE.
-                        $score_condition_met = ($score_to_check >= $required_score);
+                        // Gestion des imprécisions de nombres flottants (0.7999999 vs 0.8)
+                        $score_rounded = round($score_to_check, 2);
+                        $required_rounded = round($required_score, 2);
+                        $score_condition_met = ($score_rounded >= $required_rounded);
                     }
                 }
 

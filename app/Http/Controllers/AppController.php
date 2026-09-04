@@ -305,7 +305,12 @@ class AppController extends Controller
                 }
             }
 
-            if ($score >= 80)
+            // Utiliser le seuil de réussite configuré dans la formation (pas de valeur codée en dur)
+            $passing_threshold = ($user_training->training && $user_training->training->threshold > 0)
+                ? (int) $user_training->training->threshold
+                : 80;
+
+            if ($score >= $passing_threshold)
             {
                 if ($user_training->training->result == 1 || $assigned_training_result == 1)
                 {
