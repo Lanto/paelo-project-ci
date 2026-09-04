@@ -144,8 +144,12 @@ foreach ($is_visible_list as $var => $val)
                                             <select class="form-select select2" id="role_id" name="role_id" aria-label="{{ __('users.role') }}">
                                                 <option value="">{{ __('app.select') }} ...</option>
                                                 @foreach ($roles as $role)
-                                                @php $roleKey = 'users.' . $role->name; $roleLabel = __($roleKey); if ($roleLabel === $roleKey) { $roleLabel = $role->name; } @endphp
-                                                <option value="{{ $role->id }}">{{ $roleLabel }}</option>
+                                                    @php
+                                                        $roleKey = 'users.' . $role->name;
+                                                        $roleLabel = __($roleKey);
+                                                        if ($roleLabel === $roleKey) { $roleLabel = $role->name; }
+                                                    @endphp
+                                                    <option value="{{ $role->id }}">{{ $roleLabel }}</option>
                                                 @endforeach
                                             </select>
                                             <label for="role_id">{{ __('users.role') }}</label>
@@ -729,7 +733,15 @@ foreach ($is_visible_list as $var => $val)
                                     @if ($is_visible_sub_job_id ?? true)<td>{{ $line_user->subjob->name ?? '' }}</td>@endif
                                     @if ($is_visible_job_family_id ?? true)<td>{{ $line_user->job_family->name ?? '' }}</td>@endif
                                     @if ($is_visible_lang ?? true)<td>{{ $line_user->LangCode ?? '' }}</td>@endif
-                                    @if ($is_visible_role ?? true)<td>@php $rn = $line_user->role_user->role->name ?? ''; $rk = 'users.' . $rn; $rl = $rn ? __($rk) : ''; if ($rl === $rk) { $rl = $rn; } @endphp{{ $rl }}</td>@endif
+                                    @if ($is_visible_role ?? true)
+                                    @php
+                                        $rn = $line_user->role_user->role->name ?? '';
+                                        $rk = 'users.' . $rn;
+                                        $rl = $rn ? __($rk) : '';
+                                        if ($rl === $rk) { $rl = $rn; }
+                                    @endphp
+                                    <td>{{ $rl }}</td>
+                                    @endif
                                     @if ($is_visible_company_id ?? true)<td>{{ $line_user->company->name ?? '' }}</td>@endif
                                     @if ($is_visible_nap ?? true)<td>{{ $line_user->nas ?? '' }}</td>@endif
                                     @if ($is_visible_port_attach_id ?? true)<td>{{ $line_user->port_attach->name ?? '' }}</td>@endif
