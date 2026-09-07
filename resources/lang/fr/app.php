@@ -162,6 +162,7 @@ return [
     "enter_external_url" => "Saisir l'URL externe",
     "scorm_quiz_2004_version" => "Veuillez noter que pour noter un quiz SCORM, le paquet SCORM doit être en version 2004 !",
     "upload_scorm_package_zip_file" => "Veuillez téléverser le paquet SCORM dans un fichier ZIP.",
+    "upload_xapi_package_zip_file" => "Veuillez téléverser le package xAPI dans un fichier ZIP.",
     "task_accepted_files_media" => "Fichiers acceptés : PDF, JPG, JPEG, PNG.",
     "task_accepted_files_media_mp4" => "Fichiers acceptés : PDF, JPG, JPEG, PNG, MP4.",
     "task_accepted_files_ppt" => "Fichiers acceptés : PPT, PPTX.",
