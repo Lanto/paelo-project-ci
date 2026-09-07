@@ -1819,11 +1819,65 @@ class UserTrainingController extends Controller
         {
             $this->check_company($user_training);
 
+            // Remettre la formation en état NON COMPLÉTÉ (rouge, sans étoile) PARTOUT
             $user_training->attestation = 0;
             $user_training->attest_date = null;
+            $user_training->attest_assigner = null;
             $user_training->certification = 0;
             $user_training->cert_date = null;
+            $user_training->cert_assigner = null;
+            $user_training->prev_attestations = null;
+            $user_training->refresh_date = null;
+            $user_training->expired = null;
+            $user_training->progress = 0;
             $user_training->save();
+
+            // Propager à tous les assigned_trainings du même user_training
+            // (suivi de formation, dossier utilisateur, statistiques)
+            foreach ($user_training->assigned_trainings as $at) {
+                $at->attest_date = null;
+                $at->cert_date = null;
+                $at->result = 0;
+                $at->status = 'In Progress';
+                $at->training_passed = 0;
+                $at->completed = 0;
+                $at->save();
+
+                foreach ($at->activities as $activity) {
+                    $activity->completed = 0;
+                    $activity->status = 'Not Completed';
+                    $activity->save();
+                }
+            }
+
+            // Supprimer aussi les attestations réassignées à d'autres formations identiques
+            $relatedUserTrainings = UserTraining::where('user_id', $user_training->user_id)
+                ->where('training_id', $user_training->training_id)
+                ->where('id', '!=', $user_training->id)
+                ->get();
+            foreach ($relatedUserTrainings as $related) {
+                $related->attestation = 0;
+                $related->attest_date = null;
+                $related->attest_assigner = null;
+                $related->certification = 0;
+                $related->cert_date = null;
+                $related->cert_assigner = null;
+                $related->prev_attestations = null;
+                $related->refresh_date = null;
+                $related->expired = null;
+                $related->progress = 0;
+                $related->save();
+
+                foreach ($related->assigned_trainings as $at) {
+                    $at->attest_date = null;
+                    $at->cert_date = null;
+                    $at->result = 0;
+                    $at->status = 'In Progress';
+                    $at->training_passed = 0;
+                    $at->completed = 0;
+                    $at->save();
+                }
+            }
 
             if ($user_training->training->result == 1)
             {
