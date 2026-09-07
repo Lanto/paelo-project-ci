@@ -1837,6 +1837,7 @@ class UserTrainingController extends Controller
             foreach ($user_training->assigned_trainings as $at) {
                 $at->attest_date = null;
                 $at->cert_date = null;
+                $at->refresh_date = null;
                 $at->result = 0;
                 $at->status = 'In Progress';
                 $at->training_passed = 0;
@@ -1871,6 +1872,7 @@ class UserTrainingController extends Controller
                 foreach ($related->assigned_trainings as $at) {
                     $at->attest_date = null;
                     $at->cert_date = null;
+                    $at->refresh_date = null;
                     $at->result = 0;
                     $at->status = 'In Progress';
                     $at->training_passed = 0;

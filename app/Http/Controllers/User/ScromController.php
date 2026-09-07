@@ -862,7 +862,7 @@ public static function get_xapi_launch_path($package_path)
 
     /**
      * Update track record from extracted xAPI learning data
-     * CORRECTION ULTIME : Gestion des multiples tentatives et des statements de clôture sans score
+     * CORRECTION FINALE : Alignement avec XAPIService::extractLearningData et gestion stricte des tentatives
      */
     private function updateTrackRecordFromXAPI(TrackRecord $track_record, $learning_data)
     {
@@ -874,23 +874,36 @@ public static function get_xapi_launch_path($package_path)
 
             $version = $track_record->xapi_standard === 'SCORM2004' ? 2004 : 1;
             
-            // 1. Récupération des données de la statement ACTUELLE
+            // 1. Récupération des données (Notez l'utilisation de 'verb' et non 'verb_id')
             $score_scaled = $learning_data['score_scaled'] ?? null;
             $score_raw = $learning_data['score_raw'] ?? null;
             $score_max = $learning_data['score_max'] ?? 100;
             $score_min = $learning_data['score_min'] ?? 0;
-            $success_status = $learning_data['success_status'] ?? null; // 'passed' ou 'failed'
+            $success_status = $learning_data['success_status'] ?? null;
             $completion_status = $learning_data['completion_status'] ?? '';
+            $verb = $learning_data['verb'] ?? ''; // ✅ CORRECTION ICI
 
-            // 2. MÉMOIRE DU SCORE : On garde en mémoire le dernier score valide reçu
-            // Cela empêche une statement "completed" finale (sans score) d'effacer un échec précédent
+            // 2. DÉTECTION NOUVELLE TENTATIVE (Reset)
+            // Quand l'utilisateur clique sur "Réessayer", le module envoie le verbe "attempted"
+            if ($verb === 'http://adlnet.gov/expapi/verbs/attempted') {
+                Log::info('[xAPI] Nouvelle tentative détectée (attempted). Réinitialisation de l\'état.');
+                $scorm_data['last_known_score_scaled'] = null;
+                $scorm_data['calculated_score_percentage'] = 0;
+                $scorm_data['can_submit'] = false;
+                $scorm_data['cmi']['cmi.core.lesson_status'] = 'unknown';
+                $scorm_data['cmi']['cmi.completion_status'] = 'unknown';
+                $scorm_data['cmi']['cmi.success_status'] = 'unknown';
+                $track_record->answer_points = -1; // Réinitialisation du flag de validation
+            }
+
+            // 3. MÉMOIRE DU SCORE
             $last_known_score_scaled = $scorm_data['last_known_score_scaled'] ?? null;
             if ($score_scaled !== null && is_numeric($score_scaled)) {
                 $last_known_score_scaled = (float) $score_scaled;
             }
             $scorm_data['last_known_score_scaled'] = $last_known_score_scaled;
 
-                        // 3. Calcul du score à évaluer
+            // 4. Calcul du score
             $has_score_in_this_statement = ($score_scaled !== null || $score_raw !== null);
             $calculated_score = 0.0;
             
@@ -898,7 +911,6 @@ public static function get_xapi_launch_path($package_path)
                 if ($score_scaled !== null && is_numeric($score_scaled)) {
                     $calculated_score = max(0.0, min(1.0, (float) $score_scaled));
                 } elseif ($score_raw !== null && is_numeric($score_raw)) {
-                    // Utilisation de variables intermédiaires pour éviter les erreurs de parenthèses
                     $raw = (float) $score_raw;
                     $min = (float) ($score_min ?? 0);
                     $max = (float) ($score_max ?? 100);
@@ -908,56 +920,61 @@ public static function get_xapi_launch_path($package_path)
                     }
                 }
             } else {
-                // Si la statement actuelle n'a pas de score, on utilise le dernier score connu (ex: l'échec à 20%)
                 $calculated_score = $last_known_score_scaled ?? 0.0;
             }
 
-            // On sauvegarde le pourcentage pour l'affichage frontend
             $scorm_data['calculated_score_percentage'] = round($calculated_score * 100, 2);
             $scorm_data['can_submit'] = false; // Sécurité par défaut
 
-            // 4. Détermination du seuil requis
-            $required_score = $track_record->passing_score ?? 0.8; // Défaut à 80%
+            // 5. Détermination du seuil requis
+            $required_score = $track_record->passing_score ?? 0.8;
 
-            // 5. LOGIQUE DE VALIDATION STRICTE (Anti-réinitialisation)
+            // 6. LOGIQUE DE VALIDATION
             $is_completed = in_array($completion_status, ['completed', 'passed']);
             
-            // ⚠️ RÈGLE ABSOLUE : Si le module déclare explicitement un échec, on bloque tout.
             if ($success_status === 'failed') {
                 $scorm_data['can_submit'] = false;
+                Log::info('[xAPI] Échec explicite détecté. can_submit = false. Score: ' . $scorm_data['calculated_score_percentage'] . '%');
             } else {
-                // Sinon, on évalue normalement
                 $score_condition_met = false;
-                
-                // On utilise le score calculé (qui est soit le score actuel, soit le dernier score connu en mémoire)
                 $score_to_check = $calculated_score;
 
                 if ($score_to_check === 0.0 && !$has_score_in_this_statement && $last_known_score_scaled === null) {
-                    // ✅ CAS 01 : Vraiment aucun score n'a jamais été envoyé (Vidéo, PDF)
-                    $score_condition_met = true;
-                } else {
-                    // ✅ CAS 02 & 03 : Un score existe (actuel ou en mémoire)
-                    if ($required_score <= 0) {
-                        // Cas 03 : Pas de score requis imposé par la tâche
+                    // CAS 01 : Contenu sans score (Vidéo, PDF)
+                    if ($is_completed) {
                         $score_condition_met = true;
+                    }
+                } else {
+                    // CAS 02 & 03 : Un score existe
+                    if ($required_score <= 0) {
+                        // Cas 03 : Pas de score requis
+                        if ($is_completed) {
+                            $score_condition_met = true;
+                        }
                     } else {
-                        // Cas 02 : Score requis (ex: 80%). 0.2 >= 0.8 est FALSE.
-                        // Gestion des imprécisions de nombres flottants (0.7999999 vs 0.8)
+                        // Cas 02 : Score requis (ex: 80%) avec tolérance flottante
                         $score_rounded = round($score_to_check, 2);
                         $required_rounded = round($required_score, 2);
-                        $score_condition_met = ($score_rounded >= $required_rounded);
+                        
+                        if ($score_rounded >= $required_rounded && $is_completed) {
+                            $score_condition_met = true;
+                        }
                     }
                 }
 
-                if ($is_completed && $score_condition_met) {
+                if ($score_condition_met) {
                     $scorm_data['can_submit'] = true;
+                    Log::info('[xAPI] Conditions de réussite remplies ! can_submit = true. Score: ' . $scorm_data['calculated_score_percentage'] . '%');
+                    
                     if ($track_record->answer_points == -1) {
                         $track_record->answer_points = $track_record->task_id;
                     }
+                } else {
+                    Log::info('[xAPI] Conditions non remplies. can_submit = false. Score: ' . $scorm_data['calculated_score_percentage'] . '% / Requis: ' . ($required_rounded ?? $required_score) . '. Completed: ' . ($is_completed ? 'oui' : 'non'));
                 }
             }
 
-            // 6. Mise à jour des champs SCORM standards (pour rétrocompatibilité)
+            // 7. Mise à jour des champs SCORM standards
             if ($score_raw !== null) {
                 if ($version == 1) {
                     $scorm_data['cmi']['cmi.core.score.raw'] = $score_raw;
