@@ -78,7 +78,6 @@
                                     $action = route('work-card.permits.destroy', ['locale' => app()->getLocale(), 'permit' => $permit]);
                                     $id = $permit->id;
                                     $name = $permit->name;
-                                    $content = __('Voulez-vous vraiment supprimer le permis "') . $name . __('" ?');
                                     $message_question = __('message.confirmation_delete_item');
                                     $message_warning = '';
                                 @endphp

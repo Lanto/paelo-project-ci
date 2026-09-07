@@ -3,90 +3,79 @@
 namespace App\Http\Controllers\WorkCard;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\WorkCard\Concerns\EnsuresCurrentCompany;
+use App\Http\Requests\WorkCard\CatalogItemRequest;
 use App\Models\Vehicles;
+use App\Services\LogService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class VehiclesController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    use EnsuresCurrentCompany;
+
     public function index(Request $request)
     {
-        $vehicles = Vehicles::latest('created_at')
-            ->when($request->has('name'), function ($query) use ($request) {
-                $query->where('name', 'like', '%' . $request->name . '%');
+        $vehicles = Vehicles::query()
+            ->forCurrentCompany()
+            ->latest('created_at')
+            ->when($request->filled('name'), function ($query) use ($request) {
+                $query->where('name', 'like', '%'.$request->name.'%');
             })
-            ->paginate(env('PAGINATION_DEFAULT_LIMIT', 10));
+            ->paginate(env('PAGINATION_DEFAULT_LIMIT', 10))
+            ->appends($request->query());
 
         return view('work-card.vehicles.index', [
-            'vehicles' => $vehicles
+            'vehicles' => $vehicles,
         ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         return view('work-card.vehicles.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(CatalogItemRequest $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-        ]);
+        $vehicle = Vehicles::create($request->validated());
+        LogService::logWorkCardCatalog('created', $vehicle, Auth::user());
 
-        Vehicles::create($request->all());
-
-        return redirect()->route('work-card.vehicles.index', ['locale' => app()->getLocale()])->with('success', __('work-card.vehicles.created'));
+        return redirect()->route('work-card.vehicles.index', ['locale' => app()->getLocale()])->with('success', __('work_card.vehicles.created'));
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show($locale, Vehicles $vehicle)
     {
+        $this->ensureCurrentCompany($vehicle);
+
         return view('work-card.vehicles.show', [
-            'vehicle' => $vehicle
+            'vehicle' => $vehicle,
         ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit($locale, Vehicles $vehicle)
     {
+        $this->ensureCurrentCompany($vehicle);
+
         return view('work-card.vehicles.edit', [
-            'vehicle' => $vehicle
+            'vehicle' => $vehicle,
         ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update($locale, Vehicles $vehicle, Request $request)
+    public function update($locale, Vehicles $vehicle, CatalogItemRequest $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-        ]);
+        $this->ensureCurrentCompany($vehicle);
+        $vehicle->update($request->validated());
+        LogService::logWorkCardCatalog('updated', $vehicle, Auth::user());
 
-        $vehicle->update($request->all());
-
-        return redirect()->route('work-card.vehicles.index', ['locale' => app()->getLocale()])->with('success', __('work-card.vehicles.updated'));
+        return redirect()->route('work-card.vehicles.index', ['locale' => app()->getLocale()])->with('success', __('work_card.vehicles.updated'));
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy($locale, Vehicles $vehicle)
     {
+        $this->ensureCurrentCompany($vehicle);
+        LogService::logWorkCardCatalog('deleted', $vehicle, Auth::user());
         $vehicle->delete();
 
-        return redirect()->route('work-card.vehicles.index', ['locale' => app()->getLocale()])->with('success', __('work-card.vehicles.deleted'));
+        return redirect()->route('work-card.vehicles.index', ['locale' => app()->getLocale()])->with('success', __('work_card.vehicles.deleted'));
     }
 }

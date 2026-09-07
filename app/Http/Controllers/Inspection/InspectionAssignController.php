@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Inspection;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Inspection\StoreInspectionAssignRequest;
 use App\Models\Department;
 use App\Models\Inspection;
 use App\Models\User;
 use App\Models\UserInspection;
+use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class InspectionAssignController extends Controller
@@ -80,13 +83,10 @@ class InspectionAssignController extends Controller
     /**
      * Store inspection assignment to user
      */
-    public function store(Request $request, $locale)
+    public function store(StoreInspectionAssignRequest $request, $locale): RedirectResponse
     {
-        $validatedData = $request->validate([
-            'user_id' => 'required|exists:users,id',
-            'inspection_id' => 'required|exists:inspections,id',
-            'periodicity' => 'required|in:1,3',
-        ]);
+        $validatedData = $request->validated();
+        $assignedDate = Carbon::parse($validatedData['assigned_date'])->startOfDay();
 
         // Check if already assigned
         $existing = UserInspection::where('user_id', $validatedData['user_id'])
@@ -103,8 +103,10 @@ class InspectionAssignController extends Controller
         $userInspection->user_id = $validatedData['user_id'];
         $userInspection->inspection_id = $validatedData['inspection_id'];
         $userInspection->periodicity = $validatedData['periodicity'];
-        $userInspection->expiration_date = now()->addMonths((int)$validatedData['periodicity'])->toDateString();
-        $userInspection->assigned_date = now();
+        $userInspection->assigned_date = $assignedDate->toDateString();
+        $userInspection->expiration_date = $assignedDate->copy()
+            ->addMonths((int) $validatedData['periodicity'])
+            ->toDateString();
         $userInspection->status = 'Assigned';
         $userInspection->company_id = $this->company->id;
         $userInspection->save();

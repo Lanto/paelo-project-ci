@@ -5,7 +5,6 @@ use App\Http\Middleware\AdminMiddleware;
 use App\Http\Middleware\AuthenticateMiddleware;
 use App\Http\Middleware\CheckCompanyDisabled;
 use App\Http\Middleware\LockoutMiddleware;
-use App\Http\Middleware\RoleMiddleware;
 use App\Http\Middleware\SecureHeaders;
 use App\Http\Middleware\UserMiddleware;
 use App\Http\Middleware\VerifyCsrfToken;
@@ -33,7 +32,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
         // Cette méthode applique les réglages de config/session.php à tous les cookies
         $middleware->statefulApi();
 
-        // 3. Exclure les routes xapi et webhooks du middleware CSRF
+        // 3. Exclure les routes xapi, webhooks et API v2 du middleware CSRF
         $middleware->validateCsrfTokens(except: [
             '/track-record/xapi/*',
             'track-record/xapi/*',
@@ -45,6 +44,8 @@ $app = Application::configure(basePath: dirname(__DIR__))
             'stripe/*',
             '/stripe/webhook', 
             'stripe/webhook',
+            '/v2/*',
+            'v2/*',
         ]);
 
         // 4. Vos alias existants
@@ -58,6 +59,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
             'ability' => CheckForAnyAbility::class,
             'role' => RoleMiddleware::class,
             'lockout' => LockoutMiddleware::class,
+        
         ]);
 
         // 5. Middleware global web — déconnecter si compagnie désactivée

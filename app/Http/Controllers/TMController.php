@@ -755,7 +755,11 @@ class TMController extends Controller
             if (is_array($state)) {
                 $color = $state['color'] ?? '';
                 if (isset($state['value']) && $state['value'] !== '' && $state['value'] !== null) {
-                    $value = $state['value'] . '%';
+                    if ($state['value'] === 'N/A') {
+                        $value = 'N/A';
+                    } else {
+                        $value = $state['value'] . '%';
+                    }
                 }
             } else {
                 $value = (string) $state;
@@ -768,6 +772,11 @@ class TMController extends Controller
             'bg-success' => 'FF28A745',
             default => 'FFFFFFFF',
         };
+
+        // Style gris pour N/A
+        if ($value === 'N/A') {
+            $fillColor = 'FFF7FAFC';
+        }
 
         return [$value, $fillColor];
     }
@@ -947,24 +956,28 @@ class TMController extends Controller
             foreach ($result_job_training_groups as $job_training_group_id => $job_training_group_data)
             {
                 $job_training_group_vals = $job_training_group_data['vals'];
+                $user_is_assigned_to_jtg = isset($result_itinerary_job[$user_id][$job_training_group_id]);
                 foreach ($job_training_group_vals as $type_id => $categories)
                 {
                     $category_vals = $categories['vals'];
                     foreach ($category_vals as $training)
                     {
-                        $state = $type_id === JobTrainingGroup::COMPETENCY_TYPE_ID
-                            ? ($result_itinerary_job[$user_id][$job_training_group_id][$type_id][$training->id] ?? false)
-                            : ($result_trainings_vals[$user_id][$type_id][$training->id] ?? false);
-
-                        if ($type_id === JobTrainingGroup::COMPETENCY_TYPE_ID) {
-                            $data[$user_id][] = $is_excel ? ($state ?: '') : '';
-                        } elseif ($is_excel) {
-                            $data[$user_id][] = $state;
+                        if (!$user_is_assigned_to_jtg) {
+                            $data[$user_id][] = $is_excel ? ['value' => 'N/A', 'color' => ''] : 'N/A';
                         } else {
-                            if ($state) {
-                                $data[$user_id][] = ($state['value'] ?? '') . '%';
+                            $state = $type_id === JobTrainingGroup::COMPETENCY_TYPE_ID
+                                ? ($result_itinerary_job[$user_id][$job_training_group_id][$type_id][$training->id] ?? false)
+                                : ($result_trainings_vals[$user_id][$type_id][$training->id] ?? false);
+
+                            if ($type_id === JobTrainingGroup::COMPETENCY_TYPE_ID) {
+                                $cell_value = $state ? ($state['value'] ?? '') : '';
+                                $data[$user_id][] = $is_excel ? ['value' => $cell_value, 'color' => ''] : $cell_value;
                             } else {
-                                $data[$user_id][] = '';
+                                if ($state) {
+                                    $data[$user_id][] = $is_excel ? $state : (($state['value'] ?? '') . '%');
+                                } else {
+                                    $data[$user_id][] = $is_excel ? ['value' => '', 'color' => ''] : '';
+                                }
                             }
                         }
                     }
@@ -1397,7 +1410,7 @@ private function _processAssignedTraining(
         // Optimisation : user:id,... au lieu de user:* pour ne charger que les colonnes nécessaires
         // Pour itinerary_job, on ne charge PAS job_training_group en eager load (déjà fait via JOIN)
         $withRelations = [
-            'user:id,uid,lname,fname,status,is_deleted,employer_id,department_id,subdepartment_id,location_id,team_id,employe_category_id,place_of_birth_id,minority,sex,job_status,is_procedure_resp,is_lockout_resp,lang,section_id,subjob_id,job_family_id,work_id,supervisor,person_id,email,email2,datestart,datestop,nas,port_attach_id,company_id',
+            'user:id,uid,username,lname,fname,status,is_deleted,employer_id,department_id,subdepartment_id,location_id,team_id,employe_category_id,place_of_birth_id,minority,sex,job_status,is_procedure_resp,is_lockout_resp,lang,section_id,subjob_id,job_family_id,work_id,supervisor,person_id,email,email2,datestart,datestop,nas,port_attach_id,company_id,dateofbirth,seniority_date',
             'training:id,name,prefix,category_id,platform_id,result,department_id,subdepartment_id,location_id,equipement_id',
             'training.category:id,code',
             'training.platform:id,type',

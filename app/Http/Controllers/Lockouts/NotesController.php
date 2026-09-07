@@ -4,17 +4,24 @@ namespace App\Http\Controllers\Lockouts;
 
 use App\Http\Controllers\Controller;
 use App\Models\LockoutHistory;
-use Illuminate\Http\Request;
 use App\Models\Notes;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 class NotesController extends Controller
 {
+    private function isRichTextEmpty(?string $value): bool
+    {
+        return trim(strip_tags($value ?? '')) === '';
+    }
+
     private function labelValidationRules(): array
     {
         return [
-            'label_fr' => ['nullable', 'string', 'required_without:label_en'],
-            'label_en' => ['nullable', 'string', 'required_without:label_fr'],
+            'label_fr' => ['nullable', 'string'],
+            'label_en' => ['nullable', 'string'],
         ];
     }
 
@@ -26,12 +33,34 @@ class NotesController extends Controller
         ];
     }
 
+    private function validateLabelsPresent(array $validatedData): void
+    {
+        if ($this->isRichTextEmpty($validatedData['label_fr'] ?? null)
+            && $this->isRichTextEmpty($validatedData['label_en'] ?? null)) {
+            throw ValidationException::withMessages([
+                'label_fr' => [__('notes.validation.label_required')],
+            ]);
+        }
+    }
+
+    private function normalizeLabelFields(array $validatedData): array
+    {
+        foreach (['label_fr', 'label_en'] as $field) {
+            if ($this->isRichTextEmpty($validatedData[$field] ?? null)) {
+                $validatedData[$field] = null;
+            }
+        }
+
+        return $validatedData;
+    }
+
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
         $notes = Notes::latest('id')->paginate(env('PAGINATION_DEFAULT_LIMIT'));
+
         return view('notes.index', compact('notes'));
     }
 
@@ -52,13 +81,16 @@ class NotesController extends Controller
             'image' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]), $this->labelValidationMessages());
 
+        $this->validateLabelsPresent($validatedData);
+        $validatedData = $this->normalizeLabelFields($validatedData);
+
         if ($request->hasFile('image')) {
-            $imageName = time() . '_' . $request->file('image')->getClientOriginalName();
+            $imageName = time().'_'.$request->file('image')->getClientOriginalName();
             $request->file('image')->storeAs(Notes::STORAGE, $imageName);
             $validatedData['image'] = $imageName;
         }
 
-        if($validatedData) {
+        if ($validatedData) {
             $validatedData['company_id'] = auth()->user()->company->id;
             $note = Notes::create($validatedData);
 
@@ -84,8 +116,6 @@ class NotesController extends Controller
 
     /**
      * Show the form for editing the specified resource.
-     * @param Notes $note
-     *
      */
     public function edit($locale, Notes $note)
     {
@@ -94,9 +124,8 @@ class NotesController extends Controller
 
     /**
      * Update the specified resource in storage.
-     * @param Request $request
-     * @param Notes $note
-     * @return \Illuminate\Http\RedirectResponse
+     *
+     * @return RedirectResponse
      */
     public function update(Request $request, $locale, Notes $note)
     {
@@ -104,26 +133,29 @@ class NotesController extends Controller
             'image' => 'sometimes|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]), $this->labelValidationMessages());
 
+        $this->validateLabelsPresent($validatedData);
+        $validatedData = $this->normalizeLabelFields($validatedData);
+
         if ($request->hasFile('image')) {
             if ($note->image && $note->image !== Notes::DEFAULT_IMAGES) {
-                Storage::delete(Notes::STORAGE . '/' . $note->image);
+                Storage::delete(Notes::STORAGE.'/'.$note->image);
             }
 
-            $imageName = time() . '_' . $request->file('image')->getClientOriginalName();
+            $imageName = time().'_'.$request->file('image')->getClientOriginalName();
             $request->file('image')->storeAs(Notes::STORAGE, $imageName);
             $validatedData['image'] = $imageName;
         }
 
-        if($validatedData) {
+        if ($validatedData) {
             $note->update($validatedData);
 
             LockoutHistory::logAction(
                 auth()->user()->id,
                 LockoutHistory::ACTION_UPDATE,
                 LockoutHistory::OBJECT_NOTE,
-                    $note->id,
-                    'Mise à jour d\'une note'
-                );
+                $note->id,
+                'Mise à jour d\'une note'
+            );
         }
 
         return redirect()->route('notes.index', app()->getLocale())->with('success', 'Note mise à jour avec succès.');
@@ -135,7 +167,7 @@ class NotesController extends Controller
     public function destroy($locale, Notes $note)
     {
         Storage::disk('public')->delete($note->image);
-        if($note->delete()) {
+        if ($note->delete()) {
             LockoutHistory::logAction(
                 auth()->user()->id,
                 LockoutHistory::ACTION_DELETE,

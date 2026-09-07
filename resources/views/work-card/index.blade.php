@@ -13,11 +13,11 @@
 <div class="dropdown d-flex justify-content-end">
     <a href="#" class="btn btn-primary me-3">
         <i class="fas fa-plus"></i> <span
-            class="d-none d-sm-inline ms-2">{{ __('work_card.create_button', ['default' => 'Create Work Card']) }}</span>
+            class="d-none d-sm-inline ms-2">{{ __('work_card.create_button') }}</span>
     </a>
     <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown"
         aria-expanded="false">
-        <i class="fas fa-cog"></i><span class="d-none d-sm-inline ms-2">Configurations</span>
+        <i class="fas fa-cog"></i><span class="d-none d-sm-inline ms-2">{{ __('work_card.configurations') }}</span>
     </button>
     <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
         <li><a class="dropdown-item" href="{{ route('work-card.tools.index', app()->getLocale()) }}">{{ __('work_card.tools.title') }}</a></li>
@@ -40,7 +40,7 @@
     <h2 class="accordion-header" id="headingOne">
         <button class="accordion-button collapsed {{ request()->has('status') || request()->has('date') || request()->has('shift') || request()->has('worker') || request()->has('supervisor') ? 'show' : '' }}" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne"
             aria-expanded="true" aria-controls="collapseOne">
-            Recherche avancée
+            {{ __('work_card.advanced_search') }}
         </button>
     </h2>
     <div id="collapseOne" class="accordion-collapse collapse {{ request()->has('status') || request()->has('date') || request()->has('shift') || request()->has('worker') || request()->has('supervisor') ? 'show' : '' }}" aria-labelledby="headingOne"
@@ -48,48 +48,48 @@
         <div class="accordion-body">
             <form method="GET" class="row g-3 align-items-end">
                 <div class="col-md-2">
-                    <label for="status" class="form-label">{{ __('Statut') }}</label>
+                    <label for="status" class="form-label">{{ __('work_card.status_label') }}</label>
                     <select name="status" id="status" class="form-select">
-                        <option value="">{{ __('Tous') }}</option>
+                        <option value="">{{ __('app.all') }}</option>
                         <option value="brouillon" {{ request('status') === 'brouillon' ? 'selected' : '' }}>
-                            {{ __('Brouillon') }}</option>
+                            {{ __('work_card.status.draft') }}</option>
                         <option value="en_cours" {{ request('status') === 'en_cours' ? 'selected' : '' }}>
-                            {{ __('En cours') }}</option>
+                            {{ __('work_card.status.in_progress') }}</option>
                         <option value="valide" {{ request('status') === 'valide' ? 'selected' : '' }}>
-                            {{ __('Validé') }}</option>
+                            {{ __('work_card.status.locked') }}</option>
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label for="date" class="form-label">{{ __('Date') }}</label>
+                    <label for="date" class="form-label">{{ __('work_card.date') }}</label>
                     <input type="date" name="date" id="date" value="{{ request('date') }}"
                         class="form-control">
                 </div>
                 <div class="col-md-2">
-                    <label for="shift" class="form-label">{{ __('Quart de jour') }}</label>
+                    <label for="shift" class="form-label">{{ __('work_card.shift_label') }}</label>
                     <select name="shift" id="shift" class="form-select">
-                        <option value="">{{ __('Tous') }}</option>
+                        <option value="">{{ __('app.all') }}</option>
                         <option value="jour" {{ request('shift') === 'jour' ? 'selected' : '' }}>
-                            {{ __('Jour') }}</option>
+                            {{ __('work_card.shift.1') }}</option>
                         <option value="nuit" {{ request('shift') === 'nuit' ? 'selected' : '' }}>
-                            {{ __('Nuit') }}</option>
+                            {{ __('work_card.shift.2') }}</option>
                     </select>
                 </div>
                 <div class="col-md-3">
-                    <label for="worker" class="form-label">{{ __('Travailleur') }}</label>
+                    <label for="worker" class="form-label">{{ __('work_card.worker') }}</label>
                     <input type="text" name="worker" id="worker" value="{{ request('worker') }}"
-                        class="form-control" placeholder="{{ __('Nom du travailleur') }}">
+                        class="form-control" placeholder="{{ __('work_card.worker_name') }}">
                 </div>
                 <div class="col-md-3">
-                    <label for="supervisor" class="form-label">{{ __('Superviseur') }}</label>
+                    <label for="supervisor" class="form-label">{{ __('work_card.supervisor') }}</label>
                     <input type="text" name="supervisor" id="supervisor" value="{{ request('supervisor') }}"
-                        class="form-control" placeholder="{{ __('Nom du superviseur') }}">
+                        class="form-control" placeholder="{{ __('work_card.supervisor_name') }}">
                 </div>
                 <div class="col-12 text-end">
                     <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-filter"></i> {{ __('Filtrer') }}
+                        <i class="fas fa-filter"></i> {{ __('app.filter') }}
                     </button>
                     <a href="{{ route('work-card.index', app()->getLocale()) }}" class="btn btn-link">
-                        {{ __('Réinitialiser') }}
+                        {{ __('app.reset') }}
                     </a>
                 </div>
             </form>
@@ -104,14 +104,14 @@
     <div class="card-body pb-0">
         <div class="d-flex justify-content-between align-items-start mb-2">
             <h5 class="card-title mb-0">Maintenance</h5>
-            <span class="badge bg-secondary">Brouillon</span>
+            <span class="badge bg-secondary">{{ __('work_card.status.draft') }}</span>
         </div>
-        <p class="card-text mb-1"><strong>Date :</strong> 2026-07-30</p>
-        <p class="card-text mb-1"><strong>Quart :</strong> Jour</p>
-        <p class="card-text mb-1"><strong>Travailleur :</strong> Jean Dupont</p>
-        <p class="card-text mb-0"><strong>Superviseur :</strong> Marie Tremblay</p>
+        <p class="card-text mb-1"><strong>{{ __('work_card.date') }} :</strong> 2026-07-30</p>
+        <p class="card-text mb-1"><strong>{{ __('work_card.shift_label') }} :</strong> {{ __('work_card.shift.1') }}</p>
+        <p class="card-text mb-1"><strong>{{ __('work_card.worker') }} :</strong> Jean Dupont</p>
+        <p class="card-text mb-0"><strong>{{ __('work_card.supervisor') }} :</strong> Marie Tremblay</p>
         <div class="d-flex justify-content-end">
-            <a href="{{ route('work-card.complete', app()->getLocale()) }}" class="btn btn-primary stretched-link">Compléter</a>
+            <a href="{{ route('work-card.complete', app()->getLocale()) }}" class="btn btn-primary stretched-link">{{ __('work_card.complete.button') }}</a>
         </div>
     </div>
 </div>
@@ -121,14 +121,14 @@
     <div class="card-body pb-0">
         <div class="d-flex justify-content-between align-items-start mb-2">
             <h5 class="card-title mb-0">Production</h5>
-            <span class="badge bg-warning text-dark">En cours</span>
+            <span class="badge bg-warning text-dark">{{ __('work_card.status.in_progress') }}</span>
         </div>
-        <p class="card-text mb-1"><strong>Date :</strong> 2026-07-29</p>
-        <p class="card-text mb-1"><strong>Quart :</strong> Nuit</p>
-        <p class="card-text mb-1"><strong>Travailleur :</strong> Pierre Gagnon</p>
-        <p class="card-text mb-0"><strong>Superviseur :</strong> Luc Bergeron</p>
+        <p class="card-text mb-1"><strong>{{ __('work_card.date') }} :</strong> 2026-07-29</p>
+        <p class="card-text mb-1"><strong>{{ __('work_card.shift_label') }} :</strong> {{ __('work_card.shift.2') }}</p>
+        <p class="card-text mb-1"><strong>{{ __('work_card.worker') }} :</strong> Pierre Gagnon</p>
+        <p class="card-text mb-0"><strong>{{ __('work_card.supervisor') }} :</strong> Luc Bergeron</p>
         <div class="d-flex justify-content-end">
-            <a href="#" class="btn btn-primary stretched-link">Compléter</a>
+            <a href="#" class="btn btn-primary stretched-link">{{ __('work_card.complete.button') }}</a>
         </div>
     </div>
 </div>
@@ -138,14 +138,14 @@
     <div class="card-body pb-0">
         <div class="d-flex justify-content-between align-items-start mb-2">
             <h5 class="card-title mb-0">Électricité</h5>
-            <span class="badge bg-success">Validé</span>
+            <span class="badge bg-success">{{ __('work_card.status.locked') }}</span>
         </div>
-        <p class="card-text mb-1"><strong>Date :</strong> 2026-07-28</p>
-        <p class="card-text mb-1"><strong>Quart :</strong> Jour</p>
-        <p class="card-text mb-1"><strong>Travailleur :</strong> Sophie Lavoie</p>
-        <p class="card-text mb-0"><strong>Superviseur :</strong> Marc Fortin</p>
+        <p class="card-text mb-1"><strong>{{ __('work_card.date') }} :</strong> 2026-07-28</p>
+        <p class="card-text mb-1"><strong>{{ __('work_card.shift_label') }} :</strong> {{ __('work_card.shift.1') }}</p>
+        <p class="card-text mb-1"><strong>{{ __('work_card.worker') }} :</strong> Sophie Lavoie</p>
+        <p class="card-text mb-0"><strong>{{ __('work_card.supervisor') }} :</strong> Marc Fortin</p>
         <div class="d-flex justify-content-end">
-            <a href="#" class="btn btn-primary stretched-link">Compléter</a>
+            <a href="#" class="btn btn-primary stretched-link">{{ __('work_card.complete.button') }}</a>
         </div>
     </div>
 </div>

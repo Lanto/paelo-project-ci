@@ -3,6 +3,11 @@
 namespace App\Http\Controllers\WorkCard;
 
 use App\Http\Controllers\Controller;
+use App\Models\Department;
+use App\Models\Permits;
+use App\Models\Subdepartment;
+use App\Models\Tools;
+use App\Models\User;
 use App\Models\WorkCards;
 use Illuminate\Http\Request;
 
@@ -18,7 +23,15 @@ class WorkCardsController extends Controller
 
     public function complete()
     {
-        return view('work-card.complete');
+        $departments = Department::where('company_id', auth()->user()->company_id)->get();
+        $subdepartments = Subdepartment::where('company_id', auth()->user()->company_id)->get();
+        $workers = User::where('company_id', auth()->user()->company_id)
+            ->where('status', User::STATUS_ACTIVE)
+            ->get();
+        $tools = Tools::query()->forCurrentCompany()->get();
+        $permits = Permits::query()->forCurrentCompany()->get();
+
+        return view('work-card.complete', compact('departments', 'subdepartments', 'workers', 'tools', 'permits'));
     }
 
     /**

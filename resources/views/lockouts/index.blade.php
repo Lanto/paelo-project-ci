@@ -7,6 +7,7 @@
     }
     .bg-writed {
         background-color: #0074ba;
+        color: #fff;
     }
 
     .bg-verified {
@@ -16,6 +17,11 @@
 
     .bg-approved {
         background-color: #23c260;
+        color: #fff;
+    }
+
+    .bg-in_verification {
+        background-color: #ff6b6b;
         color: #fff;
     }
 </style>
@@ -43,6 +49,7 @@
                                 {{ __("app.add") }}
                             </a>
                             @endif
+                            <a href="{{ route('dashboard', $locale) }}" class="btn btn-secondary d-flex align-items-center gap-1 fs-3 py-2 px-9">{{ __('app.back') }}</a>
                         </div>
                     </div>
                     <div class="{{ $setting->table_div_class }}">
@@ -52,12 +59,10 @@
                                 <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
                                 <th>{{ __("lockouts.table.id") }}</th>
                                 <th>{{ __("lockouts.table.equipment_id") }}</th>
-                                <th>
-                                    {{ __("lockouts.table.equipment_description") }}
-                                
-                                </th>
-                                <th>{{ __("lockouts.table.equipment_localisation") }}</th>
+                                <th>{{ __("lockouts.table.equipment_description") }}</th>
+                                <th>{{ __("lockouts.table.equipment_image") }}</th>
                                 <th>{{ __("lockouts.table.title") }}</th>
+                                <th>{{ __("lockouts.table.status") }}</th>
                                 <th>{{ __("lockouts.date_de_creation") }}</th>
                                 <th>{{ __("lockouts.table.lieu_division") }}</th>
                                 <th>{{ __("lockouts.table.department") }}</th>
@@ -103,7 +108,7 @@
                                             @endif
                                         </td>
                                         <td>{{ $lockout->id }}</td>
-                                        <td>{{ $lockout->equipment_id }}&nbsp;<span class="badge bg-{{ $lockout->status }}">{{ __("lockouts.status.$lockout->status") }}</span></td>
+                                        <td>{{ $lockout->equipment_id }}</td>
                                         <td>
                                             {{ $lockout->equipment_description }}
                                         <br>
@@ -112,22 +117,34 @@
                                                     <a href="{{ route('lockouts.show', [$locale, $lockout->linkedLockout]) }}" class="text-primary">
                                                         {{ $lockout->linkedLockout->code }} - {{ $lockout->linkedLockout->title }}
                                                     </a>
-                                                    <form action="{{ route('lockouts.unlink', [$locale, $lockout]) }}" method="POST" class="d-inline">
-                                                        @csrf
-                                                        <button type="submit" class="btn btn-link p-0" onclick="return confirm('{{ __('lockouts.message.confirm.unlink') }}')">
-                                                            <i class="ti ti-link-off fs-5 text-danger" title="{{ __('lockouts.button.title.unlink') }}"></i>
-                                                        </button>
-                                                    </form>
+
+                                                    @if(Auth::user()->is_lockout_resp)
+                                                        <form action="{{ route('lockouts.unlink', [$locale, $lockout]) }}" method="POST" class="d-inline">
+                                                            @csrf
+                                                            <button type="submit" class="btn btn-link p-0" onclick="return confirm('{{ __('lockouts.message.confirm.unlink') }}')">
+                                                                <i class="ti ti-link-off fs-5 text-danger" title="{{ __('lockouts.button.title.unlink') }}"></i>
+                                                            </button>
+                                                        </form>
+                                                    @endif
                                                 </div>
                                             @endif
                                         </td>
-                                        <td>{{ $lockout->equipment_location }}</td>
+                                        <td>
+                                            <img src="{{ $lockout->equipment_image_filepath }}"
+                                                 alt="{{ $lockout->equipment_description }}"
+                                                 title="{{ $lockout->equipment_description }}"
+                                                 class="img-thumbnail"
+                                                 style="max-width: 64px;">
+                                        </td>
                                         <td>{{ $lockout->title }}</td>
+                                        <td>
+                                            <span class="badge bg-{{ $lockout->status }}">{{ __("lockouts.status.$lockout->status") }}</span>
+                                        </td>
                                         <td>{{ $lockout->created_at }}</td>
                                         <td>{{ $lockout->location?->name }}</td>
                                         <td>{{ $lockout->department->name }}</td>
                                         <td>{{ $lockout->subDepartment->name }}</td>
-                                        <td>{{ $lockout->createdBy->name }}</td>
+                                        <td>{{ $lockout->createdBy->fname . ' ' . $lockout->createdBy->lname }}</td>
                                     </tr>
                                 @endforeach
                             </tbody>

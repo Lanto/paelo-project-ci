@@ -31,6 +31,7 @@ return [
     'confirmation_to_export' => '<p>El archivo de exportación será generado para ser descargado.</p><p>Desactive cualquier bloqueador de ventanas emergentes en su navegador para asegurar una descarga correcta.</p><p>¿OK para continuar?',
     'confirmation_unarchive_training' => '¿Está seguro de que desea desarchivar esta formación?',
     'congratulation_module_go_next' => '¡Felicitaciones! 🥳 👍 Ha completado este módulo.<br/>Regrese para continuar con el siguiente módulo.',
+    'congratulation_training_completed' => '¡Felicitaciones! 🎉🏆 Ha completado con éxito toda la formación con una puntuación del :score%.<br/>¡Bravo por su compromiso y perseverancia!',
     'create_form' => 'Crear un formulario',
     'create_group' => 'Crear un grupo',
     'create_job_itinerary' => 'Crear un itinerario por puesto',
@@ -70,6 +71,7 @@ return [
     'please_select_training_or_description' => 'Por favor seleccione una o más formación(es) o describa los requisitos de formación.',
     'report_has_been_queued_for_generation' => 'El informe ha sido puesto en cola para ser generado y será enviado a su dirección de correo electrónico tan pronto como esté listo.',
     'requires_theory_or_practice' => 'Debe elegir al menos "sí" en "formación teórica" o en "formación práctica"',
+    'restrict_fast_forward_enabled_in_preferences' => 'Esta opción ya está activada globalmente en las preferencias de vídeo de la empresa.',
     'select_up_to_2_options' => 'Seleccionar hasta 2 opciones',
     'selecting_module_affect_source' => 'Tenga en cuenta que al seleccionar un módulo existente, lo está copiando. Esto significa que cualquier modificación realizada a este módulo no afectará al módulo fuente.',
     'skip' => 'Saltar',
@@ -119,4 +121,4 @@ return [
     "confirm_remove_attestation_title" => "Anular certificación",
     "confirmation_cancel_queued_training" => "¿Está seguro de que desea cancelar esta/estas formación(es) en espera de asignación?",
     "confirmation_cancel_all_queued_trainings" => "¿Está seguro de que desea cancelar todas las formaciones en espera de asignación para esta compañía?",
-]
+];

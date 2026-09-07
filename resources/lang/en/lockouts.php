@@ -3,6 +3,7 @@
 return [
     'create_duplicate' => 'Create Duplicate',
     'create_lockout' => 'Create Lockout',
+    'lockout_management' => 'Lockout Management',
     'edit_lockout' => 'Edit Lockout',
     'date_de_creation' => 'Creation date',
     'linked_lockout' => 'Linked lockout sheet',
@@ -76,6 +77,9 @@ return [
         'update_lockout_success' => 'Lockout sheet updated successfully',
         'update_user_success' => 'User updated successfully',
         'create_lockout_success' => 'Lockout sheet created successfully',
+        'copy_lockout_success' => 'Lockout sheet copied successfully',
+        'link_lockout_success' => 'Lockout sheets linked successfully',
+        'unlink_lockout_success' => 'Lockout sheets unlinked successfully',
         'delete_lockout_success' => 'Lockout sheet deleted successfully',
         'add_note_success' => 'Note added successfully',
         'delete_note_success' => 'Note deleted successfully',
@@ -93,6 +97,9 @@ return [
         'verification_not_found' => 'Verification not found',
         'confirm_delete_verification' => 'Are you sure you want to delete this verification?',
         'confirm_delete' => 'Are you sure you want to delete this lockout sheet?',
+        'confirm' => [
+            'unlink' => 'Are you sure you want to unlink these lockout sheets?',
+        ],
     ],
     'sections' => [
         'business' => 'Trades',
@@ -133,6 +140,7 @@ return [
         'department' => 'Department',
         'equipment_description' => 'Equipment Description',
         'equipment_id' => 'Equipment Sheet',
+        'equipment_image' => 'Equipment image',
         'equipment_localisation' => 'Equipment Location',
         'equipment_location' => 'Equipment Location',
         'id' => 'FCH',
@@ -162,6 +170,7 @@ return [
         'title_print' => 'Print',
         'title_copy' => 'Copy',
         'title_link' => 'Link',
+        'title_unlink' => 'Unlink',
         'title_merge' => 'Merge',
     ],
     'statistics' => 'Statistics',

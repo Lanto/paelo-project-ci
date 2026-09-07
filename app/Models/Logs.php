@@ -98,6 +98,27 @@ class Logs extends Model
             self::ACTION_COMPETENCY_CARD_DELETION => __('users.competency_card_deletion'),
             self::ACTION_USER_COMPETENCY_CARD_DELETION => __('users.user_competency_card_deletion'),
             self::ACTION_DUPLICATE_USER_MERGE => __('users.duplicate_user_merge'),
+	        self::ACTION_TOOL_CREATION => __('work_card.tools.activity.creation'),
+            self::ACTION_TOOL_MODIFICATION => __('work_card.tools.activity.modification'),
+            self::ACTION_TOOL_DELETION => __('work_card.tools.activity.deletion'),
+            self::ACTION_PERMIT_CREATION => __('work_card.permits.activity.creation'),
+            self::ACTION_PERMIT_MODIFICATION => __('work_card.permits.activity.modification'),
+            self::ACTION_PERMIT_DELETION => __('work_card.permits.activity.deletion'),
+            self::ACTION_VEHICLE_CREATION => __('work_card.vehicles.activity.creation'),
+            self::ACTION_VEHICLE_MODIFICATION => __('work_card.vehicles.activity.modification'),
+            self::ACTION_VEHICLE_DELETION => __('work_card.vehicles.activity.deletion'),
+            self::ACTION_PARKING_CREATION => __('work_card.parkings.activity.creation'),
+            self::ACTION_PARKING_MODIFICATION => __('work_card.parkings.activity.modification'),
+            self::ACTION_PARKING_DELETION => __('work_card.parkings.activity.deletion'),
+            self::ACTION_RISK_CREATION => __('work_card.risks.activity.creation'),
+            self::ACTION_RISK_MODIFICATION => __('work_card.risks.activity.modification'),
+            self::ACTION_RISK_DELETION => __('work_card.risks.activity.deletion'),
+            self::ACTION_CONTROL_WAY_CREATION => __('work_card.control-ways.activity.creation'),
+            self::ACTION_CONTROL_WAY_MODIFICATION => __('work_card.control-ways.activity.modification'),
+            self::ACTION_CONTROL_WAY_DELETION => __('work_card.control-ways.activity.deletion'),
+            self::ACTION_RULE_CREATION => __('work_card.rules.activity.creation'),
+            self::ACTION_RULE_MODIFICATION => __('work_card.rules.activity.modification'),
+            self::ACTION_RULE_DELETION => __('work_card.rules.activity.deletion'),
         ];
     }
 
@@ -141,6 +162,27 @@ class Logs extends Model
         37 => 'Suppression de carte de compétence',
         38 => 'Fusion d\'utilisateur doublon',
         39 => 'Suppression de carte de compétence utilisateur',
+        40 => 'Création de matériel requis',
+        41 => 'Modification de matériel requis',
+        42 => 'Suppression de matériel requis',
+        43 => 'Création de permis',
+        44 => 'Modification de permis',
+        45 => 'Suppression de permis',
+        46 => 'Création d\'équipement mobile',
+        47 => 'Modification d\'équipement mobile',
+        48 => 'Suppression d\'équipement mobile',
+        49 => 'Création de stationnement',
+        50 => 'Modification de stationnement',
+        51 => 'Suppression de stationnement',
+        52 => 'Création de risque',
+        53 => 'Modification de risque',
+        54 => 'Suppression de risque',
+        55 => 'Création de moyen de contrôle',
+        56 => 'Modification de moyen de contrôle',
+        57 => 'Suppression de moyen de contrôle',
+        58 => 'Création de règle d\'or',
+        59 => 'Modification de règle d\'or',
+        60 => 'Suppression de règle d\'or'
     ];
 
     // Actions constants
@@ -183,6 +225,27 @@ class Logs extends Model
     const ACTION_COMPETENCY_CARD_DELETION = 37;
     const ACTION_DUPLICATE_USER_MERGE = 38;
     const ACTION_USER_COMPETENCY_CARD_DELETION = 39;
+    const ACTION_TOOL_CREATION = 40;
+    const ACTION_TOOL_MODIFICATION = 41;
+    const ACTION_TOOL_DELETION = 42;
+    const ACTION_PERMIT_CREATION = 43;
+    const ACTION_PERMIT_MODIFICATION = 44;
+    const ACTION_PERMIT_DELETION = 45;
+    const ACTION_VEHICLE_CREATION = 41;
+    const ACTION_VEHICLE_MODIFICATION = 47;
+    const ACTION_VEHICLE_DELETION = 48;
+    const ACTION_PARKING_CREATION = 49;
+    const ACTION_PARKING_MODIFICATION = 50;
+    const ACTION_PARKING_DELETION = 51;
+    const ACTION_RISK_CREATION = 52;
+    const ACTION_RISK_MODIFICATION = 53;
+    const ACTION_RISK_DELETION = 54;
+    const ACTION_CONTROL_WAY_CREATION = 55;
+    const ACTION_CONTROL_WAY_MODIFICATION = 56;
+    const ACTION_CONTROL_WAY_DELETION = 57;
+    const ACTION_RULE_CREATION = 58;
+    const ACTION_RULE_MODIFICATION = 59;
+    const ACTION_RULE_DELETION = 60;
 
     /**
      * Get the company that owns the log.

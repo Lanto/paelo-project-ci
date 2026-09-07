@@ -3,6 +3,7 @@
 return [
     'create_duplicate' => 'Criar uma cópia',
     'create_lockout' => 'Criar ficha de bloqueio',
+    'lockout_management' => 'Gestão de bloqueios',
     'edit_lockout' => 'Editar ficha de bloqueio',
     'date_de_creation' => 'Data de criação',
     'linked_lockout' => 'Ficha de bloqueio vinculada',
@@ -76,6 +77,9 @@ return [
         'update_lockout_success' => 'Ficha de bloqueio atualizada com sucesso',
         'update_user_success' => 'Utilizador atualizado com sucesso',
         'create_lockout_success' => 'Ficha de bloqueio criada com sucesso',
+        'copy_lockout_success' => 'Cópia da ficha de bloqueio criada com sucesso',
+        'link_lockout_success' => 'Fichas de bloqueio vinculadas com sucesso',
+        'unlink_lockout_success' => 'Vínculo entre as fichas de bloqueio removido com sucesso',
         'delete_lockout_success' => 'Ficha de bloqueio excluída com sucesso',
         'add_note_success' => 'Nota adicionada com sucesso',
         'delete_note_success' => 'Nota excluída com sucesso',
@@ -93,6 +97,9 @@ return [
         'verification_not_found' => 'Verificação não encontrada',
         'confirm_delete_verification' => 'Tem certeza de que deseja excluir esta verificação?',
         'confirm_delete' => 'Tem certeza de que deseja excluir esta ficha de bloqueio?',
+        'confirm' => [
+            'unlink' => 'Tem certeza de que deseja remover o vínculo entre estas fichas de bloqueio?',
+        ],
     ],
     'sections' => [
         'business' => 'Ocupações',
@@ -133,6 +140,7 @@ return [
         'department' => 'Departamento',
         'equipment_description' => 'Descrição do equipamento',
         'equipment_id' => 'Ficha do equipamento',
+        'equipment_image' => 'Imagem do equipamento',
         'equipment_localisation' => 'Localização dos equipamentos',
         'equipment_location' => 'Localização do equipamento',
         'id' => 'Ficha',
@@ -161,6 +169,7 @@ return [
         'title_print' => 'Imprimir',
         'title_copy' => 'Copiar',
         'title_link' => 'Vincular',
+        'title_unlink' => 'Desvincular',
         'title_merge' => 'Fundir',
     ],
     'statistics' => 'Estatísticas',

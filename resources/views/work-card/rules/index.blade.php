@@ -78,7 +78,6 @@
                                     $action = route('work-card.rules.destroy', ['locale' => app()->getLocale(), 'rule' => $rule]);
                                     $id = $rule->id;
                                     $name = $rule->name;
-                                    $content = __('Voulez-vous vraiment supprimer le matériel "') . $name . __('" ?');
                                     $message_question = __('message.confirmation_delete_item');
                                     $message_warning = '';
                                 @endphp

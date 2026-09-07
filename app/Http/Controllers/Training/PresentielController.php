@@ -300,6 +300,19 @@ class PresentielController extends Controller
                 $data['trainees'] = serialize([]);
             }
 
+            // Validation du nombre maximum de participants
+            $training_id = $data['training_id'] ?? null;
+            if ($training_id && !empty($trainees)) {
+                $training = Training::find($training_id);
+                if ($training && $training->max_attendancy > 0 && count($trainees) > $training->max_attendancy) {
+                    return redirect()->back()->withInput()
+                        ->with('error', __('app.max_attendancy_exceeded', [
+                            'max' => $training->max_attendancy,
+                            'current' => count($trainees)
+                        ]));
+                }
+            }
+
             if ($presentiel)
             {
                 $data = $this->get_not_null($data);

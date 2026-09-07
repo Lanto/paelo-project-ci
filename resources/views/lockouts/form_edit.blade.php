@@ -84,6 +84,36 @@
     <div class="row">
         <div class="col-md-6">
             <div class="form-group mb-3">
+                <label for="status" class="form-label">{{ __('lockouts.table.status') }}</label>
+                @php
+                    $statusEditable = in_array($lockout->status, ['draft', 'writed'], true);
+                    $currentStatus = old('status', $lockout->status);
+                @endphp
+                <select class="form-control" id="status" name="status" required {{ $statusEditable ? '' : 'disabled' }}>
+                    @if ($statusEditable)
+                        <option value="draft" {{ $currentStatus === 'draft' ? 'selected' : '' }}>{{ __('lockouts.status.draft') }}</option>
+                        <option value="writed" {{ $currentStatus === 'writed' ? 'selected' : '' }}>{{ __('lockouts.status.writed') }}</option>
+                    @else
+                        <option value="{{ $lockout->status }}" selected>{{ __('lockouts.status.'.$lockout->status) }}</option>
+                    @endif
+                </select>
+                @error("status")
+                <div>{{ $message }}</div>
+                @enderror
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group mb-3">
+                <label for="created_at" class="form-label">{{ __('lockouts.date_de_creation') }}</label>
+                <input type="text" class="form-control" id="created_at" value="{{ $lockout->created_at?->format('d/m/Y H:i') }}" disabled>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group mb-3">
                 <label for="department_id" class="form-label">{{ __('lockouts.form.label.department') }}</label>
                 <select class="form-control" id="department_id" name="department_id" required>
                     @foreach ($departments as $department)
@@ -129,8 +159,10 @@
 
     <div class="row">
         <div class="col-md6">
-            <input class="btn btn-primary" type="submit" name="valider" value="Valider" >
-            <a href="{{ route('lockouts.index', $locale)  }}" class="btn btn-secondary">Annuler</a>
+            <input class="btn btn-primary" type="submit" name="valider" value="{{ __('app.validate') }}" >
+            <a href="{{ route('lockouts.index', $locale)  }}" class="btn btn-secondary">{{ __('app.cancel') }}</a>
+            <a href="{{ route('lockouts.index', $locale) }}" class="btn btn-secondary">{{ __('app.back') }}</a>
+   
         </div>
     </div>
 </form>

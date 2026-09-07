@@ -3,90 +3,79 @@
 namespace App\Http\Controllers\WorkCard;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\WorkCard\Concerns\EnsuresCurrentCompany;
+use App\Http\Requests\WorkCard\CatalogItemRequest;
 use App\Models\Risks;
+use App\Services\LogService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class RisksController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    use EnsuresCurrentCompany;
+
     public function index(Request $request)
     {
-        $risks = Risks::latest('created_at')
-            ->when($request->has('name'), function ($query) use ($request) {
-                $query->where('name', 'like', '%' . $request->name . '%');
+        $risks = Risks::query()
+            ->forCurrentCompany()
+            ->latest('created_at')
+            ->when($request->filled('name'), function ($query) use ($request) {
+                $query->where('name', 'like', '%'.$request->name.'%');
             })
-            ->paginate(env('PAGINATION_DEFAULT_LIMIT', 10));
+            ->paginate(env('PAGINATION_DEFAULT_LIMIT', 10))
+            ->appends($request->query());
 
         return view('work-card.risks.index', [
-            'risks' => $risks
+            'risks' => $risks,
         ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         return view('work-card.risks.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(CatalogItemRequest $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-        ]);
+        $risk = Risks::create($request->validated());
+        LogService::logWorkCardCatalog('created', $risk, Auth::user());
 
-        Risks::create($request->all());
-
-        return redirect()->route('work-card.risks.index', ['locale' => app()->getLocale()])->with('success', __('work-card.risks.created'));
+        return redirect()->route('work-card.risks.index', ['locale' => app()->getLocale()])->with('success', __('work_card.risks.created'));
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show($locale, Risks $risk)
     {
+        $this->ensureCurrentCompany($risk);
+
         return view('work-card.risks.show', [
-            'risk' => $risk
+            'risk' => $risk,
         ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit($locale, Risks $risk)
     {
+        $this->ensureCurrentCompany($risk);
+
         return view('work-card.risks.edit', [
-            'risk' => $risk
+            'risk' => $risk,
         ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update($locale, Risks $risk, Request $request)
+    public function update($locale, Risks $risk, CatalogItemRequest $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-        ]);
+        $this->ensureCurrentCompany($risk);
+        $risk->update($request->validated());
+        LogService::logWorkCardCatalog('updated', $risk, Auth::user());
 
-        $risk->update($request->all());
-
-        return redirect()->route('work-card.risks.index', ['locale' => app()->getLocale()])->with('success', __('work-card.risks.updated'));
+        return redirect()->route('work-card.risks.index', ['locale' => app()->getLocale()])->with('success', __('work_card.risks.updated'));
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy($locale, Risks $risk)
     {
+        $this->ensureCurrentCompany($risk);
+        LogService::logWorkCardCatalog('deleted', $risk, Auth::user());
         $risk->delete();
 
-        return redirect()->route('work-card.risks.index', ['locale' => app()->getLocale()])->with('success', __('work-card.risks.deleted'));
+        return redirect()->route('work-card.risks.index', ['locale' => app()->getLocale()])->with('success', __('work_card.risks.deleted'));
     }
 }

@@ -18,6 +18,7 @@ return [
     "training_name" => "Nome da formacao",
     "certificate_date" => "Data do certificado",
     "signature_manager" => "Responsavel pela assinatura",
+    "recognized_duration" => "Duração reconhecida",
     "certificate_of_completion" => "Certificado de conclusao",
     "we_certify_that" => "Certificamos que",
     "successfully_completed_training" => "concluiu com sucesso a formacao",

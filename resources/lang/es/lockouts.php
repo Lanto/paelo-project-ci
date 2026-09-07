@@ -3,6 +3,7 @@
 return [
     'create_duplicate' => 'Crear una copia',
     'create_lockout' => 'Crear una hoja de consignación',
+    'lockout_management' => 'Gestión de consignaciones',
     'edit_lockout' => 'Editar la hoja de consignación',
     'date_de_creation' => 'Fecha de creación',
     'linked_lockout' => 'Hoja de consignación vinculada',
@@ -76,6 +77,9 @@ return [
         'update_lockout_success' => 'Hoja de consignación actualizada correctamente',
         'update_user_success' => 'Usuario actualizado correctamente',
         'create_lockout_success' => 'Hoja de consignación creada correctamente',
+        'copy_lockout_success' => 'Copia de la hoja de consignación creada correctamente',
+        'link_lockout_success' => 'Hojas de consignación vinculadas correctamente',
+        'unlink_lockout_success' => 'Vínculo entre las hojas de consignación eliminado correctamente',
         'delete_lockout_success' => 'Hoja de consignación eliminada correctamente',
         'add_note_success' => 'Nota agregada correctamente',
         'delete_note_success' => 'Nota eliminada correctamente',
@@ -93,6 +97,9 @@ return [
         'verification_not_found' => 'Verificación no encontrada',
         'confirm_delete_verification' => '¿Está seguro que desea eliminar esta verificación?',
         'confirm_delete' => '¿Está seguro que desea eliminar esta hoja de consignación?',
+        'confirm' => [
+            'unlink' => '¿Está seguro que desea eliminar el vínculo entre estas hojas de consignación?',
+        ],
     ],
     'sections' => [
         'business' => 'Ocupaciones',
@@ -133,6 +140,7 @@ return [
         'department' => 'Departamento',
         'equipment_description' => 'Descripción del equipo',
         'equipment_id' => 'Hoja de equipo',
+        'equipment_image' => 'Imagen del equipo',
         'equipment_localisation' => 'Ubicación de los equipos',
         'equipment_location' => 'Ubicación del equipo',
         'id' => 'FCH',
@@ -162,6 +170,7 @@ return [
         'title_print' => 'Imprimir',
         'title_copy' => 'Copiar',
         'title_link' => 'Vincular',
+        'title_unlink' => 'Desvincular',
         'title_merge' => 'Fusionar',
     ],
     'statistics' => 'Estadísticas',

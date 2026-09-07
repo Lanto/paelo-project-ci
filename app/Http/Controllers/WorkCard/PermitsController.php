@@ -3,90 +3,79 @@
 namespace App\Http\Controllers\WorkCard;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\WorkCard\Concerns\EnsuresCurrentCompany;
+use App\Http\Requests\WorkCard\CatalogItemRequest;
 use App\Models\Permits;
+use App\Services\LogService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class PermitsController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    use EnsuresCurrentCompany;
+
     public function index(Request $request)
     {
-        $permits = Permits::latest('created_at')
-            ->when($request->has('name'), function ($query) use ($request) {
-                $query->where('name', 'like', '%' . $request->name . '%');
+        $permits = Permits::query()
+            ->forCurrentCompany()
+            ->latest('created_at')
+            ->when($request->filled('name'), function ($query) use ($request) {
+                $query->where('name', 'like', '%'.$request->name.'%');
             })
-            ->paginate(env('PAGINATION_DEFAULT_LIMIT', 10));
+            ->paginate(env('PAGINATION_DEFAULT_LIMIT', 10))
+            ->appends($request->query());
 
         return view('work-card.permits.index', [
-            'permits' => $permits
+            'permits' => $permits,
         ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         return view('work-card.permits.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store($locale, Request $request)
+    public function store($locale, CatalogItemRequest $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-        ]);
+        $permit = Permits::create($request->validated());
+        LogService::logWorkCardCatalog('created', $permit, Auth::user());
 
-        Permits::create($request->all());
-
-        return redirect()->route('work-card.permits.index', ['locale' => app()->getLocale()])->with('success', __('work-card.permits.created'));
+        return redirect()->route('work-card.permits.index', ['locale' => app()->getLocale()])->with('success', __('work_card.permits.created'));
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show($locale, Permits $permit)
     {
+        $this->ensureCurrentCompany($permit);
+
         return view('work-card.permits.show', [
-            'permit' => $permit
+            'permit' => $permit,
         ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(   $locale, Permits $permit)
+    public function edit($locale, Permits $permit)
     {
+        $this->ensureCurrentCompany($permit);
+
         return view('work-card.permits.edit', [
-            'permit' => $permit
+            'permit' => $permit,
         ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update($locale, Permits $permit, Request $request)
+    public function update($locale, Permits $permit, CatalogItemRequest $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-        ]);
+        $this->ensureCurrentCompany($permit);
+        $permit->update($request->validated());
+        LogService::logWorkCardCatalog('updated', $permit, Auth::user());
 
-        $permit->update($request->all());
-
-        return redirect()->route('work-card.permits.index', ['locale' => app()->getLocale()])->with('success', __('work-card.permits.updated'));
+        return redirect()->route('work-card.permits.index', ['locale' => app()->getLocale()])->with('success', __('work_card.permits.updated'));
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy($locale, Permits $permit)
     {
+        $this->ensureCurrentCompany($permit);
+        LogService::logWorkCardCatalog('deleted', $permit, Auth::user());
         $permit->delete();
 
-        return redirect()->route('work-card.permits.index', ['locale' => app()->getLocale()])->with('success', __('work-card.permits.deleted'));
+        return redirect()->route('work-card.permits.index', ['locale' => app()->getLocale()])->with('success', __('work_card.permits.deleted'));
     }
 }

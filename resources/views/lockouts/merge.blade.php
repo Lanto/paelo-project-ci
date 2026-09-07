@@ -49,6 +49,14 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label for="created_by" class="form-label">{{ __('lockouts.form.label.created_by') }}</label>
+                                    <input type="text" class="form-control" id="created_by" value="{{ auth()->user()->full_name }}" disabled>
+                                </div>
+                            </div>
+                        </div>
 
                         <div class="row mt-3">
                             <div class="col-md6">

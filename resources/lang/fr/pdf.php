@@ -20,6 +20,7 @@ return [
     "training_name" => "Nom de la formation",
     "certificate_date" => "Date de l'attestation",
     "signature_manager" => "Responsable de la signature",
+    "recognized_duration" => "Durée reconnue ",
     "certificate_of_completion" => "Certificat de reussite",
     "we_certify_that" => "Nous certifions que",
     "successfully_completed_training" => "a reussi a la formation",

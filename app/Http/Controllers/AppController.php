@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\UserTrainingModule;
 use App\Services\LogService;
 use Carbon\Carbon;
 use DateTime;
@@ -109,6 +110,21 @@ class AppController extends Controller
                     $cur_progress++;
                 }
             }
+            elseif ($track_record->module && $track_record->module->type == 'Exam')
+            {
+                // Pour les examens: la complétion se base sur le fait que l'examen a été passé
+                // (duration > 0), PAS sur chaque réponse individuelle. Une mauvaise réponse
+                // (answer_points == -1) ne doit pas empêcher la complétion de l'examen.
+                // La réussite (seuil de score) est évaluée séparément via le score global.
+                if ((int) $track_record->duration == 0)
+                {
+                    $completed = false;
+                }
+                else
+                {
+                    $cur_progress++;
+                }
+            }
             else
             {
                 if (!$track_record->answer_points)
@@ -194,7 +210,8 @@ class AppController extends Controller
 
         $score = 0;
         $nombre = 0;
-        foreach ($user_training->user_training_modules as $user_training_module)
+        $all_user_training_modules = UserTrainingModule::where('user_training_id', $user_training->id)->get();
+        foreach ($all_user_training_modules as $user_training_module)
         {
             if ($user_training_module->type == 'Exam')
             {
@@ -298,10 +315,17 @@ class AppController extends Controller
             $assigned_training_result = false;
             foreach ($assigned_trainings as $assigned_training)
             {
-                $assigned_training_result = $assigned_training->training->result;
+                if ($assigned_training) {
+                    $assigned_training_result = $assigned_training->training->result;
+                }
             }
 
-            if ($score >= 80)
+            // Utiliser le seuil de réussite configuré dans la formation (pas de valeur codée en dur)
+            $passing_threshold = ($user_training->training && $user_training->training->threshold > 0)
+                ? (int) $user_training->training->threshold
+                : 80;
+
+            if ($score >= $passing_threshold)
             {
                 if ($user_training->training->result == 1 || $assigned_training_result == 1)
                 {
@@ -378,6 +402,9 @@ class AppController extends Controller
         {
             if (!$user_training)
             {
+                if (!$assigned_training) {
+                    continue;
+                }
                 $user_training = $assigned_training->user_training;
                 $completed_info = AppController::completed_info($user_training);
                 $score = $completed_info['score'];

@@ -154,7 +154,7 @@
 
     .signature-label {
         position: absolute;
-        bottom: 95px;
+        bottom: 110px;
         left: 70px;
         font-size: 16px;
         font-weight: bold;
@@ -186,9 +186,9 @@
     <p class="training">{{ $training->prefix }} Rev.{{ $training->rev }} {{ $training->name }}</p>
 
     <p class="date">{{ __('pdf.certificate_date') }}</p> <span class="dateName">{{ $attest_date }}</span>
-    <p class="signature-label">
-    {{ __('pdf.signature_manager') }}<span style="color: #ffffff"> &nbsp;&nbsp;{{!empty($signer_name) ? '  ' . $signer_name : '' }}</span>
-    </p>
+    <span class="signature-label">
+    {{ __('pdf.recognized_duration') }}</span><span class="signature-label" style="color: #ffffff;left:300px"> {{ $duration }}</span>
+   
 </div>
 @endsection
 

@@ -17,7 +17,7 @@
                 @foreach ($lockout->notesPreparation as $note)
                     <tr>
                         <td>{{ $note->pivot->order }}</td>
-                        <td>{{ $note->label }}</td>
+                        <td class="note-label-full">{!! $note->labelFull !!}</td>
                         @if (isset($mode) && $mode == 'configure')
                             <td>
                                 <div class="d-inline-flex">

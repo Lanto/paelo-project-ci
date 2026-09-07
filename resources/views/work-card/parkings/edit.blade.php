@@ -17,7 +17,7 @@
                         <div class="form-group">
                             <label for="name">{{ __('app.name') }}</label>
                             <input type="text" name="name" id="name" class="form-control" value="{{ $parking->name }}"
-                                placeholder="{{ __('Nom du matériel') }}" required>
+                                placeholder="{{ __('work_card.parkings.name') }}" required>
                             @error('name')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror

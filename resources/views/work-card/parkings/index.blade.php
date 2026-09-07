@@ -78,7 +78,6 @@
                                     $action = route('work-card.parkings.destroy', ['locale' => app()->getLocale(), 'parking' => $parking]);
                                     $id = $parking->id;
                                     $name = $parking->name;
-                                    $content = __('Voulez-vous vraiment supprimer le matériel "') . $name . __('" ?');
                                     $message_question = __('message.confirmation_delete_item');
                                     $message_warning = '';
                                 @endphp

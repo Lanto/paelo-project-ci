@@ -3,6 +3,7 @@
 return [
     'create_duplicate' => 'Créer une copie',
     'create_lockout' => 'Créer une fiche de cadenassage',
+    'lockout_management' => 'Gestion du cadenassage',
     'edit_lockout' => 'Modifier la fiche de cadenassage',
     'date_de_creation' => 'Date de création',
     'linked_lockout' => 'Fiche de cadenassage liée',
@@ -76,6 +77,9 @@ return [
         'update_lockout_success' => 'Fiche de cadenassage mis à jour avec succès',
         'update_user_success' => 'Utilisateur mis à jour avec succès',
         'create_lockout_success' => 'Fiche de cadenassage créée avec succès',
+        'copy_lockout_success' => 'Copie de la fiche de cadenassage créée avec succès',
+        'link_lockout_success' => 'Fiches de cadenassage liées avec succès',
+        'unlink_lockout_success' => 'Lien entre les fiches de cadenassage retiré avec succès',
         'delete_lockout_success' => 'Fiche de cadenassage supprimée avec succès',
         'add_note_success' => 'Note ajoutée avec succès',
         'delete_note_success' => 'Note supprimée avec succès',
@@ -93,6 +97,9 @@ return [
         'verification_not_found' => 'Vérification non trouvée',
         'confirm_delete_verification' => 'Êtes-vous sûr de vouloir supprimer cette vérification ?',
         'confirm_delete' => 'Êtes-vous sûr de vouloir supprimer cette fiche de cadenassage ?',
+        'confirm' => [
+            'unlink' => 'Êtes-vous sûr de vouloir retirer le lien entre ces fiches de cadenassage ?',
+        ],
     ],
     'sections' => [
         'business' => 'Métiers',
@@ -133,6 +140,7 @@ return [
         'department' => 'Département',
         'equipment_description' => 'Description de l\'équipement',
         'equipment_id' => 'Fiche d\'équipement',
+        'equipment_image' => 'Image de l\'équipement',
         'equipment_localisation' => 'Localisation des équipements',
         'equipment_location' => 'Emplacement de l\'équipement',
         'id' => 'FCH',
@@ -162,6 +170,7 @@ return [
         'title_print' => 'Imprimer',
         'title_copy' => 'Copier',
         'title_link' => 'Lier',
+        'title_unlink' => 'Retirer le lien',
         'title_merge' => 'Fusionner',
     ],
     'statistics' => 'Statistiques',

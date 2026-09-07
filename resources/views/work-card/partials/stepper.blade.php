@@ -90,32 +90,32 @@
     <div class="steps-wizard">
         <div class="step completed">
             <div class="step-icon">1</div>
-            <div class="step-title">Début</div>
+            <div class="step-title">{{ __('work_card.steps.start') }}</div>
         </div>
 
         <div class="step completed">
             <div class="step-icon">2</div>
-            <div class="step-title">Inspection</div>
+            <div class="step-title">{{ __('work_card.steps.inspection') }}</div>
         </div>
 
         <div class="step active">
             <div class="step-icon">3</div>
-            <div class="step-title">Planification</div>
+            <div class="step-title">{{ __('work_card.steps.planning') }}</div>
         </div>
 
         <div class="step">
             <div class="step-icon">4</div>
-            <div class="step-title">Decision</div>
+            <div class="step-title">{{ __('work_card.steps.decision') }}</div>
         </div>
 
         <div class="step">
             <div class="step-icon">5</div>
-            <div class="step-title">Execution</div>
+            <div class="step-title">{{ __('work_card.steps.execution') }}</div>
         </div>
 
         <div class="step">
             <div class="step-icon">6</div>
-            <div class="step-title">Fin</div>
+            <div class="step-title">{{ __('work_card.steps.finish') }}</div>
         </div>
     </div>
 

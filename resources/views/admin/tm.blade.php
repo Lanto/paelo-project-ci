@@ -125,6 +125,10 @@
                                                 <a href="{{ route('training-report.list', [$locale]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
                                                     {{ __('menus.statistics_and_training_reports') }}
                                                 </a>
+                                                <a href="{{ route('reporting-v2.choice', [$locale]) }}" type="button" class="btn d-flex bg-success-subtle w-100 d-block text-success mt-2">
+                                                    <i class="ti ti-chart-bar me-1"></i>
+                                                    {{ __('menus.statistics_and_training_reports') }} V2
+                                                </a>
                                             </p>
                                         </div>
                                         <span class="text-success fw-normal">

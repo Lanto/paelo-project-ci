@@ -711,6 +711,7 @@ class UKGController
                 'lderagon@infasco.com',
                 'elevesque@mpg.heicocompanies.com',
                 'support@paelo.ca',
+                'tlanto@paelo.ca',
             ];
 
             try {

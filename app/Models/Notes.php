@@ -10,11 +10,11 @@ class Notes extends Model
 {
     use HasFactory, SoftDeletes;
 
-    const STORAGE = "lockouts/notes/images";
+    const STORAGE = 'lockouts/notes/images';
 
-    const PUBLIC_STORAGE = "assets/lockouts/notes/images/";
+    const PUBLIC_STORAGE = 'assets/lockouts/notes/images/';
 
-    const DEFAULT_IMAGES = "no-image.png";
+    const DEFAULT_IMAGES = 'no-image.png';
 
     /**
      * Les attributs qui sont assignables en masse.
@@ -60,36 +60,78 @@ class Notes extends Model
     //     return $this->belongsToMany(Lockouts::class, 'lockouts_devices', 'note_id', 'lockout_id')->withPivot('order', 'type')->orderBy('order');
     // }
 
-    public function getLabelFullAttribute()
+    public function getLabelFullAttribute(): string
     {
-        return "FR: {$this->label_fr}<br>EN: {$this->label_en}";
+        $parts = [];
+
+        if (! $this->isRichTextEmpty($this->label_fr)) {
+            $parts[] = $this->formatLabelLine('FR', $this->label_fr);
+        }
+
+        if (! $this->isRichTextEmpty($this->label_en)) {
+            $parts[] = $this->formatLabelLine('EN', $this->label_en);
+        }
+
+        if ($parts === []) {
+            return '';
+        }
+
+        return '<div class="note-label-full" style="white-space:normal;">'
+            .implode('', $parts)
+            .'</div>';
+    }
+
+    private function formatLabelLine(string $lang, string $content): string
+    {
+        return '<div class="note-label-line" style="display:block;margin-bottom:0.35rem;white-space:normal;">'
+            .'<span class="note-label-lang" style="font-weight:600;">'.$lang.':</span> '
+            .'<span class="note-label-content">'.$content.'</span>'
+            .'</div>';
     }
 
     public function getLabelAttribute()
     {
         $labels = array_filter(
-            [$this->label_fr, $this->label_en],
-            fn ($label) => trim((string) $label) !== ''
+            [
+                $this->plainTextFromRichLabel($this->label_fr),
+                $this->plainTextFromRichLabel($this->label_en),
+            ],
+            fn ($label) => $label !== ''
         );
 
         return implode(' / ', $labels);
     }
 
+    public function getLabelPlainAttribute(): string
+    {
+        return $this->label;
+    }
+
+    private function plainTextFromRichLabel(?string $value): string
+    {
+        return trim(strip_tags($value ?? ''));
+    }
+
+    private function isRichTextEmpty(?string $value): bool
+    {
+        return $this->plainTextFromRichLabel($value) === '';
+    }
+
     public function getImageAttribute($value)
     {
-        if(is_null($value)) {
+        if (is_null($value)) {
             return null;
         }
 
-        if(file_exists(public_path(self::PUBLIC_STORAGE . $value))) {
-            return asset(self::PUBLIC_STORAGE  . $value);
+        if (file_exists(public_path(self::PUBLIC_STORAGE.$value))) {
+            return asset(self::PUBLIC_STORAGE.$value);
         }
 
-        return asset(self::PUBLIC_STORAGE . self::DEFAULT_IMAGES);
+        return asset(self::PUBLIC_STORAGE.self::DEFAULT_IMAGES);
     }
 
     public function getTitleAttribute($value)
     {
-        return file_exists(public_path(self::PUBLIC_STORAGE . $value)) ? $this->type : trans("app.noimage");
+        return file_exists(public_path(self::PUBLIC_STORAGE.$value)) ? $this->type : trans('app.noimage');
     }
 }

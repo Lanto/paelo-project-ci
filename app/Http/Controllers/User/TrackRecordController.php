@@ -197,21 +197,27 @@ class TrackRecordController extends Controller
             }
             
             $user_training_modules = [];
-            foreach ($user_training->user_training_modules as $user_training_module)
+            $all_utm = UserTrainingModule::where('user_training_id', $user_training->id)->get();
+            foreach ($all_utm as $user_training_module)
             {
-                $user_training_modules[$user_training_module->module->id] = $user_training_module;
+                $user_training_modules[$user_training_module->module_id] = $user_training_module;
             }
             
             $completed_info = AppController::completed_info($user_training);
             $score = $completed_info['score'];
             $completed = $completed_info['completed'];
 
+            // Seuil de réussite configuré dans la formation
+            $passing_threshold = ($user_training->training && $user_training->training->threshold > 0)
+                ? (int) $user_training->training->threshold
+                : 80;
+
             $data['type_modules'] = $type_modules;
             $data['tasks'] = $tasks;
             $data['track_records'] = $track_records;
             $data['status_modules'] = $status_modules;
             $data['status_tasks'] = $status_tasks;
-            $data['completed_training'] = $score >= 80 && $completed;
+            $data['completed_training'] = $score >= $passing_threshold && $completed;
             $data['theory_completed'] = $theory_completed;
             $data['exam_attempt'] = $exam_attempt;
             $data['blink_exam_module_id'] = $blink_exam_module_id;
@@ -585,11 +591,19 @@ class TrackRecordController extends Controller
         {
             $task = $track_record->task;
 
+            // Vérifier que le user_training existe toujours
+            $user_training_rel = UserTraining::find($track_record->user_training_id);
+            if (!$user_training_rel) {
+                return redirect()->back()
+                    ->with('error', __('message.training_not_found'));
+            }
+
             $answer = is_array($answer_id) ? json_encode($answer_id) : $answer_id;
             $track_record->answer = $answer;
 
             // Sondage personnel (category_id = 5) — traitement spécifique
-            $is_survey = $track_record->user_training->training->category_id == 5;
+            $training = $user_training_rel->training;
+            $is_survey = $training && $training->exists && $training->category_id == 5;
             if ($is_survey)
             {
                 // Type Grade (answer_type 1) : stocker la note (1-5 ou ID de réponse)
@@ -734,36 +748,47 @@ class TrackRecordController extends Controller
             $user_training_module = UserTrainingModule::where('user_training_id', $track_record->user_training_id)
                                                     ->where('module_id', $track_record->module_id)
                                                     ->first();
-            if ($user_training_module)
+            if (!$user_training_module)
             {
-                $task_track_records = TrackRecord::where('user_training_id', $track_record->user_training_id)
-                                                ->where('module_id', $track_record->module_id)
-                                                ->get();
-                $score = count($task_track_records);
-                $completed_module = $score;
-                foreach ($task_track_records as $task_track_record)
-                {
-                    if ($task_track_record->answer_points <= -1)
-                    {
-                        $score--;
-                    }
-
-                    if ($task_track_record->answer_points == -1)
-                    {
-                        $completed_module--;
-                    }
-                }
-                
-                $user_training_module->completion_date = null;
-                if ($completed_module == count($task_track_records))
-                {
-                    $user_training_module->completion_date = date('Y-m-d');
-                }
-                $user_training_module->score = round($score / count($task_track_records), 2) * 100;
+                $user_training_module = new UserTrainingModule();
+                $user_training_module->user_training_id = $track_record->user_training_id;
+                $user_training_module->module_id = $track_record->module_id;
+                $user_training_module->type = $track_record->module->type;
+                $user_training_module->score = -1;
                 $user_training_module->save();
             }
 
-            $user_training = $track_record->user_training;
+            $task_track_records = TrackRecord::where('user_training_id', $track_record->user_training_id)
+                                            ->where('module_id', $track_record->module_id)
+                                            ->get();
+            $score = count($task_track_records);
+            $completed_module = $score;
+            foreach ($task_track_records as $task_track_record)
+            {
+                if ($task_track_record->answer_points <= -1)
+                {
+                    $score--;
+                }
+
+                if ($task_track_record->answer_points == -1)
+                {
+                    $completed_module--;
+                }
+            }
+            
+            $user_training_module->completion_date = null;
+            if ($completed_module == count($task_track_records))
+            {
+                $user_training_module->completion_date = date('Y-m-d');
+            }
+            $user_training_module->score = round($score / count($task_track_records), 2) * 100;
+            $user_training_module->save();
+
+            $user_training = UserTraining::find($track_record->user_training_id);
+            if (!$user_training) {
+                return redirect()->back()
+                    ->with('error', __('message.training_not_found'));
+            }
             $completed_info = AppController::completed_info($user_training);
             $completed = $completed_info['completed'];
             $date = $completed_info['date'];
@@ -976,12 +1001,19 @@ class TrackRecordController extends Controller
         $track_record = TrackRecord::find($track_record_id);
         if ($track_record) 
         {
-            if ($track_record->user_training->training->randomize && $track_record->module->type == 'Exam' && $track_record->user_training->training->exam_locked)
+            $user_training = UserTraining::find($track_record->user_training_id);
+            if (!$user_training) {
+                return redirect()->back()
+                    ->with('error', __('message.training_not_found'));
+            }
+
+            $training = $user_training->training;
+            if ($training && $training->exists && $training->randomize && $track_record->module->type == 'Exam' && $training->exam_locked)
             {
                 $next_track_record_id = false;
                 $next_track_record_object = false;
                 $next_track_record = TrackRecord::select('*')
-                                            ->where('user_training_id', $track_record->user_training->id)
+                                            ->where('user_training_id', $user_training->id)
                                             ->where('module_id', $track_record->module->id)
                                             // ->where('answer_points', '<=', 0)
                                             ->where('duration', '=', 0)
@@ -996,7 +1028,7 @@ class TrackRecordController extends Controller
             else 
             {
                 $next_track_records = TrackRecord::select('id', 'module_id')
-                                        ->where('user_training_id', $track_record->user_training->id)
+                                        ->where('user_training_id', $user_training->id)
                                         ->orderBy('module_order', 'asc')
                                         ->orderBy('task_order', 'asc')
                                         ->get();
@@ -1021,7 +1053,7 @@ class TrackRecordController extends Controller
             {
                 if ($track_record->module->id == $next_track_record_object->module->id)
                 {
-                    if ($track_record->user_training->training->randomize && $track_record->module->type == 'Exam' && $track_record->user_training->training->exam_locked)
+                    if ($training && $training->exists && $training->randomize && $track_record->module->type == 'Exam' && $training->exam_locked)
                     {
                         return redirect()->route('track-record.randomize', [$locale, $next_track_record_id]);
                     }
@@ -1032,20 +1064,20 @@ class TrackRecordController extends Controller
                 }
                 else
                 {
-                    return redirect()->route('track-record.review', [$locale, $track_record->user_training->id, $track_record->module->id])->with('success', __('message.successfully_registered'));
+                    return redirect()->route('track-record.review', [$locale, $user_training->id, $track_record->module->id])->with('success', __('message.successfully_registered'));
                 }
             }
             else
             {
-                return redirect()->route('track-record.review', [$locale, $track_record->user_training->id, $track_record->module->id])->with('success', __('message.successfully_registered'));
+                return redirect()->route('track-record.review', [$locale, $user_training->id, $track_record->module->id])->with('success', __('message.successfully_registered'));
                 /*
                 if ($track_record->module->type == 'Exam')
                 {
-                    return redirect()->route('track-record.review', [$locale, $track_record->user_training->id, $track_record->module->id])->with('success', __('message.successfully_registered'));
+                    return redirect()->route('track-record.review', [$locale, $user_training->id, $track_record->module->id])->with('success', __('message.successfully_registered'));
                 }
                 else
                 {
-                    return redirect()->route('track-record.view', [$locale, $track_record->user_training->id])->with('success', __('message.successfully_registered'));
+                    return redirect()->route('track-record.view', [$locale, $user_training->id])->with('success', __('message.successfully_registered'));
                 }
                 */
             }
@@ -1085,11 +1117,22 @@ class TrackRecordController extends Controller
         {
             $count_question = count($track_records);
             $count_score_module = 0;
-            $passing_grade = 80;
             $module_question_ok = true;
-            foreach ($track_records as $track_record)
+
+            $track_record = $track_records[0];
+
+            if (!$track_record->user_training) {
+                return redirect()->back()
+                    ->with('error', __('message.training_not_found'));
+            }
+
+            // Récupérer le seuil de réussite configuré dans la formation (pas de valeur codée en dur)
+            $training = $track_record->user_training->training;
+            $passing_grade = ($training && $training->threshold > 0) ? (int) $training->threshold : 80;
+
+            foreach ($track_records as $tr)
             {
-                if ($track_record->answer_points <= -1)
+                if ($tr->answer_points <= -1)
                 {
                     $module_question_ok = false;
                 }
@@ -1109,12 +1152,13 @@ class TrackRecordController extends Controller
             $module_exam_ok = $score_module >= $passing_grade;
             $style_score_module = $module_exam_ok ? 'text-success' : 'text-danger';
             $style_passing_grade = 'text-success';
-            $track_record = $track_records[0];
+
             $completed_info = AppController::completed_info($track_record->user_training);
             $score = $completed_info['score'];
             $completed = $completed_info['completed'];
 
-            $data['completed_training'] = $score >= 80 && $completed;
+            $data['completed_training'] = $score >= $passing_grade && $completed;
+            $data['training_score'] = $score;
             $data['module_question_ok'] = $module_question_ok;
             $data['module_exam_ok'] = $module_exam_ok;
             $data['track_records'] = $track_records;
@@ -1180,11 +1224,22 @@ class TrackRecordController extends Controller
         {
             $user_training = UserTraining::find($user_training_id);
             $module = Module::find($module_id);
+
+            if (!$user_training) {
+                return redirect()->back()
+                    ->with('error', __('message.training_not_found'));
+            }
+
             $completed_info = AppController::completed_info($user_training);
             $score = $completed_info['score'];
             $completed = $completed_info['completed'];
 
-            $data['completed_training'] = $score >= 80 && $completed;
+            $passing_threshold = ($user_training->training && $user_training->training->threshold > 0)
+                ? (int) $user_training->training->threshold
+                : 80;
+
+            $data['completed_training'] = $score >= $passing_threshold && $completed;
+            $data['training_score'] = $score;
             $data['module_question_ok'] = true;
             $data['user_training'] = $user_training;
             $data['module'] = $module;
