@@ -1327,13 +1327,19 @@ class UserController extends Controller
             $isContractor = true;
         }
 
+        // Super formateur et formateur voient toujours tous les apprentis de l'entreprise,
+        // même s'ils sont aussi instructeur ou superviseur sur un carnet.
+        $seesAllCompanyTrainees = $isSuper_trainer || $isTrainer;
+
         $hasSupervisorAssignments = Supervisor::withoutGlobalScope('default_order')
             ->where('user_id', $this->user->id)
             ->exists();
         $hasInstructorAssignments = Instructor::where('user_id', $this->user->id)->exists();
 
-        $isSupervisor = $isSupervisor || $hasSupervisorAssignments;
-        $isInstructor = $isInstructor || $hasInstructorAssignments;
+        if (!$seesAllCompanyTrainees) {
+            $isSupervisor = $isSupervisor || $hasSupervisorAssignments;
+            $isInstructor = $isInstructor || $hasInstructorAssignments;
+        }
 
         // Récupérer le terme de recherche (ID de l'apprenti)
         $search = $request->input('search', '');
@@ -1349,7 +1355,7 @@ class UserController extends Controller
         }
 
         // Récupérer tous les apprentis pour le select
-        if ($hasSupervisorAssignments || $hasInstructorAssignments) {
+        if (!$seesAllCompanyTrainees && ($hasSupervisorAssignments || $hasInstructorAssignments)) {
             $assignedTraineeIds = $this->getAssignedTraineeIds($this->user->id);
 
             $buildAssignedQuery = function () use ($assignedTraineeIds) {
