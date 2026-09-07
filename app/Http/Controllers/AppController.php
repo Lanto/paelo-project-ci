@@ -110,6 +110,21 @@ class AppController extends Controller
                     $cur_progress++;
                 }
             }
+            elseif ($track_record->module && $track_record->module->type == 'Exam')
+            {
+                // Pour les examens: la complétion se base sur le fait que l'examen a été passé
+                // (duration > 0), PAS sur chaque réponse individuelle. Une mauvaise réponse
+                // (answer_points == -1) ne doit pas empêcher la complétion de l'examen.
+                // La réussite (seuil de score) est évaluée séparément via le score global.
+                if ((int) $track_record->duration == 0)
+                {
+                    $completed = false;
+                }
+                else
+                {
+                    $cur_progress++;
+                }
+            }
             else
             {
                 if (!$track_record->answer_points)
