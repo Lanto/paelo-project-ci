@@ -223,13 +223,20 @@
                                     </button>
                                     @endif
                                     @if(auth()->user()->role_user->role_id != 6)
-                                    <form action="{{ route('competencyuser.destroy', ['locale' => app()->getLocale(), 'id' => $location->id]) }}" method="POST" style="display: inline;">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-danger" data-bs-toggle="tooltip" title="{{ __('title.delete') }}" onclick="return confirm({{ Js::from(__('app.are_you_sure')) }});">
-                                            <i class="fa fa-trash"></i>
-                                        </button>
-                                    </form>
+                                    @php
+                                        $deleteUserName = $location->user
+                                            ? trim($location->user->fname . ' ' . $location->user->lname)
+                                            : '—';
+                                    @endphp
+                                    <button type="button"
+                                        class="btn btn-danger btn-delete-competency-user"
+                                        title="{{ __('title.delete') }}"
+                                        data-action="{{ route('competencyuser.destroy', ['locale' => app()->getLocale(), 'id' => $location->id]) }}"
+                                        data-confirm="{{ __('users.delete_competency_user_confirm', ['name' => $deleteUserName]) }}"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modal-delete-competency-user">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
                                     @endif
                                 </div>
                             </td>
@@ -342,6 +349,30 @@
     </div>
 </div>
 @endif
+
+@if(auth()->user()->role_user->role_id != 6)
+<form action="#" method="POST" id="form-delete-competency-user">
+    @csrf
+    @method('DELETE')
+    <div class="modal fade" id="modal-delete-competency-user" tabindex="-1" aria-labelledby="modal-delete-competency-user-title" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-warning">
+                    <h5 class="modal-title" id="modal-delete-competency-user-title">{{ __('title.delete') }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="modal-delete-competency-user-message">
+                    {{ __('other.confirm_delete') }}
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('app.cancel') }}</button>
+                    <button type="submit" class="btn btn-primary">{{ __('other.delete') }}</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+@endif
 @endsection
 
 @section('scripts')
@@ -400,6 +431,16 @@ $(document).ready(function () {
         if (typeof $ !== 'undefined' && $.fn.select2) {
             $('#edit_user_id').select2({ dropdownParent: $(modal) });
         }
+    });
+</script>
+@endif
+@if(auth()->user()->role_user->role_id != 6)
+<script>
+    $(document).ready(function () {
+        $('.btn-delete-competency-user').on('click', function () {
+            $('#form-delete-competency-user').attr('action', $(this).data('action'));
+            $('#modal-delete-competency-user-message').text($(this).data('confirm'));
+        });
     });
 </script>
 @endif

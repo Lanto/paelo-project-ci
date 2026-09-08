@@ -526,4 +526,5 @@ return [
     "delete_user_note" => "<strong>A saber:</strong><br>A eliminação é considerada definitiva.",
     "delete_user_confirm_label" => "Para confirmar, digite eliminar ou delete no campo abaixo.",
     "delete_user_confirm_placeholder" => "eliminar",
+    "delete_competency_user_confirm" => "Tem a certeza de que deseja eliminar esta competência para o utilizador :name?",
 ];
