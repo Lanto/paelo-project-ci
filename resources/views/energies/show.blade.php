@@ -21,7 +21,7 @@
 
         <div class="mt-4">
             <a href="{{ route('energies.index', app()->getLocale()) }}" class="btn btn-secondary">{{ __('app.button.back_to_list') }}</a>
-            @if(auth()->user()->company->id === $energy->company)
+            @if(auth()->user()->company->id === $energy->company && Auth::user()->is_lockout_resp)
                 <a href="{{ route('energies.edit', [app()->getLocale(), $energy]) }}" class="btn btn-primary">{{ __('app.button.edit') }}</a>
                 <form action="{{ route('energies.destroy', [app()->getLocale(), $energy]) }}" method="POST" class="d-inline">
                     @csrf

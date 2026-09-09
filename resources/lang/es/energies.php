@@ -26,4 +26,6 @@ return [
         'id' => 'ID',
         'label' => 'Etiqueta',
     ],
+    'update_success' => 'Energía actualizada con éxito',
+    'delete_success' => 'Energía eliminada con éxito',
 ];

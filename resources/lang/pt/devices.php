@@ -28,6 +28,8 @@ return [
     'message' => [
         'success' => [
             'create' => 'Dispositivo criado com sucesso',
+            'update' => 'Dispositivo atualizado com sucesso',
+            'delete' => 'Dispositivo eliminado com sucesso',
         ],
     ],
     'table' => [

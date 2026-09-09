@@ -26,4 +26,6 @@ return [
         'id' => 'ID',
         'label' => 'Label',
     ],
+    'update_success' => 'Energy updated successfully',
+    'delete_success' => 'Energy deleted successfully',
 ];

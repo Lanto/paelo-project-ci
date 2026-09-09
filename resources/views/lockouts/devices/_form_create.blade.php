@@ -30,7 +30,7 @@
         <div class="col-md-6">
             <div class="form-group mb-3">
                 <label for="energy_id">{{ __('devices.form.label.energy') }}</label>
-                <select class="form-control" id="energy_id" name="energy_id" required>
+                <select class="form-control" id="energy_id" name="energy_id">
                     <option value="">{{ __('devices.form.label.choose_energy') }}</option>
                     @foreach ($energies as $energy)
                         <option value="{{ $energy->id }}">{{ $energy->label }}</option>
@@ -110,7 +110,7 @@
     <div class="row">
         <div class="col-md-6">
             <div class="form-group mb-3">
-                <input type="checkbox" class="form-check-input" id="need_lockpad" name="need_lockpad" value="" required>
+                <input type="checkbox" class="form-check-input" id="need_lockpad" name="need_lockpad" value="">
                 <label for="need_lockpad">{{ __('devices.form.label.need_lockpad') }}</label>
                 @error("need_lockpad")
                 <div>{{ $message }}</div>

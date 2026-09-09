@@ -67,7 +67,7 @@
                                         <td>{{ $device->device_id }}</td>
                                         <td>{{ $device->description }}</td>
                                         <td><img src="{{ $device->icon?->icon }}" alt="{{ $device->icon?->icon }}" title="{{ $device->icon?->title }}" class="img-fluid" style="max-width: 50px;"></td>
-                                        <td>{{ $device->energy->label }}</td>
+                                        <td>{{ $device->energy?->label }}</td>
                                         <td>{{ $device->emplacement }}</td>
                                         <td>{{ $device->position?->label }}</td>
                                         <td>{{ $device->instruction?->label }}</td>

@@ -28,6 +28,8 @@ return [
     'message' => [
         'success' => [
             'create' => 'Dispositif créé avec succés',
+            'update' => 'Dispositif mis à jour avec succés',
+            'delete' => 'Dispositif supprimé avec succés',
         ],
         'confirm_delete' => 'Êtes-vous sûr de vouloir supprimer ce dispositif ?'
     ],
