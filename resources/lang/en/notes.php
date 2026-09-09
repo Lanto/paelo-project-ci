@@ -3,6 +3,7 @@
 return [
     'create_note' => 'Create Note',
     'edit_note' => 'Edit Note',
+    'note_management' => 'Notes Management',
     'form' => [
         'label' => [
             'image' => 'Image',

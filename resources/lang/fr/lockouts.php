@@ -172,6 +172,9 @@ return [
         'title_link' => 'Lier',
         'title_unlink' => 'Retirer le lien',
         'title_merge' => 'Fusionner',
+        'title' => [
+            'unlink' => 'Retirer le lien',
+        ]
     ],
     'statistics' => 'Statistiques',
     'statistics_description' => 'Vue d\'ensemble des données de la compagnie',
