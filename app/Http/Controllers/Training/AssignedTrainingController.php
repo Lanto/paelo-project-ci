@@ -234,8 +234,8 @@ class AssignedTrainingController extends Controller
                 }
             }
 
-            // Propager au user_training (dossier utilisateur + suivi de formation)
-            // Supprimer TOUTES les attestations/certifications partout, sans toucher au progrès ni ajouter de date de renouvellement
+            // Propager au user_training (dossier utilisateur + suivi de formation + statistiques)
+            // Remettre la formation en état NON COMPLÉTÉ (rouge, sans étoile) PARTOUT
             $user_training = $assigned_training->user_training;
             if ($user_training && $user_training->id) {
                 $user_training->attestation = 0;
@@ -247,13 +247,18 @@ class AssignedTrainingController extends Controller
                 $user_training->prev_attestations = null;
                 $user_training->refresh_date = null;
                 $user_training->expired = null;
-                // Ne pas remettre le progrès à 0 (garder l'état actuel), ne pas ajouter de date de renouvellement
+                $user_training->progress = 0;
                 $user_training->save();
 
-                // Supprimer les attestations dans TOUS les assigned_trainings du même user_training
+                // Supprimer les attestations et remettre non-complété dans TOUS les assigned_trainings du même user_training
                 foreach ($user_training->assigned_trainings as $at) {
                     $at->attest_date = null;
                     $at->cert_date = null;
+                    $at->refresh_date = null;
+                    $at->result = 0;
+                    $at->status = 'In Progress';
+                    $at->training_passed = 0;
+                    $at->completed = 0;
                     $at->save();
                 }
 
@@ -273,11 +278,17 @@ class AssignedTrainingController extends Controller
                     $related->prev_attestations = null;
                     $related->refresh_date = null;
                     $related->expired = null;
+                    $related->progress = 0;
                     $related->save();
 
                     foreach ($related->assigned_trainings as $at) {
                         $at->attest_date = null;
                         $at->cert_date = null;
+                        $at->refresh_date = null;
+                        $at->result = 0;
+                        $at->status = 'In Progress';
+                        $at->training_passed = 0;
+                        $at->completed = 0;
                         $at->save();
                     }
                 }

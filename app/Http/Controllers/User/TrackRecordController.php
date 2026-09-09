@@ -207,12 +207,17 @@ class TrackRecordController extends Controller
             $score = $completed_info['score'];
             $completed = $completed_info['completed'];
 
+            // Seuil de réussite configuré dans la formation
+            $passing_threshold = ($user_training->training && $user_training->training->threshold > 0)
+                ? (int) $user_training->training->threshold
+                : 80;
+
             $data['type_modules'] = $type_modules;
             $data['tasks'] = $tasks;
             $data['track_records'] = $track_records;
             $data['status_modules'] = $status_modules;
             $data['status_tasks'] = $status_tasks;
-            $data['completed_training'] = $score >= 80 && $completed;
+            $data['completed_training'] = $score >= $passing_threshold && $completed;
             $data['theory_completed'] = $theory_completed;
             $data['exam_attempt'] = $exam_attempt;
             $data['blink_exam_module_id'] = $blink_exam_module_id;
@@ -1112,11 +1117,22 @@ class TrackRecordController extends Controller
         {
             $count_question = count($track_records);
             $count_score_module = 0;
-            $passing_grade = 80;
             $module_question_ok = true;
-            foreach ($track_records as $track_record)
+
+            $track_record = $track_records[0];
+
+            if (!$track_record->user_training) {
+                return redirect()->back()
+                    ->with('error', __('message.training_not_found'));
+            }
+
+            // Récupérer le seuil de réussite configuré dans la formation (pas de valeur codée en dur)
+            $training = $track_record->user_training->training;
+            $passing_grade = ($training && $training->threshold > 0) ? (int) $training->threshold : 80;
+
+            foreach ($track_records as $tr)
             {
-                if ($track_record->answer_points <= -1)
+                if ($tr->answer_points <= -1)
                 {
                     $module_question_ok = false;
                 }
@@ -1136,18 +1152,12 @@ class TrackRecordController extends Controller
             $module_exam_ok = $score_module >= $passing_grade;
             $style_score_module = $module_exam_ok ? 'text-success' : 'text-danger';
             $style_passing_grade = 'text-success';
-            $track_record = $track_records[0];
-
-            if (!$track_record->user_training) {
-                return redirect()->back()
-                    ->with('error', __('message.training_not_found'));
-            }
 
             $completed_info = AppController::completed_info($track_record->user_training);
             $score = $completed_info['score'];
             $completed = $completed_info['completed'];
 
-            $data['completed_training'] = $score >= 80 && $completed;
+            $data['completed_training'] = $score >= $passing_grade && $completed;
             $data['training_score'] = $score;
             $data['module_question_ok'] = $module_question_ok;
             $data['module_exam_ok'] = $module_exam_ok;
@@ -1224,7 +1234,11 @@ class TrackRecordController extends Controller
             $score = $completed_info['score'];
             $completed = $completed_info['completed'];
 
-            $data['completed_training'] = $score >= 80 && $completed;
+            $passing_threshold = ($user_training->training && $user_training->training->threshold > 0)
+                ? (int) $user_training->training->threshold
+                : 80;
+
+            $data['completed_training'] = $score >= $passing_threshold && $completed;
             $data['training_score'] = $score;
             $data['module_question_ok'] = true;
             $data['user_training'] = $user_training;

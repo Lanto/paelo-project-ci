@@ -757,6 +757,8 @@ class TMController extends Controller
                 if (isset($state['value']) && $state['value'] !== '' && $state['value'] !== null) {
                     if ($state['value'] === 'N/A') {
                         $value = 'N/A';
+                    } elseif ($state['value'] === __('app.session_to_schedule')) {
+                        $value = $state['value'];
                     } else {
                         $value = $state['value'] . '%';
                     }
@@ -770,6 +772,7 @@ class TMController extends Controller
             'bg-danger' => 'FFFF0000',
             'bg-warning' => 'FFFFFF00',
             'bg-success' => 'FF28A745',
+            'bg-secondary' => 'FFD3D3D3',
             default => 'FFFFFFFF',
         };
 
@@ -976,7 +979,17 @@ class TMController extends Controller
                                 if ($state) {
                                     $data[$user_id][] = $is_excel ? $state : (($state['value'] ?? '') . '%');
                                 } else {
-                                    $data[$user_id][] = $is_excel ? ['value' => '', 'color' => ''] : '';
+                                    // Détecter une formation présentielle (platform_id = 2) sans session planifiée
+                                    $type_parts = explode('|', (string) $type_id);
+                                    $is_presentiel = isset($type_parts[1]) && (int) $type_parts[1] === 2;
+                                    if ($is_presentiel) {
+                                        // "Session à planifier" : fond gris (comme sur la page)
+                                        $data[$user_id][] = $is_excel
+                                            ? ['value' => __('app.session_to_schedule'), 'color' => 'bg-secondary']
+                                            : __('app.session_to_schedule');
+                                    } else {
+                                        $data[$user_id][] = $is_excel ? ['value' => '', 'color' => ''] : '';
+                                    }
                                 }
                             }
                         }

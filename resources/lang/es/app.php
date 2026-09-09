@@ -1016,6 +1016,7 @@ return [
     'save_changes' => 'Guardar cambios',
     'update' => '✏️ Actualizar',
     'upload_scorm_package_zip_file' => 'Por favor suba el paquete SCORM en un archivo ZIP.',
+    'upload_xapi_package_zip_file' => 'Por favor suba el paquete xAPI en un archivo ZIP.',
     'task_accepted_files_media' => 'Archivos aceptados: PDF, JPG, JPEG, PNG.',
     'task_accepted_files_media_mp4' => 'Archivos aceptados: PDF, JPG, JPEG, PNG, MP4.',
     'task_accepted_files_ppt' => 'Archivos aceptados: PPT, PPTX.',
@@ -1334,6 +1335,7 @@ return [
     "performance_trend" => "Tendencia de rendimiento",
     "area_chart_description" => "Evolución de la tasa de completado por categoría de formación.",
     "max_attendancy_reached" => "Se alcanzó el número máximo de participantes",
+    "session_to_schedule" => "Sesión por planificar",
     "show_all" => "Mostrar todo",
     "show_less" => "Mostrar menos",
 ];

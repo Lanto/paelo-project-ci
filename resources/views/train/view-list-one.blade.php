@@ -33,6 +33,7 @@
                             $completed_date = $status_modules[$module->id]['date'];
                             $user_training_module = $user_training_modules[$module->id] ?? false;
                             $score = $user_training_module ? ($user_training_module->score < 0 ? 0 : $user_training_module->score) : 0;
+                            $passing_threshold = ($user_training->training && $user_training->training->threshold > 0) ? (int) $user_training->training->threshold : 80;
                         @endphp
                         <tr>
                             <td style="display: none;">{{ $task->id }}</td>
@@ -40,7 +41,7 @@
                             <td rowspan="{{ count($tasks[$module->id]) }}">
                                 {{ $module->name }}
                             @if ($is_completed)
-                                    @if ($module->type != 'Exam' || $score >= 80)
+                                    @if ($module->type != 'Exam' || $score >= $passing_threshold)
                                         <div class="text-success">
                                             {{ __('app.completed') }}
                                         </div>
