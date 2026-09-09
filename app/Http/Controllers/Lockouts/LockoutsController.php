@@ -32,7 +32,9 @@ class LockoutsController extends Controller
 {
     public function index()
     {
-        $lockouts = Lockouts::latest()->paginate(env('PAGINATION_DEFAULT_LIMIT', 10));
+        $lockouts = Lockouts::where('company_id', auth()->user()->company_id)
+            ->latest()
+            ->paginate(env('PAGINATION_DEFAULT_LIMIT', 10));
 
         return view('lockouts.index', [
             'lockouts' => $lockouts
