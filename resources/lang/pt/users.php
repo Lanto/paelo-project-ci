@@ -98,6 +98,7 @@ return [
     'refuse' => 'Recusar',
     'competency_user_deleted_successfully' => 'Competência de utilizador eliminada com sucesso',
     'competency_user_delete_error' => 'Erro ao eliminar a competência de utilizador',
+    'user_already_has_competency' => 'Este utilizador já possui esta competência no seu perfil.',
     'competency_details' => 'Competência detalhada',
     'competency_name' => 'Nome da competência',
     'competency_name_already_taken' => 'Este nome de competência já está em uso.',

@@ -95,6 +95,7 @@ return [
     "refuse" => "Refuse",
     "competency_user_deleted_successfully" => "User competency deleted successfully",
     "competency_user_delete_error" => "Error deleting user competency",
+    "user_already_has_competency" => "This user already has this competency on their profile.",
     "competency_details" => "Competency information",
     "competency_name" => "Competency Name",
     "competency_name_already_taken" => "This competency name is already in use.",

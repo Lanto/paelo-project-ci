@@ -97,6 +97,7 @@ return [
     'refuse' => 'Rechazar',
     'competency_user_deleted_successfully' => 'Competencia de usuario eliminada con éxito',
     'competency_user_delete_error' => 'Error al eliminar la competencia de usuario',
+    'user_already_has_competency' => 'Este usuario ya tiene esta competencia en su perfil.',
     'competency_details' => 'Competencias detalladas',
     'competency_name' => 'Nombre de la competencia',
     'competency_name_already_taken' => 'Este nombre de competencia ya está en uso.',

@@ -97,6 +97,7 @@ return [
     "refuse" => "Refuser",
     "competency_user_deleted_successfully" => "Compétence utilisateur supprimée avec succès",
     "competency_user_delete_error" => "Erreur lors de la suppression de la compétence utilisateur",
+    "user_already_has_competency" => "Cet utilisateur possède déjà cette compétence dans son profil.",
     "competency_details" => "Compétence détaillée",
     "competency_name" => "Nom de la compétence",
     "competency_name_already_taken" => "Ce nom de compétence est déjà utilisé.",
