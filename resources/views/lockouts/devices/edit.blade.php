@@ -11,6 +11,7 @@
             <!-- start Input Text Bold -->
             <div class="card w-100">
                 <div class="card-body">
+                    @if ($device->lockouts->count() > 0)
                     <div class="alert alert-danger alert-dismissible fade show" role="alert">
                         <h3>{{ __('devices.alert_device') }}</h3>
                         <p>
@@ -24,6 +25,7 @@
                             @endforeach
                         </ul>
                     </div>
+                    @endif
                     <section class="section">
                         @include('lockouts.devices._form_edit')
                     </section>
