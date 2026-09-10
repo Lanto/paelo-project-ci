@@ -51,4 +51,6 @@ return [
         'position_decad' => 'Position de décadenassage',
         'note' => 'Note',
     ],
+    'alert_device' => 'Alerte de modification de dispositif de consignation',
+    'alert_device_instruction' => 'Vous vous apprêtez à modifier le dispositif de consignation. Cette modification sera appliquée à <b>toutes les fiches de consignation</b> associées à ce dispositif.',
 ];

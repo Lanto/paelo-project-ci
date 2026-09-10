@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\Trait\ModelForCompanyTrait;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Instructions extends Model
 {
@@ -43,5 +44,10 @@ class Instructions extends Model
         );
 
         return implode(' / ', $labels);
+    }
+
+    public function devices(): HasMany
+    {
+        return $this->hasMany(Devices::class, 'instruction_id');
     }
 }

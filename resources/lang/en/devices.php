@@ -50,4 +50,6 @@ return [
         'position_decad' => 'Position Decad',
         'note' => 'Note',
     ],
+    'alert_device' => 'Alert of device modification',
+    'alert_device_instruction' => 'You are about to modify the device. This modification will be applied to <b>all lockouts</b> associated with this device.',
 ];

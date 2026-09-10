@@ -25,4 +25,6 @@ return [
     'message' => [
         'confirm_delete' => 'Êtes-vous sûr de vouloir supprimer cette instruction ?'
     ],
+    'alert_instruction_device' => 'Alerte de modification d\'instruction de dispositif',
+    'alert_instruction_device_description' => 'Vous vous apprêtez à modifier l\'instruction de dispositif. Cette modification sera appliquée à <b>toutes les dispositifs</b> associées à cet instruction.',
 ];

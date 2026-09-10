@@ -30,14 +30,14 @@
                         <td>{{ $item->order }}</td>
                         <td>{{ $item->itemable->device_id }}</td>
                         <td><img src="{{ $item->itemable->icon?->icon }}" alt="{{ $item->itemable->icon?->icon }}" title="{{ $item->itemable->icon?->icon }}" class="img-fluid" style="max-width: 50px;"></td>
-                        <td>{{ $item->itemable->energy->label }}</td>
+                        <td>{{ $item->itemable->energy?->label }}</td>
                         <td>{{ $item->itemable->emplacement }}</td>
                         <td>{{ $item->itemable->instruction->label }}</td>
                         <td><img src="{{ $item->itemable->image }}" alt="{{ $item->itemable->image }}" title="{{ $item->itemable->image }}" class="img-fluid" style="max-width: 50px;"></td>
                         <td>{{ $item->itemable->position->label }}</td>
                         <td>{{ $item->itemable->need_lockpad ? __('app.yes') : __('app.no') }}</td>
                         <td>
-                            <img src="{{ $item->itemable->mechanism->icon }}" alt="{{ $item->itemable->mechanism->type }}" title="{{ $item->itemable->mechanism->title }}" class="img-fluid" style="max-width: 50px;">
+                            <img src="{{ $item->itemable->mechanism?->icon }}" alt="{{ $item->itemable->mechanism?->type }}" title="{{ $item->itemable->mechanism?->title }}" class="img-fluid" style="max-width: 50px;">
                         </td>
                         @if (isset($mode) && $mode == 'configure')
                             <td>

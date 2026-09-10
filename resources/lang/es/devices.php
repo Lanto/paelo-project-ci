@@ -50,4 +50,6 @@ return [
         'position_decad' => 'Posición Década',
         'note' => 'Nota',
     ],
+    'alert_device' => 'Alerta de modificación de dispositivo de consignación',
+    'alert_device_instruction' => 'Estás a punto de modificar el dispositivo de consignación. Esta modificación se aplicará a <b>todas las fichas de consignación</b> asociadas a este dispositivo.',
 ];
