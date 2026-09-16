@@ -6,6 +6,11 @@ return [
     'lockout_management' => 'Gestión de consignaciones',
     'edit_lockout' => 'Editar la hoja de consignación',
     'date_de_creation' => 'Fecha de creación',
+    'export' => [
+        'title' => 'Exportar hojas de consignación',
+        'format_csv' => 'CSV',
+        'format_xlsx' => 'Excel (xlsx)',
+    ],
     'linked_lockout' => 'Hoja de consignación vinculada',
     'back_to_statistics' => 'Volver a las estadísticas',
     'users' => 'Usuarios',

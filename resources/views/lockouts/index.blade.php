@@ -51,6 +51,13 @@
                            <div class="mb-3 card-subtitle">{{ __('app.Total') }} <b>{{ $lockouts->total() }}</b> {{ __('app.items') }}</div>
                         </div>
                         <div class="d-flex align-items-center justify-content-between gap-6 mb-2">
+                            <button type="button"
+                                    class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#modal-dialog-export-lockouts">
+                                <iconify-icon icon="tabler:file-export"></iconify-icon>
+                                <span class="d-none d-md-inline ms-2">{{ __('app.export') }}</span>
+                            </button>
                             <a href="{{ route('lockouts.download-pdf', [$locale]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                                 <iconify-icon icon="streamline:download-file"></iconify-icon>
                                 {{ __("lockouts.links.blank_lockout_sheet") }}
@@ -285,6 +292,74 @@
             </div>
         </section>
     </div>
+
+    <form action="{{ route('lockouts.export', ['locale' => app()->getLocale()]) }}" method="POST" id="modal-dialog-export-lockouts-form">
+        @csrf
+        @foreach (['id', 'equipment_id', 'equipment_description', 'equipment_location', 'title', 'status', 'created_at', 'location_id', 'department_id', 'sub_department_id', 'created_by'] as $filterKey)
+            @if(request()->filled($filterKey))
+                <input type="hidden" name="{{ $filterKey }}" value="{{ request($filterKey) }}">
+            @endif
+        @endforeach
+        <div id="modal-dialog-export-lockouts" class="modal fade" tabindex="-1" aria-labelledby="modal-dialog-export-lockouts-label" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-scrollable modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header modal-colored-header bg-primary text-white">
+                        <h4 class="modal-title text-white" id="modal-dialog-export-lockouts-label">
+                            {{ __('lockouts.export.title') }}
+                        </h4>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="{{ __('app.cancel') }}"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="mb-3">
+                                    <label for="lockouts-export-format" class="form-label">{{ __('app.format') }}</label>
+                                    <select class="form-select" id="lockouts-export-format" name="format" required>
+                                        <option value="csv">{{ __('lockouts.export.format_csv') }}</option>
+                                        <option value="xlsx">{{ __('lockouts.export.format_xlsx') }}</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="form-check mb-3">
+                                    <input type="checkbox" class="form-check-input" id="lockouts-column-select-all" checked>
+                                    <label class="form-check-label" for="lockouts-column-select-all">{{ __('app.select_all') }}</label>
+                                </div>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            @foreach ($exportColumns as $key => $label)
+                                <div class="col-12 col-md-4">
+                                    <div class="form-check mb-3">
+                                        <input type="checkbox"
+                                               class="form-check-input lockouts-column-select"
+                                               id="lockouts-export-column-{{ $key }}"
+                                               name="columns[]"
+                                               value="{{ $key }}"
+                                               checked>
+                                        <label class="form-check-label" for="lockouts-export-column-{{ $key }}">{{ $label }}</label>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                            <iconify-icon icon="tabler:x"></iconify-icon>
+                            <span class="d-none d-md-inline ms-2">{{ __('app.cancel') }}</span>
+                        </button>
+                        <button type="submit" class="btn btn-primary" id="btn-export-lockouts">
+                            <iconify-icon icon="tabler:file-export"></iconify-icon>
+                            <span class="d-none d-md-inline ms-2">{{ __('app.export') }}</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
 @endsection
 
 @push('scripts')
@@ -311,6 +386,22 @@ $(document).ready(function () {
                 $this.data('daterangepicker').setStartDate(parts[0]);
                 $this.data('daterangepicker').setEndDate(parts[1]);
             }
+        }
+    });
+
+    $('#lockouts-column-select-all').on('change', function () {
+        $('.lockouts-column-select').prop('checked', $(this).is(':checked'));
+    });
+
+    $('.lockouts-column-select').on('change', function () {
+        var allChecked = $('.lockouts-column-select').length === $('.lockouts-column-select:checked').length;
+        $('#lockouts-column-select-all').prop('checked', allChecked);
+    });
+
+    $('#modal-dialog-export-lockouts-form').on('submit', function (e) {
+        if ($('.lockouts-column-select:checked').length === 0) {
+            e.preventDefault();
+            return false;
         }
     });
 });

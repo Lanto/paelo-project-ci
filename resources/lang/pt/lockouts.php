@@ -6,6 +6,11 @@ return [
     'lockout_management' => 'Gestão de bloqueios',
     'edit_lockout' => 'Editar ficha de bloqueio',
     'date_de_creation' => 'Data de criação',
+    'export' => [
+        'title' => 'Exportar fichas de bloqueio',
+        'format_csv' => 'CSV',
+        'format_xlsx' => 'Excel (xlsx)',
+    ],
     'linked_lockout' => 'Ficha de bloqueio vinculada',
     'back_to_statistics' => 'Voltar às estatísticas',
     'users' => 'Usuários',

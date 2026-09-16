@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Lockouts;
 
 use App;
+use App\Helper\SpreadSheet;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Lockouts\ExportLockoutsRequest;
 use App\Models\Department;
 use App\Models\Devices;
 use App\Models\Energies;
@@ -20,11 +22,13 @@ use App\Models\Positions;
 use App\Models\Subdepartment;
 use App\Models\Trades;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use PHPUnit\Framework\MockObject\Generator\DuplicateMethodException;
+use Illuminate\Support\Facades\Response as ResponseFacade;
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Storage;
 use Spatie\LaravelPdf\Facades\Pdf;
 
@@ -34,51 +38,7 @@ class LockoutsController extends Controller
     {
         $companyId = auth()->user()->company_id;
 
-        $lockouts = Lockouts::query()
-            ->where('company_id', $companyId)
-            ->when($request->filled('id'), function ($query) use ($request) {
-                $query->where('id', $request->integer('id'));
-            })
-            ->when($request->filled('equipment_id'), function ($query) use ($request) {
-                $query->where('equipment_id', 'like', '%'.$request->input('equipment_id').'%');
-            })
-            ->when($request->filled('equipment_description'), function ($query) use ($request) {
-                $query->where('equipment_description', 'like', '%'.$request->input('equipment_description').'%');
-            })
-            ->when($request->filled('equipment_location'), function ($query) use ($request) {
-                $query->where('equipment_location', 'like', '%'.$request->input('equipment_location').'%');
-            })
-            ->when($request->filled('title'), function ($query) use ($request) {
-                $query->where('title', 'like', '%'.$request->input('title').'%');
-            })
-            ->when(
-                $request->filled('status') && array_key_exists($request->input('status'), Lockouts::STATUSES),
-                function ($query) use ($request) {
-                    $query->where('status', $request->input('status'));
-                }
-            )
-            ->when($request->filled('created_at'), function ($query) use ($request) {
-                $dates = explode('|', $request->input('created_at'));
-                if (count($dates) === 2 && $dates[0] && $dates[1]) {
-                    $query->whereBetween('created_at', [
-                        $dates[0].' 00:00:00',
-                        $dates[1].' 23:59:59',
-                    ]);
-                }
-            })
-            ->when($request->filled('location_id'), function ($query) use ($request) {
-                $query->where('location_id', $request->integer('location_id'));
-            })
-            ->when($request->filled('department_id'), function ($query) use ($request) {
-                $query->where('department_id', $request->integer('department_id'));
-            })
-            ->when($request->filled('sub_department_id'), function ($query) use ($request) {
-                $query->where('sub_department_id', $request->integer('sub_department_id'));
-            })
-            ->when($request->filled('created_by'), function ($query) use ($request) {
-                $query->where('created_by', $request->integer('created_by'));
-            })
-            ->latest()
+        $lockouts = $this->buildIndexQuery($request)
             ->paginate(env('PAGINATION_DEFAULT_LIMIT', 10))
             ->appends($request->query());
 
@@ -93,7 +53,69 @@ class LockoutsController extends Controller
         return view('lockouts.index', array_merge($this->getDependencies(), [
             'lockouts' => $lockouts,
             'creators' => $creators,
+            'exportColumns' => $this->getExportColumns(),
         ]));
+    }
+
+    public function export(ExportLockoutsRequest $request)
+    {
+        $format = $request->validated('format');
+        $selectedColumns = $request->validated('columns');
+        $columnLabels = array_intersect_key($this->getExportColumns(), array_flip($selectedColumns));
+
+        $lockouts = $this->buildIndexQuery($request)->get();
+
+        $rows = [];
+        $rows[] = array_values($columnLabels);
+
+        foreach ($lockouts as $lockout) {
+            $row = [];
+            foreach (array_keys($columnLabels) as $column) {
+                $row[] = $this->resolveExportColumnValue($lockout, $column);
+            }
+            $rows[] = $row;
+        }
+
+        $filename = 'lockouts_'.now()->format('Y-m-d').'.'.$format;
+
+        if ($format === 'xlsx') {
+            $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+            $sheet = $spreadsheet->getActiveSheet();
+            $sheet->setTitle('Lockouts');
+
+            $rowIndex = 1;
+            foreach ($rows as $row) {
+                $colIndex = 1;
+                foreach ($row as $cell) {
+                    $colLetter = Coordinate::stringFromColumnIndex($colIndex++);
+                    $sheet->setCellValue("{$colLetter}{$rowIndex}", $cell !== null ? (string) $cell : '');
+                }
+                $rowIndex++;
+            }
+
+            SpreadSheet::setBold($sheet, 1);
+            SpreadSheet::setAutoSize($sheet);
+
+            $writer = new Xlsx($spreadsheet);
+            $tempPath = tempnam(sys_get_temp_dir(), 'lockouts_export_').'.xlsx';
+            $writer->save($tempPath);
+
+            return ResponseFacade::download($tempPath, $filename, [
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            ])->deleteFileAfterSend();
+        }
+
+        $tempPath = tempnam(sys_get_temp_dir(), 'lockouts_export_').'.csv';
+        $handle = fopen($tempPath, 'w');
+        fwrite($handle, "\xEF\xBB\xBF");
+        foreach ($rows as $row) {
+            fputcsv($handle, array_map(fn ($value) => $value !== null ? (string) $value : '', $row), ';');
+        }
+        fclose($handle);
+
+        return ResponseFacade::download($tempPath, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ])->deleteFileAfterSend();
     }
 
     public function downloadPdf()
@@ -890,6 +912,101 @@ class LockoutsController extends Controller
             'subDepartments' => Subdepartment::where('company_id', auth()->user()->company_id)->get(),
             'locations' => Location::where('company_id', auth()->user()->company_id)->get()
         ];
+    }
+
+    private function buildIndexQuery(Request $request): Builder
+    {
+        $companyId = auth()->user()->company_id;
+
+        return Lockouts::query()
+            ->where('company_id', $companyId)
+            ->when($request->filled('id'), function ($query) use ($request) {
+                $query->where('id', $request->integer('id'));
+            })
+            ->when($request->filled('equipment_id'), function ($query) use ($request) {
+                $query->where('equipment_id', 'like', '%'.$request->input('equipment_id').'%');
+            })
+            ->when($request->filled('equipment_description'), function ($query) use ($request) {
+                $query->where('equipment_description', 'like', '%'.$request->input('equipment_description').'%');
+            })
+            ->when($request->filled('equipment_location'), function ($query) use ($request) {
+                $query->where('equipment_location', 'like', '%'.$request->input('equipment_location').'%');
+            })
+            ->when($request->filled('title'), function ($query) use ($request) {
+                $query->where('title', 'like', '%'.$request->input('title').'%');
+            })
+            ->when(
+                $request->filled('status') && array_key_exists($request->input('status'), Lockouts::STATUSES),
+                function ($query) use ($request) {
+                    $query->where('status', $request->input('status'));
+                }
+            )
+            ->when($request->filled('created_at'), function ($query) use ($request) {
+                $dates = explode('|', $request->input('created_at'));
+                if (count($dates) === 2 && $dates[0] && $dates[1]) {
+                    $query->whereBetween('created_at', [
+                        $dates[0].' 00:00:00',
+                        $dates[1].' 23:59:59',
+                    ]);
+                }
+            })
+            ->when($request->filled('location_id'), function ($query) use ($request) {
+                $query->where('location_id', $request->integer('location_id'));
+            })
+            ->when($request->filled('department_id'), function ($query) use ($request) {
+                $query->where('department_id', $request->integer('department_id'));
+            })
+            ->when($request->filled('sub_department_id'), function ($query) use ($request) {
+                $query->where('sub_department_id', $request->integer('sub_department_id'));
+            })
+            ->when($request->filled('created_by'), function ($query) use ($request) {
+                $query->where('created_by', $request->integer('created_by'));
+            })
+            ->latest();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function getExportColumns(): array
+    {
+        return [
+            'id' => __('lockouts.table.id'),
+            'code' => __('lockouts.table.code'),
+            'version' => __('lockouts.table.version'),
+            'equipment_id' => __('lockouts.table.equipment_id'),
+            'equipment_description' => __('lockouts.table.equipment_description'),
+            'equipment_location' => __('lockouts.table.equipment_location'),
+            'title' => __('lockouts.table.title'),
+            'status' => __('lockouts.table.status'),
+            'created_at' => __('lockouts.date_de_creation'),
+            'location' => __('lockouts.table.lieu_division'),
+            'department' => __('lockouts.table.department'),
+            'sub_department' => __('lockouts.table.sub_department'),
+            'created_by' => __('lockouts.table.created_by'),
+        ];
+    }
+
+    private function resolveExportColumnValue(Lockouts $lockout, string $column): string
+    {
+        return match ($column) {
+            'id' => (string) $lockout->id,
+            'code' => (string) ($lockout->code ?? ''),
+            'version' => (string) ($lockout->version ?? ''),
+            'equipment_id' => (string) ($lockout->equipment_id ?? ''),
+            'equipment_description' => (string) ($lockout->equipment_description ?? ''),
+            'equipment_location' => (string) ($lockout->equipment_location ?? ''),
+            'title' => (string) ($lockout->title ?? ''),
+            'status' => __('lockouts.status.'.$lockout->status),
+            'created_at' => $lockout->created_at
+                ? (string) $lockout->created_at
+                : '',
+            'location' => (string) ($lockout->location?->name ?? ''),
+            'department' => (string) ($lockout->department?->name ?? ''),
+            'sub_department' => (string) ($lockout->subDepartment?->name ?? ''),
+            'created_by' => trim(($lockout->createdBy?->fname ?? '').' '.($lockout->createdBy?->lname ?? '')),
+            default => '',
+        };
     }
 
     private function duplicateLockout(Lockouts $lockout_parent, $isMerge = false)

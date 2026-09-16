@@ -6,6 +6,11 @@ return [
     'lockout_management' => 'Gestion du cadenassage',
     'edit_lockout' => 'Modifier la fiche de cadenassage',
     'date_de_creation' => 'Date de création',
+    'export' => [
+        'title' => 'Exporter les fiches de cadenassage',
+        'format_csv' => 'CSV',
+        'format_xlsx' => 'Excel (xlsx)',
+    ],
     'linked_lockout' => 'Fiche de cadenassage liée',
     'back_to_statistics' => 'Retour aux statistiques',
     'users' => 'Utilisateurs',

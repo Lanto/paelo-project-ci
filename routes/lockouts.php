@@ -23,6 +23,7 @@ Route::middleware('auth', 'access')->group(function () {
     Route::prefix('{locale}')->group(function () {
         Route::prefix('/lockouts')->group(function () {
             Route::get('', [LockoutsController::class, 'index'])->name('lockouts.index');
+            Route::post('/export', [LockoutsController::class, 'export'])->name('lockouts.export');
             Route::get('/download-pdf', [LockoutsController::class, 'downloadPdf'])->name('lockouts.download-pdf');
             Route::get('/show/{lockout}', [LockoutsController::class, 'show'])->name('lockouts.show');
             Route::get('/print/{lockout}', [LockoutsController::class, 'print'])->name('lockouts.print');

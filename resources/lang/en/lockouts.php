@@ -6,6 +6,11 @@ return [
     'lockout_management' => 'Lockout Management',
     'edit_lockout' => 'Edit Lockout',
     'date_de_creation' => 'Creation date',
+    'export' => [
+        'title' => 'Export lockout sheets',
+        'format_csv' => 'CSV',
+        'format_xlsx' => 'Excel (xlsx)',
+    ],
     'linked_lockout' => 'Linked lockout sheet',
     'back_to_statistics' => 'Back to statistics',
     'users' => 'Users',
