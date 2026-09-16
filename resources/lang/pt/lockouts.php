@@ -12,6 +12,8 @@ return [
         'format_csv' => 'CSV',
         'format_xlsx' => 'Excel (xlsx)',
     ],
+    'configurations' => 'Configurações',
+    'history_list' => 'Histórico',
     'linked_lockout' => 'Ficha de bloqueio vinculada',
     'back_to_statistics' => 'Voltar às estatísticas',
     'users' => 'Usuários',

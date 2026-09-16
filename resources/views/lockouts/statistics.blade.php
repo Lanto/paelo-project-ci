@@ -14,6 +14,11 @@
                         </h4>
                         <p class="text-muted">{{ __('lockouts.statistics_description') }}</p>
                     </div>
+                    <div class="d-flex align-items-center justify-content-between gap-6 mb-2">
+                        <a href="{{ route('lockouts.index', ['locale' => app()->getLocale()]) }}" class="btn btn-secondary d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                            {{ __('app.back') }}
+                        </a>
+                    </div>
                 </div>
 
                 <!-- Informations sur la compagnie -->

@@ -14,7 +14,7 @@
                         </h4>
                         <div class="mb-3 card-subtitle">{{ __('app.Total') }} <b>{{ $lockoutHistories->total() }}</b> entrées d'historique</div>
                     </div>
-                    <div class="d-flex align-items-center justify-content-between gap-6 mb-2">
+                    <div class="d-flex align-items-center justify-content-between gap-6 mb-2 flex-wrap">
                         <!-- Filtres -->
                         <form method="GET" action="{{ route('lockout_histories.index', app()->getLocale()) }}" class="d-flex gap-2">
                             <div class="form-group">
@@ -43,6 +43,9 @@
                                 </a>
                             @endif
                         </form>
+                        <a href="{{ route('lockouts.index', ['locale' => app()->getLocale()]) }}" class="btn btn-secondary d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                            {{ __('app.back') }}
+                        </a>
                     </div>
                 </div>
                 

@@ -53,7 +53,7 @@
                                 {{ __("app.button.add") }}
                             </a>
                             @endif
-                            <a href="{{ route('lockouts.statistics', ['locale' => app()->getLocale()]) }}" class="btn btn-secondary d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                            <a href="{{ route('lockouts.index', ['locale' => app()->getLocale()]) }}" class="btn btn-secondary d-flex align-items-center gap-1 fs-3 py-2 px-9">
                                 {{ __('app.back') }}
                             </a>
                         </div>
