@@ -30,15 +30,70 @@ use Spatie\LaravelPdf\Facades\Pdf;
 
 class LockoutsController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $lockouts = Lockouts::where('company_id', auth()->user()->company_id)
-            ->latest()
-            ->paginate(env('PAGINATION_DEFAULT_LIMIT', 10));
+        $companyId = auth()->user()->company_id;
 
-        return view('lockouts.index', [
-            'lockouts' => $lockouts
-        ]);
+        $lockouts = Lockouts::query()
+            ->where('company_id', $companyId)
+            ->when($request->filled('id'), function ($query) use ($request) {
+                $query->where('id', $request->integer('id'));
+            })
+            ->when($request->filled('equipment_id'), function ($query) use ($request) {
+                $query->where('equipment_id', 'like', '%'.$request->input('equipment_id').'%');
+            })
+            ->when($request->filled('equipment_description'), function ($query) use ($request) {
+                $query->where('equipment_description', 'like', '%'.$request->input('equipment_description').'%');
+            })
+            ->when($request->filled('equipment_location'), function ($query) use ($request) {
+                $query->where('equipment_location', 'like', '%'.$request->input('equipment_location').'%');
+            })
+            ->when($request->filled('title'), function ($query) use ($request) {
+                $query->where('title', 'like', '%'.$request->input('title').'%');
+            })
+            ->when(
+                $request->filled('status') && array_key_exists($request->input('status'), Lockouts::STATUSES),
+                function ($query) use ($request) {
+                    $query->where('status', $request->input('status'));
+                }
+            )
+            ->when($request->filled('created_at'), function ($query) use ($request) {
+                $dates = explode('|', $request->input('created_at'));
+                if (count($dates) === 2 && $dates[0] && $dates[1]) {
+                    $query->whereBetween('created_at', [
+                        $dates[0].' 00:00:00',
+                        $dates[1].' 23:59:59',
+                    ]);
+                }
+            })
+            ->when($request->filled('location_id'), function ($query) use ($request) {
+                $query->where('location_id', $request->integer('location_id'));
+            })
+            ->when($request->filled('department_id'), function ($query) use ($request) {
+                $query->where('department_id', $request->integer('department_id'));
+            })
+            ->when($request->filled('sub_department_id'), function ($query) use ($request) {
+                $query->where('sub_department_id', $request->integer('sub_department_id'));
+            })
+            ->when($request->filled('created_by'), function ($query) use ($request) {
+                $query->where('created_by', $request->integer('created_by'));
+            })
+            ->latest()
+            ->paginate(env('PAGINATION_DEFAULT_LIMIT', 10))
+            ->appends($request->query());
+
+        $creators = User::query()
+            ->where('company_id', $companyId)
+            ->where('is_deleted', 0)
+            ->whereIn('status', User::STATUSES_ACTIVE)
+            ->orderBy('lname')
+            ->orderBy('fname')
+            ->get();
+
+        return view('lockouts.index', array_merge($this->getDependencies(), [
+            'lockouts' => $lockouts,
+            'creators' => $creators,
+        ]));
     }
 
     public function downloadPdf()

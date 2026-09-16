@@ -72,6 +72,7 @@ return [
         'submit' => 'Enviar',
     ],
     'message' => [
+        'empty_list' => 'Nenhuma ficha de bloqueio encontrada.',
         'merge_lockout_error' => 'Erro ao fundir fichas de bloqueio',
         'merge_lockout_success' => 'Fichas de bloqueio fundidas com sucesso',
         'update_lockout_success' => 'Ficha de bloqueio atualizada com sucesso',

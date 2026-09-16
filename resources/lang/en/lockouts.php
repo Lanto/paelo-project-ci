@@ -72,6 +72,7 @@ return [
         'submit' => 'Submit',
     ],
     'message' => [
+        'empty_list' => 'No lockout sheets found.',
         'merge_lockout_error' => 'Error merging lockouts',
         'merge_lockout_success' => 'Lockouts merged successfully',
         'update_lockout_success' => 'Lockout sheet updated successfully',

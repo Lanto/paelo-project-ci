@@ -72,6 +72,7 @@ return [
         'submit' => 'Enviar',
     ],
     'message' => [
+        'empty_list' => 'No se encontraron hojas de consignación.',
         'merge_lockout_error' => 'Error al fusionar las hojas de consignación',
         'merge_lockout_success' => 'Hojas de consignación fusionadas correctamente',
         'update_lockout_success' => 'Hoja de consignación actualizada correctamente',

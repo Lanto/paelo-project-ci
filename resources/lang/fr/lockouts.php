@@ -72,6 +72,7 @@ return [
         'submit' => 'Soumettre',
     ],
     'message' => [
+        'empty_list' => 'Aucune fiche de cadenassage trouvée.',
         'merge_lockout_error' => 'Erreur de fusion des fiches de cadenassage',
         'merge_lockout_success' => 'Fusion de fiches de cadenassage réussie avec succès',
         'update_lockout_success' => 'Fiche de cadenassage mis à jour avec succès',
