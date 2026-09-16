@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Lockouts;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Http\Requests\Lockouts\ExportDeviceIconsRequest;
 use App\Models\DeviceIcons;
 use App\Models\LockoutHistory;
+use App\Services\SpreadsheetExportService;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
 use Storage;
 
 class DeviceIconsController extends Controller
@@ -29,10 +32,65 @@ class DeviceIconsController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $deviceIcons = DeviceIcons::latest()->paginate(env('DEFAULT_PAGINATION', 10));
-        return view('lockouts.device_icons.index', compact('deviceIcons'));
+        $deviceIcons = $this->buildIndexQuery($request)
+            ->paginate(env('PAGINATION_DEFAULT_LIMIT', 10))
+            ->appends($request->query());
+
+        return view('lockouts.device_icons.index', [
+            'deviceIcons' => $deviceIcons,
+            'exportColumns' => $this->getExportColumns(),
+        ]);
+    }
+
+    public function export(ExportDeviceIconsRequest $request, SpreadsheetExportService $exportService)
+    {
+        $format = $request->validated('format');
+        $selectedColumns = $request->validated('columns');
+        $columnLabels = array_intersect_key($this->getExportColumns(), array_flip($selectedColumns));
+
+        $rows = [array_values($columnLabels)];
+        foreach ($this->buildIndexQuery($request)->get() as $deviceIcon) {
+            $row = [];
+            foreach (array_keys($columnLabels) as $column) {
+                $row[] = match ($column) {
+                    'id' => (string) $deviceIcon->id,
+                    'description_fr' => (string) ($deviceIcon->description_fr ?? ''),
+                    'description_en' => (string) ($deviceIcon->description_en ?? ''),
+                    default => '',
+                };
+            }
+            $rows[] = $row;
+        }
+
+        return $exportService->download($rows, 'device_icons', $format, 'Device Icons');
+    }
+
+    private function buildIndexQuery(Request $request): Builder
+    {
+        $sortable = ['id', 'description_fr', 'description_en'];
+        $sortBy = in_array($request->input('sort_by'), $sortable, true) ? $request->input('sort_by') : 'id';
+        $sortDir = $request->input('sort_dir') === 'asc' ? 'asc' : 'desc';
+
+        return DeviceIcons::query()
+            ->where('company_id', auth()->user()->company_id)
+            ->when($request->filled('id'), fn ($q) => $q->where('id', $request->integer('id')))
+            ->when($request->filled('description_fr'), fn ($q) => $q->where('description_fr', 'like', '%'.$request->input('description_fr').'%'))
+            ->when($request->filled('description_en'), fn ($q) => $q->where('description_en', 'like', '%'.$request->input('description_en').'%'))
+            ->orderBy($sortBy, $sortDir);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function getExportColumns(): array
+    {
+        return [
+            'id' => __('device_icons.table.id'),
+            'description_fr' => __('device_icons.table.description_fr'),
+            'description_en' => __('device_icons.table.description_en'),
+        ];
     }
 
     /**
@@ -52,11 +110,11 @@ class DeviceIconsController extends Controller
             'icon' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]), $this->descriptionValidationMessages());
 
-        if($validatedData) {
-            $iconName = time() . '_' . $request->file('icon')->getClientOriginalName();
+        if ($validatedData) {
+            $iconName = time().'_'.$request->file('icon')->getClientOriginalName();
             $request->file('icon')->storeAs(DeviceIcons::STORAGE, $iconName);
 
-            $deviceIcon = new DeviceIcons();
+            $deviceIcon = new DeviceIcons;
             $deviceIcon->icon = $iconName;
             $deviceIcon->description_en = $validatedData['description_en'];
             $deviceIcon->description_fr = $validatedData['description_fr'];
@@ -100,7 +158,7 @@ class DeviceIconsController extends Controller
             'icon' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]), $this->descriptionValidationMessages());
 
-        if($validatedData) {
+        if ($validatedData) {
 
             // Gérer l'icône si une nouvelle est fournie
             if ($request->hasFile('icon')) {
@@ -110,11 +168,11 @@ class DeviceIconsController extends Controller
                 if ($iconFile->isValid()) {
                     // Supprimer l'ancienne icône si elle existe
                     if ($deviceIcon->icon && $deviceIcon->icon !== DeviceIcons::DEFAULT_ICON) {
-                        Storage::delete(DeviceIcons::STORAGE . '/' . $deviceIcon->icon);
+                        Storage::delete(DeviceIcons::STORAGE.'/'.$deviceIcon->icon);
                     }
 
                     // Stocker la nouvelle icône
-                    $iconName = time() . '_' . $iconFile->getClientOriginalName();
+                    $iconName = time().'_'.$iconFile->getClientOriginalName();
                     $iconFile->storeAs(DeviceIcons::STORAGE, $iconName);
                     $deviceIcon->icon = $iconName;
                 } else {

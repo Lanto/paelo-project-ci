@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Lockouts;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Lockouts\ExportDevicesRequest;
 use App\Models\DeviceIcons;
 use App\Models\Devices;
 use App\Models\Energies;
@@ -10,6 +11,8 @@ use App\Models\Instructions;
 use App\Models\LockoutHistory;
 use App\Models\Mechanisms;
 use App\Models\Positions;
+use App\Services\SpreadsheetExportService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
 class DevicesController extends Controller
@@ -25,18 +28,102 @@ class DevicesController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $devices = Devices::latest()
-            ->with('icon')
-            ->with('energy')
-            ->with('mechanism')
-            ->with('instruction')
-            ->with('position')
-            ->with('position_decad')
-            ->paginate(env('PAGINATION_DEFAULT_LIMIT', 10));
+        $devices = $this->buildIndexQuery($request)
+            ->with(['icon', 'energy', 'mechanism', 'instruction', 'position', 'position_decad'])
+            ->paginate(env('PAGINATION_DEFAULT_LIMIT', 10))
+            ->appends($request->query());
 
-        return view('lockouts.devices.index', compact('devices'));
+        return view('lockouts.devices.index', array_merge($this->getDependancies(), [
+            'devices' => $devices,
+            'exportColumns' => $this->getExportColumns(),
+        ]));
+    }
+
+    public function export(ExportDevicesRequest $request, SpreadsheetExportService $exportService)
+    {
+        $format = $request->validated('format');
+        $selectedColumns = $request->validated('columns');
+        $columnLabels = array_intersect_key($this->getExportColumns(), array_flip($selectedColumns));
+
+        $devices = $this->buildIndexQuery($request)
+            ->with(['icon', 'energy', 'mechanism', 'instruction', 'position', 'position_decad'])
+            ->get();
+
+        $rows = [array_values($columnLabels)];
+        foreach ($devices as $device) {
+            $row = [];
+            foreach (array_keys($columnLabels) as $column) {
+                $row[] = $this->resolveExportColumnValue($device, $column);
+            }
+            $rows[] = $row;
+        }
+
+        return $exportService->download($rows, 'devices', $format, 'Devices');
+    }
+
+    private function buildIndexQuery(Request $request): Builder
+    {
+        $sortable = [
+            'id', 'device_id', 'description', 'emplacement', 'need_lockpad',
+            'icon_id', 'energy_id', 'position_id', 'instruction_id', 'mechanism_id', 'position_decad_id',
+        ];
+        $sortBy = in_array($request->input('sort_by'), $sortable, true) ? $request->input('sort_by') : 'id';
+        $sortDir = $request->input('sort_dir') === 'asc' ? 'asc' : 'desc';
+
+        return Devices::query()
+            ->where('company_id', auth()->user()->company_id)
+            ->when($request->filled('id'), fn ($q) => $q->where('id', $request->integer('id')))
+            ->when($request->filled('device_id'), fn ($q) => $q->where('device_id', 'like', '%'.$request->input('device_id').'%'))
+            ->when($request->filled('description'), fn ($q) => $q->where('description', 'like', '%'.$request->input('description').'%'))
+            ->when($request->filled('emplacement'), fn ($q) => $q->where('emplacement', 'like', '%'.$request->input('emplacement').'%'))
+            ->when($request->filled('icon_id'), fn ($q) => $q->where('icon_id', $request->integer('icon_id')))
+            ->when($request->filled('energy_id'), fn ($q) => $q->where('energy_id', $request->integer('energy_id')))
+            ->when($request->filled('position_id'), fn ($q) => $q->where('position_id', $request->integer('position_id')))
+            ->when($request->filled('instruction_id'), fn ($q) => $q->where('instruction_id', $request->integer('instruction_id')))
+            ->when($request->filled('mechanism_id'), fn ($q) => $q->where('mechanism_id', $request->integer('mechanism_id')))
+            ->when($request->filled('position_decad_id'), fn ($q) => $q->where('position_decad_id', $request->integer('position_decad_id')))
+            ->when($request->filled('need_lockpad'), fn ($q) => $q->where('need_lockpad', (bool) $request->integer('need_lockpad')))
+            ->orderBy($sortBy, $sortDir);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function getExportColumns(): array
+    {
+        return [
+            'id' => __('devices.table.id'),
+            'device_id' => __('devices.table.device_id'),
+            'description' => __('devices.table.description'),
+            'emplacement' => __('devices.table.emplacement'),
+            'icon' => __('devices.table.icon'),
+            'energy' => __('devices.table.energy'),
+            'position' => __('devices.table.position_cad'),
+            'instruction' => __('devices.table.instruction'),
+            'position_decad' => __('devices.table.position_decad'),
+            'need_lockpad' => __('devices.table.need_lockpad'),
+            'mechanism' => __('devices.table.mechanism'),
+        ];
+    }
+
+    private function resolveExportColumnValue(Devices $device, string $column): string
+    {
+        return match ($column) {
+            'id' => (string) $device->id,
+            'device_id' => (string) ($device->device_id ?? ''),
+            'description' => (string) ($device->description ?? ''),
+            'emplacement' => (string) ($device->emplacement ?? ''),
+            'icon' => (string) ($device->icon?->description_fr ?? $device->icon?->description_en ?? ''),
+            'energy' => (string) ($device->energy?->label ?? ''),
+            'position' => (string) ($device->position?->label ?? ''),
+            'instruction' => (string) ($device->instruction?->label ?? ''),
+            'position_decad' => (string) ($device->position_decad?->label ?? ''),
+            'need_lockpad' => $device->need_lockpad ? '1' : '0',
+            'mechanism' => (string) ($device->mechanism?->type ?? ''),
+            default => '',
+        };
     }
 
     /**
@@ -74,10 +161,10 @@ class DevicesController extends Controller
         }
 
         if ($validated) {
-            $imageName = time() . '_' . $request->file('image')->getClientOriginalName();
+            $imageName = time().'_'.$request->file('image')->getClientOriginalName();
             $request->file('image')->storeAs(Devices::STORAGE, $imageName);
 
-            $device = new Devices();
+            $device = new Devices;
             $device->device_id = $validated['device_id'];
             $device->icon_id = $validated['icon_id'];
             $device->energy_id = $validated['energy_id'];
@@ -128,7 +215,7 @@ class DevicesController extends Controller
     public function update(Request $request, $locale, Devices $device)
     {
         $validated = $request->validate([
-            'device_id' => 'required|string|max:255|unique:devices,device_id,' . $device->id,
+            'device_id' => 'required|string|max:255|unique:devices,device_id,'.$device->id,
             'icon_id' => 'required|exists:device_icons,id',
             'energy_id' => 'required|exists:energies,id',
             'position_id' => 'required|exists:positions,id',

@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'export' => [
+        'title' => 'Exportar ofícios',
+        'format_csv' => 'CSV',
+        'format_xlsx' => 'Excel (xlsx)',
+    ],
     'create_trade' => 'Criar ofícios',
     'edit_trade' => 'editar ofício',
     'form' => [
@@ -11,6 +16,7 @@ return [
     ],
     'items' => 'Ofícios',
     'message' => [
+        'empty_list' => 'Nenhum ofício encontrado.',
         'confirm' => [
             'delete' => 'Tem certeza de que deseja excluir este ofício?',
         ],

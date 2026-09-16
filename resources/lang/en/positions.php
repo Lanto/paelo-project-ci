@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'export' => [
+        'title' => 'Export positions',
+        'format_csv' => 'CSV',
+        'format_xlsx' => 'Excel (xlsx)',
+    ],
     'create_position' => 'Create Position',
     'edit_position' => 'Edit Position',
     'form' => [
@@ -15,10 +20,14 @@ return [
         'label_required' => 'Fill in at least the French or English label.',
     ],
     'items' => 'Items',
+    'message' => [
+        'empty_list' => 'No positions found.',
+    ],
     'position_management' => 'Position Management',
     'show_title' => 'Position Details',
     'table' => [
         'label_en' => 'Label EN',
         'label_fr' => 'Label FR',
+        'id' => 'POS',
     ],
 ];

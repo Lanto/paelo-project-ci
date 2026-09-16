@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'export' => [
+        'title' => 'Exportar energías',
+        'format_csv' => 'CSV',
+        'format_xlsx' => 'Excel (xlsx)',
+    ],
     'create_energy' => 'Crear energía',
     'edit_energy' => 'Editar energía',
     'energies' => 'Energías',
@@ -18,6 +23,7 @@ return [
     ],
     'items' => 'energías',
     'message' => [
+        'empty_list' => 'No se encontraron energías.',
         'confirm' => [
             'delete' => '¿Está seguro de que desea eliminar esta energía?',
         ],

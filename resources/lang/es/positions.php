@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'export' => [
+        'title' => 'Exportar posiciones',
+        'format_csv' => 'CSV',
+        'format_xlsx' => 'Excel (xlsx)',
+    ],
     'create_position' => 'Crear un puesto',
     'edit_position' => 'Editar un puesto',
     'form' => [
@@ -15,10 +20,14 @@ return [
         'label_required' => 'Complete al menos la etiqueta en francés o en inglés.',
     ],
     'items' => 'elementos',
+    'message' => [
+        'empty_list' => 'No se encontraron posiciones.',
+    ],
     'position_management' => 'Gestión de puestos',
     'show_title' => 'Detalles del puesto',
     'table' => [
         'label_en' => 'etiqueta EN',
         'label_fr' => 'etiqueta FR',
+        'id' => 'POS',
     ],
 ];

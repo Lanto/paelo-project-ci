@@ -8,6 +8,7 @@ return [
     'date_de_creation' => 'Fecha de creación',
     'export' => [
         'title' => 'Exportar hojas de consignación',
+        'users_title' => 'Exportar usuarios de consignación',
         'format_csv' => 'CSV',
         'format_xlsx' => 'Excel (xlsx)',
     ],
@@ -180,7 +181,7 @@ return [
         'title_merge' => 'Fusionar',
         'title' => [
             'unlink' => 'Desvincular',
-        ]
+        ],
     ],
     'statistics' => 'Estadísticas',
     'statistics_description' => 'Resumen general de los datos de la empresa',

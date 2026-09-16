@@ -8,6 +8,7 @@ return [
     'date_de_creation' => 'Data de criação',
     'export' => [
         'title' => 'Exportar fichas de bloqueio',
+        'users_title' => 'Exportar utilizadores de bloqueio',
         'format_csv' => 'CSV',
         'format_xlsx' => 'Excel (xlsx)',
     ],
@@ -179,7 +180,7 @@ return [
         'title_merge' => 'Fundir',
         'title' => [
             'unlink' => 'Desvincular',
-        ]
+        ],
     ],
     'statistics' => 'Estatísticas',
     'statistics_description' => 'Visão geral dos dados da empresa',

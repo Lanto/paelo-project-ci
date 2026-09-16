@@ -13,12 +13,18 @@ return [
             'type' => 'Mechanism Type',
         ],
     ],
+    'export' => [
+        'title' => 'Export mechanisms',
+        'format_csv' => 'CSV',
+        'format_xlsx' => 'Excel (xlsx)',
+    ],
     'items' => 'Mechanisms',
     'mechanism_management' => 'Mechanism Management',
     'message' => [
         'confirm' => [
             'delete' => 'Do you really want to remove this mechanism?',
         ],
+        'empty_list' => 'No mechanisms found.',
         'error' => [
             'delete' => 'An error occurred when deleting the mechanism',
         ],

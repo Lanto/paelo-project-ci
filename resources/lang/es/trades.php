@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'export' => [
+        'title' => 'Exportar oficios',
+        'format_csv' => 'CSV',
+        'format_xlsx' => 'Excel (xlsx)',
+    ],
     'create_trade' => 'Crear oficios',
     'edit_trade' => 'editar oficio',
     'form' => [
@@ -11,6 +16,7 @@ return [
     ],
     'items' => 'Oficios',
     'message' => [
+        'empty_list' => 'No se encontraron oficios.',
         'confirm' => [
             'delete' => '¿Está seguro de que desea eliminar este oficio?',
         ],

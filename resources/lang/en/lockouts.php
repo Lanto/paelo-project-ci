@@ -8,6 +8,7 @@ return [
     'date_de_creation' => 'Creation date',
     'export' => [
         'title' => 'Export lockout sheets',
+        'users_title' => 'Export lockout users',
         'format_csv' => 'CSV',
         'format_xlsx' => 'Excel (xlsx)',
     ],
@@ -180,7 +181,7 @@ return [
         'title_merge' => 'Merge',
         'title' => [
             'unlink' => 'Unlink',
-        ]
+        ],
     ],
     'statistics' => 'Statistics',
     'statistics_description' => 'Company data overview',

@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'export' => [
+        'title' => 'Exportar dispositivos',
+        'format_csv' => 'CSV',
+        'format_xlsx' => 'Excel (xlsx)',
+    ],
     'create_device' => 'Crear dispositivo',
     'device_management' => 'Gestión de dispositivos',
     'edit_device' => 'Editar dispositivo',
@@ -26,11 +31,13 @@ return [
         ],
     ],
     'message' => [
+        'empty_list' => 'No se encontraron dispositivos.',
         'success' => [
             'create' => 'Dispositivo creado con éxito',
             'update' => 'Dispositivo actualizado con éxito',
             'delete' => 'Dispositivo eliminado con éxito',
         ],
+        'confirm_delete' => '¿Está seguro de que desea eliminar este dispositivo?',
     ],
     'table' => [
         'cadenas' => 'Candados',

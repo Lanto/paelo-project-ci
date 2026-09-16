@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'export' => [
+        'title' => 'Export devices',
+        'format_csv' => 'CSV',
+        'format_xlsx' => 'Excel (xlsx)',
+    ],
     'create_device' => 'Create Device',
     'device_management' => 'Device Management',
     'edit_device' => 'Edit Device',
@@ -26,11 +31,13 @@ return [
         ],
     ],
     'message' => [
+        'empty_list' => 'No devices found.',
         'success' => [
             'create' => 'Device Created Successfully',
             'update' => 'Device Updated Successfully',
             'delete' => 'Device Deleted Successfully',
         ],
+        'confirm_delete' => 'Are you sure you want to delete this device?',
     ],
     'table' => [
         'cadenas' => 'Padlock',

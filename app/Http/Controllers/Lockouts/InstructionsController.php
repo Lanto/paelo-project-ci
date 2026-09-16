@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Lockouts;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Lockouts\ExportInstructionsRequest;
 use App\Models\Instructions;
 use App\Models\LockoutHistory;
+use App\Services\SpreadsheetExportService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
 class InstructionsController extends Controller
@@ -28,10 +31,65 @@ class InstructionsController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $instructions = Instructions::latest()->paginate(env('PAGINATION_DEFAULT_LIMIT'));
-        return view('lockouts.instructions.index', compact('instructions'));
+        $instructions = $this->buildIndexQuery($request)
+            ->paginate(env('PAGINATION_DEFAULT_LIMIT', 10))
+            ->appends($request->query());
+
+        return view('lockouts.instructions.index', [
+            'instructions' => $instructions,
+            'exportColumns' => $this->getExportColumns(),
+        ]);
+    }
+
+    public function export(ExportInstructionsRequest $request, SpreadsheetExportService $exportService)
+    {
+        $format = $request->validated('format');
+        $selectedColumns = $request->validated('columns');
+        $columnLabels = array_intersect_key($this->getExportColumns(), array_flip($selectedColumns));
+
+        $rows = [array_values($columnLabels)];
+        foreach ($this->buildIndexQuery($request)->get() as $instruction) {
+            $row = [];
+            foreach (array_keys($columnLabels) as $column) {
+                $row[] = match ($column) {
+                    'id' => (string) $instruction->id,
+                    'label_fr' => (string) ($instruction->label_fr ?? ''),
+                    'label_en' => (string) ($instruction->label_en ?? ''),
+                    default => '',
+                };
+            }
+            $rows[] = $row;
+        }
+
+        return $exportService->download($rows, 'instructions', $format, 'Instructions');
+    }
+
+    private function buildIndexQuery(Request $request): Builder
+    {
+        $sortable = ['id', 'label_fr', 'label_en'];
+        $sortBy = in_array($request->input('sort_by'), $sortable, true) ? $request->input('sort_by') : 'id';
+        $sortDir = $request->input('sort_dir') === 'asc' ? 'asc' : 'desc';
+
+        return Instructions::query()
+            ->where('company_id', auth()->user()->company_id)
+            ->when($request->filled('id'), fn ($q) => $q->where('id', $request->integer('id')))
+            ->when($request->filled('label_fr'), fn ($q) => $q->where('label_fr', 'like', '%'.$request->input('label_fr').'%'))
+            ->when($request->filled('label_en'), fn ($q) => $q->where('label_en', 'like', '%'.$request->input('label_en').'%'))
+            ->orderBy($sortBy, $sortDir);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function getExportColumns(): array
+    {
+        return [
+            'id' => __('instructions.table.id'),
+            'label_fr' => __('instructions.table.label_fr'),
+            'label_en' => __('instructions.table.label_en'),
+        ];
     }
 
     /**
@@ -52,7 +110,7 @@ class InstructionsController extends Controller
             $this->labelValidationMessages()
         );
 
-        if($validatedData) {
+        if ($validatedData) {
             $validatedData['company_id'] = auth()->user()->company->id;
 
             $instruction = Instructions::create($validatedData);
@@ -95,7 +153,7 @@ class InstructionsController extends Controller
             $this->labelValidationMessages()
         );
 
-        if($validatedData) {
+        if ($validatedData) {
             $instruction->update($validatedData);
 
             LockoutHistory::logAction(

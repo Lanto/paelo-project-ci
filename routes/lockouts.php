@@ -15,7 +15,7 @@ use App\Models\Role;
 use Illuminate\Support\Facades\Route;
 
 if (! defined('CAN_ACCESS_LOCKOUTS_USER_ADMINISTRATION')) {
-    define('CAN_ACCESS_LOCKOUTS_USER_ADMINISTRATION', RoleMiddleware::class . ':' . implode(',', Role::CAN_ACCESS_LOCKOUTS_USER_ADMINISTRATION));
+    define('CAN_ACCESS_LOCKOUTS_USER_ADMINISTRATION', RoleMiddleware::class.':'.implode(',', Role::CAN_ACCESS_LOCKOUTS_USER_ADMINISTRATION));
 }
 
 Route::middleware('auth', 'access')->group(function () {
@@ -34,6 +34,7 @@ Route::middleware('auth', 'access')->group(function () {
             // user lockout administration
             Route::middleware(CAN_ACCESS_LOCKOUTS_USER_ADMINISTRATION)->group(function () {
                 Route::get('/users', [LockoutsController::class, 'users'])->name('lockouts.users');
+                Route::post('/users/export', [LockoutsController::class, 'exportUsers'])->name('lockouts.users.export');
                 Route::get('/users/edit/{user}', [LockoutsController::class, 'usersEdit'])->name('lockouts.users.edit');
                 Route::put('/users/update/{user}', [LockoutsController::class, 'usersUpdate'])->name('lockouts.users.update');
             });
@@ -80,9 +81,9 @@ Route::middleware('auth', 'access')->group(function () {
             });
         });
 
-
         Route::prefix('/mechanisms')->group(function () {
             Route::get('', [MechanismsController::class, 'index'])->name('mechanisms.index');
+            Route::post('/export', [MechanismsController::class, 'export'])->name('mechanisms.export');
             Route::get('/show/{mechanisms}', [MechanismsController::class, 'show'])->name('mechanisms.show');
             Route::middleware('lockout')->group(function () {
                 Route::get('/create', [MechanismsController::class, 'create'])->name('mechanisms.create');
@@ -95,6 +96,7 @@ Route::middleware('auth', 'access')->group(function () {
 
         Route::prefix('/notes')->group(function () {
             Route::get('', [NotesController::class, 'index'])->name('notes.index');
+            Route::post('/export', [NotesController::class, 'export'])->name('notes.export');
             Route::get('/show/{note}', [NotesController::class, 'show'])->name('notes.show');
             Route::middleware('lockout')->group(function () {
                 Route::get('/create', [NotesController::class, 'create'])->name('notes.create');
@@ -107,6 +109,7 @@ Route::middleware('auth', 'access')->group(function () {
 
         Route::prefix('/trades')->group(function () {
             Route::get('', [TradeController::class, 'index'])->name('trades.index');
+            Route::post('/export', [TradeController::class, 'export'])->name('trades.export');
             Route::get('/show/{trade}', [TradeController::class, 'show'])->name('trades.show');
             Route::middleware('lockout')->group(function () {
                 Route::get('/create', [TradeController::class, 'create'])->name('trades.create');
@@ -119,6 +122,7 @@ Route::middleware('auth', 'access')->group(function () {
 
         Route::prefix('/energies')->group(function () {
             Route::get('', [EnergiesController::class, 'index'])->name('energies.index');
+            Route::post('/export', [EnergiesController::class, 'export'])->name('energies.export');
             Route::get('/show/{energy}', [EnergiesController::class, 'show'])->name('energies.show');
             Route::middleware('lockout')->group(function () {
                 Route::get('/create', [EnergiesController::class, 'create'])->name('energies.create');
@@ -131,6 +135,7 @@ Route::middleware('auth', 'access')->group(function () {
 
         Route::prefix('/positions')->group(function () {
             Route::get('', [PositionsController::class, 'index'])->name('positions.index');
+            Route::post('/export', [PositionsController::class, 'export'])->name('positions.export');
             Route::get('/show/{position}', [PositionsController::class, 'show'])->name('positions.show');
             Route::middleware('lockout')->group(function () {
                 Route::get('/create', [PositionsController::class, 'create'])->name('positions.create');
@@ -143,6 +148,7 @@ Route::middleware('auth', 'access')->group(function () {
 
         Route::prefix('/instructions')->group(function () {
             Route::get('', [InstructionsController::class, 'index'])->name('instructions.index');
+            Route::post('/export', [InstructionsController::class, 'export'])->name('instructions.export');
             Route::get('/show/{instruction}', [InstructionsController::class, 'show'])->name('instructions.show');
             Route::middleware('lockout')->group(function () {
                 Route::get('/create', [InstructionsController::class, 'create'])->name('instructions.create');
@@ -155,6 +161,7 @@ Route::middleware('auth', 'access')->group(function () {
 
         Route::prefix('/device_icons')->group(function () {
             Route::get('', [DeviceIconsController::class, 'index'])->name('device_icons.index');
+            Route::post('/export', [DeviceIconsController::class, 'export'])->name('device_icons.export');
             Route::get('/show/{deviceIcon}', [DeviceIconsController::class, 'show'])->name('device_icons.show');
             Route::middleware('lockout')->group(function () {
                 Route::get('/create', [DeviceIconsController::class, 'create'])->name('device_icons.create');
@@ -167,6 +174,7 @@ Route::middleware('auth', 'access')->group(function () {
 
         Route::prefix('/devices')->group(function () {
             Route::get('', [DevicesController::class, 'index'])->name('devices.index');
+            Route::post('/export', [DevicesController::class, 'export'])->name('devices.export');
             Route::get('/show/{device}', [DevicesController::class, 'show'])->name('devices.show');
             Route::middleware('lockout')->group(function () {
                 Route::get('/create', [DevicesController::class, 'create'])->name('devices.create');

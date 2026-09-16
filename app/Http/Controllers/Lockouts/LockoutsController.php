@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Lockouts;
 
-use App;
-use App\Helper\SpreadSheet;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Lockouts\ExportLockoutsRequest;
+use App\Http\Requests\Lockouts\ExportLockoutsUsersRequest;
+use App\Models\Company;
 use App\Models\Department;
 use App\Models\Devices;
 use App\Models\Energies;
@@ -22,15 +22,14 @@ use App\Models\Positions;
 use App\Models\Subdepartment;
 use App\Models\Trades;
 use App\Models\User;
+use App\Services\SpreadsheetExportService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Response as ResponseFacade;
-use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
-use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
-use Storage;
+use Illuminate\Validation\ValidationException;
 use Spatie\LaravelPdf\Facades\Pdf;
+use Storage;
 
 class LockoutsController extends Controller
 {
@@ -57,7 +56,7 @@ class LockoutsController extends Controller
         ]));
     }
 
-    public function export(ExportLockoutsRequest $request)
+    public function export(ExportLockoutsRequest $request, SpreadsheetExportService $exportService)
     {
         $format = $request->validated('format');
         $selectedColumns = $request->validated('columns');
@@ -76,64 +75,26 @@ class LockoutsController extends Controller
             $rows[] = $row;
         }
 
-        $filename = 'lockouts_'.now()->format('Y-m-d').'.'.$format;
-
-        if ($format === 'xlsx') {
-            $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
-            $sheet = $spreadsheet->getActiveSheet();
-            $sheet->setTitle('Lockouts');
-
-            $rowIndex = 1;
-            foreach ($rows as $row) {
-                $colIndex = 1;
-                foreach ($row as $cell) {
-                    $colLetter = Coordinate::stringFromColumnIndex($colIndex++);
-                    $sheet->setCellValue("{$colLetter}{$rowIndex}", $cell !== null ? (string) $cell : '');
-                }
-                $rowIndex++;
-            }
-
-            SpreadSheet::setBold($sheet, 1);
-            SpreadSheet::setAutoSize($sheet);
-
-            $writer = new Xlsx($spreadsheet);
-            $tempPath = tempnam(sys_get_temp_dir(), 'lockouts_export_').'.xlsx';
-            $writer->save($tempPath);
-
-            return ResponseFacade::download($tempPath, $filename, [
-                'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            ])->deleteFileAfterSend();
-        }
-
-        $tempPath = tempnam(sys_get_temp_dir(), 'lockouts_export_').'.csv';
-        $handle = fopen($tempPath, 'w');
-        fwrite($handle, "\xEF\xBB\xBF");
-        foreach ($rows as $row) {
-            fputcsv($handle, array_map(fn ($value) => $value !== null ? (string) $value : '', $row), ';');
-        }
-        fclose($handle);
-
-        return ResponseFacade::download($tempPath, $filename, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ])->deleteFileAfterSend();
+        return $exportService->download($rows, 'lockouts', $format, 'Lockouts');
     }
 
     public function downloadPdf()
     {
-        //download a pdf file from project directory
-        $file = public_path() . "/lockouts/lockout_blank.pdf";
-        //rename the file to be downloaded
-        $headers = array(
+        // download a pdf file from project directory
+        $file = public_path().'/lockouts/lockout_blank.pdf';
+        // rename the file to be downloaded
+        $headers = [
             'Content-Type: application/pdf',
-        );
+        ];
 
-        if (!file_exists($file)) {
+        if (! file_exists($file)) {
             return redirect()->back()->with('error', trans('app.file_not_found', ['file' => 'lockout_vierge.pdf']));
         }
 
-        $filename = trans('lockouts.lockout_blank_filename') . '.pdf';
+        $filename = trans('lockouts.lockout_blank_filename').'.pdf';
 
         LockoutHistory::logAction(auth()->user()->id, LockoutHistory::ACTION_DOWNLOAD_BLANK_LOCKOUT, null, null);
+
         return response()->download($file, $filename, $headers);
     }
 
@@ -149,10 +110,10 @@ class LockoutsController extends Controller
         $validated = $this->validateOnCreate($request);
 
         if ($validated) {
-            $imageName = time() . '.' . $request->equipment_image->extension();
+            $imageName = time().'.'.$request->equipment_image->extension();
             $request->equipment_image->move(Lockouts::STORAGE, $imageName);
 
-            $lockout = new Lockouts();
+            $lockout = new Lockouts;
             $lockout->equipment_id = $validated['equipment_id'];
             $lockout->equipment_description = $validated['equipment_description'];
             $lockout->equipment_image = $imageName;
@@ -201,6 +162,7 @@ class LockoutsController extends Controller
     public function edit($locale, Lockouts $lockout)
     {
         $data = $this->getDependencies();
+
         return view('lockouts.edit', $data + compact('lockout'));
     }
 
@@ -227,13 +189,12 @@ class LockoutsController extends Controller
             if ($request->hasFile('equipment_image')) {
                 $equipment_image = $request->file('equipment_image');
 
-
                 if ($equipment_image->isValid()) {
                     if ($lockout->equipment_image && $lockout->equipment_image !== Lockouts::DEFAULT_IMAGE) {
-                        Storage::delete(Lockouts::STORAGE . '/' . $lockout->equipment_image);
+                        Storage::delete(Lockouts::STORAGE.'/'.$lockout->equipment_image);
                     }
 
-                    $imageName = time() . '.' . $request->equipment_image->extension();
+                    $imageName = time().'.'.$request->equipment_image->extension();
                     $request->equipment_image->move(Lockouts::STORAGE, $imageName);
 
                     $validated['equipment_image'] = $imageName;
@@ -252,6 +213,7 @@ class LockoutsController extends Controller
                 'Modification des informations de la fiche via la page d’édition'
             );
         }
+
         return redirect()->route('lockouts.index', app()->getLocale())->with('success', trans('lockouts.message.update_lockout_success'));
     }
 
@@ -268,9 +230,9 @@ class LockoutsController extends Controller
                 'title' => 'required|string|max:255',
                 'department_id' => 'required|exists:departments,id',
                 'sub_department_id' => 'required|exists:subdepartments,id',
-                'location_id' => 'required|exists:locations,id'
+                'location_id' => 'required|exists:locations,id',
             ]);
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             dd($e->errors());
         }
 
@@ -279,10 +241,10 @@ class LockoutsController extends Controller
                 $equipment_image = $request->file('equipment_image');
                 if ($equipment_image->isValid()) {
                     if ($lockout->equipment_image && $lockout->equipment_image !== Lockouts::DEFAULT_IMAGE) {
-                        Storage::delete(Lockouts::STORAGE . '/' . $lockout->equipment_image);
+                        Storage::delete(Lockouts::STORAGE.'/'.$lockout->equipment_image);
                     }
 
-                    $imageName = time() . '_' . $equipment_image->getClientOriginalName();
+                    $imageName = time().'_'.$equipment_image->getClientOriginalName();
                     $equipment_image->storeAs(Lockouts::STORAGE, $imageName);
                     $lockout->equipment_image = $imageName;
                 } else {
@@ -292,7 +254,7 @@ class LockoutsController extends Controller
 
             if ($request->filled('status') && $request->get('status') == 'writed') {
                 $validatedStatus = $request->validate([
-                    'status' => 'required|string|in:draft,writed'
+                    'status' => 'required|string|in:draft,writed',
                 ]);
 
                 if ($lockout->status == 'draft' && $validatedStatus['status'] == 'writed') {
@@ -311,11 +273,11 @@ class LockoutsController extends Controller
                 $lockoutVerification = LockoutVerification::where([
                     'user_id' => $validatedStatus['verified_by'],
                     'lockout_id' => $lockout->id,
-                    'is_deleted' => false
+                    'is_deleted' => false,
                 ])->first();
 
                 if (is_null($lockoutVerification)) {
-                    $lockoutVerification = new LockoutVerification();
+                    $lockoutVerification = new LockoutVerification;
                     $lockoutVerification->user_id = $validatedStatus['verified_by'];
                     $lockoutVerification->lockout_id = $lockout->id;
                 }
@@ -345,8 +307,6 @@ class LockoutsController extends Controller
             $lockout->update($validated);
         }
 
-
-
         return redirect()->route('lockouts.configure', [$locale, $lockout])
             ->with('success', trans('lockouts.message.update_lockout_success'))
             ->withFragment('header');
@@ -365,9 +325,9 @@ class LockoutsController extends Controller
 
         return Pdf::view('lockouts.print', compact('lockout', 'linkedLockout'))
             ->format('a4')
-            ->name(__('lockouts.lockout_filename') . ' - ' . $lockout->equipment_id . ' - ' . $lockout->equipment_description . ' - ' . $lockout->code . ' - v' . $lockout->version . '.pdf')
+            ->name(__('lockouts.lockout_filename').' - '.$lockout->equipment_id.' - '.$lockout->equipment_description.' - '.$lockout->code.' - v'.$lockout->version.'.pdf')
             ->orientation('landscape')
-            ->margins(20, 10, 20, 10) //margins($top, $right, $bottom, $left)
+            ->margins(20, 10, 20, 10) // margins($top, $right, $bottom, $left)
             ->headerView('lockouts.print.pdf_header', compact('lockout', 'linkedLockout'))
             ->footerView('lockouts.print.pdf_footer', compact('lockout', 'linkedLockout'))
             ->download();
@@ -378,6 +338,7 @@ class LockoutsController extends Controller
         $newLockout = $this->duplicateLockout($lockout);
 
         $data = $this->getDependencies();
+
         return view('lockouts.copy', $data + ['lockout' => $newLockout, 'lockout_parent' => $lockout]);
     }
 
@@ -387,7 +348,7 @@ class LockoutsController extends Controller
 
         // if image was uploaded on copy
         if ($request->hasFile('equipment_image') && $request->file('equipment_image')->isValid()) {
-            $imageName = time() . '_' . uniqid() . '.' . $request->equipment_image->extension();
+            $imageName = time().'_'.uniqid().'.'.$request->equipment_image->extension();
             $destinationDir = public_path(Lockouts::STORAGE);
             if (! is_dir($destinationDir)) {
                 mkdir($destinationDir, 0755, true);
@@ -398,7 +359,7 @@ class LockoutsController extends Controller
             $validated['equipment_image'] = $this->duplicateEquipmentImage($lockout->equipment_image);
         }
 
-        //create lockout and save to database
+        // create lockout and save to database
         $newLockout = Lockouts::create([
             'equipment_id' => $validated['equipment_id'],
             'equipment_description' => $validated['equipment_description'],
@@ -419,13 +380,13 @@ class LockoutsController extends Controller
         ]);
 
         if ($newLockout) {
-            //copie trades
+            // copie trades
             $this->duplicateLockoutTrades($lockout, $newLockout);
 
-            //copie notes
+            // copie notes
             $this->duplicateLockoutNotes($lockout, $newLockout);
 
-            //copie devices
+            // copie devices
             $this->duplicateLockoutDevices($lockout, $newLockout);
         }
 
@@ -451,7 +412,7 @@ class LockoutsController extends Controller
         ]);
 
         $lockout->update([
-            'linked_lockout_id' => $validated['linked_lockout_id']
+            'linked_lockout_id' => $validated['linked_lockout_id'],
         ]);
 
         return redirect()->route('lockouts.index', [$locale, $lockout])
@@ -467,7 +428,6 @@ class LockoutsController extends Controller
         return redirect()->route('lockouts.index', [$locale, $lockout])
             ->with('success', trans('lockouts.message.unlink_lockout_success'));
     }
-
 
     public function merge($locale, Lockouts $lockout)
     {
@@ -519,7 +479,7 @@ class LockoutsController extends Controller
             $newLockout->lockoutItems()->create([
                 'itemable_type' => $item->itemable_type,
                 'itemable_id' => $item->itemable_id,
-                'order' => $index + 1
+                'order' => $index + 1,
             ]);
         }
 
@@ -529,17 +489,17 @@ class LockoutsController extends Controller
 
     public function configure($locale, Lockouts $lockout)
     {
-        //filter trades where not in the lockout
+        // filter trades where not in the lockout
         $trades = Trades::where('company_id', auth()->user()->company_id)->whereDoesntHave('lockouts', function ($query) use ($lockout) {
             $query->where('lockouts_trades.lockout_id', $lockout->id);
         })->get();
 
-        //filter for lockouts_notes.type = PREPARATION only
+        // filter for lockouts_notes.type = PREPARATION only
         $notesPreparation = Notes::where('company_id', auth()->user()->company_id)->whereDoesntHave('lockouts', function ($query) use ($lockout) {
             $query->where('lockouts_notes.lockout_id', $lockout->id)->where('lockouts_notes.type', 'PREPA');
         })->get();
 
-        //filter for lockouts_notes.type = DECONSIGNATION only
+        // filter for lockouts_notes.type = DECONSIGNATION only
         $notesDeconsignation = Notes::where('company_id', auth()->user()->company_id)->whereDoesntHave('lockouts', function ($query) use ($lockout) {
             $query->where('lockouts_notes.lockout_id', $lockout->id)->where('lockouts_notes.type', 'DECAD');
         })->get();
@@ -577,7 +537,7 @@ class LockoutsController extends Controller
     {
         $validated = $request->validate([
             'note_id' => 'required|exists:notes,id',
-            'order' => 'nullable|integer|min:1'
+            'order' => 'nullable|integer|min:1',
         ]);
 
         if (isset($validated['order'])) {
@@ -632,7 +592,7 @@ class LockoutsController extends Controller
         $validated = $request->validate([
             'device_id' => 'nullable|exists:devices,id',
             'note_id' => 'nullable|exists:notes,id',
-            'order' => 'nullable|integer|min:1'
+            'order' => 'nullable|integer|min:1',
         ]);
 
         if (isset($validated['order'])) {
@@ -756,7 +716,7 @@ class LockoutsController extends Controller
     {
         $validated = $request->validate([
             'note_id' => 'required|exists:notes,id',
-            'order' => 'nullable|integer|min:1'
+            'order' => 'nullable|integer|min:1',
         ]);
 
         if (isset($validated['order'])) {
@@ -837,9 +797,8 @@ class LockoutsController extends Controller
     {
         $validated = $request->validate([
             'trade_id' => 'required|exists:trades,id',
-            'order' => 'nullable|integer|min:1'
+            'order' => 'nullable|integer|min:1',
         ]);
-
 
         if (isset($validated['order'])) {
             $nextOrder = intval($validated['order']);
@@ -864,6 +823,7 @@ class LockoutsController extends Controller
         $lockout->trades()->orderBy('order')->get()->each(function ($trade, $index) {
             $trade->pivot->update(['order' => $index + 1]);
         });
+
         return redirect()->route('lockouts.configure', [$locale, $lockout])
             ->with('success', trans('lockouts.message.delete_trade_success'))
             ->withFragment('business');
@@ -901,6 +861,7 @@ class LockoutsController extends Controller
     public function destroy($locale, Lockouts $lockout)
     {
         $lockout->delete();
+
         return redirect()->route('lockouts.index', app()->getLocale())
             ->with('success', trans('lockouts.message.delete_lockout_success'));
     }
@@ -910,7 +871,7 @@ class LockoutsController extends Controller
         return [
             'departments' => Department::where('company_id', auth()->user()->company_id)->get(),
             'subDepartments' => Subdepartment::where('company_id', auth()->user()->company_id)->get(),
-            'locations' => Location::where('company_id', auth()->user()->company_id)->get()
+            'locations' => Location::where('company_id', auth()->user()->company_id)->get(),
         ];
     }
 
@@ -1011,7 +972,7 @@ class LockoutsController extends Controller
 
     private function duplicateLockout(Lockouts $lockout_parent, $isMerge = false)
     {
-        $lockout = new Lockouts();
+        $lockout = new Lockouts;
 
         $lockout->equipment_id = $this->getNewEquipmentId($lockout_parent->equipment_id, $isMerge);
         $lockout->equipment_description = $lockout_parent->equipment_description;
@@ -1038,10 +999,10 @@ class LockoutsController extends Controller
     private function getNewEquipmentId($oldName, $isMerge)
     {
         $concat = $isMerge ? '_merge' : '_copy';
-        $newName = $oldName . $concat;
+        $newName = $oldName.$concat;
         if (str_contains($oldName, $concat)) {
             $index = 1;
-            $newName = $oldName .  " ($index)";
+            $newName = $oldName." ($index)";
         }
 
         return $newName;
@@ -1055,7 +1016,7 @@ class LockoutsController extends Controller
 
         $sourcePath = $this->resolveEquipmentImagePath($filename);
         $extension = pathinfo($filename, PATHINFO_EXTENSION) ?: 'png';
-        $newImageName = time() . '_' . uniqid() . '.' . $extension;
+        $newImageName = time().'_'.uniqid().'.'.$extension;
 
         if ($sourcePath === null) {
             return $filename;
@@ -1066,7 +1027,7 @@ class LockoutsController extends Controller
             mkdir($destinationDir, 0755, true);
         }
 
-        $copied = copy($sourcePath, $destinationDir . DIRECTORY_SEPARATOR . $newImageName);
+        $copied = copy($sourcePath, $destinationDir.DIRECTORY_SEPARATOR.$newImageName);
 
         return $copied ? $newImageName : $filename;
     }
@@ -1074,13 +1035,13 @@ class LockoutsController extends Controller
     private function resolveEquipmentImagePath(string $filename): ?string
     {
         $filename = ltrim($filename, '/');
-        $relative = Lockouts::STORAGE . '/' . $filename;
+        $relative = Lockouts::STORAGE.'/'.$filename;
 
         $candidates = [
             public_path($relative),
-            public_path('assets/lockouts/equipment/images/' . $filename),
-            storage_path('app/' . $relative),
-            storage_path('app/public/' . $relative),
+            public_path('assets/lockouts/equipment/images/'.$filename),
+            storage_path('app/'.$relative),
+            storage_path('app/public/'.$relative),
             base_path($relative),
         ];
 
@@ -1109,12 +1070,12 @@ class LockoutsController extends Controller
                 'trade_id' => $trade->trade_id,
                 'order' => $trade->order,
                 'created_at' => now(),
-                'updated_at' => now()
+                'updated_at' => now(),
             ];
         })->toArray();
 
         // Insérer les trades dans la nouvelle table
-        if (!empty($tradesToInsert)) {
+        if (! empty($tradesToInsert)) {
             DB::table('lockouts_trades')->insert($tradesToInsert);
         }
     }
@@ -1136,12 +1097,12 @@ class LockoutsController extends Controller
                 'order' => $note->order,
                 'type' => $note->type,
                 'created_at' => now(),
-                'updated_at' => now()
+                'updated_at' => now(),
             ];
         })->toArray();
 
         // Insérer les notes dans la nouvelle table
-        if (!empty($notesToInsert)) {
+        if (! empty($notesToInsert)) {
             DB::table('lockouts_notes')->insert($notesToInsert);
         }
     }
@@ -1167,12 +1128,12 @@ class LockoutsController extends Controller
                 'instruction_id' => $item->instruction_id,
                 'mechanism_id' => $item->mechanism_id,
                 'created_at' => now(),
-                'updated_at' => now()
+                'updated_at' => now(),
             ];
         })->toArray();
 
         // Insérer les items dans la nouvelle table
-        if (!empty($itemsToInsert)) {
+        if (! empty($itemsToInsert)) {
             DB::table('lockout_items')->insert($itemsToInsert);
         }
     }
@@ -1206,7 +1167,7 @@ class LockoutsController extends Controller
             return back()->withErrors(['verified_by' => trans('lockouts.message.verifier_already_exists')])->withInput();
         }
 
-        $lockoutVerification = new LockoutVerification();
+        $lockoutVerification = new LockoutVerification;
         $lockoutVerification->user_id = $validated['verified_by'];
         $lockoutVerification->lockout_id = $lockout->id;
         $lockoutVerification->date_verified = $validated['verified_at'];
@@ -1223,7 +1184,7 @@ class LockoutsController extends Controller
             LockoutHistory::ACTION_AJOUT_VERIFICATEUR,
             LockoutHistory::OBJECT_LOCKOUT,
             $lockout->id,
-            'Ajout du vérificateur ' . $user->fullname
+            'Ajout du vérificateur '.$user->fullname
         );
 
         return redirect()->route('lockouts.configure', [$locale, $lockout])
@@ -1299,7 +1260,7 @@ class LockoutsController extends Controller
             LockoutHistory::ACTION_AJOUT_APPROBATEUR,
             LockoutHistory::OBJECT_LOCKOUT,
             $lockout->id,
-            'Approbation par ' . $user->fullname
+            'Approbation par '.$user->fullname
         );
 
         return redirect()->route('lockouts.configure', [$locale, $lockout])
@@ -1313,6 +1274,7 @@ class LockoutsController extends Controller
         $lockout->approved_by = null;
         $lockout->approved_at = null;
         $lockout->save();
+
         return redirect()->route('lockouts.configure', [$locale, $lockout])
             ->with('success', trans('lockouts.message.delete_approver_success'));
     }
@@ -1324,7 +1286,7 @@ class LockoutsController extends Controller
             'user' => 'required|string|max:255',
         ]);
 
-        $lockoutNoteVerification = new LockoutNoteVerification();
+        $lockoutNoteVerification = new LockoutNoteVerification;
         $lockoutNoteVerification->note = $validated['note'];
         $lockoutNoteVerification->user = $validated['user'];
         $lockoutNoteVerification->date = now();
@@ -1365,7 +1327,7 @@ class LockoutsController extends Controller
         $chartData = [
             'labels' => [],
             'data' => [],
-            'colors' => []
+            'colors' => [],
         ];
 
         $statusColors = [
@@ -1373,18 +1335,18 @@ class LockoutsController extends Controller
             'writed' => '#0074ba',
             'verified' => '#f0ec26',
             'approved' => '#23c260',
-            'in_verification' => '#ff6b6b'
+            'in_verification' => '#ff6b6b',
         ];
 
         foreach ($statusData as $status => $count) {
-            $chartData['labels'][] = __('lockouts.status.' . $status);
+            $chartData['labels'][] = __('lockouts.status.'.$status);
             $chartData['data'][] = $count;
             $chartData['colors'][] = $statusColors[$status] ?? '#6c757d';
         }
 
         // Récupérer les informations de la compagnie
-        $company = \App\Models\Company::find($companyId);
-        $departments = \App\Models\Department::where('company_id', $companyId)->get();
+        $company = Company::find($companyId);
+        $departments = Department::where('company_id', $companyId)->get();
 
         $departmentCharts = [];
         foreach ($departments as $department) {
@@ -1398,7 +1360,7 @@ class LockoutsController extends Controller
                 ->toArray();
 
             foreach ($statusData as $status => $count) {
-                $departmentCharts[$department->id]['labels'][] = __('lockouts.status.' . $status);
+                $departmentCharts[$department->id]['labels'][] = __('lockouts.status.'.$status);
                 $departmentCharts[$department->id]['data'][] = $count;
                 $departmentCharts[$department->id]['colors'][] = $statusColors[$status] ?? '#6c757d';
             }
@@ -1407,17 +1369,91 @@ class LockoutsController extends Controller
         return view('lockouts.statistics', compact('statistics', 'chartData', 'company', 'departments', 'departmentCharts'));
     }
 
-    public function users($locale)
+    public function users(Request $request)
     {
-        $users = User::where('company_id', Auth::user()->company_id)
+        $users = $this->buildUsersIndexQuery($request)
+            ->paginate(env('PAGINATION_DEFAULT_LIMIT', 10))
+            ->appends($request->query());
+
+        return view('lockouts.users', [
+            'users' => $users,
+            'exportColumns' => $this->getUsersExportColumns(),
+        ]);
+    }
+
+    public function exportUsers(ExportLockoutsUsersRequest $request, SpreadsheetExportService $exportService)
+    {
+        $format = $request->validated('format');
+        $selectedColumns = $request->validated('columns');
+        $columnLabels = array_intersect_key($this->getUsersExportColumns(), array_flip($selectedColumns));
+
+        $rows = [array_values($columnLabels)];
+        foreach ($this->buildUsersIndexQuery($request)->get() as $user) {
+            $row = [];
+            foreach (array_keys($columnLabels) as $column) {
+                $row[] = match ($column) {
+                    'uid' => (string) ($user->uid ?? ''),
+                    'name' => trim(($user->fname ?? '').' '.($user->lname ?? '')),
+                    'fname' => (string) ($user->fname ?? ''),
+                    'lname' => (string) ($user->lname ?? ''),
+                    'is_lockout_resp' => $user->is_lockout_resp ? '1' : '0',
+                    'lockout_role' => match ($user->lockout_role) {
+                        User::LOCKOUT_ROLE_CHECKER => __('lockouts.role.checker'),
+                        User::LOCKOUT_ROLE_APPROVER => __('lockouts.role.approver'),
+                        default => '',
+                    },
+                    default => '',
+                };
+            }
+            $rows[] = $row;
+        }
+
+        return $exportService->download($rows, 'lockouts_users', $format, 'Users');
+    }
+
+    private function buildUsersIndexQuery(Request $request): Builder
+    {
+        $sortable = ['uid', 'fname', 'lname', 'is_lockout_resp', 'lockout_role'];
+        $sortBy = in_array($request->input('sort_by'), $sortable, true) ? $request->input('sort_by') : 'lname';
+        $sortDir = $request->input('sort_dir') === 'desc' ? 'desc' : 'asc';
+
+        return User::query()
+            ->where('company_id', auth()->user()->company_id)
+            ->where('is_deleted', 0)
             ->whereIn('status', User::STATUSES_ACTIVE)
-            ->get();
-        return view('lockouts.users', compact('users'));
+            ->when($request->filled('uid'), fn ($q) => $q->where('uid', 'like', '%'.$request->input('uid').'%'))
+            ->when($request->filled('fname'), fn ($q) => $q->where('fname', 'like', '%'.$request->input('fname').'%'))
+            ->when($request->filled('lname'), fn ($q) => $q->where('lname', 'like', '%'.$request->input('lname').'%'))
+            ->when($request->filled('is_lockout_resp'), fn ($q) => $q->where('is_lockout_resp', (bool) $request->integer('is_lockout_resp')))
+            ->when($request->filled('lockout_role'), function ($q) use ($request) {
+                if ($request->input('lockout_role') === 'none') {
+                    $q->whereNull('lockout_role');
+                } else {
+                    $q->where('lockout_role', $request->input('lockout_role'));
+                }
+            })
+            ->orderBy($sortBy, $sortDir);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function getUsersExportColumns(): array
+    {
+        return [
+            'uid' => __('lockouts.table.matricule'),
+            'name' => __('lockouts.table.name'),
+            'fname' => __('lockouts.table.first_name'),
+            'lname' => __('lockouts.table.last_name'),
+            'is_lockout_resp' => __('lockouts.table.is_lockout_resp'),
+            'lockout_role' => __('lockouts.table.lockout_role'),
+        ];
     }
 
     public function usersEdit($locale, $user)
     {
         $user = User::findOrFail($user);
+
         return view('lockouts.users.edit', compact('user'));
     }
 
@@ -1427,7 +1463,7 @@ class LockoutsController extends Controller
 
         $request->validate([
             'is_lockout_resp' => 'nullable|boolean',
-            'lockout_role' => 'nullable|in:' . \App\Models\User::LOCKOUT_ROLE_CHECKER . ',' . \App\Models\User::LOCKOUT_ROLE_APPROVER,
+            'lockout_role' => 'nullable|in:'.User::LOCKOUT_ROLE_CHECKER.','.User::LOCKOUT_ROLE_APPROVER,
         ]);
 
         $user->update([

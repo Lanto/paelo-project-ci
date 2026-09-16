@@ -8,6 +8,7 @@ return [
     'date_de_creation' => 'Date de création',
     'export' => [
         'title' => 'Exporter les fiches de cadenassage',
+        'users_title' => 'Exporter les utilisateurs cadenassage',
         'format_csv' => 'CSV',
         'format_xlsx' => 'Excel (xlsx)',
     ],
@@ -180,7 +181,7 @@ return [
         'title_merge' => 'Fusionner',
         'title' => [
             'unlink' => 'Retirer le lien',
-        ]
+        ],
     ],
     'statistics' => 'Statistiques',
     'statistics_description' => 'Vue d\'ensemble des données de la compagnie',

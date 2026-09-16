@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Lockouts;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Lockouts\ExportTradesRequest;
 use App\Models\LockoutHistory;
 use App\Models\Trades;
+use App\Services\SpreadsheetExportService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
 class TradeController extends Controller
@@ -12,10 +15,65 @@ class TradeController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $trades = Trades::latest('id')->paginate(env('PAGINATION_DEFAULT_LIMIT'));
-        return view('trades.index', compact('trades'));
+        $trades = $this->buildIndexQuery($request)
+            ->paginate(env('PAGINATION_DEFAULT_LIMIT', 10))
+            ->appends($request->query());
+
+        return view('trades.index', [
+            'trades' => $trades,
+            'exportColumns' => $this->getExportColumns(),
+        ]);
+    }
+
+    public function export(ExportTradesRequest $request, SpreadsheetExportService $exportService)
+    {
+        $format = $request->validated('format');
+        $selectedColumns = $request->validated('columns');
+        $columnLabels = array_intersect_key($this->getExportColumns(), array_flip($selectedColumns));
+
+        $rows = [array_values($columnLabels)];
+        foreach ($this->buildIndexQuery($request)->get() as $trade) {
+            $row = [];
+            foreach (array_keys($columnLabels) as $column) {
+                $row[] = match ($column) {
+                    'id' => (string) $trade->id,
+                    'name' => (string) ($trade->name ?? ''),
+                    'details' => (string) ($trade->details ?? ''),
+                    default => '',
+                };
+            }
+            $rows[] = $row;
+        }
+
+        return $exportService->download($rows, 'trades', $format, 'Trades');
+    }
+
+    private function buildIndexQuery(Request $request): Builder
+    {
+        $sortable = ['id', 'name', 'details'];
+        $sortBy = in_array($request->input('sort_by'), $sortable, true) ? $request->input('sort_by') : 'id';
+        $sortDir = $request->input('sort_dir') === 'asc' ? 'asc' : 'desc';
+
+        return Trades::query()
+            ->where('company_id', auth()->user()->company_id)
+            ->when($request->filled('id'), fn ($q) => $q->where('id', $request->integer('id')))
+            ->when($request->filled('name'), fn ($q) => $q->where('name', 'like', '%'.$request->input('name').'%'))
+            ->when($request->filled('details'), fn ($q) => $q->where('details', 'like', '%'.$request->input('details').'%'))
+            ->orderBy($sortBy, $sortDir);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function getExportColumns(): array
+    {
+        return [
+            'id' => __('trades.table.id'),
+            'name' => __('trades.table.name'),
+            'details' => __('trades.table.details'),
+        ];
     }
 
     /**
@@ -36,8 +94,8 @@ class TradeController extends Controller
             'details' => 'required|string',
         ]);
 
-        if($validatedData) {
-            $trade = new Trades();
+        if ($validatedData) {
+            $trade = new Trades;
             $trade->name = $validatedData['name'];
             $trade->details = $validatedData['details'];
             $trade->company_id = auth()->user()->company_id;
@@ -81,7 +139,7 @@ class TradeController extends Controller
             'details' => 'required|string',
         ]);
 
-        if($validatedData) {
+        if ($validatedData) {
             $trade->name = $validatedData['name'];
             $trade->details = $validatedData['details'];
             $trade->save();

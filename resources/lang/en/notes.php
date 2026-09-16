@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'export' => [
+        'title' => 'Export notes',
+        'format_csv' => 'CSV',
+        'format_xlsx' => 'Excel (xlsx)',
+    ],
     'create_note' => 'Create Note',
     'edit_note' => 'Edit Note',
     'note_management' => 'Notes Management',
@@ -18,6 +23,7 @@ return [
     ],
     'items' => 'Notes',
     'message' => [
+        'empty_list' => 'No notes found.',
         'confirm' => [
             'delete' => 'Are you sure you want to delete this note?',
         ],

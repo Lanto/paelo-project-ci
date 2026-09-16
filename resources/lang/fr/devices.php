@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'export' => [
+        'title' => 'Exporter les dispositifs',
+        'format_csv' => 'CSV',
+        'format_xlsx' => 'Excel (xlsx)',
+    ],
     'create_device' => 'Créer un dispositif',
     'device_management' => 'Gestion des dispositifs',
     'items' => 'dispositifs',
@@ -26,12 +31,13 @@ return [
         ],
     ],
     'message' => [
+        'empty_list' => 'Aucun dispositif trouvé.',
         'success' => [
             'create' => 'Dispositif créé avec succés',
             'update' => 'Dispositif mis à jour avec succés',
             'delete' => 'Dispositif supprimé avec succés',
         ],
-        'confirm_delete' => 'Êtes-vous sûr de vouloir supprimer ce dispositif ?'
+        'confirm_delete' => 'Êtes-vous sûr de vouloir supprimer ce dispositif ?',
     ],
     'table' => [
         'cadenas' => 'Cadenas',

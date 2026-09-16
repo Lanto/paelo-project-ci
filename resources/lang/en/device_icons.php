@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'export' => [
+        'title' => 'Export device icons',
+        'format_csv' => 'CSV',
+        'format_xlsx' => 'Excel (xlsx)',
+    ],
     'create_device_icon' => 'Create Device Icon',
     'device_icon_management' => 'Device Icon Management',
     'edit_device_icon' => 'Edit Device Icon',
@@ -18,6 +23,7 @@ return [
     ],
     'items' => 'Items',
     'message' => [
+        'empty_list' => 'No device icons found.',
         'confirm' => [
             'delete' => 'Are You Sure You Want to Delete This Device Icon?',
         ],
@@ -30,5 +36,6 @@ return [
         'description_en' => 'Description EN',
         'description_fr' => 'Description FR',
         'icon' => 'Icon',
+        'id' => 'DICN',
     ],
 ];

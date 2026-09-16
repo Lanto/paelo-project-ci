@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Lockouts;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Lockouts\ExportEnergiesRequest;
 use App\Models\Energies;
 use App\Models\LockoutHistory;
+use App\Services\SpreadsheetExportService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
 class EnergiesController extends Controller
@@ -28,10 +31,65 @@ class EnergiesController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $energies = Energies::latest('id')->paginate(env('PAGINATION_DEFAULT_LIMIT'));
-        return view('energies.index', compact('energies'));
+        $energies = $this->buildIndexQuery($request)
+            ->paginate(env('PAGINATION_DEFAULT_LIMIT', 10))
+            ->appends($request->query());
+
+        return view('energies.index', [
+            'energies' => $energies,
+            'exportColumns' => $this->getExportColumns(),
+        ]);
+    }
+
+    public function export(ExportEnergiesRequest $request, SpreadsheetExportService $exportService)
+    {
+        $format = $request->validated('format');
+        $selectedColumns = $request->validated('columns');
+        $columnLabels = array_intersect_key($this->getExportColumns(), array_flip($selectedColumns));
+
+        $rows = [array_values($columnLabels)];
+        foreach ($this->buildIndexQuery($request)->get() as $energy) {
+            $row = [];
+            foreach (array_keys($columnLabels) as $column) {
+                $row[] = match ($column) {
+                    'id' => (string) $energy->id,
+                    'label_fr' => (string) ($energy->label_fr ?? ''),
+                    'label_en' => (string) ($energy->label_en ?? ''),
+                    default => '',
+                };
+            }
+            $rows[] = $row;
+        }
+
+        return $exportService->download($rows, 'energies', $format, 'Energies');
+    }
+
+    private function buildIndexQuery(Request $request): Builder
+    {
+        $sortable = ['id', 'label_fr', 'label_en'];
+        $sortBy = in_array($request->input('sort_by'), $sortable, true) ? $request->input('sort_by') : 'id';
+        $sortDir = $request->input('sort_dir') === 'asc' ? 'asc' : 'desc';
+
+        return Energies::query()
+            ->where('company_id', auth()->user()->company_id)
+            ->when($request->filled('id'), fn ($q) => $q->where('id', $request->integer('id')))
+            ->when($request->filled('label_fr'), fn ($q) => $q->where('label_fr', 'like', '%'.$request->input('label_fr').'%'))
+            ->when($request->filled('label_en'), fn ($q) => $q->where('label_en', 'like', '%'.$request->input('label_en').'%'))
+            ->orderBy($sortBy, $sortDir);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function getExportColumns(): array
+    {
+        return [
+            'id' => __('energies.table.id'),
+            'label_fr' => __('energies.form.label.label_fr'),
+            'label_en' => __('energies.form.label.label_en'),
+        ];
     }
 
     /**
@@ -52,7 +110,7 @@ class EnergiesController extends Controller
             $this->labelValidationMessages()
         );
 
-        if($validatedData) {
+        if ($validatedData) {
             $energy = Energies::create([
                 'label_fr' => $validatedData['label_fr'],
                 'label_en' => $validatedData['label_en'],
@@ -97,7 +155,7 @@ class EnergiesController extends Controller
             $this->labelValidationMessages()
         );
 
-        if($validatedData) {
+        if ($validatedData) {
             $energy->update([
                 'label_fr' => $validatedData['label_fr'],
                 'label_en' => $validatedData['label_en'],

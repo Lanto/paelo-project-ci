@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Lockouts;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Lockouts\ExportNotesRequest;
 use App\Models\LockoutHistory;
 use App\Models\Notes;
+use App\Services\SpreadsheetExportService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -57,11 +60,65 @@ class NotesController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $notes = Notes::latest('id')->paginate(env('PAGINATION_DEFAULT_LIMIT'));
+        $notes = $this->buildIndexQuery($request)
+            ->paginate(env('PAGINATION_DEFAULT_LIMIT', 10))
+            ->appends($request->query());
 
-        return view('notes.index', compact('notes'));
+        return view('notes.index', [
+            'notes' => $notes,
+            'exportColumns' => $this->getExportColumns(),
+        ]);
+    }
+
+    public function export(ExportNotesRequest $request, SpreadsheetExportService $exportService)
+    {
+        $format = $request->validated('format');
+        $selectedColumns = $request->validated('columns');
+        $columnLabels = array_intersect_key($this->getExportColumns(), array_flip($selectedColumns));
+
+        $rows = [array_values($columnLabels)];
+        foreach ($this->buildIndexQuery($request)->get() as $note) {
+            $row = [];
+            foreach (array_keys($columnLabels) as $column) {
+                $row[] = match ($column) {
+                    'id' => (string) $note->id,
+                    'label_fr' => strip_tags((string) ($note->label_fr ?? '')),
+                    'label_en' => strip_tags((string) ($note->label_en ?? '')),
+                    default => '',
+                };
+            }
+            $rows[] = $row;
+        }
+
+        return $exportService->download($rows, 'notes', $format, 'Notes');
+    }
+
+    private function buildIndexQuery(Request $request): Builder
+    {
+        $sortable = ['id', 'label_fr', 'label_en'];
+        $sortBy = in_array($request->input('sort_by'), $sortable, true) ? $request->input('sort_by') : 'id';
+        $sortDir = $request->input('sort_dir') === 'asc' ? 'asc' : 'desc';
+
+        return Notes::query()
+            ->where('company_id', auth()->user()->company_id)
+            ->when($request->filled('id'), fn ($q) => $q->where('id', $request->integer('id')))
+            ->when($request->filled('label_fr'), fn ($q) => $q->where('label_fr', 'like', '%'.$request->input('label_fr').'%'))
+            ->when($request->filled('label_en'), fn ($q) => $q->where('label_en', 'like', '%'.$request->input('label_en').'%'))
+            ->orderBy($sortBy, $sortDir);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function getExportColumns(): array
+    {
+        return [
+            'id' => __('notes.table.id'),
+            'label_fr' => __('notes.form.label.label_fr'),
+            'label_en' => __('notes.form.label.label_en'),
+        ];
     }
 
     /**

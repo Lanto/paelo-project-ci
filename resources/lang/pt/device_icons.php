@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'export' => [
+        'title' => 'Exportar ícones de dispositivo',
+        'format_csv' => 'CSV',
+        'format_xlsx' => 'Excel (xlsx)',
+    ],
     'create_device_icon' => 'Criar Ícone de Dispositivo',
     'device_icon_management' => 'Gestão de Ícones de Dispositivos',
     'edit_device_icon' => 'Editar Ícone de Dispositivo',
@@ -18,6 +23,7 @@ return [
     ],
     'items' => 'Itens',
     'message' => [
+        'empty_list' => 'Nenhum ícone encontrado.',
         'confirm' => [
             'delete' => 'Tem a certeza que pretende eliminar este ícone de dispositivo?',
         ],
@@ -30,5 +36,6 @@ return [
         'description_en' => 'Descrição EN',
         'description_fr' => 'Descrição FR',
         'icon' => 'Ícone',
+        'id' => 'DICN',
     ],
 ];
