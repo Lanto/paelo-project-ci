@@ -190,6 +190,21 @@ class LogService
     }
 
     /**
+     * Logger une connexion en tant qu'un autre utilisateur
+     */
+    public static function logLoginAs(User $targetUser, $loggedBy = null)
+    {
+        $uid = $targetUser->uid ?? '';
+        $name = trim(($targetUser->fname ?? '') . ' ' . ($targetUser->lname ?? ''));
+
+        return self::log(
+            Logs::ACTION_LOGIN_AS,
+            "Se connecter comme: {$name} ({$uid}) [{$targetUser->id}] - IP: " . request()->ip(),
+            $loggedBy ?? Auth::user()
+        );
+    }
+
+    /**
      * Logger un échec de connexion
      */
     public static function logLoginFailure($email, $reason = null)

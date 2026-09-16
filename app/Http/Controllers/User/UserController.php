@@ -1816,6 +1816,11 @@ class UserController extends Controller
 
     public function loginAs(Request $request, $locale, $user_id)
     {
+        $targetUser = User::find($user_id);
+        if ($targetUser) {
+            LogService::logLoginAs($targetUser, $this->user);
+        }
+
         // Store original user id in session
         session(['original_user_id' => $this->user->id]);
 
