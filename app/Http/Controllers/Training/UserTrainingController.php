@@ -304,8 +304,19 @@ class UserTrainingController extends Controller
                             ->first();
 
             $user_training_ids = [];
+            $queued_count = 0;
+            $is_future = $this->isFutureAssignmentDate($start_date);
+
             foreach ($trainings as $training)
             {
+                if ($is_future) {
+                    if ($this->enqueueAssignment($user, $training, $start_date, $end_date, 1)) {
+                        $queued_count++;
+                        LogService::logTrainingAssignment($user, $training);
+                    }
+                    continue;
+                }
+
                 list($user_training, $assigned_training) = $this->store_template($training, $user, $start_date, $end_date, $trainer);
 
                 if ($survey)
@@ -328,6 +339,13 @@ class UserTrainingController extends Controller
                 } else {
                     $user->flashInactiveNotificationSkipped();
                 }
+            }
+
+            if ($is_future) {
+                $message = $queued_count
+                    ? __('app.trainings_queued_for_future_date')
+                    : __('app.nothing_reassigned');
+                return redirect()->route('assign-users.view', [$locale, $user_id])->with('success', $message);
             }
         }
         else
@@ -393,17 +411,19 @@ class UserTrainingController extends Controller
                 $trainings = $job_itinerary->trainings;
                 $data_user_training['job_training_group_id'] = $job_itinerary->id;
 
-                $user_training_job = UserTrainingJob::where('user_id', $user->id)
-                    ->where('job_training_group_id', $job_itinerary->id)
-                    ->first();
-                if (!$user_training_job)
-                {
-                    $user_training_job = new UserTrainingJob();
-                    $user_training_job->user_id = $user->id;
-                    $user_training_job->company_id = $this->company->id;
-                    $user_training_job->job_training_group_id = $job_itinerary->id;
-                    $user_training_job->date = $start_date;
-                    $user_training_job->save();
+                if (!$this->isFutureAssignmentDate($start_date)) {
+                    $user_training_job = UserTrainingJob::where('user_id', $user->id)
+                        ->where('job_training_group_id', $job_itinerary->id)
+                        ->first();
+                    if (!$user_training_job)
+                    {
+                        $user_training_job = new UserTrainingJob();
+                        $user_training_job->user_id = $user->id;
+                        $user_training_job->company_id = $this->company->id;
+                        $user_training_job->job_training_group_id = $job_itinerary->id;
+                        $user_training_job->date = $start_date;
+                        $user_training_job->save();
+                    }
                 }
             }
             if ($type == 'department')
@@ -426,6 +446,9 @@ class UserTrainingController extends Controller
                             ->where('active', 1)
                             ->whereIn('contractor_assign', $contractor_assign)
                             ->first();
+            $is_future = $this->isFutureAssignmentDate($start_date);
+            $queued_count = 0;
+
             foreach ($trainings as $training)
             {
                 $user_trainings = UserTraining::select('id')->where('user_id', $user->id)->where('training_id', $training->id)->get();
@@ -433,6 +456,13 @@ class UserTrainingController extends Controller
                 {
                     if ($type == 'job_itinerary' && $training->platform_id == 2)
                     {
+                        continue;
+                    }
+
+                    if ($is_future) {
+                        if ($this->enqueueAssignment($user, $training, $start_date, $end_date, 1, $data_user_training)) {
+                            $queued_count++;
+                        }
                         continue;
                     }
 
@@ -449,6 +479,13 @@ class UserTrainingController extends Controller
             }
 
             LogService::logTrainingAssignmentGroup($user, $trainings);
+
+            if ($is_future) {
+                $message = $queued_count
+                    ? __('app.trainings_queued_for_future_date')
+                    : __('app.nothing_reassigned');
+                return redirect()->route('assign-users.view', [$locale, $user_id])->with('success', $message);
+            }
 
             if (!$user->isInactive()) {
                 dispatch(new GroupTrainingEmailJob('new_training', $user, $type));
@@ -526,6 +563,7 @@ class UserTrainingController extends Controller
 
         $assigned_count = 0;
         $skipped_count = 0;
+        $is_future = $this->isFutureAssignmentDate($start_date);
 
         foreach ($users as $user) {
             foreach ($trainings as $training) {
@@ -537,6 +575,15 @@ class UserTrainingController extends Controller
                     ->first();
 
                 if (!$existing_assignment) {
+                    if ($is_future) {
+                        if ($this->enqueueAssignment($user, $training, $start_date, $end_date, 2)) {
+                            $assigned_count++;
+                        } else {
+                            $skipped_count++;
+                        }
+                        continue;
+                    }
+
                     // Récupérer le trainer pour cet utilisateur
                     $trainer = Trainer::where('company_id', $this->company->id)
                         ->where('user_id', $user->id)
@@ -568,15 +615,19 @@ class UserTrainingController extends Controller
             }
         }
 
-        // Envoyer l'email de groupe
-        $departmentFirstUser = $users->first();
-        if ($departmentFirstUser && !$departmentFirstUser->isInactive()) {
-            dispatch(new GroupTrainingEmailJob('new_training', $departmentFirstUser, 'department'));
-        } elseif ($departmentFirstUser) {
-            $departmentFirstUser->flashInactiveNotificationSkipped();
+        if (!$is_future) {
+            // Envoyer l'email de groupe
+            $departmentFirstUser = $users->first();
+            if ($departmentFirstUser && !$departmentFirstUser->isInactive()) {
+                dispatch(new GroupTrainingEmailJob('new_training', $departmentFirstUser, 'department'));
+            } elseif ($departmentFirstUser) {
+                $departmentFirstUser->flashInactiveNotificationSkipped();
+            }
         }
 
-        $message = __('app.trainings_queued_message_info');
+        $message = $is_future
+            ? __('app.trainings_queued_for_future_date')
+            : __('app.trainings_queued_message_info');
 
         return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
     }
@@ -1567,6 +1618,17 @@ class UserTrainingController extends Controller
                 $user = $user_training->user;
                 $start_date = $assigned_date;
                 $end_date = $due_date;
+
+                if ($this->isFutureAssignmentDate($start_date)) {
+                    $queued = $this->enqueueAssignment($user, $training, $start_date, $end_date, 1, [
+                        'reassign' => 1,
+                    ]);
+                    $message = $queued
+                        ? __('app.trainings_queued_for_future_date')
+                        : __('app.nothing_reassigned');
+                    return redirect()->back()->with('success', $message);
+                }
+
                 $trainer = Trainer::where('company_id', $this->company->id)->where('user_id', $this->user->id)->first();
                 $data_user_training = [];
                 list($user_training, $assigned_training) = $this->store_template($training, $user, $start_date, $end_date, $trainer, $data_user_training);
@@ -2280,7 +2342,7 @@ class UserTrainingController extends Controller
             LogService::logTrainingAssignmentGroup($users, $items, Auth::user());
         }
 
-        $message = __('app.trainings_queued_message_info');
+        $message = $this->queuedAssignmentMessage($start_date);
 
         return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
     }
@@ -2393,6 +2455,7 @@ class UserTrainingController extends Controller
 
         $assigned_count = 0;
         $skipped_count = 0;
+        $is_future = $this->isFutureAssignmentDate($start_date);
 
         foreach ($users as $user) {
             foreach ($trainings as $training) {
@@ -2408,6 +2471,15 @@ class UserTrainingController extends Controller
                 }
 
                 try {
+                    if ($is_future) {
+                        if ($this->enqueueAssignment($user, $training, $start_date, $end_date, 2)) {
+                            $assigned_count++;
+                        } else {
+                            $skipped_count++;
+                        }
+                        continue;
+                    }
+
                     // Récupérer le formateur par défaut
                     $trainer = Trainer::where('company_id', $this->company->id)
                         ->where('lname', $training->platform->type)
@@ -2434,7 +2506,9 @@ class UserTrainingController extends Controller
             }
         }
 
-        $message = __('app.trainings_queued_message_info');
+        $message = $is_future
+            ? __('app.trainings_queued_for_future_date')
+            : __('app.trainings_queued_message_info');
 
         return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
     }
@@ -2814,7 +2888,7 @@ class UserTrainingController extends Controller
             }
         }
 
-        $message = __('app.trainings_queued_message_info');
+        $message = $this->queuedAssignmentMessage($start_date);
         return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
     }
 
@@ -3103,6 +3177,7 @@ class UserTrainingController extends Controller
         $users = $usersQuery->get();
         $success_count = 0;
         $error_count = 0;
+        $is_future = $this->isFutureAssignmentDate($start_date);
 
         foreach ($job_itinerary_ids as $job_itinerary_id) {
             $jobItinerary = JobTrainingGroup::find($job_itinerary_id);
@@ -3117,14 +3192,17 @@ class UserTrainingController extends Controller
                 foreach ($trainings as $training) {
                     try {
                         $data_user_training = [
-                            'user_id' => $user->id,
-                            'training_id' => $training->id,
-                            'start_date' => $start_date,
-                            'end_date' => $end_date,
                             'job_training_group_id' => $jobItinerary->id,
-                            'company_id' => $this->company->id,
-                            'status' => 1
                         ];
+
+                        if ($is_future) {
+                            if ($this->enqueueAssignment($user, $training, $start_date, $end_date, 2, $data_user_training)) {
+                                $success_count++;
+                            } else {
+                                $error_count++;
+                            }
+                            continue;
+                        }
 
                         $this->store_template($training, $user, $start_date, $end_date, null, $data_user_training);
                         $success_count++;
@@ -3140,7 +3218,9 @@ class UserTrainingController extends Controller
             }
         }
 
-        $message = __('app.trainings_queued_message_info');
+        $message = $is_future
+            ? __('app.trainings_queued_for_future_date')
+            : __('app.trainings_queued_message_info');
 
         return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
     }
@@ -3381,7 +3461,7 @@ class UserTrainingController extends Controller
 
         $filters_summary = implode(', ', $filters_text);
 
-        $message = __('app.trainings_queued_message_info');
+        $message = $this->queuedAssignmentMessage($start_date);
 
         return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
     }
@@ -3556,6 +3636,7 @@ class UserTrainingController extends Controller
 
         $assigned_count = 0;
         $skipped_count = 0;
+        $is_future = $this->isFutureAssignmentDate($start_date);
 
         // Log pour diagnostic
         \Log::info('Début assignation groupe de formations', [
@@ -3594,6 +3675,18 @@ class UserTrainingController extends Controller
                         continue;
                     }
 
+                    if ($is_future) {
+                        if ($this->enqueueAssignment($user, $training, $start_date, $end_date, 2, [
+                            'training_group_id' => $training_group_id,
+                        ])) {
+                            $assigned_count++;
+                            $user_assigned_count++;
+                        } else {
+                            $skipped_count++;
+                        }
+                        continue;
+                    }
+
                     // Récupérer le formateur par défaut
                     $trainer = Trainer::where('company_id', $this->company->id)
                         ->where('lname', $training->platform->type)
@@ -3618,7 +3711,7 @@ class UserTrainingController extends Controller
                 }
 
                 // Une seule notification par utilisateur (pas une par formation du groupe)
-                if ($user_assigned_count > 0 && config('app.send_training_emails', true)) {
+                if (!$is_future && $user_assigned_count > 0 && config('app.send_training_emails', true)) {
                     if (!$user->isInactive()) {
                         dispatch(new GroupTrainingEmailJob('new_training', $user, 'group'));
                     } else {
@@ -3634,12 +3727,14 @@ class UserTrainingController extends Controller
 
             DB::commit();
 
-            $message = __('app.training_group_assigned_to_user_group', [
-                'assigned' => $assigned_count,
-                'skipped' => $skipped_count,
-                'user_group' => $userGroup->name,
-                'training_group' => $trainingGroup->name
-            ]);
+            $message = $is_future
+                ? __('app.trainings_queued_for_future_date')
+                : __('app.training_group_assigned_to_user_group', [
+                    'assigned' => $assigned_count,
+                    'skipped' => $skipped_count,
+                    'user_group' => $userGroup->name,
+                    'training_group' => $trainingGroup->name
+                ]);
 
             return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
 
@@ -3810,7 +3905,7 @@ class UserTrainingController extends Controller
                 LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
             }
 
-            $message = __('app.trainings_queued_message_info');
+            $message = $this->queuedAssignmentMessage($start_date);
 
             return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
 
@@ -4072,7 +4167,7 @@ class UserTrainingController extends Controller
             LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
         }
 
-        $message = __('app.trainings_queued_message_info');
+        $message = $this->queuedAssignmentMessage($start_date);
 
         return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
     }
@@ -4296,7 +4391,7 @@ class UserTrainingController extends Controller
             LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
         }
 
-        $message = __('app.trainings_queued_message_info');
+        $message = $this->queuedAssignmentMessage($start_date);
         return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
     }
 
@@ -4431,7 +4526,7 @@ class UserTrainingController extends Controller
             LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
         }
 
-        $message = __('app.trainings_queued_message_info');
+        $message = $this->queuedAssignmentMessage($start_date);
         return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
     }
 
@@ -4667,12 +4762,17 @@ class UserTrainingController extends Controller
 
             if ($success_count > 0) 
             {
-                Artisan::call('training:queue-assign', ['priority' => 1]);
+                if (!$this->isFutureAssignmentDate($start_date)) {
+                    Artisan::call('training:queue-assign', ['priority' => 1]);
+                }
 
                 $users = collect($users);
                 $trainings = collect($trainings);
                 LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
-                return redirect()->back()->with('success', __('app.trainings_reassigned'));
+                $message = $this->isFutureAssignmentDate($start_date)
+                    ? __('app.trainings_queued_for_future_date')
+                    : __('app.trainings_reassigned');
+                return redirect()->back()->with('success', $message);
             }
             else 
             {
@@ -4859,5 +4959,74 @@ class UserTrainingController extends Controller
         $data['training_table'] = $training_table;
 
         return view('training.user-assign.expired', $data);
+    }
+
+    /**
+     * True si la date d'assignation est strictement après aujourd'hui.
+     */
+    private function isFutureAssignmentDate(?string $start_date): bool
+    {
+        if (!$start_date) {
+            return false;
+        }
+
+        try {
+            return Carbon::parse($start_date)->startOfDay()->gt(Carbon::today());
+        } catch (\Exception $e) {
+            return false;
+        }
+    }
+
+    /**
+     * Met une formation (ou formulaire/rapport) en file d'attente d'assignation.
+     */
+    private function enqueueAssignment($user, $item, $start_date, $end_date, int $priority, array $extra = []): bool
+    {
+        $category_id = $extra['category_id'] ?? ($item->category_id ?? null);
+
+        $existing = UserTrainingQueue::where('user_id', $user->id)
+            ->where('training_id', $item->id)
+            ->where('category_id', $category_id)
+            ->where('priority', $priority)
+            ->where('completed', 0)
+            ->first();
+
+        if ($existing) {
+            return false;
+        }
+
+        $queue = new UserTrainingQueue();
+        $queue->user_id = $user->id;
+        $queue->category_id = $category_id;
+        $queue->training_id = $item->id;
+        $queue->date_start = $start_date;
+        $queue->date_due = $end_date;
+        $queue->training_group_id = $extra['training_group_id'] ?? 0;
+        $queue->job_training_group_id = $extra['job_training_group_id'] ?? 0;
+        $queue->company_id = $extra['company_id'] ?? $this->company->id;
+        $queue->priority = $priority;
+        $queue->completed = 0;
+        if (isset($extra['reassign'])) {
+            $queue->reassign = $extra['reassign'];
+        }
+        if (isset($extra['training_update'])) {
+            $queue->training_update = $extra['training_update'];
+        }
+        if (isset($extra['source'])) {
+            $queue->source = $extra['source'];
+        }
+        $queue->save();
+
+        return true;
+    }
+
+    /**
+     * Message de succès selon que l'assignation est immédiate (20h) ou planifiée à une date future.
+     */
+    private function queuedAssignmentMessage(?string $start_date): string
+    {
+        return $this->isFutureAssignmentDate($start_date)
+            ? __('app.trainings_queued_for_future_date')
+            : __('app.trainings_queued_message_info');
     }
 }

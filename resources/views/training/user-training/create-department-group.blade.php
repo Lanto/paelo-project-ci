@@ -94,6 +94,7 @@
                     <div class="alert alert-warning text-warning mt-4">
                         <i class="ti ti-alert-triangle me-2"></i>
                         {{ __('message.note_of_dates_affected_all_selected_trainings') }}
+                        {{ __('message.note_of_future_assignment_batch') }}
                         <br>
                         <strong>{{ __('app.warning') }}:</strong> {{ __('app.this_will_assign_to_all_users_in_department') }}
                     </div>

@@ -36,6 +36,7 @@ class AssignQueuedTrainings extends Command
         $priority = $this->argument('priority');
         $today = date('Y-m-d');
         while ($queue = UserTrainingQueue::where('priority', $priority)
+            ->where('completed', 0)
             ->where('date_start', '<=', $today)
             ->orderBy('id', 'asc')
             ->first()) {

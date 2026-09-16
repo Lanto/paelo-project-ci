@@ -1330,6 +1330,7 @@ return [
 
     "logs_management" => "Gestion des journaux",
     'trainings_queued_message_info' => "La/les formation(s) a/ont été mise(s) en file d'attente pour être attribuée(s), et elle(s) apparaîtra/ont dans le profil de l'utilisateur après 8p.m.",
+    'trainings_queued_for_future_date' => "La/les formation(s) a/ont été mise(s) en file d'attente et sera/ont assignée(s) à la date sélectionnée. Elle(s) figure(nt) dans la liste des formations en attente d'assignation.",
     'trainings_queued_message' => ":assigned formation(s) assignée(s) et :skipped ignorée(s) pour le groupe :group",
     'user_inactive_cannot_receive_notification_line1' => "L'utilisateur est inactif",
     'user_inactive_cannot_receive_notification_line2' => 'et ne peut pas recevoir de notifications.',
@@ -1506,7 +1507,7 @@ return [
     "notification_sent_successfully" => "La notification a été envoyée avec succès.",
     "no_email_found" => "Aucune adresse courriel trouvée pour cet utilisateur.",
     "pending_queued_trainings" => "Liste des formations en attente d'assignation",
-    "pending_queued_trainings_note" => "Assignation automatique à 20h du soir de la date d'assignation",
+    "pending_queued_trainings_note" => "Assignation automatique à 00h00 de la date d'assignation pour l'assignation LMS (priorité 1), et à 20h pour l'assignation par lot (priorité 2).",
     "no_pending_queued_trainings" => "Aucune formation en attente d'assignation",
     "cancel_all" => "Tout annuler",
     "cancel_selected" => "Annuler la sélection",

@@ -12,6 +12,18 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
+        // Assignation LMS (priorité 1) : à 00h00 de la date d'assignation
+        $schedule->command('training:queue-assign 1')
+            ->dailyAt('00:00')
+            ->withoutOverlapping()
+            ->sendOutputTo(storage_path('logs/training-queue-assign-p1.log'));
+
+        // Assignation par lot (priorité 2) : à 20h de la date d'assignation
+        $schedule->command('training:queue-assign 2')
+            ->dailyAt('20:00')
+            ->withoutOverlapping()
+            ->sendOutputTo(storage_path('logs/training-queue-assign-p2.log'));
+
         // app/Commands/LiveReadingQueue
         $schedule->command('app:live-reading-queue')
             ->everyMinute()
