@@ -138,7 +138,7 @@
 
         <!-- Section 2: Password Reset -->
         <div class="section">
-            <h4 class="mb-3">{{ __('New Password') }}</h4>
+            <h4 class="mb-3">{{ __('auth.new_password') }}</h4>
 
             <!-- Password -->
             <div class="form-group position-relative has-icon-left mb-4">
@@ -146,15 +146,15 @@
                     <div class="form-control-icon">
                         <i data-feather="lock"></i>
                     </div>
-                    <x-input-label for="password" :value="__('Password')" />
+                    <x-input-label for="password" :value="__('auth.password')" />
                     <x-text-input id="password" class="block mt-1 w-full form-control {{ $errors->has('password') ? 'is-invalid' : '' }}" type="password" name="password" required autocomplete="new-password" minlength="8" onkeyup="checkPasswordValidation()" />
                     <i class="password-toggle" data-feather="eye" onclick="togglePassword('password')"></i>
 
                     <div id="password-length-error" class="invalid-feedback" style="display: none;">
-                        <strong>Le mot de passe doit contenir au moins 8 caractères.</strong>
+                        <strong>{{ __('auth.password_min_8_chars') }}</strong>
                     </div>
                     <div id="password-digit-error" class="invalid-feedback" style="display: none;">
-                        <strong>Le mot de passe doit contenir au moins 1 chiffre.</strong>
+                        <strong>{{ __('auth.password_must_contain_digit') }}</strong>
                     </div>
                     <x-input-error :messages="$errors->get('password')" class="mt-2" />
                 </div>
@@ -166,18 +166,18 @@
                     <div class="form-control-icon">
                         <i data-feather="lock"></i>
                     </div>
-                    <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
+                    <x-input-label for="password_confirmation" :value="__('auth.confirm_password')" />
                     <x-text-input id="password_confirmation" class="block mt-1 w-full form-control" type="password" name="password_confirmation" required autocomplete="new-password" onkeyup="checkPasswordMatch()" />
                     <i class="password-toggle" data-feather="eye" onclick="togglePassword('password_confirmation')"></i>
                     <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
                 </div>
-                <div id="password-match-error" class="text-danger mt-2" style="display: none;">{{ __('Passwords do not match') }}</div>
+                <div id="password-match-error" class="text-danger mt-2" style="display: none;">{{ __('auth.passwords_do_not_match') }}</div>
             </div>
         </div>
 
         <div class="flex items-center justify-end mt-4">
             <x-primary-button class="ms-4 btn btn-primary float-right" id="submit-btn">
-                {{ __('Reset Password') }}
+                {{ __('auth.rester_password') }}
             </x-primary-button>
         </div>
     </form>

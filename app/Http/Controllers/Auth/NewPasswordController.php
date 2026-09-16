@@ -41,8 +41,8 @@ class NewPasswordController extends Controller
                 'confirmed'
             ],
         ], [
-            'password.regex' => 'Le mot de passe doit contenir au moins 1 chiffre.',
-            'password.min' => 'Le mot de passe doit contenir au moins 8 caractères.'
+            'password.regex' => __('auth.password_must_contain_digit'),
+            'password.min' => __('auth.password_min_8_chars'),
         ]);
 
         // Récupérer l'utilisateur basé sur le token de réinitialisation
