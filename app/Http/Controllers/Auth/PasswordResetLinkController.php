@@ -73,7 +73,7 @@ class PasswordResetLinkController extends Controller
                 ->with('popup_warning', __('auth.unblock_notification_not_sent_invalid_email'));
         }
 
-        return back()->with('status', __('WE HAVE SENT AN ACCOUNT RECOVERY LINK TO THE EMAIL ADDRESS ASSOCIATED WITH YOUR ACCOUNT. WE INVITE YOU TO CHECK YOUR INBOX AND ALSO YOUR JUNK MAIL IF NECESSARY.'));
+        return back()->with('status', __('auth.account_recovery_link_sent'));
                     
     }
 

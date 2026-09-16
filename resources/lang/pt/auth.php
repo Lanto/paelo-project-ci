@@ -24,6 +24,7 @@ return [
     'first_name' => 'Nome',
     'forgot_password' => 'Esqueceu a senha',
     'forgot_your_password' => 'Esqueceu sua senha?',
+    'account_recovery_link_sent' => 'Enviamos um link de recuperação de conta para o endereço de e-mail associado à sua conta. Convidamo-lo a verificar a sua caixa de entrada e também o correio não solicitado, se necessário.',
     'having_issues' => 'Está com problemas?',
     'i_am_blocked' => 'Estou bloqueado',
     'invalid_unblock_code' => 'Código de desbloqueio inválido. Por favor, tente novamente.',
