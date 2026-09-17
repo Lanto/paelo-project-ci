@@ -93,24 +93,7 @@ class LogService
             return $comment;
         }
 
-        $currentUser = Auth::user();
-        if (!$currentUser || strtolower(trim((string) $currentUser->username)) !== 'strainer1') {
-            return $comment;
-        }
-
-        if (!session()->isStarted() || !session()->has('strainer_operator_name')) {
-            return $comment;
-        }
-
-        $operatorName = session('strainer_operator_name');
-        $operatorEmail = session('strainer_operator_email');
-
-        $suffix = ' — ' . __('strainer.log_action_by_operator', [
-            'name' => $operatorName,
-            'email' => $operatorEmail,
-        ]);
-
-        return trim((string) $comment) . $suffix;
+        return \App\Support\StrainerAudit::appendOperator($comment);
     }
 
     /**

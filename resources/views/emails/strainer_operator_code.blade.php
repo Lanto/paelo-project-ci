@@ -27,6 +27,12 @@
 
     <p>Ce code est strictement personnel : ne le partagez avec personne. Toute action réalisée avec le compte strainer1 après identification sera associée à votre nom.</p>
 
+    <p style="text-align: center; margin-top: 30px;">
+        <a href="{{ route('login', ['locale' => 'fr']) }}" class="button">Se connecter à PAELO</a>
+    </p>
+
+    <p>Après connexion avec le compte strainer1, vous serez invité à saisir votre email et ce code pour vous identifier.</p>
+
     <p>Si vous n'êtes pas à l'origine de cette demande, contactez immédiatement l'équipe IT.</p>
 
     <p>Merci</p>
@@ -53,6 +59,12 @@
     <p><strong>You must change this code on your first identification.</strong></p>
 
     <p>This code is strictly personal: do not share it with anyone. Any action performed with the strainer1 account after identification will be linked to your name.</p>
+
+    <p style="text-align: center; margin-top: 30px;">
+        <a href="{{ route('login', ['locale' => 'en']) }}" class="button">Login to PAELO</a>
+    </p>
+
+    <p>After logging in with the strainer1 account, you will be asked to enter your email and this code to identify yourself.</p>
 
     <p>If you did not request this, please contact the IT team immediately.</p>
 
