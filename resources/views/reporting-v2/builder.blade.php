@@ -139,12 +139,22 @@
 
             <div class="rv2-type-grid">
                 @foreach ($training_types as $key => $label)
-                <label class="rv2-check-card selected">
-                    <input type="checkbox" name="types[]" value="{{ $key }}" checked>
+                <label class="rv2-check-card selected" data-type-key="{{ $key }}">
+                    <input type="checkbox" name="types[]" value="{{ $key }}" checked onchange="rv2OnTypeChange(this)">
                     <div><strong>{{ $label }}</strong></div>
                 </label>
                 @endforeach
             </div>
+
+            {{-- Formations incluses dans chaque catégorie --}}
+            <div class="rv2-training-scope-head">
+                <div>
+                    <h3>{{ __('app.trainings_included_per_category') }}</h3>
+                    <p class="rv2-muted">{{ __('app.trainings_scope_subtitle') }}</p>
+                </div>
+                <span id="rv2-training-selection-summary" class="rv2-muted"></span>
+            </div>
+            <div id="rv2-training-scope" class="rv2-training-scope"></div>
         </section>
 
         {{-- Filtres avancés --}}
@@ -293,6 +303,142 @@ document.querySelectorAll('.rv2-check-card input[type="checkbox"]').forEach(cb =
         this.closest('.rv2-check-card').classList.toggle('selected', this.checked);
     });
 });
+
+// ============================================================
+// Sélection des formations par catégorie
+// ============================================================
+var rv2TrainingsByType = @json($trainings_by_type ?? []);
+var rv2TypeLabels = @json($training_types ?? []);
+// Etat : { "cat|plat": null (toutes) | [ids...] (spécifiques) }
+var rv2TrainingSelections = {};
+
+var rv2Labels = {
+    all: @json(__('app.all_trainings_of_this_category')),
+    choose: @json(__('app.choose_some_trainings')),
+    search: @json(__('app.search_in_this_category')),
+    selected: @json(__('app.selected')),
+    on: @json(__('app.on_word')),
+    noTraining: @json(__('app.no_training_available')),
+};
+
+function rv2SelectedTypes() {
+    return Array.from(document.querySelectorAll('#reportForm input[name="types[]"]:checked')).map(i => i.value);
+}
+
+function rv2OnTypeChange(input) {
+    input.closest('.rv2-check-card').classList.toggle('selected', input.checked);
+    rv2RenderTrainingScope();
+}
+
+function rv2SetTrainingMode(typeKey, scope) {
+    rv2TrainingSelections[typeKey] = (scope === 'all') ? null : [];
+    rv2RenderTrainingScope();
+}
+
+function rv2ToggleTraining(typeKey, trainingId, checked) {
+    var selected = Array.isArray(rv2TrainingSelections[typeKey]) ? rv2TrainingSelections[typeKey].slice() : [];
+    trainingId = String(trainingId);
+    if (checked) {
+        if (selected.indexOf(trainingId) === -1) selected.push(trainingId);
+    } else {
+        selected = selected.filter(id => id !== trainingId);
+    }
+    rv2TrainingSelections[typeKey] = selected;
+    rv2UpdateScopeSummary();
+    // Mettre à jour le compteur de la catégorie sans re-render complet
+    var block = document.querySelector('.rv2-scope-category[data-type-key="' + CSS.escape(typeKey) + '"]');
+    if (block) {
+        var available = (rv2TrainingsByType[typeKey] || []).length;
+        var countEl = block.querySelector('.rv2-scope-count');
+        if (countEl) countEl.textContent = selected.length + ' ' + rv2Labels.on + ' ' + available;
+    }
+}
+
+function rv2FilterTrainingList(input, typeKey) {
+    var q = input.value.toLowerCase();
+    var list = input.closest('.rv2-scope-body').querySelector('.rv2-training-list');
+    list.querySelectorAll('.rv2-training-item').forEach(function(item) {
+        item.style.display = item.textContent.toLowerCase().indexOf(q) !== -1 ? '' : 'none';
+    });
+}
+
+function rv2UpdateScopeSummary() {
+    var types = rv2SelectedTypes();
+    var specific = 0, all = 0;
+    types.forEach(function(t) {
+        if (Array.isArray(rv2TrainingSelections[t])) specific++;
+        else all++;
+    });
+    var summary = document.getElementById('rv2-training-selection-summary');
+    if (summary) {
+        summary.textContent = types.length + ' ' + rv2Labels.selected.toLowerCase();
+    }
+}
+
+function rv2RenderTrainingScope() {
+    var types = rv2SelectedTypes();
+    var container = document.getElementById('rv2-training-scope');
+    if (!container) return;
+
+    container.innerHTML = types.map(function(typeKey) {
+        var available = rv2TrainingsByType[typeKey] || [];
+        var label = rv2TypeLabels[typeKey] || typeKey;
+        var selection = rv2TrainingSelections[typeKey];
+        var custom = Array.isArray(selection);
+        var selectedCount = custom ? selection.length : available.length;
+        var safeKey = typeKey.replace(/"/g, '&quot;');
+
+        var itemsHtml = available.map(function(tr) {
+            var checked = custom && selection.indexOf(String(tr.id)) !== -1;
+            var name = (tr.prefix ? tr.prefix + ' - ' : '') + tr.name;
+            return '<label class="rv2-training-item">' +
+                '<input type="checkbox" ' + (checked ? 'checked' : '') + ' ' + (custom ? '' : 'disabled') +
+                ' onchange="rv2ToggleTraining(\'' + safeKey + '\',\'' + tr.id + '\',this.checked)">' +
+                '<span>' + rv2Escape(name) + '</span>' +
+                (custom ? '<input type="hidden" name="training_ids[' + safeKey + '][]" value="' + tr.id + '" class="rv2-ti-hidden" data-id="' + tr.id + '"' + (checked ? '' : ' disabled') + '>' : '') +
+                '</label>';
+        }).join('');
+
+        if (available.length === 0) {
+            itemsHtml = '<p class="rv2-muted" style="padding:8px;">' + rv2Labels.noTraining + '</p>';
+        }
+
+        return '<details class="rv2-scope-category" data-type-key="' + safeKey + '">' +
+            '<summary class="rv2-scope-summary"><strong>' + rv2Escape(label) + '</strong>' +
+            '<span class="rv2-scope-count">' + selectedCount + ' ' + rv2Labels.on + ' ' + available.length + '</span></summary>' +
+            '<div class="rv2-scope-body">' +
+                '<div class="rv2-scope-modes">' +
+                    '<label class="rv2-scope-radio ' + (!custom ? 'active' : '') + '">' +
+                        '<input type="radio" name="scope_mode_' + safeKey + '" ' + (!custom ? 'checked' : '') + ' onchange="rv2SetTrainingMode(\'' + safeKey + '\',\'all\')"> ' + rv2Labels.all +
+                    '</label>' +
+                    '<label class="rv2-scope-radio ' + (custom ? 'active' : '') + '">' +
+                        '<input type="radio" name="scope_mode_' + safeKey + '" ' + (custom ? 'checked' : '') + ' onchange="rv2SetTrainingMode(\'' + safeKey + '\',\'custom\')"> ' + rv2Labels.choose +
+                    '</label>' +
+                '</div>' +
+                (custom && available.length > 0 ? '<input type="text" class="form-control form-control-sm rv2-scope-search" placeholder="' + rv2Labels.search + '..." oninput="rv2FilterTrainingList(this,\'' + safeKey + '\')">' : '') +
+                '<div class="rv2-training-list">' + itemsHtml + '</div>' +
+            '</div>' +
+        '</details>';
+    }).join('');
+
+    // Synchroniser l'état disabled des inputs cachés avec les checkboxes
+    container.querySelectorAll('.rv2-training-item input[type="checkbox"]').forEach(function(cb) {
+        cb.addEventListener('change', function() {
+            var hidden = cb.parentElement.querySelector('.rv2-ti-hidden');
+            if (hidden) hidden.disabled = !cb.checked;
+        });
+    });
+
+    rv2UpdateScopeSummary();
+}
+
+function rv2Escape(str) {
+    var div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+}
+
+document.addEventListener('DOMContentLoaded', rv2RenderTrainingScope);
 </script>
 @push('scripts')
 <script>

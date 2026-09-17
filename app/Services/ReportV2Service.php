@@ -29,6 +29,7 @@ class ReportV2Service
         $types = $params['types'] ?? [];
         $filters = $params['filters'] ?? [];
         $mode = $params['mode'] ?? 'instant';
+        $trainingIds = $params['training_ids'] ?? [];
 
         // Requête de base des assignations (alignée sur v1)
         $query = AssignedTraining::query()
@@ -47,15 +48,31 @@ class ReportV2Service
             $query->where('assigned_training.start_date', '<=', $dateTo);
         }
 
-        // Filtre par catégories/types de formation
+        // Filtre par catégories/types de formation ET/OU formations spécifiques.
+        // Pour chaque catégorie|plateforme cochée, si des formations précises sont
+        // choisies dans $trainingIds pour cette combinaison, on restreint à ces
+        // formations ; sinon on prend toutes les formations de la combinaison.
         if (!empty($types)) {
-            $query->where(function ($q) use ($types) {
+            // Normaliser $trainingIds : clé "category_id|platform_id" => [ids]
+            $specificByType = [];
+            foreach ($trainingIds as $typeKey => $ids) {
+                $ids = array_filter((array) $ids);
+                if (!empty($ids)) {
+                    $specificByType[$typeKey] = $ids;
+                }
+            }
+
+            $query->where(function ($q) use ($types, $specificByType) {
                 foreach ($types as $type) {
                     $parts = explode('|', $type);
                     if (count($parts) == 2) {
-                        $q->orWhere(function ($sub) use ($parts) {
+                        $q->orWhere(function ($sub) use ($parts, $type, $specificByType) {
                             $sub->where('training.category_id', $parts[0])
                                 ->where('training.platform_id', $parts[1]);
+                            // Restreindre aux formations spécifiques choisies pour cette catégorie
+                            if (isset($specificByType[$type])) {
+                                $sub->whereIn('training.id', $specificByType[$type]);
+                            }
                         });
                     }
                 }
@@ -259,6 +276,19 @@ class ReportV2Service
             // Reconstruire les labels avec les codes
             $codeToName = $langMap->pluck('name', 'code')->toArray(); // en=>English, fr=>Français
             $labels = $codeToName;
+        } elseif ($groupField['field'] === 'sex') {
+            // Normaliser le sexe : 0 => Homme, 1 => Femme, tout le reste (-1, null, '') => Autre
+            $grouped = $assignations->groupBy(function ($item) {
+                $val = $item->sex;
+                if ((string) $val === '0') return '0';
+                if ((string) $val === '1') return '1';
+                return 'other';
+            });
+            $labels = [
+                '0' => __('users.male'),
+                '1' => __('users.female'),
+                'other' => __('app.other'),
+            ];
         } else {
             $grouped = $assignations->groupBy($groupField['field']);
         }
@@ -370,6 +400,7 @@ class ReportV2Service
             }
 
             $row = [
+                'training_id' => $trainingId,
                 'name' => $first->training_name,
                 'prefix' => $first->training_prefix,
                 'category' => $catName . ($platform ? ' | ' . $platform->type : ''),
@@ -531,7 +562,12 @@ class ReportV2Service
                 }
                 return $labels;
             case 'sex':
-                return [0 => __('users.male'), 1 => __('users.female'), '' => __('app.other')];
+                return [
+                    '0' => __('users.male'),
+                    '1' => __('users.female'),
+                    '-1' => __('app.other'),
+                    'other' => __('app.other'),
+                ];
             case 'lang':
                 // Le champ users.lang peut contenir un ID numérique (1,2,3,4) ou un code (en,es,fr,pt)
                 $langs = \App\Models\Langs::all();
@@ -617,5 +653,118 @@ class ReportV2Service
         }
 
         return $result;
+    }
+
+    /**
+     * Retourne les formations regroupées par type (catégorie|plateforme)
+     * pour permettre la sélection individuelle dans le builder.
+     * Résultat : ['category_id|platform_id' => [ ['id'=>, 'name'=>, 'prefix'=>], ... ]]
+     */
+    public static function getTrainingsByType(int $companyId): array
+    {
+        $trainings = Training::where('company_id', $companyId)
+            ->where('active', 1)
+            ->select('id', 'name', 'prefix', 'category_id', 'platform_id')
+            ->orderBy('name')
+            ->get();
+
+        $result = [];
+        foreach ($trainings as $t) {
+            $key = $t->category_id . '|' . $t->platform_id;
+            if (!isset($result[$key])) {
+                $result[$key] = [];
+            }
+            $result[$key][] = [
+                'id' => $t->id,
+                'name' => $t->name,
+                'prefix' => $t->prefix,
+            ];
+        }
+
+        return $result;
+    }
+
+    /**
+     * Retourne le détail des assignations d'une formation (données brutes),
+     * en respectant la période et les filtres du rapport.
+     */
+    public static function getAssignmentDetails(int $trainingId, array $params, int $companyId): array
+    {
+        $dateFrom = $params['date_from'] ?? null;
+        $dateTo = $params['date_to'] ?? null;
+        $filters = $params['filters'] ?? [];
+
+        $query = AssignedTraining::query()
+            ->where('assigned_training.company_id', $companyId)
+            ->join('users', 'users.id', '=', 'assigned_training.user_id')
+            ->join('training', 'training.id', '=', 'assigned_training.training_id')
+            ->where('users.is_deleted', 0)
+            ->where('assigned_training.training_id', $trainingId)
+            ->distinct();
+
+        if ($dateFrom && $dateTo) {
+            $query->whereBetween('assigned_training.start_date', [$dateFrom, $dateTo]);
+        } elseif ($dateFrom) {
+            $query->where('assigned_training.start_date', '>=', $dateFrom);
+        } elseif ($dateTo) {
+            $query->where('assigned_training.start_date', '<=', $dateTo);
+        }
+
+        $query = self::applyFilters($query, $filters);
+
+        $rows = $query->select(
+            'assigned_training.id',
+            'assigned_training.start_date',
+            'assigned_training.due_date',
+            'assigned_training.attest_date',
+            'assigned_training.status',
+            'assigned_training.completed',
+            'users.fname',
+            'users.lname',
+            'users.uid',
+            'users.department_id',
+            'users.subdepartment_id',
+            'users.employer_id',
+            'training.name as training_name',
+            'training.prefix as training_prefix'
+        )->get();
+
+        // Labels pour départements / sous-départements / employeurs
+        $deptLabels = Department::where('company_id', $companyId)->pluck('name', 'id')->toArray();
+        $subdeptLabels = Subdepartment::where('company_id', $companyId)->pluck('name', 'id')->toArray();
+        $employerLabels = Employer::where('company_id', $companyId)->pluck('name', 'id')->toArray();
+
+        $details = [];
+        $completedCount = 0;
+        foreach ($rows as $r) {
+            $isCompleted = (int) $r->completed === 1;
+            if ($isCompleted) {
+                $completedCount++;
+            }
+            $details[] = [
+                'matricule' => $r->uid ?? '-',
+                'user' => trim(($r->fname ?? '') . ' ' . ($r->lname ?? '')),
+                'department' => $deptLabels[$r->department_id] ?? '-',
+                'subdepartment' => $subdeptLabels[$r->subdepartment_id] ?? '-',
+                'employer' => $employerLabels[$r->employer_id] ?? '-',
+                'assign_date' => $r->start_date ? Carbon::parse($r->start_date)->format('d/m/Y') : '-',
+                'completion_date' => ($isCompleted && $r->attest_date) ? Carbon::parse($r->attest_date)->format('d/m/Y') : '-',
+                'completed' => $isCompleted,
+                'status' => $r->status ?? '-',
+            ];
+        }
+
+        $trainingName = $rows->first()
+            ? (($rows->first()->training_prefix ? $rows->first()->training_prefix . ' - ' : '') . $rows->first()->training_name)
+            : '';
+
+        return [
+            'training_id' => $trainingId,
+            'training_name' => $trainingName,
+            'total' => count($details),
+            'completed' => $completedCount,
+            'not_completed' => count($details) - $completedCount,
+            'rows' => $details,
+        ];
     }
 }

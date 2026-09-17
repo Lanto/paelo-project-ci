@@ -47,6 +47,7 @@ class AppServiceProvider extends ServiceProvider
         if (!App::environment('local')) {
             URL::forceScheme('https');
         }
+        
         View::composer('layouts.app-bo', function ($view) 
         {
             $menus_left = array();

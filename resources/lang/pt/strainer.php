@@ -1,0 +1,80 @@
+<?php
+
+return [
+    // Ecrã de identificação
+    'identification_title' => 'Identificação nominal',
+    'identification_subtitle' => 'A conta strainer1 é partilhada. Identifique-se antes de continuar.',
+    'your_email' => 'O seu email',
+    'your_code' => 'O seu código individual',
+    'continue' => 'Continuar',
+    'identify_me' => 'Identificar-me',
+    'hello_enter_code' => 'Olá :name, introduza o seu código individual.',
+    'email_not_recognized' => 'Email não reconhecido ou inativo.',
+    'check_error' => 'Ocorreu um erro durante a verificação.',
+    'account_locked' => 'Conta temporariamente bloqueada. Tente novamente mais tarde.',
+    'account_inactive' => 'Este operador está inativo.',
+    'code_expired' => 'Este código expirou.',
+    'code_invalid' => 'Código inválido.',
+
+    // Alteração de código
+    'change_code_title' => 'Alteração de código obrigatória',
+    'change_code_subtitle' => 'Deve definir um novo código pessoal.',
+    'new_code' => 'Novo código',
+    'new_code_hint' => 'Pelo menos 8 caracteres.',
+    'confirm_code' => 'Confirmar código',
+    'save_and_continue' => 'Guardar e continuar',
+
+    // Administração
+    'operators_management' => 'Operadores Strainer1',
+    'operators_management_subtitle' => 'Gestão nominal dos utilizadores da conta técnica strainer1.',
+    'new_operator' => 'Novo operador',
+    'edit_operator' => 'Editar operador',
+    'name' => 'Nome',
+    'email' => 'Email',
+    'status' => 'Estado',
+    'last_authentication' => 'Última autenticação',
+    'active' => 'Ativo',
+    'inactive' => 'Inativo',
+    'locked' => 'Bloqueado',
+    'must_change_code' => 'Código a alterar',
+    'code_expired_badge' => 'Código expirado',
+    'admin_badge' => 'Admin',
+    'search_placeholder' => 'Pesquisar por nome ou email',
+    'no_operators' => 'Sem operadores.',
+    'is_active_label' => 'Operador ativo',
+    'is_admin_label' => 'Pode administrar operadores',
+    'code_expires_at' => 'Data de expiração do código',
+    'code_expires_at_hint' => 'Deixar vazio para uma validade padrão de 24 horas na criação.',
+    'create_info' => 'Será gerado um código temporário e enviado por email ao operador. Deverá alterá-lo na primeira identificação.',
+    'send_reset_code' => 'Enviar um código de reinicialização',
+    'activate' => 'Ativar',
+    'deactivate' => 'Desativar',
+    'send' => 'Enviar',
+
+    // Confirmações
+    'confirm_send_reset_code' => 'Enviar um novo código temporário para :name?',
+    'confirm_activate' => 'Ativar o operador :name?',
+    'confirm_deactivate' => 'Desativar o operador :name?',
+
+    // Mensagens
+    'operator_created_code_sent' => 'Operador criado. Um código temporário foi enviado por email.',
+    'operator_created_mail_failed' => 'Operador criado, mas o envio do email falhou: :message',
+    'operator_updated' => 'Operador atualizado.',
+    'operator_activated' => 'Operador ativado.',
+    'operator_deactivated' => 'Operador desativado.',
+    'reset_code_sent' => 'Um código temporário foi enviado por email.',
+    'reset_code_failed' => 'Falha ao enviar o código: :message',
+
+    // Registo (rótulos legíveis para o responsável)
+    'log_activity_identified' => 'Identificação de operador Strainer1',
+    'log_activity_admin' => 'Gestão de operador Strainer1',
+    'log_identified_comment' => 'Início de sessão strainer1 por :name (:email) - IP: :ip',
+    'log_admin_comment' => ':action do operador Strainer1 :name (:email)',
+    'log_admin_action_create' => 'Criação',
+    'log_admin_action_update' => 'Modificação',
+    'log_admin_action_activate' => 'Ativação',
+    'log_admin_action_deactivate' => 'Desativação',
+    'log_admin_action_reset_code' => 'Envio de código de reinicialização',
+    'log_user_by' => 'por',
+    'log_action_by_operator' => 'ação realizada pelo operador Strainer1 :name (:email)',
+];

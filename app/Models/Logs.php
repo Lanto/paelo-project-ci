@@ -119,6 +119,8 @@ class Logs extends Model
             self::ACTION_RULE_CREATION => __('work_card.rules.activity.creation'),
             self::ACTION_RULE_MODIFICATION => __('work_card.rules.activity.modification'),
             self::ACTION_RULE_DELETION => __('work_card.rules.activity.deletion'),
+            self::ACTION_STRAINER_OPERATOR_IDENTIFIED => __('strainer.log_activity_identified'),
+            self::ACTION_STRAINER_OPERATOR_ADMIN => __('strainer.log_activity_admin'),
         ];
     }
 
@@ -182,7 +184,9 @@ class Logs extends Model
         57 => 'Suppression de moyen de contrôle',
         58 => 'Création de règle d\'or',
         59 => 'Modification de règle d\'or',
-        60 => 'Suppression de règle d\'or'
+        60 => 'Suppression de règle d\'or',
+        61 => 'Identification opérateur Strainer',
+        62 => 'Action admin opérateur Strainer'
     ];
 
     // Actions constants
@@ -246,6 +250,8 @@ class Logs extends Model
     const ACTION_RULE_CREATION = 58;
     const ACTION_RULE_MODIFICATION = 59;
     const ACTION_RULE_DELETION = 60;
+    const ACTION_STRAINER_OPERATOR_IDENTIFIED = 61;
+    const ACTION_STRAINER_OPERATOR_ADMIN = 62;
 
     /**
      * Get the company that owns the log.

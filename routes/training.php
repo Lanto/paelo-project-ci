@@ -915,5 +915,9 @@ Route::middleware(['auth', 'access'])->prefix('{locale}')->group(function () {
             ->name('reporting-v2.load');
         Route::delete('/supprimer/{id}', [TrainingReportV2Controller::class, 'destroy'])
             ->name('reporting-v2.destroy');
+        Route::get('/assignations/{trainingId}', [TrainingReportV2Controller::class, 'assignmentDetails'])
+            ->name('reporting-v2.assignment-details');
+        Route::get('/assignations/{trainingId}/export', [TrainingReportV2Controller::class, 'exportAssignmentDetails'])
+            ->name('reporting-v2.export-assignment-details');
     });
 });

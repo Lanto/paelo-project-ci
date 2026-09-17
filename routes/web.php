@@ -40,7 +40,9 @@ require __DIR__ . '/inspection.php';
 require __DIR__ . '/unblock-account.php';
 
 require __DIR__ . '/microsoft.php';
-require __DIR__ . '/api.php';
+// NOTE : routes/api.php est déjà chargé par bootstrap/app.php (withRouting api:).
+// Ne pas le re-require ici : cela créait des doublons /v2 dans le groupe web.
+// Le miroir sans préfixe (/v2, /v1) est enregistré dans le pipeline API via 'then'.
 
 // Protection vidéo : intercepter les requêtes vers /storage/*.mp4 (redirigées par .htaccess)
 // Vérifie que la requête vient du site, sinon bloque l'accès
