@@ -56,6 +56,12 @@
                     <span class="d-none d-md-block">{{ __('admin.meeting_tile_preferences') }} </span>
                 </button>
             </li>
+            <li class="nav-item" role="presentation" data-active-tab="training_renewal_preferences">
+                <button class="{{ $training_renewal_preferences_tab_name }} nav-link position-relative rounded-0 d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" id="pills-training-renewal-preferences-tab" data-bs-toggle="pill" data-bs-target="#pills-training-renewal-preferences" type="button" role="tab" aria-controls="pills-training-renewal-preferences" aria-selected="false">
+                    <i class="ti ti-refresh me-2 fs-6"></i>
+                    <span class="d-none d-md-block">{{ __('admin.training_renewal_preferences') }} </span>
+                </button>
+            </li>
         </ul>
         <div class="card-body">
             <div class="tab-content" id="pills-tabContent">
@@ -70,6 +76,8 @@
                 @include('admin.view.preference-temporary-profiles')
 
                 @include('admin.view.meeting-preferences')
+
+                @include('admin.view.training-renewal-preferences')
             </div>
         </div>
     </div>

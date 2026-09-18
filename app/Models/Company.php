@@ -42,8 +42,17 @@ class Company extends Model
         'login_code',
         'is_parent_company',
         'meeting_tile_visible',
-        'inspection_tile_visible'
+        'inspection_tile_visible',
+        'auto_reassign_training',
     ];
+
+    /**
+     * True si l'entreprise réassigne automatiquement les formations en ligne et procédures expirées.
+     */
+    public function autoReassignsExpiredTrainings(): bool
+    {
+        return (int) $this->auto_reassign_training === 1;
+    }
 
     /**
      * Add default order

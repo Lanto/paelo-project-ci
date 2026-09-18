@@ -26,6 +26,7 @@ class AdminViewController extends Controller
             'inspection_tile_visible' => __('admin.inspection_tile_visible'),
             'temporary_profil' => __('admin.go_through_2_stages_authorization_approval'),
             'approbation_process' => __('admin.directly_approved_profile'),
+            'auto_reassign_training' => __('admin.auto_reassign_training'),
         ];
     }
 
@@ -46,6 +47,7 @@ class AdminViewController extends Controller
             'inspection_tile_visible',
             'temporary_profil',
             'approbation_process',
+            'auto_reassign_training',
         ];
 
         if (in_array($key, $yesNoFields, true)) {
@@ -95,6 +97,7 @@ class AdminViewController extends Controller
         $demandKeys = ['demand_require_team', 'demand_require_division'];
         $temporaryKeys = ['temporary_profil', 'approbation_process'];
         $meetingKeys = ['meeting_tile_visible', 'inspection_tile_visible'];
+        $renewalKeys = ['auto_reassign_training'];
 
         if (count(array_intersect($keys, $videoKeys)) > 0) {
             return __('admin.video_preferences');
@@ -107,6 +110,9 @@ class AdminViewController extends Controller
         }
         if (count(array_intersect($keys, $meetingKeys)) > 0) {
             return __('admin.meeting_tile_preferences');
+        }
+        if (count(array_intersect($keys, $renewalKeys)) > 0) {
+            return __('admin.training_renewal_preferences');
         }
 
         return __('menus.preferences');
@@ -153,6 +159,7 @@ class AdminViewController extends Controller
         $training_demand_preferences_tab = $active_tab == "training_demand_preferences" ? "active" : "fade";
         $preference_for_temporary_profiles_tab = $active_tab == "preference_for_temporary_profiles" ? "active" : "fade";
         $meeting_preferences_tab = $active_tab == "meeting_preferences" ? "active" : "fade";
+        $training_renewal_preferences_tab = $active_tab == "training_renewal_preferences" ? "active" : "fade";
 
         $user_field_management_tab_name = $active_tab == "user_field_management" ? "active" : "";
         $training_field_management_tab_name = $active_tab == "training_field_management" ? "active" : "";
@@ -160,6 +167,7 @@ class AdminViewController extends Controller
         $training_demand_preferences_tab_name = $active_tab == "training_demand_preferences" ? "active" : "";
         $preference_for_temporary_profiles_tab_name = $active_tab == "preference_for_temporary_profiles" ? "active" : "";
         $meeting_preferences_tab_name = $active_tab == "meeting_preferences" ? "active" : "";
+        $training_renewal_preferences_tab_name = $active_tab == "training_renewal_preferences" ? "active" : "";
         
         $disabled_columns = ['fname', 'lname', 'uid', 'username'];
         $disabled_columns_full = $disabled_columns;
@@ -174,12 +182,14 @@ class AdminViewController extends Controller
             'training_demand_preferences_tab',
             'preference_for_temporary_profiles_tab',
             'meeting_preferences_tab',
+            'training_renewal_preferences_tab',
             'user_field_management_tab_name',
             'training_field_management_tab_name',
             'video_preferences_tab_name',
             'training_demand_preferences_tab_name',
             'preference_for_temporary_profiles_tab_name',
             'meeting_preferences_tab_name',
+            'training_renewal_preferences_tab_name',
             'disabled_columns',
             'disabled_columns_full'
         );
