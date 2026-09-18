@@ -54,6 +54,12 @@ class Kernel extends ConsoleKernel
             ->dailyAt('00:05')
             ->withoutOverlapping()
             ->sendOutputTo(storage_path('logs/auto-reassign-expired-trainings.log'));
+
+        // Notification formateurs 1 mois / 1 jour avant expiration (réassignation auto désactivée)
+        $schedule->command('app:notify-trainers-expiring-trainings')
+            ->dailyAt('00:06')
+            ->withoutOverlapping()
+            ->sendOutputTo(storage_path('logs/notify-trainers-expiring-trainings.log'));
     }
 
     /**

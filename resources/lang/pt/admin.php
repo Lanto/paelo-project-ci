@@ -54,6 +54,8 @@ return [
     'auto_reassign_training' => 'Reatribuição automática (formação online e procedimento)',
     'auto_reassign_training_help' => 'Se Sim, apenas as formações online e os procedimentos são reatribuídos automaticamente na data de renovação. As formações presenciais não são afetadas.',
     'auto_reassign_training_enabled_note' => 'A reatribuição automática está ativada para as formações online e os procedimentos. As formações presenciais continuam manuais.',
+    'expiry_notify_users' => 'Superformadores e formadores a informar',
+    'expiry_notify_users_help' => 'Estas pessoas receberão uma notificação 1 mês e 1 dia antes da data de expiração das formações online e dos procedimentos.',
     'visible_fields' => 'Campos visíveis',
     'visible_in_results_page' => 'Visível na página de resultados',
     'visible_in_supervisor_dashboard' => 'Visível no painel do supervisor',

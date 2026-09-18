@@ -40,4 +40,11 @@ return [
     'log_into_your_account_booklet_complete' => 'Veuillez vous connecter à votre compte pour le compléter.',
     'log_into_your_account_booklet_attest' => 'Veuillez vous connecter à votre compte pour fournir l\'attestation ou la certification.',
     'vos_identifiants' => 'Vos identifiants',
+    'expiry_reminder_month_title' => 'Formations expirant dans 1 mois',
+    'expiry_reminder_day_title' => 'Formations expirant demain',
+    'expiry_reminder_month_intro' => 'Les formations en ligne et procédures suivantes arrivent à échéance dans 1 mois. Une réassignation manuelle est nécessaire.',
+    'expiry_reminder_day_intro' => 'Les formations en ligne et procédures suivantes arrivent à échéance demain. Une réassignation manuelle est nécessaire.',
+    'expiry_reminder_trainee' => 'Utilisateur',
+    'expiry_reminder_date' => 'Date d\'expiration',
+    'expiry_reminder_open_list' => 'Voir les formations expirées',
 ];

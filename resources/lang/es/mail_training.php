@@ -37,4 +37,11 @@ return [
     'log_into_your_account_booklet_complete' => 'Inicie sesión en su cuenta para completarlo.',
     'log_into_your_account_booklet_attest' => 'Inicie sesión en su cuenta para proporcionar la attestation o la certificación.',
     'vos_identifiants' => 'Sus credenciales',
+    'expiry_reminder_month_title' => 'Formaciones que caducan en 1 mes',
+    'expiry_reminder_day_title' => 'Formaciones que caducan mañana',
+    'expiry_reminder_month_intro' => 'Las siguientes formaciones en línea y procedimientos caducan en 1 mes. Se requiere una reasignación manual.',
+    'expiry_reminder_day_intro' => 'Las siguientes formaciones en línea y procedimientos caducan mañana. Se requiere una reasignación manual.',
+    'expiry_reminder_trainee' => 'Usuario',
+    'expiry_reminder_date' => 'Fecha de caducidad',
+    'expiry_reminder_open_list' => 'Ver formaciones caducadas',
 ];

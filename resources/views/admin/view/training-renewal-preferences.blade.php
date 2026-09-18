@@ -21,7 +21,21 @@
                                 </select>
                                 <label for="auto_reassign_training">{{ __('admin.auto_reassign_training') }}</label>
                             </div>
-                            
+                        </div>
+                    </div>
+                    <div class="row" id="expiry-notify-users-wrapper">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="expiry_notify_user_ids" class="form-label">{{ __('admin.expiry_notify_users') }}</label>
+                                <select class="form-select select2" id="expiry_notify_user_ids" name="expiry_notify_user_ids[]" multiple="multiple" aria-label="{{ __('admin.expiry_notify_users') }}">
+                                    @foreach ($renewal_notify_users as $notify_user)
+                                    <option value="{{ $notify_user->id }}" {{ in_array((int)$notify_user->id, $company->expiryNotifyUserIds(), true) ? 'selected' : '' }}>
+                                        {{ $notify_user->full_name }}
+                                    </option>
+                                    @endforeach
+                                </select>
+                                <p class="text-muted mt-2 mb-0">{{ __('admin.expiry_notify_users_help') }}</p>
+                            </div>
                         </div>
                     </div>
                     <br />
@@ -38,3 +52,22 @@
         </div>
     </div>
 </div>
+
+<script>
+    $(document).ready(function() {
+        function toggleExpiryNotifyUsers() {
+            var isNo = String($('#auto_reassign_training').val()) === '0';
+            $('#expiry-notify-users-wrapper').toggle(isNo);
+        }
+
+        $('#auto_reassign_training').on('change', toggleExpiryNotifyUsers);
+        toggleExpiryNotifyUsers();
+
+        $('#pills-training-renewal-preferences-tab').on('shown.bs.tab', function() {
+            if ($('#expiry_notify_user_ids').hasClass('select2-hidden-accessible')) {
+                $('#expiry_notify_user_ids').select2('destroy');
+            }
+            $('#expiry_notify_user_ids').select2({ width: '100%' });
+        });
+    });
+</script>

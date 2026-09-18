@@ -52,6 +52,8 @@ class UserTraining extends Model
         'form_id',
         'reassigned',
         'expired',
+        'trainer_expiry_notify_30',
+        'trainer_expiry_notify_1',
         'signature'
     ];
 

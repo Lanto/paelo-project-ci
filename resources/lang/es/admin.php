@@ -54,6 +54,8 @@ return [
     'auto_reassign_training' => 'Reasignación automática (formación en línea y procedimiento)',
     'auto_reassign_training_help' => 'Si es Sí, solo las formaciones en línea y los procedimientos se reasignan automáticamente en la fecha de renovación. Las formaciones presenciales no se ven afectadas.',
     'auto_reassign_training_enabled_note' => 'La reasignación automática está activada para las formaciones en línea y los procedimientos. Las formaciones presenciales siguen siendo manuales.',
+    'expiry_notify_users' => 'Superformadores y formadores a informar',
+    'expiry_notify_users_help' => 'Estas personas recibirán una notificación 1 mes y 1 día antes de la fecha de caducidad de las formaciones en línea y los procedimientos.',
     'visible_fields' => 'Campos visibles',
     'visible_in_results_page' => 'Visible en la página de resultados',
     'visible_in_supervisor_dashboard' => 'Visible en el panel de control del supervisor',
