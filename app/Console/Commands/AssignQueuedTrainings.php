@@ -409,7 +409,7 @@ class AssignQueuedTrainings extends Command
                         // Notifications individuelles uniquement pour les formations sans groupe
                         if ($user_training && $assigned_training){
                             //send notification
-                            if (!$queue->training_update && $user && !$user->isInactive()) {
+                            if (!$queue->training_update && !$queue->reassign && $user && !$user->isInactive()) {
                                 dispatch(new \App\Jobs\TrainingEmailJob('new_training', $user, $training, null));
                             }
                         }

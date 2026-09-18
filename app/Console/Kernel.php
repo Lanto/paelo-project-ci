@@ -48,6 +48,12 @@ class Kernel extends ConsoleKernel
         $schedule->command('app:renew-user-inspections')
             ->dailyAt('00:01')
             ->sendOutputTo(storage_path('logs/renew-user-inspections.log'));
+
+        // Réassignation automatique des formations expirées (entreprises qui l'ont activé)
+        $schedule->command('app:auto-reassign-expired-trainings')
+            ->dailyAt('00:05')
+            ->withoutOverlapping()
+            ->sendOutputTo(storage_path('logs/auto-reassign-expired-trainings.log'));
     }
 
     /**
