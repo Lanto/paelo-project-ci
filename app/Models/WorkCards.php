@@ -1,50 +1,116 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
+use App\Traits\BelongsToCompany;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class WorkCards extends Model
 {
-    use SoftDeletes;
+    use BelongsToCompany, SoftDeletes;
 
     public const STATUS_DRAFT = 'draft';
+
     public const STATUS_IN_PROGRESS = 'in_progress';
+
     public const STATUS_LOCKED = 'locked';
+
+    public const QUART_DAY = 'jour';
+
+    public const QUART_NIGHT = 'nuit';
+
+    public const USAGE_COMPLIANT = 'conforme';
+
+    public const USAGE_NON_COMPLIANT = 'non_conforme';
+
+    public const FITNESS_YES = 'oui';
+
+    public const FITNESS_NO = 'non';
 
     protected $fillable = [
         'created_by',
         'quart',
+        'date',
         'affected_to',
-        'status' => self::STATUS_DRAFT,
+        'status',
         'company_id',
         'department_id',
         'subdepartment_id',
+        'current_situation',
+        'special_conditions',
+        'permit_id',
+        'vehicle_id',
+        'parking_id',
+        'usage_state',
+        'fitness_worker',
+        'fitness_supervisor',
     ];
 
-    public function createdBy()
+    protected $attributes = [
+        'status' => self::STATUS_DRAFT,
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'date' => 'date',
+        ];
+    }
+
+    public function createdBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    public function affectedTo()
+    public function affectedTo(): BelongsTo
     {
         return $this->belongsTo(User::class, 'affected_to');
     }
 
-    public function company()
+    public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class, 'company_id');
     }
 
-    public function department()
+    public function department(): BelongsTo
     {
         return $this->belongsTo(Department::class, 'department_id');
     }
-    
-    public function subdepartment()
+
+    public function subdepartment(): BelongsTo
     {
         return $this->belongsTo(Subdepartment::class, 'subdepartment_id');
+    }
+
+    public function permit(): BelongsTo
+    {
+        return $this->belongsTo(Permits::class, 'permit_id');
+    }
+
+    public function vehicle(): BelongsTo
+    {
+        return $this->belongsTo(Vehicles::class, 'vehicle_id');
+    }
+
+    public function parking(): BelongsTo
+    {
+        return $this->belongsTo(Parkings::class, 'parking_id');
+    }
+
+    public function tools(): BelongsToMany
+    {
+        return $this->belongsToMany(Tools::class, 'tool_work_card', 'work_card_id', 'tool_id')
+            ->withTimestamps();
+    }
+
+    public function tasks(): HasMany
+    {
+        return $this->hasMany(WorkCardTask::class, 'work_card_id')->orderBy('position');
     }
 }

@@ -9,6 +9,7 @@
         'noLabel' => $noLabel ?? __('app.no'),
         'yesValue' => $yesValue ?? 'oui',
         'noValue' => $noValue ?? 'non',
+        'selected' => $selected ?? null,
     ])
 </div>
 @if ($withDetail ?? true)
