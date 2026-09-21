@@ -90,10 +90,29 @@
                     </thead>
                     <tbody>
                         @forelse($logs as $log)
+                        @php
+                            // Uniquement pour les actions liées au compte partagé strainer1,
+                            // afficher l'opérateur réel (nom + email) dans la colonne Utilisateur.
+                            $strainerActions = [
+                                \App\Models\Logs::ACTION_STRAINER_OPERATOR_IDENTIFIED,
+                                \App\Models\Logs::ACTION_STRAINER_OPERATOR_ADMIN,
+                            ];
+                            $strainerOperator = null;
+                            if (in_array($log->activity_type, $strainerActions, true) && $log->object_id) {
+                                $strainerOperator = \App\Models\StrainerOperator::find($log->object_id);
+                            }
+                        @endphp
                         <tr>
                             {{-- <td>{{ $log->id }}</td> --}}
                             <td>{{ $log->time->format('d/m/Y H:i:s') }}</td>
-                            <td>{{ $log->user ? $log->user->full_name : 'N/A' }} {{ $log->user ? ('(' . $log->user->uid . ')') : '' }}</td>
+                            <td>
+                                @if ($strainerOperator)
+                                    {{ $log->user ? $log->user->full_name : 'N/A' }}
+                                    ({{ $strainerOperator->email }}) {{ __('strainer.log_user_by') }} ({{ $strainerOperator->name }})
+                                @else
+                                    {{ $log->user ? $log->user->full_name : 'N/A' }} {{ $log->user ? ('(' . $log->user->uid . ')') : '' }}
+                                @endif
+                            </td>
                             <td>{{ $log->getActivityTypeTextAttributed() }}</td>
                             <td>{{ $log->comment ?? 'N/A' }}</td>
                         </tr>

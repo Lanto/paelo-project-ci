@@ -67,6 +67,8 @@ return [
     "note" => "Note",
     "note_of_dates_affected_all_selected_trainings" => "NOTE: the following dates will affect all the selected trainings the same.",
     "note_of_dates_affected_all_selected_trainings_groups" => "NOTE: the following dates will affect all the trainings of the training group the same.",
+    "note_of_future_assignment_lms" => "If you select a later date, the training will be assigned at 00:00 on the selected date and will appear in the list of trainings pending assignment.",
+    "note_of_future_assignment_batch" => "If you select a later date, the training will be assigned at 8:00 PM on the selected date and will appear in the list of trainings pending assignment.",
     "order_updated" => "Order updated",
     "please_select_a_date_range_up_to_3_months" => "Please select a date range up to 3 months.",
     "please_select_level2_or_level3_user" => "Please select optionally a Level 2 user, or send the request directly to a Level 3 user.",

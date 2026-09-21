@@ -11,6 +11,7 @@ use App\Models\Competency; // assuming you have a Competency model
 use App\Services\LogService;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Response;
 
@@ -178,17 +179,20 @@ class CompetencyUserController extends Controller
      */
     public function store($locale, Request $request)
     {
-        try {
-            // Validation des données
-            $request->validate([
-                'user_id' => 'nullable',
-                'competency_id' => 'required',
-                'service_id' => 'required',
-                'date' => 'required|date',
-                'validity' => 'nullable|integer|min:0',
-                'coursePlan' => 'nullable|mimes:pdf,docx,jpg,jpeg,png|max:2048',
-            ]);
+        $request->validate([
+            'user_id' => 'nullable',
+            'competency_id' => 'required',
+            'service_id' => 'required',
+            'date' => 'required|date',
+            'validity' => 'nullable|integer|min:0',
+            'coursePlan' => 'nullable|mimes:pdf,docx,jpg,jpeg,png|max:2048',
+        ]);
 
+        if ($this->competencyAlreadyAssigned($request)) {
+            return $this->duplicateCompetencyResponse($request);
+        }
+
+        try {
             // Création d'un nouvel objet CompetencyUser
             $competencyUser = new CompetencyUser();
             $competencyUser->user_id = $request->input('user_id');
@@ -223,9 +227,14 @@ class CompetencyUserController extends Controller
             }
 
             return redirect()->route('competencyuser.list', $locale)->with('success', 'Service créé avec succès!');
+        } catch (QueryException $e) {
+            if (($e->errorInfo[1] ?? null) == 1062) {
+                return $this->duplicateCompetencyResponse($request);
+            }
+
+            return $this->competencyUserErrorResponse($request);
         } catch (\Exception $e) {
-            // Capture et affichage de l'erreur
-            return redirect()->back()->with('error', 'Une erreur est survenue : ' . $e->getMessage());
+            return $this->competencyUserErrorResponse($request);
         }
     }
 
@@ -254,17 +263,20 @@ class CompetencyUserController extends Controller
      */
     public function update($locale, Request $request, $id)
     {
-        try {
-            // Validation des données
-            $request->validate([
-                'user_id' => 'nullable',
-                'competency_id' => 'required',
-                'service_id' => 'required',
-                'date' => 'required|date',
-                'validity' => 'nullable|integer|min:0',
-                'coursePlan' => 'nullable|mimes:pdf,docx,jpg,jpeg,png|max:2048',
-            ]);
+        $request->validate([
+            'user_id' => 'nullable',
+            'competency_id' => 'required',
+            'service_id' => 'required',
+            'date' => 'required|date',
+            'validity' => 'nullable|integer|min:0',
+            'coursePlan' => 'nullable|mimes:pdf,docx,jpg,jpeg,png|max:2048',
+        ]);
 
+        if ($this->competencyAlreadyAssigned($request, $id)) {
+            return $this->duplicateCompetencyResponse($request);
+        }
+
+        try {
             // Récupérer l'objet CompetencyUser existant
             $competencyUser = CompetencyUser::findOrFail($id); // Trouve ou échoue si non trouvé
 
@@ -302,9 +314,14 @@ class CompetencyUserController extends Controller
             }
 
             return redirect()->route('competencyuser.list', $locale)->with('success', 'Service mis à jour avec succès!');
+        } catch (QueryException $e) {
+            if (($e->errorInfo[1] ?? null) == 1062) {
+                return $this->duplicateCompetencyResponse($request);
+            }
+
+            return $this->competencyUserErrorResponse($request);
         } catch (\Exception $e) {
-            // Capture et affichage de l'erreur
-            return redirect()->back()->with('error', 'Une erreur est survenue : ' . $e->getMessage());
+            return $this->competencyUserErrorResponse($request);
         }
     }
 
@@ -425,6 +442,41 @@ class CompetencyUserController extends Controller
         } catch (\Exception $e) {
             return redirect()->back()->with('error', __('users.error_loading_certification') . ': ' . $e->getMessage());
         }
+    }
+
+    private function competencyAlreadyAssigned(Request $request, $ignoreId = null): bool
+    {
+        $query = CompetencyUser::where('user_id', $request->input('user_id'))
+            ->where('competency_id', $request->input('competency_id'))
+            ->where('service_id', $request->input('service_id'));
+
+        if ($ignoreId) {
+            $query->where('id', '!=', $ignoreId);
+        }
+
+        return $query->exists();
+    }
+
+    private function duplicateCompetencyResponse(Request $request)
+    {
+        $message = __('users.user_already_has_competency');
+
+        if ($request->ajax()) {
+            return response()->json(['message' => $message], 422);
+        }
+
+        return redirect()->back()->withInput()->with('error', $message);
+    }
+
+    private function competencyUserErrorResponse(Request $request)
+    {
+        $message = __('message.error_registered');
+
+        if ($request->ajax()) {
+            return response()->json(['message' => $message], 500);
+        }
+
+        return redirect()->back()->withInput()->with('error', $message);
     }
 
     private function buildListQuery(Request $request)

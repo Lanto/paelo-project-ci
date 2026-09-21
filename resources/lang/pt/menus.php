@@ -73,6 +73,7 @@ return [
     'logout' => 'Terminar Sessão',
     'logs' => 'Registos',
     'management' => 'Gestão',
+    'strainer_operators' => 'Operadores Strainer1',
     'mechanisms' => 'Mecanismos',
     'meeting' => 'Conheça agora',
     'meeting_presentation' => 'Reunião/apresentação',

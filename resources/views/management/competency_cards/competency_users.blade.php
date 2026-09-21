@@ -15,6 +15,18 @@
     <section class="section">
         <div class="card">
             <div class="card-body">
+                @if(session('error'))
+                <div class="alert alert-danger">{{ session('error') }}</div>
+                @endif
+                @if($errors->any())
+                <div class="alert alert-danger">
+                    <ul class="mb-0">
+                        @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+                @endif
                 <form id="w0" action="{{ route('competencyuser.store', ['locale' => app()->getLocale()]) }}" method="post" enctype="multipart/form-data">
                     @csrf
                     <div class="row mb-3">
@@ -24,7 +36,7 @@
                                 <select id="user_id" class="form-control select2" name="user_id" required>
                                     <option value="">{{ __('users.username') }}</option>
                                     @foreach($users as $user)
-                                    <option value="{{ $user->id }}" {{ request()->userID == $user->id ? 'selected' : '' }}>{{ $user->fname }} {{ $user->lname }} [{{ $user->uid }}]</option>
+                                    <option value="{{ $user->id }}" {{ (string) old('user_id', request()->userID) === (string) $user->id ? 'selected' : '' }}>{{ $user->fname }} {{ $user->lname }} [{{ $user->uid }}]</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -36,7 +48,7 @@
                                 <select id="competency_id" class="form-control" name="competency_id" required>
                                     <option value="">{{ __('other.select') }}</option>
                                     @foreach($competencies as $competency)
-                                    <option value="{{ $competency->id }}">{{ $competency->name }}</option>
+                                    <option value="{{ $competency->id }}" {{ (string) old('competency_id') === (string) $competency->id ? 'selected' : '' }}>{{ $competency->name }}</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -50,7 +62,7 @@
                                 <select id="service_id" class="form-control" name="service_id" required>
                                     <option value="">{{ __('users.sectionservice') }}</option>
                                             @foreach($services as $service)
-                                    <option value="{{ $service->id }}">{{ $service->name }}</option>
+                                    <option value="{{ $service->id }}" {{ (string) old('service_id') === (string) $service->id ? 'selected' : '' }}>{{ $service->name }}</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -59,14 +71,14 @@
                         <div class="col-md-3">
                             <div class="form-group">
                                 <label for="date" class="form-label">{{ __('users.Date_of_issue') }}</label>
-                                <input type="date" id="date" class="form-control" name="date" required>
+                                <input type="date" id="date" class="form-control" name="date" value="{{ old('date') }}" required>
                             </div>
                         </div>
 
                         <div class="col-md-3">
                             <div class="form-group">
                                 <label for="validity" class="form-label">{{ __('users.Validity_in_years') }}</label>
-                                <input type="number" id="validity" class="form-control" name="validity" min="0" value="0" placeholder="0">
+                                <input type="number" id="validity" class="form-control" name="validity" min="0" value="{{ old('validity', 0) }}" placeholder="0">
                                 <small class="form-text text-muted">{{ __('users.validity_lifetime_hint') }}</small>
                             </div>
                         </div>

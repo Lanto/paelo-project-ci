@@ -37,4 +37,11 @@ return [
     'log_into_your_account_booklet_complete' => 'Faça login na sua conta para concluí-lo.',
     'log_into_your_account_booklet_attest' => 'Faça login na sua conta para fornecer a attestation ou a certificação.',
     'vos_identifiants' => 'As suas credenciais',
+    'expiry_reminder_month_title' => 'Formações a expirar em 1 mês',
+    'expiry_reminder_day_title' => 'Formações a expirar amanhã',
+    'expiry_reminder_month_intro' => 'As seguintes formações online e procedimentos expiram daqui a 1 mês. É necessária uma reatribuição manual.',
+    'expiry_reminder_day_intro' => 'As seguintes formações online e procedimentos expiram amanhã. É necessária uma reatribuição manual.',
+    'expiry_reminder_trainee' => 'Utilizador',
+    'expiry_reminder_date' => 'Data de expiração',
+    'expiry_reminder_open_list' => 'Ver formações expiradas',
 ];

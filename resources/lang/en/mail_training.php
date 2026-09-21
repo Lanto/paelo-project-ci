@@ -40,4 +40,11 @@ return [
     'log_into_your_account_booklet_complete' => 'Please login to your account to complete it.',
     'log_into_your_account_booklet_attest' => 'Please login to your account to provide the attestation or certification.',
     'vos_identifiants' => 'Your credentials',
+    'expiry_reminder_month_title' => 'Trainings expiring in 1 month',
+    'expiry_reminder_day_title' => 'Trainings expiring tomorrow',
+    'expiry_reminder_month_intro' => 'The following online trainings and procedures expire in 1 month. A manual reassignment is required.',
+    'expiry_reminder_day_intro' => 'The following online trainings and procedures expire tomorrow. A manual reassignment is required.',
+    'expiry_reminder_trainee' => 'User',
+    'expiry_reminder_date' => 'Expiration date',
+    'expiry_reminder_open_list' => 'View expired trainings',
 ];

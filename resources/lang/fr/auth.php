@@ -24,6 +24,7 @@ return [
     'first_name' => 'Prénom',
     'forgot_password' => 'Mot de passe oublié',
     'forgot_your_password' => 'Mot de passe oublié ?',
+    'account_recovery_link_sent' => 'Nous avons envoyé un lien de récupération de compte à l\'adresse email associée à votre compte. Nous vous invitons à vérifier votre boîte de réception ainsi que vos courriers indésirables si nécessaire.',
     'having_issues' => 'Vous n\'arrivez pas à vous connecter ?',
     'i_am_blocked' => 'Je suis bloqué',
     'invalid_unblock_code' => 'Code de déblocage invalide. Veuillez réessayer.',

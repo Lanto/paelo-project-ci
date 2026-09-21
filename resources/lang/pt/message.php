@@ -65,6 +65,8 @@ return [
     'note' => 'Nota',
     'note_of_dates_affected_all_selected_trainings' => 'NOTA: as datas seguintes afetarão todas as mesmas formações selecionadas.',
     'note_of_dates_affected_all_selected_trainings_groups' => 'NOTA: as datas seguintes afetarão todas as formações do mesmo grupo de formação.',
+    'note_of_future_assignment_lms' => 'Se selecionar uma data posterior, a formação será atribuída às 00h00 da data selecionada e aparecerá na lista de formações em espera de atribuição.',
+    'note_of_future_assignment_batch' => 'Se selecionar uma data posterior, a formação será atribuída às 20h da data selecionada e aparecerá na lista de formações em espera de atribuição.',
     'order_updated' => 'Ordem atualizada',
     'please_select_a_date_range_up_to_3_months' => 'Por favor, selecione um período até 3 meses.',
     'please_select_level2_or_level3_user' => 'Por favor, selecione um utilizador de nível 2 ou envie o pedido diretamente para um utilizador de nível 3.',

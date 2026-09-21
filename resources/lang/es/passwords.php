@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'reset' => 'Su contraseña ha sido restablecida.',
+    'reset' => 'Su contraseña ha sido restablecida. Ya puede iniciar sesión con su nueva contraseña.',
     'sent' => 'Le hemos enviado un enlace para restablecer su contraseña.',
     'throttled' => 'Por favor, espere antes de intentar de nuevo.',
     'token' => 'Este token de restablecimiento de contraseña no es válido.',

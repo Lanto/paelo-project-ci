@@ -15,12 +15,18 @@ class UserReactivated extends Mailable
     use Queueable, SerializesModels;
 
     public $user;
+    public $tempPassword;
+
     /**
      * Create a new message instance.
+     *
+     * @param  mixed        $user
+     * @param  string|null  $tempPassword  Mot de passe temporaire généré lors de la réactivation.
      */
-    public function __construct($user)
+    public function __construct($user, $tempPassword = null)
     {
         $this->user = $user;
+        $this->tempPassword = $tempPassword;
     }
 
     /**
@@ -41,7 +47,11 @@ class UserReactivated extends Mailable
     {
         return new Content(
             view: 'emails.user_reactivated',
-            with: ['user' => $this->user],
+            with: [
+                'user' => $this->user,
+                // Repli sur password_plain si non fourni (rétrocompatibilité).
+                'tempPassword' => $this->tempPassword ?? $this->user->password_plain,
+            ],
         );
     }
 

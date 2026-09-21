@@ -95,6 +95,7 @@ return [
     "refuse" => "Refuse",
     "competency_user_deleted_successfully" => "User competency deleted successfully",
     "competency_user_delete_error" => "Error deleting user competency",
+    "user_already_has_competency" => "This user already has this competency on their profile.",
     "competency_details" => "Competency information",
     "competency_name" => "Competency Name",
     "competency_name_already_taken" => "This competency name is already in use.",
@@ -541,4 +542,5 @@ return [
     "delete_user_note" => "<strong>Please note:</strong><br>This action is considered permanent.",
     "delete_user_confirm_label" => "To confirm, type delete or supprimer in the field below.",
     "delete_user_confirm_placeholder" => "delete",
+    "delete_competency_user_confirm" => "Are you sure you want to delete this competency for user :name?",
 ];

@@ -34,11 +34,13 @@ class TrainingReportV2Controller extends Controller
 
         $filterOptions = ReportV2Service::getFilterOptions($this->company->id);
         $trainingTypes = ReportV2Service::getTrainingTypes($this->company->id);
+        $trainingsByType = ReportV2Service::getTrainingsByType($this->company->id);
 
         return view('reporting-v2.builder', [
             'mode' => $mode,
             'filter_options' => $filterOptions,
             'training_types' => $trainingTypes,
+            'trainings_by_type' => $trainingsByType,
         ]);
     }
 
@@ -65,6 +67,7 @@ class TrainingReportV2Controller extends Controller
             'date_to' => $request->input('date_to'),
             'metrics' => $request->input('metrics', []),
             'types' => $request->input('types', []),
+            'training_ids' => $request->input('training_ids', []),
             'filters' => $request->input('filters', []),
             'schedule' => $request->input('schedule', []),
         ];
@@ -83,6 +86,71 @@ class TrainingReportV2Controller extends Controller
             'filter_options' => $filterOptions,
             'training_types' => $trainingTypes,
         ]);
+    }
+
+    /**
+     * Retourne le détail (données brutes) des assignations d'une formation.
+     * Utilisé par la modale "Voir les X assignations".
+     */
+    public function assignmentDetails(Request $request, $locale, $trainingId)
+    {
+        $params = Session::get('report_v2_params', []);
+        if (empty($params)) {
+            return response()->json(['error' => 'no_params'], 400);
+        }
+
+        $details = ReportV2Service::getAssignmentDetails((int) $trainingId, $params, $this->company->id);
+
+        return response()->json($details);
+    }
+
+    /**
+     * Exporte le détail (données brutes) des assignations d'une formation en CSV.
+     */
+    public function exportAssignmentDetails(Request $request, $locale, $trainingId)
+    {
+        $params = Session::get('report_v2_params', []);
+        if (empty($params)) {
+            return redirect()->route('reporting-v2.choice', ['locale' => $locale]);
+        }
+
+        $details = ReportV2Service::getAssignmentDetails((int) $trainingId, $params, $this->company->id);
+
+        $filename = 'assignations_' . $trainingId . '_' . date('Ymd_His') . '.csv';
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"$filename\"",
+        ];
+
+        $callback = function () use ($details) {
+            $handle = fopen('php://output', 'w');
+            fwrite($handle, "\xEF\xBB\xBF");
+            fputcsv($handle, [
+                __('app.matricule'),
+                __('app.user'),
+                __('app.department'),
+                __('app.employer'),
+                __('app.subdepartment'),
+                __('app.assignment_date'),
+                __('app.completion_date'),
+                __('app.status'),
+            ], ';');
+            foreach ($details['rows'] as $row) {
+                fputcsv($handle, [
+                    $row['matricule'],
+                    $row['user'],
+                    $row['department'],
+                    $row['employer'],
+                    $row['subdepartment'],
+                    $row['assign_date'],
+                    $row['completion_date'],
+                    $row['completed'] ? __('app.completed') : __('app.not_completed'),
+                ], ';');
+            }
+            fclose($handle);
+        };
+
+        return response()->stream($callback, 200, $headers);
     }
 
     /**

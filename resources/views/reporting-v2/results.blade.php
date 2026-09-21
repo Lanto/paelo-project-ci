@@ -237,21 +237,27 @@
             <table class="table table-sm mb-0" id="rv2-table">
                 <thead>
                     <tr>
-                        <th>{{ __('app.training') }}</th>
-                        <th>{{ __('app.category') }}</th>
+                        <th class="rv2-sortable" data-col="0" data-sort-type="text" onclick="rv2SortTable(0,'text')">{{ __('app.training') }} <span class="rv2-sort-ind"></span></th>
+                        <th class="rv2-sortable" data-col="1" data-sort-type="text" onclick="rv2SortTable(1,'text')">{{ __('app.category') }} <span class="rv2-sort-ind"></span></th>
                         @foreach ($results['dynamic_columns'] as $colKey => $col)
-                        <th class="text-center" style="color:var(--rv2-coral);background:#fff2ef;font-size:9px;">{{ $col['label'] }}</th>
+                        @php $ci = 2 + $loop->index; @endphp
+                        <th class="text-center rv2-sortable" data-col="{{ $ci }}" data-sort-type="text" onclick="rv2SortTable({{ $ci }},'text')" style="color:var(--rv2-coral);background:#fff2ef;font-size:9px;">{{ $col['label'] }} <span class="rv2-sort-ind"></span></th>
                         @endforeach
-                        <th class="text-center rv2-col-assigned">{{ __('app.assigned') }}</th>
-                        <th class="text-center rv2-col-completed">{{ __('app.completed') }}</th>
-                        <th class="text-center rv2-col-remaining">{{ __('app.not_completed') }}</th>
-                        <th class="text-center rv2-col-perf">{{ __('app.performance') }}</th>
+                        @php $base = 2 + count($results['dynamic_columns']); @endphp
+                        <th class="text-center rv2-col-assigned rv2-sortable" data-col="{{ $base }}" data-sort-type="number" onclick="rv2SortTable({{ $base }},'number')">{{ __('app.assigned') }} <span class="rv2-sort-ind"></span></th>
+                        <th class="text-center rv2-col-completed rv2-sortable" data-col="{{ $base + 1 }}" data-sort-type="number" onclick="rv2SortTable({{ $base + 1 }},'number')">{{ __('app.completed') }} <span class="rv2-sort-ind"></span></th>
+                        <th class="text-center rv2-col-remaining rv2-sortable" data-col="{{ $base + 2 }}" data-sort-type="number" onclick="rv2SortTable({{ $base + 2 }},'number')">{{ __('app.not_completed') }} <span class="rv2-sort-ind"></span></th>
+                        <th class="text-center rv2-col-perf rv2-sortable" data-col="{{ $base + 3 }}" data-sort-type="number" onclick="rv2SortTable({{ $base + 3 }},'number')">{{ __('app.performance') }} <span class="rv2-sort-ind"></span></th>
+                        @php $extra = $base + 4; @endphp
                         @if (in_array('hours_scheduled', $results['metrics']))
-                        <th class="text-center">{{ __('app.scheduled_hours') }}</th>
+                        <th class="text-center rv2-sortable" data-col="{{ $extra }}" data-sort-type="text" onclick="rv2SortTable({{ $extra }},'text')">{{ __('app.scheduled_hours') }} <span class="rv2-sort-ind"></span></th>
+                        @php $extra++; @endphp
                         @endif
                         @if (in_array('hours_real', $results['metrics']))
-                        <th class="text-center">{{ __('app.hours_real') }}</th>
+                        <th class="text-center rv2-sortable" data-col="{{ $extra }}" data-sort-type="text" onclick="rv2SortTable({{ $extra }},'text')">{{ __('app.hours_real') }} <span class="rv2-sort-ind"></span></th>
+                        @php $extra++; @endphp
                         @endif
+                        <th class="text-center">{{ __('app.raw_data') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -272,10 +278,16 @@
                         @if (in_array('hours_real', $results['metrics']))
                         <td class="text-center">{{ $row['hours_real'] ?? '-' }}</td>
                         @endif
+                        <td class="text-center">
+                            <button type="button" class="btn btn-sm btn-outline-primary rv2-raw-link"
+                                onclick="rv2OpenRawModal({{ $row['training_id'] }}, '{{ addslashes(($row['prefix'] ? $row['prefix'] . ' - ' : '') . $row['name']) }}')">
+                                {{ __('app.view_assignments', ['count' => $row['assigned']]) }}
+                            </button>
+                        </td>
                     </tr>
                     @endforeach
                     @if (empty($results['table_data']))
-                    <tr><td colspan="{{ 6 + count($results['dynamic_columns']) }}" class="text-center text-muted py-4">{{ __('app.no_results_found') }}</td></tr>
+                    <tr><td colspan="{{ 7 + count($results['dynamic_columns']) }}" class="text-center text-muted py-4">{{ __('app.no_results_found') }}</td></tr>
                     @endif
                 </tbody>
             </table>
@@ -284,8 +296,267 @@
     </section>
 </div>
 
+{{-- Modale : Données brutes des assignations --}}
+<div id="rv2-raw-modal" class="rv2-raw-modal" style="display:none;" role="dialog" aria-modal="true">
+    <div class="rv2-raw-dialog">
+        <header class="rv2-raw-header">
+            <div>
+                <small>{{ strtoupper(__('app.raw_assignment_data')) }}</small>
+                <h2 id="rv2-raw-title"></h2>
+                <p id="rv2-raw-subtitle" class="rv2-muted"></p>
+            </div>
+            <button class="rv2-raw-close" onclick="rv2CloseRawModal()" aria-label="Close">×</button>
+        </header>
+        <div class="rv2-raw-toolbar">
+            <div class="rv2-raw-stats" id="rv2-raw-stats"></div>
+            <div class="rv2-raw-search-wrap">
+                <label>{{ __('app.search_a_user') }}</label>
+                <input id="rv2-raw-search" placeholder="{{ __('app.name_matricule_or_status') }}" oninput="rv2RenderRawTable()">
+            </div>
+            <a id="rv2-raw-export" href="#" class="btn btn-outline-secondary btn-sm">↓ {{ __('app.export_raw_data') }}</a>
+        </div>
+        <div class="rv2-raw-loading" id="rv2-raw-loading" style="display:none;text-align:center;padding:30px;">
+            <div class="rv2-spinner" style="margin:0 auto;"></div>
+        </div>
+        <div class="rv2-raw-table-wrap">
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th class="rv2-sortable" onclick="rv2SortRaw('matricule','text')">{{ __('app.matricule') }} <span class="rv2-sort-ind" data-key="matricule"></span></th>
+                        <th class="rv2-sortable" onclick="rv2SortRaw('user','text')">{{ __('app.user') }} <span class="rv2-sort-ind" data-key="user"></span></th>
+                        <th class="rv2-sortable" onclick="rv2SortRaw('department','text')">{{ __('app.department') }} <span class="rv2-sort-ind" data-key="department"></span></th>
+                        <th class="rv2-sortable" onclick="rv2SortRaw('employer','text')">{{ __('app.employer') }} <span class="rv2-sort-ind" data-key="employer"></span></th>
+                        <th class="rv2-sortable" onclick="rv2SortRaw('subdepartment','text')">{{ __('app.subdepartment') }} <span class="rv2-sort-ind" data-key="subdepartment"></span></th>
+                        <th class="rv2-sortable" onclick="rv2SortRaw('assign_date','date')">{{ __('app.assignment_date') }} <span class="rv2-sort-ind" data-key="assign_date"></span></th>
+                        <th class="rv2-sortable" onclick="rv2SortRaw('completion_date','date')">{{ __('app.completion_date') }} <span class="rv2-sort-ind" data-key="completion_date"></span></th>
+                        <th class="rv2-sortable" onclick="rv2SortRaw('completed','number')">{{ __('app.status') }} <span class="rv2-sort-ind" data-key="completed"></span></th>
+                    </tr>
+                </thead>
+                <tbody id="rv2-raw-tbody"></tbody>
+            </table>
+        </div>
+        <footer class="rv2-raw-footer">
+            <span id="rv2-raw-range"></span>
+            <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-secondary" id="rv2-raw-prev" onclick="rv2ChangeRawPage(-1)">← {{ __('app.previous') }}</button>
+                <button class="btn btn-sm btn-outline-secondary" id="rv2-raw-next" onclick="rv2ChangeRawPage(1)">{{ __('app.next') }} →</button>
+            </div>
+        </footer>
+    </div>
+</div>
+
+<script>
+// ============================================================
+// Modale des données brutes des assignations
+// ============================================================
+var rv2RawState = { rows: [], filtered: [], page: 1, pageSize: 50, trainingId: null };
+var rv2RawSort = { key: null, dir: 1 };
+
+function rv2SortRaw(key, type) {
+    if (rv2RawSort.key === key) {
+        rv2RawSort.dir = -rv2RawSort.dir;
+    } else {
+        rv2RawSort.key = key;
+        rv2RawSort.dir = 1;
+    }
+    var dir = rv2RawSort.dir;
+
+    var parseVal = function(row) {
+        var v = row[key];
+        if (type === 'number') {
+            return v ? 1 : 0;
+        }
+        if (type === 'date') {
+            if (!v || v === '-') return -Infinity;
+            // format d/m/Y
+            var parts = String(v).split('/');
+            if (parts.length === 3) return new Date(parts[2], parts[1] - 1, parts[0]).getTime();
+            return -Infinity;
+        }
+        return (v === null || v === undefined) ? '' : String(v).toLowerCase();
+    };
+
+    rv2RawState.rows.sort(function(a, b) {
+        var va = parseVal(a), vb = parseVal(b);
+        if (va < vb) return -1 * dir;
+        if (va > vb) return 1 * dir;
+        return 0;
+    });
+
+    // Indicateurs visuels
+    document.querySelectorAll('#rv2-raw-modal .rv2-sort-ind').forEach(function(ind) {
+        if (ind.getAttribute('data-key') === key) {
+            ind.textContent = dir === 1 ? ' ▲' : ' ▼';
+        } else {
+            ind.textContent = '';
+        }
+    });
+
+    rv2RawState.page = 1;
+    rv2RenderRawTable();
+}
+
+function rv2OpenRawModal(trainingId, trainingName) {
+    rv2RawState = { rows: [], filtered: [], page: 1, pageSize: 50, trainingId: trainingId };
+    rv2RawSort = { key: null, dir: 1 };
+    document.querySelectorAll('#rv2-raw-modal .rv2-sort-ind').forEach(function(ind) { ind.textContent = ''; });
+    document.getElementById('rv2-raw-title').textContent = trainingName;
+    document.getElementById('rv2-raw-subtitle').textContent = '';
+    document.getElementById('rv2-raw-search').value = '';
+    document.getElementById('rv2-raw-stats').innerHTML = '';
+    document.getElementById('rv2-raw-tbody').innerHTML = '';
+    document.getElementById('rv2-raw-export').setAttribute('href',
+        '{{ url($locale . "/rapport-v2/assignations") }}/' + trainingId + '/export');
+
+    var modal = document.getElementById('rv2-raw-modal');
+    modal.style.display = 'flex';
+    document.body.classList.add('rv2-raw-open');
+
+    document.getElementById('rv2-raw-loading').style.display = 'block';
+
+    fetch('{{ url($locale . "/rapport-v2/assignations") }}/' + trainingId, {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(r => r.json())
+    .then(data => {
+        document.getElementById('rv2-raw-loading').style.display = 'none';
+        rv2RawState.rows = data.rows || [];
+        document.getElementById('rv2-raw-stats').innerHTML =
+            '<span class="rv2-raw-stat assigned"><b>' + (data.total || 0) + '</b> {{ __("app.assigned_plural") }}</span>' +
+            '<span class="rv2-raw-stat completed"><b>' + (data.completed || 0) + '</b> {{ __("app.completed_plural") }}</span>' +
+            '<span class="rv2-raw-stat remaining"><b>' + (data.not_completed || 0) + '</b> {{ __("app.not_completed_plural") }}</span>';
+        rv2RenderRawTable();
+    })
+    .catch(() => {
+        document.getElementById('rv2-raw-loading').style.display = 'none';
+        document.getElementById('rv2-raw-tbody').innerHTML =
+            '<tr><td colspan="8" class="text-center text-muted py-4">{{ __("app.no_results_found") }}</td></tr>';
+    });
+}
+
+function rv2CloseRawModal() {
+    document.getElementById('rv2-raw-modal').style.display = 'none';
+    document.body.classList.remove('rv2-raw-open');
+}
+
+function rv2ChangeRawPage(dir) {
+    rv2RawState.page += dir;
+    rv2RenderRawTable();
+}
+
+function rv2RenderRawTable() {
+    var q = document.getElementById('rv2-raw-search').value.trim().toLowerCase();
+    var filtered = rv2RawState.rows.filter(function(r) {
+        if (!q) return true;
+        var hay = [r.matricule, r.user, r.status, r.department, r.employer, r.subdepartment].join(' ').toLowerCase();
+        return hay.indexOf(q) !== -1;
+    });
+    rv2RawState.filtered = filtered;
+
+    var total = filtered.length;
+    var pages = Math.max(1, Math.ceil(total / rv2RawState.pageSize));
+    if (rv2RawState.page > pages) rv2RawState.page = pages;
+    if (rv2RawState.page < 1) rv2RawState.page = 1;
+
+    var start = (rv2RawState.page - 1) * rv2RawState.pageSize;
+    var pageRows = filtered.slice(start, start + rv2RawState.pageSize);
+
+    var doneLabel = '{{ __("app.completed") }}';
+    var pendingLabel = '{{ __("app.not_completed") }}';
+
+    document.getElementById('rv2-raw-tbody').innerHTML = pageRows.length ? pageRows.map(function(r) {
+        var pill = r.completed
+            ? '<span class="rv2-status-pill done">' + doneLabel + '</span>'
+            : '<span class="rv2-status-pill pending">' + pendingLabel + '</span>';
+        return '<tr>' +
+            '<td>' + rv2E(r.matricule) + '</td>' +
+            '<td>' + rv2E(r.user) + '</td>' +
+            '<td>' + rv2E(r.department) + '</td>' +
+            '<td>' + rv2E(r.employer) + '</td>' +
+            '<td>' + rv2E(r.subdepartment) + '</td>' +
+            '<td>' + rv2E(r.assign_date) + '</td>' +
+            '<td>' + rv2E(r.completion_date) + '</td>' +
+            '<td>' + pill + '</td>' +
+        '</tr>';
+    }).join('') : '<tr><td colspan="8" class="text-center text-muted py-4">{{ __("app.no_results_found") }}</td></tr>';
+
+    var from = total === 0 ? 0 : start + 1;
+    var to = Math.min(start + rv2RawState.pageSize, total);
+    document.getElementById('rv2-raw-range').textContent = from + ' - ' + to + ' / ' + total;
+    document.getElementById('rv2-raw-prev').disabled = rv2RawState.page <= 1;
+    document.getElementById('rv2-raw-next').disabled = rv2RawState.page >= pages;
+}
+
+function rv2E(str) {
+    var div = document.createElement('div');
+    div.textContent = (str === null || str === undefined) ? '' : str;
+    return div.innerHTML;
+}
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') rv2CloseRawModal();
+});
+document.getElementById('rv2-raw-modal').addEventListener('click', function(e) {
+    if (e.target === this) rv2CloseRawModal();
+});
+</script>
+
 <script>
 var rv2CurrentPage = 1;
+var rv2SortState = { col: null, dir: 1 };
+
+function rv2SortTable(colIndex, type) {
+    var tbody = document.querySelector('#rv2-table tbody');
+    if (!tbody) return;
+    var rows = Array.from(tbody.querySelectorAll('tr'));
+    // Ignorer la ligne "aucun résultat"
+    if (rows.length === 1 && rows[0].querySelectorAll('td').length <= 1) return;
+
+    // Basculer la direction si on reclique sur la même colonne
+    if (rv2SortState.col === colIndex) {
+        rv2SortState.dir = -rv2SortState.dir;
+    } else {
+        rv2SortState.col = colIndex;
+        rv2SortState.dir = 1;
+    }
+    var dir = rv2SortState.dir;
+
+    var getVal = function(tr) {
+        var cell = tr.children[colIndex];
+        if (!cell) return '';
+        var txt = cell.textContent.trim();
+        if (type === 'number') {
+            var n = parseFloat(txt.replace(/[^0-9.\-]/g, ''));
+            return isNaN(n) ? -Infinity : n;
+        }
+        return txt.toLowerCase();
+    };
+
+    rows.sort(function(a, b) {
+        var va = getVal(a), vb = getVal(b);
+        if (va < vb) return -1 * dir;
+        if (va > vb) return 1 * dir;
+        return 0;
+    });
+
+    rows.forEach(function(tr) { tbody.appendChild(tr); });
+
+    // Mettre à jour les indicateurs visuels
+    document.querySelectorAll('#rv2-table thead .rv2-sortable').forEach(function(th) {
+        var ind = th.querySelector('.rv2-sort-ind');
+        if (!ind) return;
+        if (parseInt(th.getAttribute('data-col')) === colIndex) {
+            ind.textContent = dir === 1 ? ' ▲' : ' ▼';
+            th.classList.add('rv2-sorted');
+        } else {
+            ind.textContent = '';
+            th.classList.remove('rv2-sorted');
+        }
+    });
+
+    rv2CurrentPage = 1;
+    rv2RenderTable();
+}
 
 function rv2ChangePage(page) {
     rv2CurrentPage = page;

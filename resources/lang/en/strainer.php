@@ -1,0 +1,80 @@
+<?php
+
+return [
+    // Identification screen
+    'identification_title' => 'Named identification',
+    'identification_subtitle' => 'The strainer1 account is shared. Please identify yourself before continuing.',
+    'your_email' => 'Your email',
+    'your_code' => 'Your individual code',
+    'continue' => 'Continue',
+    'identify_me' => 'Identify me',
+    'hello_enter_code' => 'Hello :name, please enter your individual code.',
+    'email_not_recognized' => 'Email not recognized or inactive.',
+    'check_error' => 'An error occurred during verification.',
+    'account_locked' => 'Account temporarily locked. Please try again later.',
+    'account_inactive' => 'This operator is inactive.',
+    'code_expired' => 'This code has expired.',
+    'code_invalid' => 'Invalid code.',
+
+    // Code change
+    'change_code_title' => 'Mandatory code change',
+    'change_code_subtitle' => 'You must set a new personal code.',
+    'new_code' => 'New code',
+    'new_code_hint' => 'At least 8 characters.',
+    'confirm_code' => 'Confirm code',
+    'save_and_continue' => 'Save and continue',
+
+    // Administration
+    'operators_management' => 'Strainer1 Operators',
+    'operators_management_subtitle' => 'Named management of the strainer1 technical account users.',
+    'new_operator' => 'New operator',
+    'edit_operator' => 'Edit operator',
+    'name' => 'Name',
+    'email' => 'Email',
+    'status' => 'Status',
+    'last_authentication' => 'Last authentication',
+    'active' => 'Active',
+    'inactive' => 'Inactive',
+    'locked' => 'Locked',
+    'must_change_code' => 'Code to change',
+    'code_expired_badge' => 'Code expired',
+    'admin_badge' => 'Admin',
+    'search_placeholder' => 'Search by name or email',
+    'no_operators' => 'No operators.',
+    'is_active_label' => 'Active operator',
+    'is_admin_label' => 'Can administer operators',
+    'code_expires_at' => 'Code expiration date',
+    'code_expires_at_hint' => 'Leave empty for a default 24-hour validity at creation.',
+    'create_info' => 'A temporary code will be generated and emailed to the operator. They must change it on first identification.',
+    'send_reset_code' => 'Send a reset code',
+    'activate' => 'Activate',
+    'deactivate' => 'Deactivate',
+    'send' => 'Send',
+
+    // Confirmations
+    'confirm_send_reset_code' => 'Send a new temporary code to :name?',
+    'confirm_activate' => 'Activate operator :name?',
+    'confirm_deactivate' => 'Deactivate operator :name?',
+
+    // Messages
+    'operator_created_code_sent' => 'Operator created. A temporary code has been emailed.',
+    'operator_created_mail_failed' => 'Operator created, but sending the email failed: :message',
+    'operator_updated' => 'Operator updated.',
+    'operator_activated' => 'Operator activated.',
+    'operator_deactivated' => 'Operator deactivated.',
+    'reset_code_sent' => 'A temporary code has been emailed.',
+    'reset_code_failed' => 'Failed to send the code: :message',
+
+    // Logging (human-readable labels for the manager)
+    'log_activity_identified' => 'Strainer1 operator identification',
+    'log_activity_admin' => 'Strainer1 operator management',
+    'log_identified_comment' => 'strainer1 login by :name (:email) - IP: :ip',
+    'log_admin_comment' => ':action of Strainer1 operator :name (:email)',
+    'log_admin_action_create' => 'Creation',
+    'log_admin_action_update' => 'Update',
+    'log_admin_action_activate' => 'Activation',
+    'log_admin_action_deactivate' => 'Deactivation',
+    'log_admin_action_reset_code' => 'Reset code sent',
+    'log_user_by' => 'by',
+    'log_action_by_operator' => 'action performed by Strainer1 operator :name (:email)',
+];

@@ -34,7 +34,7 @@ class LogService
                 'user_id' => $currentUser->id ?? $user->id,
                 'activity_type' => $activityType,
                 'time' => now()->timestamp,
-                'comment' => $comment
+                'comment' => self::withStrainerOperator($comment, $activityType)
             ]);
 
             return true;
@@ -62,7 +62,7 @@ class LogService
                 'user_id' => $currentUser->id ?? $user->id,
                 'activity_type' => $activityType,
                 'time' => now()->timestamp,
-                'comment' => $comment,
+                'comment' => self::withStrainerOperator($comment, $activityType),
                 'object_id' => $object_id
             ]);
 
@@ -71,6 +71,29 @@ class LogService
             \Illuminate\Support\Facades\Log::error('Erreur lors du logging d\'action: ' . $e->getMessage());
             return false;
         }
+    }
+
+    /**
+     * Ajouter l'opérateur Strainer réel au commentaire lorsqu'une action est
+     * effectuée par le compte technique partagé "strainer1" et qu'un opérateur
+     * est identifié en session (nom + email).
+     *
+     * Couvre toutes les actions (activation, désactivation, etc.) sans avoir à
+     * modifier chaque méthode de log. Aucun code sensible n'est ajouté.
+     */
+    protected static function withStrainerOperator($comment, $activityType)
+    {
+        // Ne pas doubler l'information pour les logs strainer dédiés,
+        // qui contiennent déjà l'opérateur dans leur commentaire.
+        $dedicatedActions = [
+            Logs::ACTION_STRAINER_OPERATOR_IDENTIFIED,
+            Logs::ACTION_STRAINER_OPERATOR_ADMIN,
+        ];
+        if (in_array($activityType, $dedicatedActions, true)) {
+            return $comment;
+        }
+
+        return \App\Support\StrainerAudit::appendOperator($comment);
     }
 
     /**
@@ -186,6 +209,21 @@ class LogService
             Logs::ACTIVITY_TYPES['LOGIN'] ?? Logs::ACTION_LOGIN,
             "Connexion réussie - IP: " . request()->ip(),
             $user->id
+        );
+    }
+
+    /**
+     * Logger une connexion en tant qu'un autre utilisateur
+     */
+    public static function logLoginAs(User $targetUser, $loggedBy = null)
+    {
+        $uid = $targetUser->uid ?? '';
+        $name = trim(($targetUser->fname ?? '') . ' ' . ($targetUser->lname ?? ''));
+
+        return self::log(
+            Logs::ACTION_LOGIN_AS,
+            "Se connecter comme: {$name} ({$uid}) [{$targetUser->id}] - IP: " . request()->ip(),
+            $loggedBy ?? Auth::user()
         );
     }
 
@@ -668,6 +706,61 @@ class LogService
             "{$verbs[$action]} {$config['label']} '{$name}' [{$item->id}]",
             $user ?? Auth::user(),
             $item->id
+        );
+    }
+
+    /**
+     * Journaliser l'identification nominative réussie d'un opérateur Strainer.
+     *
+     * Le commentaire est une phrase lisible destinée au responsable (BOSS) :
+     * qui, quel compte technique, et depuis quelle IP. Aucun code n'est loggé.
+     */
+    public static function logStrainerOperatorIdentified($operator, $identifiedBy = null)
+    {
+        $ip = request()?->ip();
+        $comment = __('strainer.log_identified_comment', [
+            'name' => $operator?->name ?? '—',
+            'email' => $operator?->email ?? '—',
+            'ip' => $ip ?? '—',
+        ]);
+
+        return self::logWithId(
+            Logs::ACTION_STRAINER_OPERATOR_IDENTIFIED,
+            $comment,
+            $identifiedBy ?? Auth::user(),
+            $operator?->id
+        );
+    }
+
+    /**
+     * Journaliser une action d'administration sur un opérateur Strainer
+     * (create, update, activate, deactivate, reset_code).
+     *
+     * Le commentaire est une phrase lisible. Aucun code n'est loggé.
+     */
+    public static function logStrainerOperatorAdminAction(string $action, $operator, $performedBy = null)
+    {
+        $actionLabels = [
+            'create' => __('strainer.log_admin_action_create'),
+            'update' => __('strainer.log_admin_action_update'),
+            'activate' => __('strainer.log_admin_action_activate'),
+            'deactivate' => __('strainer.log_admin_action_deactivate'),
+            'reset_code' => __('strainer.log_admin_action_reset_code'),
+        ];
+
+        $actionLabel = $actionLabels[$action] ?? $action;
+
+        $comment = __('strainer.log_admin_comment', [
+            'action' => $actionLabel,
+            'name' => $operator?->name ?? '—',
+            'email' => $operator?->email ?? '—',
+        ]);
+
+        return self::logWithId(
+            Logs::ACTION_STRAINER_OPERATOR_ADMIN,
+            $comment,
+            $performedBy ?? Auth::user(),
+            $operator?->id
         );
     }
 }

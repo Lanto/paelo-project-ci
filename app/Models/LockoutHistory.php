@@ -151,7 +151,8 @@ class LockoutHistory extends Model
             'object' => $object,
             'reference_id' => $referenceId,
             'date' => now(),
-            'comment' => $comment,
+            // Traçabilité strainer1 : ajoute l'opérateur réel au commentaire si applicable.
+            'comment' => \App\Support\StrainerAudit::appendOperator($comment),
         ]);
     }
 

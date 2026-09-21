@@ -97,6 +97,7 @@ return [
     'refuse' => 'Rechazar',
     'competency_user_deleted_successfully' => 'Competencia de usuario eliminada con éxito',
     'competency_user_delete_error' => 'Error al eliminar la competencia de usuario',
+    'user_already_has_competency' => 'Este usuario ya tiene esta competencia en su perfil.',
     'competency_details' => 'Competencias detalladas',
     'competency_name' => 'Nombre de la competencia',
     'competency_name_already_taken' => 'Este nombre de competencia ya está en uso.',
@@ -526,4 +527,5 @@ return [
     "delete_user_note" => "<strong>Tenga en cuenta:</strong><br>La eliminación se considera definitiva.",
     "delete_user_confirm_label" => "Para confirmar, escriba eliminar o delete en el campo de abajo.",
     "delete_user_confirm_placeholder" => "eliminar",
+    "delete_competency_user_confirm" => "¿Está seguro de que desea eliminar esta competencia para el usuario :name?",
 ];

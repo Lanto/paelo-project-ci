@@ -120,6 +120,8 @@
                         </table>
                     </div>
 
+                    <div class="alert alert-info text-info mt-4">{{ __('message.note_of_future_assignment_batch') }}</div>
+
                     <div class="row mt-4">
                         <div class="col-md-6">
                             <div class="form-floating mb-3">

@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\AdminView;
 use App\Models\AdminViewTraining;
 use App\Models\RList;
+use App\Models\Role;
+use App\Models\User;
 use App\Services\LogService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -26,6 +28,8 @@ class AdminViewController extends Controller
             'inspection_tile_visible' => __('admin.inspection_tile_visible'),
             'temporary_profil' => __('admin.go_through_2_stages_authorization_approval'),
             'approbation_process' => __('admin.directly_approved_profile'),
+            'auto_reassign_training' => __('admin.auto_reassign_training'),
+            'expiry_notify_user_ids' => __('admin.expiry_notify_users'),
         ];
     }
 
@@ -46,6 +50,7 @@ class AdminViewController extends Controller
             'inspection_tile_visible',
             'temporary_profil',
             'approbation_process',
+            'auto_reassign_training',
         ];
 
         if (in_array($key, $yesNoFields, true)) {
@@ -53,6 +58,21 @@ class AdminViewController extends Controller
             if ($list) {
                 return __("app.{$list->name}");
             }
+        }
+
+        if (is_array($value)) {
+            if ($key === 'expiry_notify_user_ids') {
+                if (empty($value)) {
+                    return '-';
+                }
+                $names = User::whereIn('id', $value)->get()->map(function ($user) {
+                    return $user->full_name ?: ('#' . $user->id);
+                })->filter()->implode(', ');
+
+                return $names !== '' ? $names : '-';
+            }
+
+            return implode(', ', $value);
         }
 
         return (string) $value;
@@ -72,7 +92,11 @@ class AdminViewController extends Controller
             }
 
             $oldValue = $oldValues[$key] ?? null;
-            if ((string) $oldValue === (string) $newValue) {
+            if (is_array($newValue) || is_array($oldValue)) {
+                if (json_encode(array_values((array) $oldValue)) === json_encode(array_values((array) $newValue))) {
+                    continue;
+                }
+            } elseif ((string) $oldValue === (string) $newValue) {
                 continue;
             }
 
@@ -95,6 +119,7 @@ class AdminViewController extends Controller
         $demandKeys = ['demand_require_team', 'demand_require_division'];
         $temporaryKeys = ['temporary_profil', 'approbation_process'];
         $meetingKeys = ['meeting_tile_visible', 'inspection_tile_visible'];
+        $renewalKeys = ['auto_reassign_training', 'expiry_notify_user_ids'];
 
         if (count(array_intersect($keys, $videoKeys)) > 0) {
             return __('admin.video_preferences');
@@ -107,6 +132,9 @@ class AdminViewController extends Controller
         }
         if (count(array_intersect($keys, $meetingKeys)) > 0) {
             return __('admin.meeting_tile_preferences');
+        }
+        if (count(array_intersect($keys, $renewalKeys)) > 0) {
+            return __('admin.training_renewal_preferences');
         }
 
         return __('menus.preferences');
@@ -153,6 +181,7 @@ class AdminViewController extends Controller
         $training_demand_preferences_tab = $active_tab == "training_demand_preferences" ? "active" : "fade";
         $preference_for_temporary_profiles_tab = $active_tab == "preference_for_temporary_profiles" ? "active" : "fade";
         $meeting_preferences_tab = $active_tab == "meeting_preferences" ? "active" : "fade";
+        $training_renewal_preferences_tab = $active_tab == "training_renewal_preferences" ? "active" : "fade";
 
         $user_field_management_tab_name = $active_tab == "user_field_management" ? "active" : "";
         $training_field_management_tab_name = $active_tab == "training_field_management" ? "active" : "";
@@ -160,9 +189,22 @@ class AdminViewController extends Controller
         $training_demand_preferences_tab_name = $active_tab == "training_demand_preferences" ? "active" : "";
         $preference_for_temporary_profiles_tab_name = $active_tab == "preference_for_temporary_profiles" ? "active" : "";
         $meeting_preferences_tab_name = $active_tab == "meeting_preferences" ? "active" : "";
+        $training_renewal_preferences_tab_name = $active_tab == "training_renewal_preferences" ? "active" : "";
         
         $disabled_columns = ['fname', 'lname', 'uid', 'username'];
         $disabled_columns_full = $disabled_columns;
+
+        $renewal_notify_users = User::withoutGlobalScope('default_order')
+            ->join('users_roles', 'users.id', '=', 'users_roles.user_id')
+            ->whereIn('users_roles.role_id', [Role::SUPER_TRAINER_ROLE_ID, Role::TRAINER_ROLE_ID])
+            ->where('users.company_id', $company_id)
+            ->where('users.is_deleted', 0)
+            ->where('users.status', '!=', 0)
+            ->select('users.id', 'users.fname', 'users.lname')
+            ->groupBy('users.id', 'users.fname', 'users.lname')
+            ->orderBy('users.fname')
+            ->orderBy('users.lname')
+            ->get();
 
         $data = compact(
             'admin_views', 
@@ -174,14 +216,17 @@ class AdminViewController extends Controller
             'training_demand_preferences_tab',
             'preference_for_temporary_profiles_tab',
             'meeting_preferences_tab',
+            'training_renewal_preferences_tab',
             'user_field_management_tab_name',
             'training_field_management_tab_name',
             'video_preferences_tab_name',
             'training_demand_preferences_tab_name',
             'preference_for_temporary_profiles_tab_name',
             'meeting_preferences_tab_name',
+            'training_renewal_preferences_tab_name',
             'disabled_columns',
-            'disabled_columns_full'
+            'disabled_columns_full',
+            'renewal_notify_users'
         );
         return view('admin.view.index', $data);
     }
@@ -249,6 +294,14 @@ class AdminViewController extends Controller
      public function store_company(Request $request)
     {
         $request_data = $request->except(['_token', 'save']);
+
+        if ($request->has('auto_reassign_training')) {
+            $ids = $request->input('expiry_notify_user_ids', []);
+            if (!is_array($ids)) {
+                $ids = $ids === null || $ids === '' ? [] : [$ids];
+            }
+            $request_data['expiry_notify_user_ids'] = array_values(array_unique(array_filter(array_map('intval', $ids))));
+        }
 
         $company = $this->company;
         $oldValues = [];

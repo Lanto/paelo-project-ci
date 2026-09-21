@@ -13,7 +13,7 @@ class UserTrainingQueueController extends Controller
     private const REPORT_CATEGORY_IDS = [8];
 
     /**
-     * Liste des formations en attente d'assignation (priorité 2) pour la compagnie courante.
+     * Liste des formations en attente d'assignation (LMS priorité 1 et par lot priorité 2).
      */
     public function index(Request $request, $locale)
     {
@@ -47,7 +47,7 @@ class UserTrainingQueueController extends Controller
                     ->whereIn('user_training_queue.category_id', self::REPORT_CATEGORY_IDS);
             })
             ->where('user_training_queue.company_id', $this->company->id)
-            ->where('user_training_queue.priority', 2)
+            ->whereIn('user_training_queue.priority', [1, 2])
             ->where('user_training_queue.completed', 0);
 
         $search = trim((string) ($request->get('search') ?? ''));
@@ -127,7 +127,7 @@ class UserTrainingQueueController extends Controller
         }
 
         $deleted = UserTrainingQueue::where('company_id', $this->company->id)
-            ->where('priority', 2)
+            ->whereIn('priority', [1, 2])
             ->whereIn('id', $ids)
             ->delete();
 
@@ -140,12 +140,12 @@ class UserTrainingQueueController extends Controller
     }
 
     /**
-     * Annuler toutes les formations en attente (priorité 2) de la compagnie.
+     * Annuler toutes les formations en attente de la compagnie.
      */
     public function cancelAll(Request $request, $locale)
     {
         $deleted = UserTrainingQueue::where('company_id', $this->company->id)
-            ->where('priority', 2)
+            ->whereIn('priority', [1, 2])
             ->where('completed', 0)
             ->delete();
 
@@ -169,7 +169,7 @@ class UserTrainingQueueController extends Controller
         ]);
 
         $queue = UserTrainingQueue::where('company_id', $this->company->id)
-            ->where('priority', 2)
+            ->whereIn('priority', [1, 2])
             ->where('id', $request->input('queue_id'))
             ->first();
 

@@ -97,6 +97,7 @@ return [
     "refuse" => "Refuser",
     "competency_user_deleted_successfully" => "Compétence utilisateur supprimée avec succès",
     "competency_user_delete_error" => "Erreur lors de la suppression de la compétence utilisateur",
+    "user_already_has_competency" => "Cet utilisateur possède déjà cette compétence dans son profil.",
     "competency_details" => "Compétence détaillée",
     "competency_name" => "Nom de la compétence",
     "competency_name_already_taken" => "Ce nom de compétence est déjà utilisé.",
@@ -535,4 +536,5 @@ return [
     "delete_user_note" => "<strong>À savoir :</strong><br>La suppression est considérée comme définitive.",
     "delete_user_confirm_label" => "Pour confirmer cette action, écrivez supprimer ou delete dans le champ ci-dessous.",
     "delete_user_confirm_placeholder" => "supprimer",
+    "delete_competency_user_confirm" => "Êtes-vous sûr de vouloir supprimer cette compétence pour l'utilisateur :name ?",
 ];

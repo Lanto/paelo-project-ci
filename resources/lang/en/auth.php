@@ -24,6 +24,7 @@ return [
     'first_name' => 'First Name',
     'forgot_password' => 'Forgot Password',
     'forgot_your_password' => 'Forgot your password?',
+    'account_recovery_link_sent' => 'We have sent an account recovery link to the email address associated with your account. We invite you to check your inbox and also your junk mail if necessary.',
     'having_issues' => 'Having trouble logging in?',
     'i_am_blocked' => 'I am blocked',
     'invalid_unblock_code' => 'Invalid unblock code. Please try again.',

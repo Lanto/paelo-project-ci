@@ -42,8 +42,36 @@ class Company extends Model
         'login_code',
         'is_parent_company',
         'meeting_tile_visible',
-        'inspection_tile_visible'
+        'inspection_tile_visible',
+        'auto_reassign_training',
+        'expiry_notify_user_ids',
     ];
+
+    protected $casts = [
+        'expiry_notify_user_ids' => 'array',
+    ];
+
+    /**
+     * True si l'entreprise réassigne automatiquement les formations en ligne et procédures expirées.
+     */
+    public function autoReassignsExpiredTrainings(): bool
+    {
+        return (int) $this->auto_reassign_training === 1;
+    }
+
+    /**
+     * Identifiants des superformateurs / formateurs à prévenir si la réassignation auto est désactivée.
+     */
+    public function expiryNotifyUserIds(): array
+    {
+        $ids = $this->expiry_notify_user_ids;
+
+        if (!is_array($ids)) {
+            return [];
+        }
+
+        return array_values(array_unique(array_filter(array_map('intval', $ids))));
+    }
 
     /**
      * Add default order

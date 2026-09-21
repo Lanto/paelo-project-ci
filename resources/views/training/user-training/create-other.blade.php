@@ -40,7 +40,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="alert alert-info text-info mt-4">{{ __('message.note_of_dates_affected_all_selected_trainings_groups') }}</div>
+                    <div class="alert alert-info text-info mt-4">{{ __('message.note_of_dates_affected_all_selected_trainings_groups') }} {{ __('message.note_of_future_assignment_lms') }}</div>
                     <div class="row mt-4">
                         <div class="col-md-6">
                             <div class="form-floating mb-3">

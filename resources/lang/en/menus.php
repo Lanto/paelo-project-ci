@@ -12,6 +12,7 @@ return [
     "my_trainings" => "My Tools and Trainings",
     "calendar" => "Calendar",
     "management" => "Management",
+    "strainer_operators" => "Strainer1 Operators",
     "logout" => "Logout",
     "change_password" => "Change Password",
     "change_security_question" => "Change Security Question",

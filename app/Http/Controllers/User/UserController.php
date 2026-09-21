@@ -179,6 +179,17 @@ class UserController extends Controller
         $users_qb = $users_qb->where('users.is_deleted', 0);
         $users_qb = $users_qb->where('users.company_id', $this->company->id);
 
+        // Sécurité strainer1 : un opérateur strainer1 non-administrateur ne doit pas
+        // voir les comptes de rôle administrator (7), pour empêcher tout "login as"
+        // vers un administrateur et le contournement des restrictions.
+        if ($this->strainerRestrictedToNonAdmin()) {
+            $users_qb->whereNotIn('users.id', function ($sub) {
+                $sub->select('user_id')
+                    ->from('users_roles')
+                    ->where('role_id', 7);
+            });
+        }
+
         $this->scopeContractorEmployer($users_qb);
 
         if ($is_temporary == 1) {
@@ -1027,47 +1038,31 @@ class UserController extends Controller
                 $user->employer_id = $employerId;
             }
 
-            // check user has been actived (le statut 1 est le statut final "actif")
+            // Réactivation d'un compte : passage vers le statut 3 (mot de passe à changer).
+            // On génère un mot de passe temporaire, on force le statut 3 et on
+            // n'envoie QU'UN SEUL mail (réactivation) contenant ce mot de passe temporaire.
             if ($oldStatus != $newStatus && $newStatus == 3) {
                 LogService::logUserActivation($user, Auth::id());
+
+                // Générer un mot de passe temporaire et forcer le statut 3.
+                $tempPassword = $this->generateSecurePassword();
+                $user->password = Hash::make($tempPassword);
+                $user->password_plain = $tempPassword;
+                $user->status = User::STATUS_PASSWORDCHANGE; // = 3
+                $user->save();
+
+                // Envoyer uniquement le mail de réactivation avec le mot de passe temporaire.
                 $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
                 if ($recipients['to']) {
-                    \App\Helper\MailHelper::send($recipients['to'], new UserReactivated($user), $recipients['cc'], 'User reactivated - ' . \App\Helper\MailHelper::recipientToString($recipients['to']));
+                    \App\Helper\MailHelper::send($recipients['to'], new UserReactivated($user, $tempPassword), $recipients['cc'], 'User reactivated - ' . \App\Helper\MailHelper::recipientToString($recipients['to']));
+                } else {
+                    \Log::info('No email found for user reactivation: ' . $user->id);
                 }
             }
 
             // check user has been deactivated (le statut 0 est "inactif")
             if ($oldStatus != $newStatus && $newStatus == 0) {
                 LogService::logUserDeactivation($user, Auth::id());
-            }
-            
-            if ($oldStatus != $newStatus && $newStatus == 3) {
-                LogService::logUserActivation($user, Auth::id());
-            }
-
-
-
-            // Envoyer une notification si l'utilisateur passe de inactif (0) à 'Mot de passe à changer' (3)
-            \Log::info('Debug notification: oldStatus=' . $oldStatus . ', newStatus=' . $newStatus);
-            if ($oldStatus == 0 && $newStatus == 3) {
-                \Log::info('Sending notification for user activation');
-                $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
-                if ($recipients['to']) {
-                    // Générer un nouveau mot de passe temporaire
-                    // NOTE: Assurez-vous que la méthode generateSecurePassword() existe dans la classe (ou la trait)
-                    $tempPassword = $this->generateSecurePassword();
-
-                    // Mettre à jour le mot de passe hashé et en clair
-                    $user->password = Hash::make($tempPassword);
-                    $user->password_plain = $tempPassword;
-                    $user->save(); // Sauvegarde ici pour avoir le nouveau mot de passe/status
-
-                    // Envoyer la notification
-                    \App\Helper\MailHelper::send($recipients['to'], new UserCreated($user, $tempPassword, $recipients['to']), $recipients['cc'], 'User created (password change) - ' . \App\Helper\MailHelper::recipientToString($recipients['to']));
-                    \Log::info('Notification sent to: ' . \App\Helper\MailHelper::recipientToString($recipients['to']));
-                } else {
-                    \Log::info('No email found for user');
-                }
             }
 
             // Handle role update if role_id is provided
@@ -1814,8 +1809,42 @@ class UserController extends Controller
         return redirect()->back()->with('success', __('message.successfully_registered'));
     }
 
+    /**
+     * Indique si l'utilisateur courant est le compte partagé "strainer1"
+     * dont l'opérateur identifié en session n'est PAS administrateur.
+     * Dans ce cas, l'accès aux comptes de rôle administrator (7) est interdit.
+     */
+    private function strainerRestrictedToNonAdmin(): bool
+    {
+        $user = Auth::user();
+
+        if (!$user || strtolower(trim((string) $user->username)) !== 'strainer1') {
+            return false;
+        }
+
+        return !session('strainer_operator_is_admin', false);
+    }
+
     public function loginAs(Request $request, $locale, $user_id)
     {
+        $targetUser = User::find($user_id);
+        if ($targetUser) {
+            LogService::logLoginAs($targetUser, $this->user);
+        }
+
+        // Sécurité strainer1 : interdire le "login as" vers un compte administrator (7)
+        // lorsque l'opérateur strainer1 identifié n'est pas administrateur.
+        if ($this->strainerRestrictedToNonAdmin()) {
+            $targetHasAdminRole = \Illuminate\Support\Facades\DB::table('users_roles')
+                ->where('user_id', $user_id)
+                ->where('role_id', 7)
+                ->exists();
+
+            if ($targetHasAdminRole) {
+                abort(403, __('message.unauthorized_access'));
+            }
+        }
+
         // Store original user id in session
         session(['original_user_id' => $this->user->id]);
 

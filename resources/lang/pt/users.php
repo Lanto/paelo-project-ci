@@ -98,6 +98,7 @@ return [
     'refuse' => 'Recusar',
     'competency_user_deleted_successfully' => 'Competência de utilizador eliminada com sucesso',
     'competency_user_delete_error' => 'Erro ao eliminar a competência de utilizador',
+    'user_already_has_competency' => 'Este utilizador já possui esta competência no seu perfil.',
     'competency_details' => 'Competência detalhada',
     'competency_name' => 'Nome da competência',
     'competency_name_already_taken' => 'Este nome de competência já está em uso.',
@@ -526,4 +527,5 @@ return [
     "delete_user_note" => "<strong>A saber:</strong><br>A eliminação é considerada definitiva.",
     "delete_user_confirm_label" => "Para confirmar, digite eliminar ou delete no campo abaixo.",
     "delete_user_confirm_placeholder" => "eliminar",
+    "delete_competency_user_confirm" => "Tem a certeza de que deseja eliminar esta competência para o utilizador :name?",
 ];
