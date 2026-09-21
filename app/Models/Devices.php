@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 
 class Devices extends Model
 {
@@ -68,10 +69,25 @@ class Devices extends Model
         return $this->belongsTo(Company::class, 'company_id');
     }
 
-    // public function lockouts()
-    // {
-    //     return $this->belongsToMany(Lockouts::class, 'lockouts_devices', 'device_id', 'lockout_id')->withPivot('order');
-    // }
+    public function lockouts(): MorphToMany
+    {
+        return $this->morphToMany(
+            Lockouts::class,
+            'itemable',
+            'lockout_items',
+            'itemable_id',
+            'lockout_id'
+        )
+            ->withPivot([
+                'order',
+                'position_operation_id',
+                'position_cad_id',
+                'instruction_id',
+                'mechanism_id',
+            ])
+            ->withTimestamps()
+            ->orderBy('lockout_items.order');
+    }
 
     public function lockoutItems()
     {

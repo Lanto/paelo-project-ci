@@ -22,7 +22,7 @@
 
     <div class="mt-4">
         <a href="{{ route('trades.index', app()->getLocale()) }}" class="btn btn-secondary">{{ __('app.button.back_to_list') }}</a>
-        @if(auth()->user()->company->id === $trade->company)
+        @if(auth()->user()->company->id === $trade->company && Auth::user()->is_lockout_resp)
             <a href="{{ route('trades.edit', [app()->getLocale(), $trade]) }}" class="btn btn-primary">{{ __('app.button.edit') }}</a>
             <form action="{{ route('trades.destroy', [app()->getLocale(), $trade]) }}" method="POST" class="d-inline">
                 @csrf

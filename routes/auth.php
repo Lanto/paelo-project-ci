@@ -10,6 +10,7 @@ use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use App\Http\Controllers\Auth\ContactFormController;
+use App\Http\Controllers\Auth\StrainerOperatorController;
 use App\Http\Controllers\CaptchaController;
 use Illuminate\Support\Facades\Route;
 
@@ -74,4 +75,35 @@ Route::middleware('auth', 'access')->group(function () {
 
     Route::post('/{locale}/logout', [AuthenticatedSessionController::class, 'destroy'])
         ->name('logout.send');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Identification nominative des opérateurs Strainer (compte partagé strainer1)
+|--------------------------------------------------------------------------
+| Ces routes sont accessibles à un utilisateur connecté. Le middleware
+| EnsureStrainerOperatorIsVerified les exclut de la redirection pour éviter
+| toute boucle. Un rate limiting protège les routes POST contre le brute-force.
+*/
+Route::middleware(['auth'])->group(function () {
+    Route::get('/{locale}/strainer/verify', [StrainerOperatorController::class, 'showVerify'])
+        ->name('strainer.verify');
+
+    Route::post('/{locale}/strainer/verify/check-email', [StrainerOperatorController::class, 'checkEmail'])
+        ->middleware('throttle:10,1')
+        ->name('strainer.verify.check-email');
+
+    Route::post('/{locale}/strainer/verify', [StrainerOperatorController::class, 'verify'])
+        ->middleware('throttle:10,1')
+        ->name('strainer.verify.store');
+
+    Route::get('/{locale}/strainer/change-code', [StrainerOperatorController::class, 'showChangeCode'])
+        ->name('strainer.change-code');
+
+    Route::post('/{locale}/strainer/change-code', [StrainerOperatorController::class, 'changeCode'])
+        ->middleware('throttle:10,1')
+        ->name('strainer.change-code.store');
+
+    Route::post('/{locale}/strainer/logout-session', [StrainerOperatorController::class, 'logoutSession'])
+        ->name('strainer.logout-session');
 });

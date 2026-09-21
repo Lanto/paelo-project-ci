@@ -172,6 +172,9 @@ return [
         'title_link' => 'Link',
         'title_unlink' => 'Unlink',
         'title_merge' => 'Merge',
+        'title' => [
+            'unlink' => 'Unlink',
+        ]
     ],
     'statistics' => 'Statistics',
     'statistics_description' => 'Company data overview',

@@ -22,4 +22,6 @@ return [
         'label_fr' => 'Label FR',
         'id' => 'INST',
     ],
+    'alert_instruction_device' => 'Alert of instruction device modification',
+    'alert_instruction_device_description' => 'You are about to modify the instruction of device. This modification will be applied to <b>all devices</b> associated with this instruction.',
 ];

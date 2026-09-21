@@ -57,7 +57,7 @@ class DevicesController extends Controller
         $validated = $request->validate([
             'device_id' => 'required|string|max:255|unique:devices,device_id',
             'icon_id' => 'required|exists:device_icons,id',
-            'energy_id' => 'required|exists:energies,id',
+            'energy_id' => 'nullable|exists:energies,id',
             'position_id' => 'required|exists:positions,id',
             'description' => 'required|string|max:255',
             'emplacement' => 'required|string|max:255',

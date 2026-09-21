@@ -137,7 +137,9 @@
                     <div class="row div_upload_scorm_package_zip_file div_task">
                         <div class="col-md-12 mt-3">
                             <span class="mb-1 badge  bg-info-subtle text-info" style="padding: 20px;width: 100%;text-align: left;">
-                                {{ __('app.upload_scorm_package_zip_file') }}
+                                <span id="upload_zip_hint_text"
+                                    data-scorm="{{ __('app.upload_scorm_package_zip_file') }}"
+                                    data-xapi="{{ __('app.upload_xapi_package_zip_file') }}">{{ __('app.upload_scorm_package_zip_file') }}</span>
                             </span>
                         </div>
                     </div>
@@ -266,6 +268,7 @@
                 div_question.show();
                 div_documents.show();
                 div_extra_link.show();
+                update_upload_zip_hint('scorm');
                 break;
             case "xapi":
                 div_upload.show();
@@ -273,6 +276,7 @@
                 div_question.show();
                 div_documents.show();
                 div_extra_link.show();
+                update_upload_zip_hint('xapi');
                 break;
             default:
                 div_documents.show();
@@ -280,6 +284,18 @@
                 break;
         }
         update_upload_accepted_files(data_type);
+    }
+
+    function update_upload_zip_hint(data_type) {
+        var hint = document.getElementById('upload_zip_hint_text');
+        if (!hint) {
+            return;
+        }
+        if (data_type === 'xapi') {
+            hint.textContent = hint.getAttribute('data-xapi');
+        } else {
+            hint.textContent = hint.getAttribute('data-scorm');
+        }
     }
 </script>
 

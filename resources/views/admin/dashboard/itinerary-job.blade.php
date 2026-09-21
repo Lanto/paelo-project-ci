@@ -61,19 +61,19 @@ foreach ($is_visible_list as $var => $val)
                     </div>
                     <div class="col-md-10">
                         <div class="row">
-                            <div class="col-md-3">
+                            <div class="col-md-2">
                                 <button type="button" class="btn d-flex bg-light-subtle w-100 d-block text-dark">
                                     {{ __('app.not_assigned') }}
                                    <!--  <span class="badge ms-auto text-bg-light">{{ $result_legend['not_assigned'] }}</span>-->
                                 </button>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-2">
                                 <button type="button" class="btn d-flex bg-danger-subtle w-100 d-block text-danger">
                                     {{ __('app.assigned_but_no_activity_done') }}
                                     <!-- <span class="badge ms-auto text-bg-danger">{{ $result_legend['assigned_but_no_activity_done'] }}</span> -->
                                 </button>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-md-2">
                                 <button type="button" class="btn d-flex bg-warning-subtle w-100 d-block text-warning">
                                     {{ __('app.assigned_and_in_progress') }}
                                    <!--  <span class="badge ms-auto text-bg-warning">{{ $result_legend['assigned_and_in_progress'] }}</span> -->
@@ -83,6 +83,11 @@ foreach ($is_visible_list as $var => $val)
                                 <button type="button" class="btn d-flex bg-success-subtle w-100 d-block text-success">
                                     {{ __('app.finished') }}
                                    <!--  <span class="badge ms-auto text-bg-success">{{ $result_legend['finished'] }}</span> -->
+                                </button>
+                            </div>
+                            <div class="col-md-2">
+                                <button type="button" class="btn d-flex bg-secondary-subtle w-100 d-block text-muted fst-italic">
+                                    {{ __('app.session_to_schedule') }}
                                 </button>
                             </div>
                         </div>
@@ -704,7 +709,7 @@ foreach ($is_visible_list as $var => $val)
                                     @if ($is_visible_email ?? true)<td>{{ $line_user->email }}</td>@endif
                                     @if ($is_visible_email2 ?? true)<td>{{ $line_user->email2 }}</td>@endif
                                     @endif
-                                    @if ($is_visible_status ?? true)<td class="text-center">{!! in_array($line_user->status, \App\Models\User::STATUSES_ACTIVE) ? '<i class="ti ti-circle-check text-success fs-4"></i>' : '' !!}</td>@endif
+                                    @if ($is_visible_status ?? true)<td class="text-center">{!! in_array($line_user->status, \App\Models\User::STATUSES_ACTIVE) ? '<i class="ti ti-circle-check text-success fs-4" data-bs-toggle-tooltip="' . __('app.active') . '"></i>' : '<i class="ti ti-circle-x text-danger fs-4" data-bs-toggle-tooltip="' . __('app.inactive') . '"></i>' !!}</td>@endif
                                     @if (!in_array(auth()->user()->role_user->role->id, [2, 3, 5]))
                                     @if ($is_visible_place_of_birth_id ?? true)<td>{{ $line_user->place_of_birth->name }}</td>@endif
                                     @if ($is_visible_dateofbirth ?? true)<td>{{ $line_user->dateofbirth }}</td>@endif

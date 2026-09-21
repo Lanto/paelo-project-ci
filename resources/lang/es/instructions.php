@@ -21,4 +21,6 @@ return [
         'label_en' => 'Etiqueta EN',
         'label_fr' => 'Etiqueta FR',
     ],
+    'alert_instruction_device' => 'Alerta de modificación de instrucción de dispositivo',
+    'alert_instruction_device_description' => 'Estás a punto de modificar la instrucción de dispositivo. Esta modificación se aplicará a <b>todos los dispositivos</b> asociados a esta instrucción.',
 ];

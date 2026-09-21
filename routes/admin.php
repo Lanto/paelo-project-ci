@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\LogController;
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\RouteController;
+use App\Http\Controllers\Admin\StrainerOperatorAdminController;
 use App\Http\Controllers\User\UserController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\TMController;
@@ -238,5 +239,32 @@ Route::middleware(['auth', 'admin', 'access'])->group(function () {
             Route::post('/users/search/param', [UserController::class, 'ajax_search_param'])
                 ->name('ajax.users.search.param');
         });
+    });
+});
+
+/*
+|--------------------------------------------------------------------------
+| Gestion des opérateurs Strainer (traçabilité du compte partagé strainer1)
+|--------------------------------------------------------------------------
+| Accès réservé au rôle administrator (role_id = 7) via le middleware
+| RoleMiddleware existant (alias 'role'). Le paramètre {strainer_operator}
+| utilise le model binding sur le modèle StrainerOperator.
+*/
+Route::middleware(['auth', 'access', 'role:7'])->group(function () {
+    Route::prefix('{locale}/admin/strainer-operators')->group(function () {
+        Route::get('/', [StrainerOperatorAdminController::class, 'index'])
+            ->name('admin.strainer-operators.index');
+        Route::get('/create', [StrainerOperatorAdminController::class, 'create'])
+            ->name('admin.strainer-operators.create');
+        Route::post('/', [StrainerOperatorAdminController::class, 'store'])
+            ->name('admin.strainer-operators.store');
+        Route::get('/{strainer_operator}/edit', [StrainerOperatorAdminController::class, 'edit'])
+            ->name('admin.strainer-operators.edit');
+        Route::match(['put', 'patch'], '/{strainer_operator}', [StrainerOperatorAdminController::class, 'update'])
+            ->name('admin.strainer-operators.update');
+        Route::post('/{strainer_operator}/toggle-active', [StrainerOperatorAdminController::class, 'toggleActive'])
+            ->name('admin.strainer-operators.toggle-active');
+        Route::post('/{strainer_operator}/send-reset-code', [StrainerOperatorAdminController::class, 'sendResetCode'])
+            ->name('admin.strainer-operators.send-reset-code');
     });
 });

@@ -16,7 +16,7 @@
         <div class="col-md-6">
             <div class="form-group mb-3">
                 <label for="icon_id">{{ __('devices.form.label.icon') }}</label>
-                <select class="form-control" id="icon_id" name="icon_id" required>
+                <select class="form-control" id="icon_id" name="icon_id">
                     @foreach ($icons as $icon)
                         <option value="{{ $icon->id }}" {{ $icon->id == $device->icon_id ? 'selected' : '' }}>{{ $icon->description }}</option>
                     @endforeach

@@ -11,6 +11,7 @@ return [
 	"my_trainings" => "Mes outils et formations",
 	"calendar" => "Calendrier",
 	"management" => "Gestion",
+	"strainer_operators" => "Opérateurs Strainer1",
 	"logout" => "Déconnexion",
 	"change_password" => "Modifier le mot de passe",
 	"change_security_question" => "Modifier la question de sécurité",

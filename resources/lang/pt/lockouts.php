@@ -171,6 +171,9 @@ return [
         'title_link' => 'Vincular',
         'title_unlink' => 'Desvincular',
         'title_merge' => 'Fundir',
+        'title' => [
+            'unlink' => 'Desvincular',
+        ]
     ],
     'statistics' => 'Estatísticas',
     'statistics_description' => 'Visão geral dos dados da empresa',
