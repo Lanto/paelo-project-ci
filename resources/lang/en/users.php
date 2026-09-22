@@ -543,4 +543,6 @@ return [
     "delete_user_confirm_label" => "To confirm, type delete or supprimer in the field below.",
     "delete_user_confirm_placeholder" => "delete",
     "delete_competency_user_confirm" => "Are you sure you want to delete this competency for user :name?",
+    "delete_competency_confirm" => "Are you sure you want to delete the competency :name?",
+    "delete_service_confirm" => "Are you sure you want to delete the service :name?",
 ];
