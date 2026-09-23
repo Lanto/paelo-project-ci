@@ -117,19 +117,18 @@
     </div>
     <div class="row g-3">
         @foreach($workCards as $workCard)
-            {{-- {{ dd($workCard) }} --}}
             <div class="col-12 col-md-6 col-lg-4">
                 <div class="card shadow-lg h-100">
                     <div class="card-body pb-0">
                         <div class="d-flex justify-content-between align-items-start mb-2">
-                            <h5 class="card-title mb-0">Électricité</h5>
+                            <h5 class="card-title mb-0">
+                                {{ $workCard->affectedTo->fname . ' ' . $workCard->affectedTo->lname }}
+                            </h5>
                             <span class="badge bg-success">{{ $workCard->status }}</span>
                         </div>
                         <p class="card-text mb-1"><strong>{{ __('work_card.date') }} :</strong> {{ $workCard->date }}</p>
                         <p class="card-text mb-1"><strong>{{ __('work_card.shift_label') }} :</strong> {{ $workCard->quart }}
                         </p>
-                        <p class="card-text mb-1"><strong>{{ __('work_card.worker') }} :</strong>
-                            {{ $workCard->affectedTo->fname . ' ' . $workCard->affectedTo->lname }}</p>
                         <p class="card-text mb-0"><strong>{{ __('work_card.supervisor') }} :</strong>
                             {{ $workCard->createdBy->fname . ' ' . $workCard->createdBy->lname }}</p>
                             <div class="d-flex justify-content-end">

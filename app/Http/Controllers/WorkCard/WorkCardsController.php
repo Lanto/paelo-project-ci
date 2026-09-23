@@ -36,12 +36,12 @@ class WorkCardsController extends Controller
      */
     public function index()
     {
-        $workCardQuery = WorkCards::query()->forCurrentCompany()
-            ->where('date', '>=', now()->startOfDay());
+        $workCardQuery = WorkCards::query()->forCurrentCompany();
 
         if (!in_array(auth()->user()->role_user->role_id, Role::CAN_ACCESS_WORK_CARD_ADMINISTRATION)) {
             $workCardQuery->where('affected_to', auth()->user()->id)
-            ->where('date', '<', now()->endOfDay());
+                ->where('date', '>=', now()->startOfDay())
+                ->where('date', '<', now()->endOfDay());
         }
 
         $workCards = $workCardQuery->get();
