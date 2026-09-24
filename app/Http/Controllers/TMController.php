@@ -1125,9 +1125,17 @@ public function set_result($type, $request_data, $data, $user_id = false)
                 if ($isSupervisor) {
                     $result[$user_id][$type_id][$training_id] = ['value' => $value, 'color' => $color];
                 }
-                if (!empty($at['jtg_id']))
+                // Renseigner TOUS les itinéraires auxquels cette formation appartient
+                // (et non un seul jtg_id arbitraire), afin que le filtre "Sélectionner
+                // tous" reste cohérent. Le nettoyage ultérieur via utj_map ne conservera
+                // que les itinéraires réellement affectés à l'utilisateur.
+                $jtg_ids = $at['jtg_ids'] ?? [];
+                if (empty($jtg_ids) && !empty($at['jtg_id'])) {
+                    $jtg_ids = [$at['jtg_id'] => $at['jtg_id']];
+                }
+                foreach ($jtg_ids as $jtg_id)
                 {
-                    $result_itinerary_job[$user_id][$at['jtg_id']][$type_id][$training_id] = ['value' => $value, 'color' => $color];
+                    $result_itinerary_job[$user_id][$jtg_id][$type_id][$training_id] = ['value' => $value, 'color' => $color];
                 }
                 $result_trainings_vals[$user_id][$type_id][$training_id] = ['value' => $value, 'color' => $color];
                 $result_stats['trainings'][$training_id] = $training_id;
@@ -1341,15 +1349,28 @@ private function _processAssignedTraining(
 
     if ($category_id) {
         $ut = $assigned_training->user_training;
-        $users_trainings[$user->id][$type_id][$training->id] = [
-            'ut_id'         => $assigned_training->user_training_id,
-            'jtg_id'        => $assigned_training->job_training_group_id ?? null,
-            'attestation'   => $ut->attestation ?? null,
-            'attest_date'   => $ut->attest_date ?? null,
-            'certification' => $ut->certification ?? null,
-            'cert_date'     => $ut->cert_date ?? null,
-            'tr_result'     => $ut->training->result ?? null,
-        ];
+        $current_jtg_id = $assigned_training->job_training_group_id ?? null;
+
+        // Une même formation peut appartenir à PLUSIEURS itinéraires (job_training_group).
+        // Le JOIN sur job_training_selection produit alors plusieurs lignes pour le même
+        // couple (user, training). Il ne faut donc PAS écraser l'entrée : on cumule tous
+        // les jtg_id rencontrés dans 'jtg_ids' au lieu de n'en garder qu'un seul.
+        if (isset($users_trainings[$user->id][$type_id][$training->id])) {
+            if ($current_jtg_id) {
+                $users_trainings[$user->id][$type_id][$training->id]['jtg_ids'][$current_jtg_id] = $current_jtg_id;
+            }
+        } else {
+            $users_trainings[$user->id][$type_id][$training->id] = [
+                'ut_id'         => $assigned_training->user_training_id,
+                'jtg_id'        => $current_jtg_id, // conservé pour rétrocompatibilité
+                'jtg_ids'       => $current_jtg_id ? [$current_jtg_id => $current_jtg_id] : [],
+                'attestation'   => $ut->attestation ?? null,
+                'attest_date'   => $ut->attest_date ?? null,
+                'certification' => $ut->certification ?? null,
+                'cert_date'     => $ut->cert_date ?? null,
+                'tr_result'     => $ut->training->result ?? null,
+            ];
+        }
         $trainings[$type_id][$training->id] = $training;
         $categories[$type_id] = ['category' => $category, 'platform' => $platform];
     }
@@ -1521,22 +1542,26 @@ private function _processAssignedTraining(
             $job_training_group_prefix_ids = $this->request_data['job_training_group_prefix_id'] ?? [];
             $job_training_group_ids = $this->request_data['job_training_group_id'] ?? [];
 
-            if (in_array('select_all', $job_training_group_prefix_ids))
+            // Les deux filtres (préfixe et nom d'itinéraire) ciblent la MÊME colonne
+            // job_training_selection.job_training_group_id. Deux whereIn séparés
+            // produiraient un ET (intersection), ce qui vidait le résultat lorsque
+            // "Sélectionner tous" remplit les deux listes avec des ensembles différents.
+            //
+            // Solution : fusionner les deux listes en un seul whereIn (union / OU),
+            // en ignorant le marqueur 'select_all'.
+            $jtg_ids = array_merge(
+                is_array($job_training_group_prefix_ids) ? $job_training_group_prefix_ids : [],
+                is_array($job_training_group_ids) ? $job_training_group_ids : []
+            );
+
+            // Retirer le marqueur 'select_all' et les valeurs vides, puis dédupliquer.
+            $jtg_ids = array_values(array_unique(array_filter($jtg_ids, function ($id) {
+                return $id !== 'select_all' && $id !== '' && $id !== null;
+            })));
+
+            if (count($jtg_ids))
             {
-                unset($job_training_group_prefix_ids[array_search('select_all', $job_training_group_prefix_ids)]);
-            }
-            if (in_array('select_all', $job_training_group_ids))
-            {
-                unset($job_training_group_ids[array_search('select_all', $job_training_group_ids)]);
-            }
-            
-            if (count($job_training_group_prefix_ids))
-            {
-                $assigned_trainings_qb = $assigned_trainings_qb->whereIn('job_training_selection.job_training_group_id', $job_training_group_prefix_ids);
-            }
-            if (count($job_training_group_ids))
-            {
-                $assigned_trainings_qb = $assigned_trainings_qb->whereIn('job_training_selection.job_training_group_id', $job_training_group_ids);
+                $assigned_trainings_qb = $assigned_trainings_qb->whereIn('job_training_selection.job_training_group_id', $jtg_ids);
             }
         }
 
