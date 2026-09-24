@@ -14,6 +14,8 @@ return [
     'department' => 'Department',
     'subdepartment' => 'Sub-department',
     'date' => 'Date',
+    'previous_day' => 'Previous day',
+    'next_day' => 'Next day',
     'shift_label' => 'Shift',
     'status_label' => 'Status',
     'view' => 'View',

@@ -16,8 +16,10 @@ use App\Models\User;
 use App\Models\Vehicles;
 use App\Models\WorkCards;
 use App\Services\WorkCardService;
+use DateTimeImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 class WorkCardsController extends Controller
@@ -34,19 +36,53 @@ class WorkCardsController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request): View
     {
-        $workCardQuery = WorkCards::query()->forCurrentCompany();
+        $isWorkCardAdmin = in_array(
+            auth()->user()->role_user->role_id,
+            Role::CAN_ACCESS_WORK_CARD_ADMINISTRATION,
+            true
+        );
 
-        if (!in_array(auth()->user()->role_user->role_id, Role::CAN_ACCESS_WORK_CARD_ADMINISTRATION)) {
+        $workCardQuery = WorkCards::query()->forCurrentCompany();
+        $selectedDate = null;
+        $previousDate = null;
+        $nextDate = null;
+
+        if ($isWorkCardAdmin) {
+            $selectedDate = $this->resolveListingDate($request->query('date'));
+
+            $workCardQuery->whereDate('date', $selectedDate);
+
+            $previousDate = $this->formatNeighborDate(
+                WorkCards::query()
+                    ->forCurrentCompany()
+                    ->whereDate('date', '<', $selectedDate)
+                    ->max('date')
+            );
+            $nextDate = $this->formatNeighborDate(
+                WorkCards::query()
+                    ->forCurrentCompany()
+                    ->whereDate('date', '>', $selectedDate)
+                    ->min('date')
+            );
+        } else {
             $workCardQuery->where('affected_to', auth()->user()->id)
                 ->where('date', '>=', now()->startOfDay())
                 ->where('date', '<', now()->endOfDay());
         }
 
-        $workCards = $workCardQuery->get();
+        $workCards = $workCardQuery
+            ->with(['affectedTo', 'createdBy'])
+            ->get();
 
-        return view('work-card.index', compact('workCards'));
+        return view('work-card.index', compact(
+            'workCards',
+            'selectedDate',
+            'previousDate',
+            'nextDate',
+            'isWorkCardAdmin',
+        ));
     }
 
     public function complete($locale, ?WorkCards $workCard = null): View
@@ -144,5 +180,34 @@ class WorkCardsController extends Controller
     public function destroy(WorkCards $workCards)
     {
         //
+    }
+
+    private function resolveListingDate(mixed $value): string
+    {
+        if (! is_string($value)) {
+            return now()->toDateString();
+        }
+
+        $parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+        $errors = DateTimeImmutable::getLastErrors();
+
+        if (
+            $parsed === false
+            || $parsed->format('Y-m-d') !== $value
+            || (is_array($errors) && (($errors['warning_count'] ?? 0) > 0 || ($errors['error_count'] ?? 0) > 0))
+        ) {
+            return now()->toDateString();
+        }
+
+        return $parsed->format('Y-m-d');
+    }
+
+    private function formatNeighborDate(mixed $value): ?string
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        return Carbon::parse($value)->toDateString();
     }
 }

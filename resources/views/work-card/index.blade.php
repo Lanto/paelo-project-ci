@@ -5,7 +5,7 @@
 @section('work-card-content')
     @include('work-card.partials.header', [
         'title' => __('work_card.work_card_title'),
-        'counter' => __('work_card.work_card_count', ['count' => 3]),
+        'counter' => __('work_card.work_card_count', ['count' => $workCards->count()]),
         'icon' => 'fluent-emoji-high-contrast:card-file-box',
     ])
     @if(in_array(auth()->user()->role_user->role_id, App\Models\Role::CAN_ACCESS_WORK_CARD_ADMINISTRATION))
@@ -77,7 +77,7 @@
                             </div>
                             <div class="col-md-2">
                                 <label for="date" class="form-label">{{ __('work_card.date') }}</label>
-                                <input type="date" name="date" id="date" value="{{ request('date') }}" class="form-control">
+                                <input type="date" name="date" id="date" value="{{ $selectedDate ?? request('date') }}" class="form-control">
                             </div>
                             <div class="col-md-2">
                                 <label for="shift" class="form-label">{{ __('work_card.shift_label') }}</label>
@@ -115,8 +115,41 @@
             </div>
         </div>
     </div>
+    @if($isWorkCardAdmin)
+        <div class="d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-between gap-2 mb-3">
+            @if($previousDate)
+                <a href="{{ route('work-card.index', ['locale' => app()->getLocale(), 'date' => $previousDate]) }}"
+                    class="btn btn-secondary"
+                    aria-label="{{ __('work_card.previous_day') }}">
+                    <iconify-icon icon="tabler:chevron-left"></iconify-icon>
+                    <span class="d-none d-md-inline ms-2">{{ __('work_card.previous_day') }}</span>
+                </a>
+            @else
+                <button type="button" class="btn btn-secondary" disabled aria-label="{{ __('work_card.previous_day') }}">
+                    <iconify-icon icon="tabler:chevron-left"></iconify-icon>
+                    <span class="d-none d-md-inline ms-2">{{ __('work_card.previous_day') }}</span>
+                </button>
+            @endif
+            <span class="text-center fw-semibold">
+                {{ \Illuminate\Support\Carbon::parse($selectedDate)->locale(app()->getLocale())->isoFormat('LL') }}
+            </span>
+            @if($nextDate)
+                <a href="{{ route('work-card.index', ['locale' => app()->getLocale(), 'date' => $nextDate]) }}"
+                    class="btn btn-secondary"
+                    aria-label="{{ __('work_card.next_day') }}">
+                    <iconify-icon icon="tabler:chevron-right"></iconify-icon>
+                    <span class="d-none d-md-inline ms-2">{{ __('work_card.next_day') }}</span>
+                </a>
+            @else
+                <button type="button" class="btn btn-secondary" disabled aria-label="{{ __('work_card.next_day') }}">
+                    <iconify-icon icon="tabler:chevron-right"></iconify-icon>
+                    <span class="d-none d-md-inline ms-2">{{ __('work_card.next_day') }}</span>
+                </button>
+            @endif
+        </div>
+    @endif
     <div class="row g-3">
-        @foreach($workCards as $workCard)
+        @forelse($workCards as $workCard)
             <div class="col-12 col-md-6 col-lg-4">
                 <div class="card shadow-lg h-100">
                     <div class="card-body pb-0">
@@ -137,7 +170,11 @@
                     </div>
                 </div>
             </div>
-        @endforeach
+        @empty
+            <div class="col-12">
+                <p class="text-muted text-center mb-0">{{ __('work_card.empty') }}</p>
+            </div>
+        @endforelse
         {{-- <div class="col-12 col-md-6 col-lg-4">
             <div class="card shadow-lg h-100">
                 <div class="card-body pb-0">
