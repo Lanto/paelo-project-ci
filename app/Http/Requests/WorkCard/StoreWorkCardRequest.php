@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\WorkCard;
 
+use App\Models\Role;
 use App\Models\User;
 use App\Models\WorkCards;
 use Illuminate\Foundation\Http\FormRequest;
@@ -13,7 +14,9 @@ class StoreWorkCardRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return auth()->check();
+        $roleId = auth()->user()?->role_user?->role_id;
+
+        return in_array($roleId, Role::CAN_ACCESS_WORK_CARD_ADMINISTRATION, true);
     }
 
     protected function prepareForValidation(): void

@@ -91,6 +91,7 @@
 
 <h2 class="h5 my-3 pb-2 border-bottom border-3 border-secondary">{{ __('work_card.form.identification') }}</h2>
 
+@if ($canEditSupervisorFields)
 @if ($isEditing)
     <form action="{{ route('work-card.update', ['locale' => app()->getLocale(), 'workCard' => $workCard]) }}" method="POST">
         @csrf
@@ -290,13 +291,18 @@
                     </div>
                 </div>
                 <div class="border-top mt-3">
-                    {{-- @include('work-card.partials.yn-row', [
-                    'question' => __('work_card.form.fitness_worker'),
-                    'name' => 'fitness_worker',
-                    'id' => 'fitness-worker',
-                    'withDetail' => false,
-                    'selected' => $defaultFitnessWorker,
-                    ]) --}}
+                    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 py-3 border-bottom">
+                        <div class="flex-grow-1">{{ __('work_card.form.fitness_worker') }}</div>
+                        <div>
+                            @if ($defaultFitnessWorker === \App\Models\WorkCards::FITNESS_YES)
+                                {{ __('app.yes') }}
+                            @elseif ($defaultFitnessWorker === \App\Models\WorkCards::FITNESS_NO)
+                                {{ __('app.no') }}
+                            @else
+                                {{ __('work_card.form.pending') }}
+                            @endif
+                        </div>
+                    </div>
                     @include('work-card.partials.yn-row', [
                         'question' => __('work_card.form.fitness_supervisor'),
                         'name' => 'fitness_supervisor',
@@ -419,3 +425,162 @@
             syncUsageState();
         });
     </script>
+@else
+    @php
+        $pending = __('work_card.form.pending');
+        $displayText = function (?string $value) use ($pending): string {
+            $trimmed = trim((string) $value);
+
+            return $trimmed === '' ? $pending : $trimmed;
+        };
+        $fitnessLabel = function (?string $value) use ($pending): string {
+            return match ($value) {
+                \App\Models\WorkCards::FITNESS_YES => __('app.yes'),
+                \App\Models\WorkCards::FITNESS_NO => __('app.no'),
+                default => $pending,
+            };
+        };
+        $shiftLabel = match ($workCard?->quart) {
+            \App\Models\WorkCards::QUART_DAY => __('work_card.shift.1'),
+            \App\Models\WorkCards::QUART_NIGHT => __('work_card.shift.2'),
+            default => $pending,
+        };
+        $usageLabel = match ($workCard?->usage_state) {
+            \App\Models\WorkCards::USAGE_COMPLIANT => __('work_card.form.compliant'),
+            \App\Models\WorkCards::USAGE_NON_COMPLIANT => __('work_card.form.non_compliant_nc'),
+            default => $pending,
+        };
+    @endphp
+
+    <div class="row g-3">
+        <div class="col-12 col-md-6">
+            <div class="mb-3">
+                <div class="form-label">{{ __('work_card.date') }}</div>
+                <p class="mb-0">{{ $workCard?->date?->format('Y-m-d') ? $workCard->date->format('Y-m-d') : $pending }}</p>
+            </div>
+        </div>
+        <div class="col-12 col-md-6">
+            <div class="mb-3">
+                <div class="form-label">{{ __('work_card.shift_label') }}</div>
+                <p class="mb-0">{{ $shiftLabel }}</p>
+            </div>
+        </div>
+        <div class="col-12 col-md-6">
+            <div class="mb-3">
+                <div class="form-label">{{ __('work_card.department') }}</div>
+                <p class="mb-0">{{ $displayText($workCard?->department?->name) }}</p>
+            </div>
+        </div>
+        <div class="col-12 col-md-6">
+            <div class="mb-3">
+                <div class="form-label">{{ __('work_card.subdepartment') }}</div>
+                <p class="mb-0">{{ $displayText($workCard?->subdepartment?->name) }}</p>
+            </div>
+        </div>
+        <div class="col-12 col-md-6">
+            <div class="mb-3">
+                <div class="form-label">{{ __('work_card.worker_name') }}</div>
+                <p class="mb-0">{{ $displayText($workCard?->affectedTo?->full_name) }}</p>
+            </div>
+        </div>
+        <div class="col-12 col-md-6">
+            <div class="mb-3">
+                <div class="form-label">{{ __('work_card.supervisor_name') }}</div>
+                <p class="mb-0">{{ $displayText($workCard?->createdBy?->full_name) }}</p>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="h5 my-3 pb-2 border-bottom border-3 border-secondary">{{ __('work_card.form.tasks') }}</h2>
+
+    @if ($workCard?->tasks?->isNotEmpty())
+        <ol class="mb-4">
+            @foreach ($workCard->tasks as $task)
+                <li>{{ $task->description }}</li>
+            @endforeach
+        </ol>
+    @else
+        <p class="text-muted small mb-4">{{ __('work_card.form.tasks_empty') }}</p>
+    @endif
+
+    <div class="row g-3">
+        <div class="col-12">
+            <div class="mb-3">
+                <div class="form-label">{{ __('work_card.form.current_situation') }}</div>
+                <p class="mb-0">{!! nl2br(e($displayText($workCard?->current_situation))) !!}</p>
+            </div>
+        </div>
+        <div class="col-12">
+            <div class="mb-3">
+                <div class="form-label">{{ __('work_card.form.special_conditions') }}</div>
+                <p class="mb-0">{!! nl2br(e($displayText($workCard?->special_conditions))) !!}</p>
+            </div>
+        </div>
+        <div class="col-12">
+            <div class="mb-3">
+                <div class="form-label">{{ __('work_card.form.required_tools') }}</div>
+                @if ($workCard?->tools?->isNotEmpty())
+                    <ul class="mb-0">
+                        @foreach ($workCard->tools as $tool)
+                            <li>{{ $tool->name }}</li>
+                        @endforeach
+                    </ul>
+                @else
+                    <p class="mb-0">{{ $pending }}</p>
+                @endif
+            </div>
+        </div>
+        <div class="col-12">
+            <div class="mb-3">
+                <div class="form-label">{{ __('work_card.form.required_permit') }}</div>
+                <p class="mb-0">{{ $displayText($workCard?->permit?->name) }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <div class="form-label">{{ __('work_card.form.mobile_equipment') }}</div>
+                    <p class="mb-0">{{ $displayText($workCard?->vehicle?->name) }}</p>
+                </div>
+                <div class="col-12 col-md-6">
+                    <div class="form-label">{{ __('work_card.form.parking') }}</div>
+                    <p class="mb-0">{{ $displayText($workCard?->parking?->name) }}</p>
+                </div>
+                @if ($workCard?->vehicle_id)
+                    <div class="col-12">
+                        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 pt-3 border-top">
+                            <div class="form-label mb-0">{{ __('work_card.form.usage_state') }}</div>
+                            <div>{{ $usageLabel }}</div>
+                        </div>
+                    </div>
+                @endif
+            </div>
+            <div class="border-top mt-3">
+                <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 py-3 border-bottom">
+                    <div class="flex-grow-1">{{ __('work_card.form.fitness_supervisor') }}</div>
+                    <div>{{ $fitnessLabel($workCard?->fitness_supervisor) }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer">
+            <form action="{{ route('work-card.update-worker', ['locale' => app()->getLocale(), 'workCard' => $workCard]) }}" method="POST">
+                @csrf
+                @method('PUT')
+                @include('work-card.partials.yn-row', [
+                    'question' => __('work_card.form.fitness_worker'),
+                    'name' => 'fitness_worker',
+                    'id' => 'fitness-worker',
+                    'withDetail' => false,
+                    'selected' => $defaultFitnessWorker,
+                ])
+                @error('fitness_worker')
+                    <div class="text-danger small mt-1">{{ $message }}</div>
+                @enderror
+                <button type="submit" class="btn btn-primary mt-3">{{ __('app.save') }}</button>
+            </form>
+        </div>
+    </div>
+@endif

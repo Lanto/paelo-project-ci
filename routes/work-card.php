@@ -21,6 +21,7 @@ Route::middleware(['auth', 'access'])->group(function () {
             Route::get('/', [WorkCardsController::class, 'index'])->name('work-card.index');
             Route::get('/complete/{workCard?}', [WorkCardsController::class, 'complete'])->name('work-card.complete');
             Route::post('/', [WorkCardsController::class, 'store'])->name('work-card.store');
+            Route::put('/complete/{workCard}/worker', [WorkCardsController::class, 'updateByWorker'])->name('work-card.update-worker');
             Route::put('/complete/{workCard}', [WorkCardsController::class, 'update'])->name('work-card.update');
 
             Route::prefix('tools')

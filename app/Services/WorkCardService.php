@@ -38,13 +38,29 @@ class WorkCardService
 
     /**
      * @param  array<string, mixed>  $data
+     */
+    public function updateByWorker(WorkCards $workCard, array $data): WorkCards
+    {
+        $attributes = [];
+
+        foreach (WorkCards::WORKER_ATTRIBUTES as $attribute) {
+            $attributes[$attribute] = $data[$attribute] ?? null;
+        }
+
+        $workCard->update($attributes);
+
+        return $workCard;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
      * @return array<string, mixed>
      */
     private function mapAttributes(array $data): array
     {
         $hasVehicle = ! empty($data['equipement_mobile']);
 
-        return [
+        $mapped = [
             'date' => $data['date'],
             'quart' => $data['shift'],
             'department_id' => $data['department'],
@@ -58,6 +74,8 @@ class WorkCardService
             'usage_state' => $hasVehicle ? ($data['usage_state'] ?? null) : null,
             'fitness_supervisor' => $data['fitness_supervisor'] ?? null,
         ];
+
+        return array_intersect_key($mapped, array_flip(WorkCards::SUPERVISOR_ATTRIBUTES));
     }
 
     /**
@@ -65,8 +83,14 @@ class WorkCardService
      */
     private function syncToolsAndTasks(WorkCards $workCard, array $data): void
     {
-        $toolIds = array_values(array_unique(array_map('intval', $data['tools'] ?? [])));
-        $workCard->tools()->sync($toolIds);
+        if (in_array('tools', WorkCards::SUPERVISOR_RELATIONS, true)) {
+            $toolIds = array_values(array_unique(array_map('intval', $data['tools'] ?? [])));
+            $workCard->tools()->sync($toolIds);
+        }
+
+        if (! in_array('tasks', WorkCards::SUPERVISOR_RELATIONS, true)) {
+            return;
+        }
 
         $workCard->tasks()->delete();
 

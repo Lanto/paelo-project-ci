@@ -96,6 +96,7 @@ return [
         'explanations_placeholder' => 'Describe…',
         'signature_worker' => 'Worker signature',
         'signature_supervisor' => 'Supervisor signature',
+        'pending' => 'Pending',
         'signature_pending' => 'Pending',
         'add_signature' => 'Add signature',
     ],

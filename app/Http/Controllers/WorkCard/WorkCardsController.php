@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\WorkCard\Concerns\EnsuresCurrentCompany;
 use App\Http\Requests\WorkCard\StoreWorkCardRequest;
 use App\Http\Requests\WorkCard\UpdateWorkCardRequest;
+use App\Http\Requests\WorkCard\UpdateWorkerWorkCardRequest;
 use App\Models\Department;
 use App\Models\Parkings;
 use App\Models\Permits;
@@ -38,11 +39,7 @@ class WorkCardsController extends Controller
      */
     public function index(Request $request): View
     {
-        $isWorkCardAdmin = in_array(
-            auth()->user()->role_user->role_id,
-            Role::CAN_ACCESS_WORK_CARD_ADMINISTRATION,
-            true
-        );
+        $isWorkCardAdmin = $this->canEditSupervisorFields();
 
         $workCardQuery = WorkCards::query()->forCurrentCompany();
         $selectedDate = null;
@@ -87,39 +84,53 @@ class WorkCardsController extends Controller
 
     public function complete($locale, ?WorkCards $workCard = null): View
     {
+        $canEditSupervisorFields = $this->canEditSupervisorFields();
+
         if ($workCard !== null) {
             $this->ensureCurrentCompany($workCard);
-            $workCard->load(['tools', 'tasks']);
+            $workCard->load([
+                'tools',
+                'tasks',
+                'department',
+                'subdepartment',
+                'affectedTo',
+                'createdBy',
+                'permit',
+                'vehicle',
+                'parking',
+            ]);
         }
 
-        $companyId = auth()->user()->company_id;
+        if (! $canEditSupervisorFields && ($workCard === null || (int) $workCard->affected_to !== (int) auth()->id())) {
+            abort(403);
+        }
 
-        $departments = Department::where('company_id', $companyId)->get();
-        $subdepartments = Subdepartment::where('company_id', $companyId)->get();
-        $workers = User::query()
-            ->where('company_id', $companyId)
-            ->where('is_deleted', 0)
-            ->whereIn('status', [
-                User::STATUS_ACTIVE,
-                User::STATUS_PASSWORDRESET,
-                User::STATUS_PASSWORDCHANGE,
-            ])
-            ->get();
-        $tools = Tools::query()->forCurrentCompany()->get();
-        $permits = Permits::query()->forCurrentCompany()->get();
-        $vehicles = Vehicles::query()->forCurrentCompany()->get();
-        $parkings = Parkings::query()->forCurrentCompany()->get();
+        $viewData = [
+            'workCard' => $workCard,
+            'canEditSupervisorFields' => $canEditSupervisorFields,
+        ];
 
-        return view('work-card.complete', compact(
-            'departments',
-            'subdepartments',
-            'workers',
-            'tools',
-            'permits',
-            'vehicles',
-            'parkings',
-            'workCard',
-        ));
+        if ($canEditSupervisorFields) {
+            $companyId = auth()->user()->company_id;
+
+            $viewData['departments'] = Department::where('company_id', $companyId)->get();
+            $viewData['subdepartments'] = Subdepartment::where('company_id', $companyId)->get();
+            $viewData['workers'] = User::query()
+                ->where('company_id', $companyId)
+                ->where('is_deleted', 0)
+                ->whereIn('status', [
+                    User::STATUS_ACTIVE,
+                    User::STATUS_PASSWORDRESET,
+                    User::STATUS_PASSWORDCHANGE,
+                ])
+                ->get();
+            $viewData['tools'] = Tools::query()->forCurrentCompany()->get();
+            $viewData['permits'] = Permits::query()->forCurrentCompany()->get();
+            $viewData['vehicles'] = Vehicles::query()->forCurrentCompany()->get();
+            $viewData['parkings'] = Parkings::query()->forCurrentCompany()->get();
+        }
+
+        return view('work-card.complete', $viewData);
     }
 
     /**
@@ -174,12 +185,32 @@ class WorkCardsController extends Controller
             ->with('success', __('work_card.updated'));
     }
 
+    public function updateByWorker($locale, UpdateWorkerWorkCardRequest $request, WorkCards $workCard): RedirectResponse
+    {
+        $this->ensureCurrentCompany($workCard);
+        $this->workCardService->updateByWorker($workCard, $request->validated());
+
+        return redirect()
+            ->route('work-card.complete', [
+                'locale' => app()->getLocale(),
+                'workCard' => $workCard,
+            ])
+            ->with('success', __('work_card.updated'));
+    }
+
     /**
      * Remove the specified resource from storage.
      */
     public function destroy(WorkCards $workCards)
     {
         //
+    }
+
+    private function canEditSupervisorFields(): bool
+    {
+        $roleId = auth()->user()?->role_user?->role_id;
+
+        return in_array($roleId, Role::CAN_ACCESS_WORK_CARD_ADMINISTRATION, true);
     }
 
     private function resolveListingDate(mixed $value): string

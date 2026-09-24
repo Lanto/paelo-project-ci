@@ -33,6 +33,45 @@ class WorkCards extends Model
 
     public const FITNESS_NO = 'non';
 
+    /**
+     * Colonnes écrites par le superviseur (étape démarrage).
+     *
+     * @var list<string>
+     */
+    public const SUPERVISOR_ATTRIBUTES = [
+        'date',
+        'quart',
+        'department_id',
+        'subdepartment_id',
+        'affected_to',
+        'current_situation',
+        'special_conditions',
+        'permit_id',
+        'vehicle_id',
+        'parking_id',
+        'usage_state',
+        'fitness_supervisor',
+    ];
+
+    /**
+     * Relations écrites par le superviseur.
+     *
+     * @var list<string>
+     */
+    public const SUPERVISOR_RELATIONS = [
+        'tasks',
+        'tools',
+    ];
+
+    /**
+     * Colonnes écrites par le travailleur assigné.
+     *
+     * @var list<string>
+     */
+    public const WORKER_ATTRIBUTES = [
+        'fitness_worker',
+    ];
+
     protected $fillable = [
         'created_by',
         'quart',
