@@ -16,7 +16,6 @@ class Lockouts extends Model
         'writed' => 'writed',
         'verified' => 'verified',
         'approved' => 'approved',
-        'in_verification' => 'in_verification',
     ];
 
     const DEFAULT_IMAGE = "no-image.png";

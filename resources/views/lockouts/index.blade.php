@@ -1,6 +1,29 @@
 @extends('layouts.app-bo')
 @section('title', __('app.lockout_management'))
+@php
+    $sortableColumns = ['equipment_id', 'equipment_description', 'created_at'];
+    $explicitSort = in_array(request('sort_by'), $sortableColumns, true);
+    $currentSort = $explicitSort ? request('sort_by') : 'created_at';
+    $currentDir = $explicitSort ? (request('sort_dir') === 'asc' ? 'asc' : 'desc') : 'desc';
+    $sortUrl = function (string $column) use ($currentSort, $currentDir): string {
+        return request()->fullUrlWithQuery([
+            'sort_by' => $column,
+            'sort_dir' => ($currentSort === $column && $currentDir === 'asc') ? 'desc' : 'asc',
+        ]);
+    };
+    $sortIcon = function (string $column) use ($currentSort, $currentDir): string {
+        if ($currentSort !== $column) {
+            return '';
+        }
+
+        return $currentDir === 'asc'
+            ? '<iconify-icon icon="tabler:chevron-up"></iconify-icon>'
+            : '<iconify-icon icon="tabler:chevron-down"></iconify-icon>';
+    };
+@endphp
 <style>
+    .table thead th a.sortable-col { color: inherit; text-decoration: none; cursor: pointer; white-space: nowrap; }
+    .table thead th a.sortable-col:hover { text-decoration: underline; }
     .bg-draft {
         background-color: #d5cea9;
         color: #000 !important;
@@ -103,20 +126,23 @@
                             <a href="{{ route('dashboard', $locale) }}" class="btn btn-secondary d-flex align-items-center gap-1 fs-3 py-2 px-9">{{ __('app.back') }}</a>
                         </div>
                     </div>
-                    <form action="{{ route('lockouts.index', ['locale' => app()->getLocale()]) }}" method="GET" id="form-search"></form>
+                    <form action="{{ route('lockouts.index', ['locale' => app()->getLocale()]) }}" method="GET" id="form-search">
+                        <input type="hidden" name="sort_by" value="{{ $currentSort }}">
+                        <input type="hidden" name="sort_dir" value="{{ $currentDir }}">
+                    </form>
                     <div class="{{ $setting->table_div_class }}">
                         <table class="{{ $setting->table_class }}">
                             <thead class="{{ $setting->table_thead_class }}">
                             <tr>
                                 <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
                                 <th>{{ __("lockouts.table.id") }}</th>
-                                <th>{{ __("lockouts.table.equipment_id") }}</th>
-                                <th>{{ __("lockouts.table.equipment_description") }}</th>
+                                <th><a href="{{ $sortUrl('equipment_id') }}" class="sortable-col">{{ __("lockouts.table.equipment_id") }} {!! $sortIcon('equipment_id') !!}</a></th>
+                                <th><a href="{{ $sortUrl('equipment_description') }}" class="sortable-col">{{ __("lockouts.table.equipment_description") }} {!! $sortIcon('equipment_description') !!}</a></th>
                                 <th>{{ __("lockouts.table.equipment_location") }}</th>
                                 <th>{{ __("lockouts.table.equipment_image") }}</th>
                                 <th>{{ __("lockouts.table.title") }}</th>
                                 <th>{{ __("lockouts.table.status") }}</th>
-                                <th>{{ __("lockouts.date_de_creation") }}</th>
+                                <th><a href="{{ $sortUrl('created_at') }}" class="sortable-col">{{ __("lockouts.date_de_creation") }} {!! $sortIcon('created_at') !!}</a></th>
                                 <th>{{ __("lockouts.table.lieu_division") }}</th>
                                 <th>{{ __("lockouts.table.department") }}</th>
                                 <th>{{ __("lockouts.table.sub_department") }}</th>

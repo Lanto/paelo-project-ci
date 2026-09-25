@@ -41,12 +41,18 @@ class LockoutsController extends Controller
             ->paginate(env('PAGINATION_DEFAULT_LIMIT', 10))
             ->appends($request->query());
 
+        $creatorIds = Lockouts::query()
+            ->where('company_id', $companyId)
+            ->whereNotNull('created_by')
+            ->distinct()
+            ->pluck('created_by');
+
         $creators = User::query()
             ->where('company_id', $companyId)
-            ->where('is_deleted', 0)
-            ->whereIn('status', User::STATUSES_ACTIVE)
-            ->orderBy('lname')
+            ->whereIn('id', $creatorIds)
+            ->reorder()
             ->orderBy('fname')
+            ->orderBy('lname')
             ->get();
 
         return view('lockouts.index', array_merge($this->getDependencies(), [
@@ -878,6 +884,9 @@ class LockoutsController extends Controller
     private function buildIndexQuery(Request $request): Builder
     {
         $companyId = auth()->user()->company_id;
+        $sortable = ['equipment_id', 'equipment_description', 'created_at'];
+        $sortBy = in_array($request->input('sort_by'), $sortable, true) ? $request->input('sort_by') : null;
+        $sortDir = $request->input('sort_dir') === 'asc' ? 'asc' : 'desc';
 
         return Lockouts::query()
             ->where('company_id', $companyId)
@@ -923,7 +932,14 @@ class LockoutsController extends Controller
             ->when($request->filled('created_by'), function ($query) use ($request) {
                 $query->where('created_by', $request->integer('created_by'));
             })
-            ->latest();
+            ->when($sortBy !== null && $sortBy !== 'created_at', function ($query) use ($sortBy, $sortDir) {
+                $query->orderBy($sortBy, $sortDir);
+            })
+            ->when(
+                $sortBy === 'created_at',
+                fn ($query) => $query->orderBy('created_at', $sortDir),
+                fn ($query) => $query->latest(),
+            );
     }
 
     /**
