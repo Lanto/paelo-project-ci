@@ -47,6 +47,7 @@
                                 <iconify-icon icon="tabler:file-export"></iconify-icon>
                                 <span class="d-none d-md-inline ms-2">{{ __('app.export') }}</span>
                             </button>
+                            @include('lockouts.partials.configuration-actions')
                             <a href="{{ route('energies.create', [$locale]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                                 <iconify-icon icon="tabler:plus"></iconify-icon>
                                 {{ __("app.button.add") }}

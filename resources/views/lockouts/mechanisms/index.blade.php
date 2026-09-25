@@ -56,10 +56,7 @@
                                 <iconify-icon icon="tabler:file-export"></iconify-icon>
                                 <span class="d-none d-md-inline ms-2">{{ __('app.export') }}</span>
                             </button>
-                            <a href="{{ route('lockouts.download-pdf', [$locale]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
-                                <iconify-icon icon="streamline:download-file"></iconify-icon>
-                                {{ __("lockouts.links.blank_lockout_sheet") }}
-                            </a>
+                            @include('lockouts.partials.configuration-actions')
                             @if(Auth::user()->is_lockout_resp)
                             <a href="{{ route('mechanisms.create', [$locale]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                                 <iconify-icon icon="tabler:plus"></iconify-icon>

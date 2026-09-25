@@ -32,6 +32,7 @@ return [
         'id' => 'ENE',
         'label' => 'Libellé',
     ],
+    'create_success' => 'Énergie créée avec succès',
     'update_success' => 'Énergie mise à jour avec succès',
     'delete_success' => 'Énergie supprimée avec succès',
 ];

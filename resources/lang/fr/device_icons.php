@@ -30,6 +30,7 @@ return [
         'success' => [
             'create' => 'Icône créée avec succès',
             'update' => 'L\'icône a été mise à jour avec succès',
+            'delete' => 'Icône supprimée avec succès',
         ],
     ],
     'table' => [

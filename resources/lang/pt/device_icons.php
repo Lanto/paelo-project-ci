@@ -30,6 +30,7 @@ return [
         'success' => [
             'create' => 'Ícone de dispositivo criado com sucesso',
             'update' => 'Ícone de dispositivo atualizado com sucesso',
+            'delete' => 'Ícone de dispositivo eliminado com sucesso',
         ],
     ],
     'table' => [

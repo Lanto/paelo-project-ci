@@ -47,6 +47,7 @@
                                 <iconify-icon icon="tabler:file-export"></iconify-icon>
                                 <span class="d-none d-md-inline ms-2">{{ __('app.export') }}</span>
                             </button>
+                            @include('lockouts.partials.configuration-actions')
                             @if(Auth::user()->is_lockout_resp)
                             <a href="{{ route('devices.create', [$locale]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                                 <iconify-icon icon="tabler:plus"></iconify-icon>
@@ -139,10 +140,17 @@
                                     </select>
                                 </th>
                                 <th>
+                                    @php
+                                        $lockpadOptions = collect([
+                                            '1' => __('app.Yes'),
+                                            '0' => __('app.No'),
+                                        ])->sort(fn (string $a, string $b): int => strnatcasecmp($a, $b));
+                                    @endphp
                                     <select form="form-search" name="need_lockpad" class="form-select">
                                         <option value=""></option>
-                                        <option value="1" @selected(request('need_lockpad') === '1')>{{ __('app.Yes') }}</option>
-                                        <option value="0" @selected(request('need_lockpad') === '0')>{{ __('app.No') }}</option>
+                                        @foreach ($lockpadOptions as $value => $label)
+                                            <option value="{{ $value }}" @selected(request('need_lockpad') === (string) $value)>{{ $label }}</option>
+                                        @endforeach
                                     </select>
                                 </th>
                                 <th>

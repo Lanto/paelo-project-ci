@@ -14,6 +14,7 @@ use App\Models\Positions;
 use App\Services\SpreadsheetExportService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 class DevicesController extends Controller
 {
@@ -35,10 +36,17 @@ class DevicesController extends Controller
             ->paginate(env('PAGINATION_DEFAULT_LIMIT', 10))
             ->appends($request->query());
 
-        return view('lockouts.devices.index', array_merge($this->getDependancies(), [
+        $dependencies = $this->getDependancies();
+
+        return view('lockouts.devices.index', [
             'devices' => $devices,
             'exportColumns' => $this->getExportColumns(),
-        ]));
+            'icons' => $this->sortByDisplayedLabel($dependencies['icons'], fn (DeviceIcons $icon) => $icon->description_fr ?: $icon->description_en),
+            'energies' => $this->sortByDisplayedLabel($dependencies['energies'], fn (Energies $energy) => $energy->label_fr ?: $energy->label_en),
+            'positions' => $this->sortByDisplayedLabel($dependencies['positions'], fn (Positions $position) => $position->label_fr ?: $position->label_en),
+            'instructions' => $this->sortByDisplayedLabel($dependencies['instructions'], fn (Instructions $instruction) => $instruction->label_fr ?: $instruction->label_en),
+            'mechanisms' => $this->sortByDisplayedLabel($dependencies['mechanisms'], fn (Mechanisms $mechanism) => $mechanism->type),
+        ]);
     }
 
     public function export(ExportDevicesRequest $request, SpreadsheetExportService $exportService)
@@ -279,5 +287,12 @@ class DevicesController extends Controller
         $mechanisms = Mechanisms::forCompany(['id', 'type']);
 
         return compact('icons', 'energies', 'positions', 'instructions', 'mechanisms');
+    }
+
+    private function sortByDisplayedLabel(Collection $items, callable $label): Collection
+    {
+        return $items
+            ->sortBy(fn ($item) => mb_strtolower(trim((string) $label($item))), SORT_NATURAL | SORT_FLAG_CASE)
+            ->values();
     }
 }
