@@ -243,16 +243,12 @@
         </div>
 
         <div class="text-center">
-            @if (Route::has('password.request'))
             <span class="text-center" style="color: red; font-weight: bold;">
-                {{ __('auth.having_issues', [
-                    'forgot' => '<a href="' . route('password.request', ['locale' => app()->getLocale()]) . '">' . __('auth.click_here') . '</a>'
-                ]) }}
+                {{ __('auth.having_issues') }}
             </span>
-            <a class="underline text-sm text-gray-600 text-gray-400 hover:text-gray-900 hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-gray-800" href="{{ route('contact.create', ['locale' => app()->getLocale()]) }}">
-                {{ __('auth.click_here_contact') }}
+            <a class="underline text-sm rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" style="color: red; font-weight: bold;" href="{{ route('login.help', ['locale' => app()->getLocale()]) }}">
+                {{ __('auth.click_here') }}
             </a>
-            @endif
         </div>
 
         <!-- Submit Button -->

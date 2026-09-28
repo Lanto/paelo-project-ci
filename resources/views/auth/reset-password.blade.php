@@ -152,6 +152,37 @@
                 <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
                 <div id="password-match-error" class="text-danger mt-2" style="display: none;">{{ __('auth.passwords_do_not_match') }}</div>
             </div>
+
+            <div class="form-group mb-4">
+                <x-input-label for="login_code" :value="__('auth.login_code')" />
+                <x-text-input id="login_code" class="block mt-1 w-full form-control" type="text" name="login_code" :value="old('login_code')" required autocomplete="off" />
+                <x-input-error :messages="$errors->get('login_code')" class="mt-2" />
+            </div>
+
+            <div class="form-group mb-4">
+                <x-input-label for="username" :value="__('auth.username')" />
+                <x-text-input id="username" class="block mt-1 w-full form-control" type="text" name="username" :value="old('username')" required autocomplete="username" />
+                <x-input-error :messages="$errors->get('username')" class="mt-2" />
+            </div>
+
+            <div class="form-group mb-4">
+                <x-input-label for="security_question" :value="__('auth.security_question')" />
+                <select class="form-control" id="security_question" name="security_question" required>
+                    <option value="">{{ __('auth.select_security_question') }}</option>
+                    @foreach(\App\Models\User::SECURITY_QUESTIONS as $key => $question)
+                        <option value="{{ $key }}" {{ old('security_question') == $key ? 'selected' : '' }}>
+                            {{ __('users.'.$question) }}
+                        </option>
+                    @endforeach
+                </select>
+                <x-input-error :messages="$errors->get('security_question')" class="mt-2" />
+            </div>
+
+            <div class="form-group mb-4">
+                <x-input-label for="security_answer" :value="__('auth.security_answer')" />
+                <x-text-input id="security_answer" class="block mt-1 w-full form-control" type="text" name="security_answer" :value="old('security_answer')" required minlength="3" />
+                <x-input-error :messages="$errors->get('security_answer')" class="mt-2" />
+            </div>
         </div>
 
         <div class="flex items-center justify-end mt-4">
