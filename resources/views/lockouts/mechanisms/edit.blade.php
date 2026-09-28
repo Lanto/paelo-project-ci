@@ -11,6 +11,21 @@
             <!-- start Input Text Bold -->
             <div class="card w-100">
                 <div class="card-body">
+                    @if ($mechanisms->devices->count() > 0)
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <h3>{{ __('mechanisms.alert_mechanism') }}</h3>
+                        <p>
+                            {!! __('mechanisms.alert_mechanism_description') !!}
+                        </p>
+                        <ul>
+                            @foreach ($mechanisms->devices as $device)
+                                <li>
+                                    <i class="fa fa-arrow-right ms-2"></i><a class="ms-2" href="{{ route('devices.show', [$locale, 'device' => $device]) }}" target="_blank">{{ $device->device_id }}</a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                    @endif
                     <section class="section">
                         <form action="{{ route('mechanisms.update', [$locale, 'mechanisms' => $mechanisms]) }}" method="POST" enctype="multipart/form-data">
                             @csrf

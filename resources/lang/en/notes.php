@@ -36,4 +36,6 @@ return [
         'label' => 'Label',
         'order' => 'Order',
     ],
+    'alert_note' => 'Alert of note modification',
+    'alert_note_description' => 'You are about to modify the note. This modification will be applied to <b>all lockouts</b> associated with this note.',
 ];

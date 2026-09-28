@@ -30,4 +30,6 @@ return [
         'label_fr' => 'rótulo FR',
         'id' => 'POS',
     ],
+    'alert_position' => 'Alerta de modificação de posição',
+    'alert_position_description' => 'Você está prestes a modificar a posição. Esta modificação será aplicada a <b>todos os dispositivos</b> associados a esta posição.',
 ];

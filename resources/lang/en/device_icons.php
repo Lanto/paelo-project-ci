@@ -39,4 +39,6 @@ return [
         'icon' => 'Icon',
         'id' => 'DICN',
     ],
+    'alert_device_icon' => 'Alert of device icon modification',
+    'alert_device_icon_description' => 'You are about to modify the device icon. This modification will be applied to <b>all devices</b> associated with this icon.',
 ];

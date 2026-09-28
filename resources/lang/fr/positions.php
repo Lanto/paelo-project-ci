@@ -30,4 +30,6 @@ return [
         'label_fr' => 'Libellé FR',
         'id' => 'POS',
     ],
+    'alert_position' => 'Alerte de modification de position',
+    'alert_position_description' => 'Vous vous apprêtez à modifier la position. Cette modification sera appliquée à <b>tous les dispositifs</b> associés à cette position.',
 ];

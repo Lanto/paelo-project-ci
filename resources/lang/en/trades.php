@@ -29,4 +29,6 @@ return [
     ],
     'trades' => 'Trades',
     'trades_management' => 'Trades Management',
+    'alert_trade' => 'Alert of trade modification',
+    'alert_trade_description' => 'You are about to modify the trade. This modification will be applied to <b>all lockouts</b> associated with this trade.',
 ];

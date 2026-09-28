@@ -30,4 +30,6 @@ return [
         'label_fr' => 'etiqueta FR',
         'id' => 'POS',
     ],
+    'alert_position' => 'Alerta de modificación de posición',
+    'alert_position_description' => 'Estás a punto de modificar la posición. Esta modificación se aplicará a <b>todos los dispositivos</b> asociados a esta posición.',
 ];

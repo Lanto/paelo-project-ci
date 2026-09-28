@@ -36,4 +36,6 @@ return [
         'label' => 'Libellé',
         'order' => 'Ordre',
     ],
+    'alert_note' => 'Alerte de modification de note',
+    'alert_note_description' => 'Vous vous apprêtez à modifier la note. Cette modification sera appliquée à <b>toutes les fiches de consignation</b> associées à cette note.',
 ];

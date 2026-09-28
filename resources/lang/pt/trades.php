@@ -29,4 +29,6 @@ return [
     ],
     'trades' => 'Ofícios',
     'trades_management' => 'Gestão de ofícios',
+    'alert_trade' => 'Alerta de modificação de ofício',
+    'alert_trade_description' => 'Você está prestes a modificar o ofício. Esta modificação será aplicada a <b>todas as fichas de consignação</b> associadas a este ofício.',
 ];

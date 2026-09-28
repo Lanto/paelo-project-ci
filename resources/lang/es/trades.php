@@ -29,4 +29,6 @@ return [
     ],
     'trades' => 'Oficios',
     'trades_management' => 'Gestión de oficios',
+    'alert_trade' => 'Alerta de modificación de oficio',
+    'alert_trade_description' => 'Estás a punto de modificar el oficio. Esta modificación se aplicará a <b>todas las fichas de consignación</b> asociadas a este oficio.',
 ];

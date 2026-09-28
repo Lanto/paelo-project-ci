@@ -11,6 +11,21 @@
             <!-- start Input Text Bold -->
             <div class="card w-100">
                 <div class="card-body">
+                    @if ($energy->devices->count() > 0)
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <h3>{{ __('energies.alert_energy') }}</h3>
+                        <p>
+                            {!! __('energies.alert_energy_description') !!}
+                        </p>
+                        <ul>
+                            @foreach ($energy->devices as $device)
+                                <li>
+                                    <i class="fa fa-arrow-right ms-2"></i><a class="ms-2" href="{{ route('devices.show', [$locale, 'device' => $device]) }}" target="_blank">{{ $device->device_id }}</a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                    @endif
                     <section class="section">
                         <form action="{{ route('energies.update', [$locale, 'energy' => $energy]) }}" method="POST" enctype="multipart/form-data">
                             @csrf

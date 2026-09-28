@@ -35,4 +35,6 @@ return [
     'create_success' => 'Énergie créée avec succès',
     'update_success' => 'Énergie mise à jour avec succès',
     'delete_success' => 'Énergie supprimée avec succès',
+    'alert_energy' => 'Alerte de modification d\'énergie',
+    'alert_energy_description' => 'Vous vous apprêtez à modifier l\'énergie. Cette modification sera appliquée à <b>tous les dispositifs</b> associés à cette énergie.',
 ];

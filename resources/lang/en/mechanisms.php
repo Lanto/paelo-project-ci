@@ -37,4 +37,6 @@ return [
         'id' => 'MCH',
         'type' => 'Mechanism Type',
     ],
+    'alert_mechanism' => 'Alert of mechanism modification',
+    'alert_mechanism_description' => 'You are about to modify the mechanism. This modification will be applied to <b>all devices</b> associated with this mechanism.',
 ];

@@ -2,14 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Trait\ModelForCompanyTrait;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Models\Trait\ModelForCompanyTrait;
 
 class Energies extends Model
 {
-    use HasFactory, SoftDeletes, ModelForCompanyTrait;
+    use HasFactory, ModelForCompanyTrait, SoftDeletes;
 
     protected $fillable = [
         'label_fr',
@@ -20,6 +21,12 @@ class Energies extends Model
     public function company()
     {
         return $this->belongsTo(Company::class, 'company_id');
+    }
+
+    public function devices(): HasMany
+    {
+        return $this->hasMany(Devices::class, 'energy_id')
+            ->where('company_id', $this->company_id);
     }
 
     public function getLabelFullAttribute()
@@ -39,7 +46,7 @@ class Energies extends Model
     {
         $labels = array_filter(
             [$this->label_fr, $this->label_en],
-            fn($label) => trim((string) $label) !== ''
+            fn ($label) => trim((string) $label) !== ''
         );
 
         return implode(' / ', $labels);

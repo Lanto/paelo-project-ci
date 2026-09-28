@@ -36,4 +36,6 @@ return [
         'label' => 'Etiqueta',
         'order' => 'Orden',
     ],
+    'alert_note' => 'Alerta de modificación de nota',
+    'alert_note_description' => 'Estás a punto de modificar la nota. Esta modificación se aplicará a <b>todas las fichas de consignación</b> asociadas a esta nota.',
 ];

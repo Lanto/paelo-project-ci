@@ -11,6 +11,22 @@
             <!-- start Input Text Bold -->
             <div class="card w-100">
                 <div class="card-body">
+                    @php($associatedLockouts = $trade->lockouts->unique('id'))
+                    @if ($associatedLockouts->count() > 0)
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <h3>{{ __('trades.alert_trade') }}</h3>
+                        <p>
+                            {!! __('trades.alert_trade_description') !!}
+                        </p>
+                        <ul>
+                            @foreach ($associatedLockouts as $lockout)
+                                <li>
+                                    <i class="fa fa-arrow-right ms-2"></i><a class="ms-2" href="{{ route('lockouts.show', [$locale, 'lockout' => $lockout]) }}" target="_blank">{{ $lockout->equipment_id }}</a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                    @endif
                     <section class="section">
                         <form action="{{ route('trades.update', [$locale, 'trade' => $trade]) }}" method="POST" enctype="multipart/form-data">
                             @csrf

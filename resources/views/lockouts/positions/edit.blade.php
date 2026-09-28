@@ -11,6 +11,22 @@
             <!-- start Input Text Bold -->
             <div class="card w-100">
                 <div class="card-body">
+                    @php($associatedDevices = $position->associatedDevices())
+                    @if ($associatedDevices->count() > 0)
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <h3>{{ __('positions.alert_position') }}</h3>
+                        <p>
+                            {!! __('positions.alert_position_description') !!}
+                        </p>
+                        <ul>
+                            @foreach ($associatedDevices as $device)
+                                <li>
+                                    <i class="fa fa-arrow-right ms-2"></i><a class="ms-2" href="{{ route('devices.show', [$locale, 'device' => $device]) }}" target="_blank">{{ $device->device_id }}</a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                    @endif
                     <section class="section">
                         <form action="{{ route('positions.update', [$locale, 'position' => $position]) }}" method="POST" enctype="multipart/form-data">
                             @csrf
