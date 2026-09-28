@@ -821,16 +821,19 @@ class UserController extends Controller
         if ($job_status_collection->isEmpty()) {
             // Charger tous les statuts de l'entreprise par défaut (company_id = 1)
             $job_status = WorkStatus::where('company_id', 1)->get();
-
-            // Toujours inclure le statut actuel de l'utilisateur s'il existe
-            if ($user->job_status) {
-                $current_status = WorkStatus::find($user->job_status);
-                if ($current_status && !$job_status->contains('id', $user->job_status)) {
-                    $job_status->push($current_status);
-                }
-            }
         } else {
             $job_status = $job_status_collection;
+        }
+
+        // Toujours inclure le statut actuel de l'utilisateur s'il existe, même
+        // s'il n'appartient pas à la liste de la compagnie (ex. statut global
+        // company_id = 1). Sans cela, l'option n'existe pas et le select
+        // n'affiche aucune valeur sélectionnée en édition.
+        if ($user->job_status && !$job_status->contains('id', $user->job_status)) {
+            $current_status = WorkStatus::find($user->job_status);
+            if ($current_status) {
+                $job_status->push($current_status);
+            }
         }
         $departments = Department::where('company_id', $this->company->id)->get();
         $employers = Employer::where('company_id', $this->company->id)->get();

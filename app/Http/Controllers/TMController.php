@@ -1445,7 +1445,9 @@ private function _processAssignedTraining(
         // Pour itinerary_job, on ne charge PAS job_training_group en eager load (déjà fait via JOIN)
         $withRelations = [
             'user:id,uid,username,lname,fname,status,is_deleted,employer_id,department_id,subdepartment_id,location_id,team_id,employe_category_id,place_of_birth_id,minority,sex,job_status,is_procedure_resp,is_lockout_resp,lang,section_id,subjob_id,job_family_id,work_id,supervisor,person_id,email,email2,datestart,datestop,nas,port_attach_id,company_id,dateofbirth,seniority_date',
-            'training:id,name,prefix,category_id,platform_id,result,department_id,subdepartment_id,location_id,equipement_id',
+            'training:id,name,prefix,category_id,platform_id,result,department_id,section_id,work_id,subdepartment_id,location_id,equipement_id',
+            'training.section:id,name',
+            'training.work:id,name',
             'training.category:id,code',
             'training.platform:id,type',
             'user_training:id,attestation,attest_date,certification,cert_date,training_id',
@@ -1528,6 +1530,8 @@ private function _processAssignedTraining(
         $this->set_qb('activity_date', 'activities.date', 'between', $assigned_trainings_qb);
         $this->set_qb('training_status', 'assigned_training.status', '=', $assigned_trainings_qb);
         $this->set_qb('training_department_id', 'training.department_id', '=', $assigned_trainings_qb);
+        $this->set_qb('training_section_id', 'training.section_id', '=', $assigned_trainings_qb);
+        $this->set_qb('training_work_id', 'training.work_id', '=', $assigned_trainings_qb);
         $this->set_qb('training_subdepartment_id', 'training.subdepartment_id', '=', $assigned_trainings_qb);
         $this->set_qb('training_location_id', 'training.location_id', '=', $assigned_trainings_qb);
         $this->set_qb('trainer_id', 'assigned_training.trainer_id', '=', $assigned_trainings_qb);

@@ -146,6 +146,7 @@ return [
     'email_already_used' => 'The email address :email is already in use.',
     'creation_failed' => 'User creation failed.',
     'user_created_successfully' => 'User created successfully.',
+    'user_updated_successfully' => 'User updated successfully.',
     "email_contractor" => "Contractor email",
     "emergency_address" => "Emergency Address",
     "emergency_city" => "Emergency City",

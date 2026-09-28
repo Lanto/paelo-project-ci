@@ -21,6 +21,8 @@ class Training extends Model
         'rev',
         'course_id',
         'department_id',
+        'section_id',
+        'work_id',
         'subdepartment_id',
         'location_id',
         'image',
@@ -108,6 +110,26 @@ class Training extends Model
     public function department(): HasOne
     {
         return $this->hasOne(Department::class, 'id', 'department_id')->withDefault();
+    }
+
+    /**
+     * Get the section
+     * 
+     * @return Section Object
+     */
+    public function section(): HasOne
+    {
+        return $this->hasOne(Section::class, 'id', 'section_id')->withDefault();
+    }
+
+    /**
+     * Get the work (poste)
+     * 
+     * @return Work Object
+     */
+    public function work(): HasOne
+    {
+        return $this->hasOne(Work::class, 'id', 'work_id')->withDefault();
     }
 
     /**

@@ -368,6 +368,28 @@
                         </div>
                         <div class="col-md-3">
                             <div class="form-floating mb-3 select2-auto-height">
+                                <select class="form-select select2" id="training_section_id" name="training_section_id" aria-label="{{ __('app.training_section') }}">
+                                    <option value="">{{ __('app.select') }} ...</option>
+                                    @foreach ($sections as $section)
+                                    <option value="{{ $section->id }}">{{ $section->name }}</option>
+                                    @endforeach
+                                </select>
+                                <label for="training_section_id">{{ __('app.training_section') }}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-floating mb-3 select2-auto-height">
+                                <select class="form-select select2" id="training_work_id" name="training_work_id" aria-label="{{ __('app.training_work') }}">
+                                    <option value="">{{ __('app.select') }} ...</option>
+                                    @foreach ($works as $work)
+                                    <option value="{{ $work->id }}">{{ $work->name }}</option>
+                                    @endforeach
+                                </select>
+                                <label for="training_work_id">{{ __('app.training_work') }}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-floating mb-3 select2-auto-height">
                                 <select class="form-select select2" id="training_subdepartment_id" name="training_subdepartment_id" aria-label="{{ __('app.training_sub_department') }}">
                                     <option value="">{{ __('app.select') }} ...</option>
                                     @foreach ($subdepartments as $subdepartment)

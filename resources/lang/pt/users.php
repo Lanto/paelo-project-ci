@@ -149,6 +149,8 @@ return [
     'email' => 'Email',
     'email2' => 'Email secundário',
     'email_contractor' => 'Email do contratante',
+    'user_created_successfully' => 'Utilizador criado com sucesso.',
+    'user_updated_successfully' => 'Utilizador atualizado com sucesso.',
     'emergency_address' => 'Endereço em caso de emergência',
     'emergency_city' => 'Cidade em caso de emergência',
     'emergency_contact' => 'Contacto de emergência',

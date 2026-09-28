@@ -18,8 +18,10 @@ use App\Models\Module;
 use App\Models\Platform;
 use App\Models\Report;
 use App\Models\RList;
+use App\Models\Section;
 use App\Models\Signer;
 use App\Models\Subdepartment;
+use App\Models\Work;
 use App\Models\TrackRecord;
 use App\Models\TrackRecordAnswer;
 use App\Models\Training;
@@ -78,6 +80,8 @@ class TrainingController extends Controller
         $data['training_result'] = TrainingResult::get();
         $data['training_levels'] = TrainingLevel::where('company_id', $this->company->id)->get();
         $data['departments'] = Department::where('company_id', $this->company->id)->get();
+        $data['sections'] = Section::where('company_id', $this->company->id)->orderBy('name')->get();
+        $data['works'] = Work::where('company_id', $this->company->id)->orderBy('name')->get();
         $data['subdepartments'] = Subdepartment::where('company_id', $this->company->id)->get();
         $data['locations'] = Location::where('company_id', $this->company->id)->get();
         $data['equipements'] = Equipement::where('company_id', $this->company->id)->get();
@@ -2567,6 +2571,14 @@ class TrainingController extends Controller
             $training->department_id = 0;
         }
 
+        if(array_key_exists('section_id', $training_data)){
+            $training->section_id = $training_data['section_id'] !== '' ? (int) $training_data['section_id'] : null;
+        }
+
+        if(array_key_exists('work_id', $training_data)){
+            $training->work_id = $training_data['work_id'] !== '' ? (int) $training_data['work_id'] : null;
+        }
+
         if(array_key_exists('subdepartment_id', $training_data)){
             $training->setField(Subdepartment::class, 'subdepartment_id', $training_data['subdepartment_id']);
         }
@@ -2762,6 +2774,14 @@ class TrainingController extends Controller
             $training->setField(Department::class, 'department_id', $training_data['department_id']);
         } else {
             $training->department_id = 0;
+        }
+
+        if(array_key_exists('section_id', $training_data)){
+            $training->section_id = $training_data['section_id'] !== '' ? (int) $training_data['section_id'] : null;
+        }
+
+        if(array_key_exists('work_id', $training_data)){
+            $training->work_id = $training_data['work_id'] !== '' ? (int) $training_data['work_id'] : null;
         }
 
         if(array_key_exists('subdepartment_id', $training_data)){

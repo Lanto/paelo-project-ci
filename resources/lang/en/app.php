@@ -554,6 +554,8 @@ return [
     "activity_date" => "Activity Date",
     "training_status" => "Training Status",
     "training_department" => "Training Department",
+    "training_section" => "Training Section",
+    "training_work" => "Training Job",
     "training_sub_department" => "Training Subdepartment",
     "training_location_division" => "Training Location-division",
     "training_demand_team" => "Training Demand Team",

@@ -554,6 +554,8 @@ return [
     "activity_date" => "Date de l'activité",
     "training_status" => "Statut de la formation",
     "training_department" => "Département de la formation",
+    "training_section" => "Section de la formation",
+    "training_work" => "Poste de la formation",
     "training_sub_department" => "Sous département de la formation",
     "training_location_division" => "Division de la formation",
     "training_demand_team" => "Équipe de demande de formation",

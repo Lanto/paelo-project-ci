@@ -927,6 +927,8 @@ return [
     'training_requests' => 'Solicitudes de formación',
     'training_service' => 'Servicio de formación',
     'training_status' => 'Estado de la formación',
+    'training_section' => 'Sección de formación',
+    'training_work' => 'Puesto de formación',
     'training_sub_department' => 'Subdepartamento de formación',
     'training_valid' => 'Formación válida',
     'trainings' => 'Formaciones',

@@ -151,6 +151,7 @@ return [
     'email_already_used' => "L'adresse e-mail :email est déjà utilisée.",
     'creation_failed' => 'Échec de la création de l’utilisateur.',
     'user_created_successfully' => 'Utilisateur créé avec succès.',
+    'user_updated_successfully' => 'Utilisateur mis à jour avec succès.',
     "email_contractor" => "Courriel du contracteur",
     "emergency_address" => "Adresse en cas d'urgence",
     "emergency_city" => "Ville en cas d'urgence",

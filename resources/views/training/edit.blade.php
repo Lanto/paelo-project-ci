@@ -259,6 +259,28 @@
                         </div>
                         <div class="col-md-4">
                             <div class="form-floating mb-3">
+                                <select class="form-select" id="section_id" name="section_id" aria-label="{{ __('app.section') }}">
+                                    <option></option>
+                                    @foreach ($sections as $section)
+                                    <option value="{{ $section->id }}" {{ old('section_id') == $section->id ? 'selected' : (isset($training) && $training->section_id == $section->id ? 'selected' : '') }}>{{ $section->name }}</option>
+                                    @endforeach
+                                </select>
+                                <label for="section_id">{{ __('app.section') }}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-floating mb-3">
+                                <select class="form-select" id="work_id" name="work_id" aria-label="{{ __('menus.jobs') }}">
+                                    <option></option>
+                                    @foreach ($works as $work)
+                                    <option value="{{ $work->id }}" {{ old('work_id') == $work->id ? 'selected' : (isset($training) && $training->work_id == $work->id ? 'selected' : '') }}>{{ $work->name }}</option>
+                                    @endforeach
+                                </select>
+                                <label for="work_id">{{ __('menus.jobs') }}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-floating mb-3">
                                 <select class="form-select" id="subdepartment_id" name="subdepartment_id" aria-label="{{ __('app.subdepartment') }}">
                                     <option></option>
                                     @foreach ($subdepartments as $subdepartment)
