@@ -802,6 +802,14 @@ class ImportPresentielTrainings extends Command
     }
 
     /**
+     * La formation délivre une certification (result = 2) plutôt qu'une attestation (result = 1).
+     */
+    private function trainingIssuesCertification(Training $training): bool
+    {
+        return (int) $training->result === 2;
+    }
+
+    /**
      * Créer un UserTraining
      */
     private function createUserTraining(User $user, Training $training, string $attestDate)
@@ -820,14 +828,22 @@ class ImportPresentielTrainings extends Command
         $userTraining->company_id = $user->company_id ?? $training->company_id;
         $userTraining->survey_id = 0;
         $userTraining->progress = 100;
-        
-        // Marquer comme complétée avec attestation
-        $userTraining->attestation = 1;
-        $userTraining->attest_date = $attestDate;
-        $userTraining->assigned_date = $attestDate; // Date d'assignation = date d'attestation pour les imports
-        $userTraining->attest_assigner = $user->id; // Ou un ID de formateur par défaut
+        $userTraining->assigned_date = $attestDate;
 
-        // refresh_date (date d'expiration / renouvellement) = attest_date + période de renouvellement de la formation
+        // La date de la cellule est la date du résultat : certification ou attestation selon la formation.
+        if ($this->trainingIssuesCertification($training)) {
+            $userTraining->certification = 1;
+            $userTraining->cert_date = $attestDate;
+            $userTraining->cert_assigner = $user->id;
+            $userTraining->attestation = 0;
+            $userTraining->attest_date = null;
+        } else {
+            $userTraining->attestation = 1;
+            $userTraining->attest_date = $attestDate;
+            $userTraining->attest_assigner = $user->id;
+        }
+
+        // refresh_date = date du résultat + période de renouvellement de la formation
         $refreshYears = (int) ($training->refresh ?? 0);
         if ($refreshYears > 0) {
             $userTraining->refresh_date = Carbon::parse($attestDate)->addYears($refreshYears)->format('Y-m-d');
@@ -867,20 +883,43 @@ class ImportPresentielTrainings extends Command
     private function updateUserTraining(UserTraining $userTraining, string $attestDate)
     {
         $updated = false;
-        // Mettre à jour la date d'attestation si elle est plus récente ou si elle n'existe pas
-        if (!$userTraining->attest_date || $attestDate > $userTraining->attest_date) {
-            $userTraining->attestation = ($userTraining->attestation ?? 0) + 1;
-            $userTraining->attest_date = $attestDate;
-            // Mettre à jour assigned_date si elle n'existe pas ou si la nouvelle date est plus récente
-            if (!$userTraining->assigned_date || $attestDate > $userTraining->assigned_date) {
-                $userTraining->assigned_date = $attestDate;
-            }
-            $userTraining->progress = 100;
-            $updated = true;
-        }
-        // Toujours recalculer refresh_date à partir de l'attestation (remplit aussi les enregistrements déjà en base)
         $training = $userTraining->training;
-        $dateForRefresh = $userTraining->attest_date;
+        $isCertification = $training && $this->trainingIssuesCertification($training);
+
+        if ($isCertification) {
+            // Date de certification si elle est plus récente, absente, ou encore stockée comme attestation.
+            if (!$userTraining->cert_date || $attestDate > $userTraining->cert_date) {
+                $userTraining->certification = max(1, ((int) ($userTraining->certification ?? 0)) + 1);
+                $userTraining->cert_date = $attestDate;
+                if (!$userTraining->cert_assigner) {
+                    $userTraining->cert_assigner = $userTraining->user_id;
+                }
+                if (!$userTraining->assigned_date || $attestDate > $userTraining->assigned_date) {
+                    $userTraining->assigned_date = $attestDate;
+                }
+                $userTraining->progress = 100;
+                $updated = true;
+            }
+            if ($userTraining->attestation || $userTraining->attest_date) {
+                $userTraining->attestation = 0;
+                $userTraining->attest_date = null;
+                $updated = true;
+            }
+            $dateForRefresh = $userTraining->cert_date ?: $attestDate;
+        } else {
+            // Mettre à jour la date d'attestation si elle est plus récente ou si elle n'existe pas
+            if (!$userTraining->attest_date || $attestDate > $userTraining->attest_date) {
+                $userTraining->attestation = ($userTraining->attestation ?? 0) + 1;
+                $userTraining->attest_date = $attestDate;
+                if (!$userTraining->assigned_date || $attestDate > $userTraining->assigned_date) {
+                    $userTraining->assigned_date = $attestDate;
+                }
+                $userTraining->progress = 100;
+                $updated = true;
+            }
+            $dateForRefresh = $userTraining->attest_date;
+        }
+
         if ($training && $dateForRefresh) {
             $refreshYears = (int) ($training->refresh ?? 0);
             if ($refreshYears > 0) {
@@ -917,9 +956,14 @@ class ImportPresentielTrainings extends Command
         $assignedTraining->start_date = $sessionStartDate;
         // due_date = null pour les formations présentielles importées
         $assignedTraining->due_date = null;
-        // attest_date = date d'attestation à chaque cellule (date spécifique de l'utilisateur)
-        $assignedTraining->attest_date = $attestDate;
-        // refresh_date = attest_date + refresh (en années) si la formation a un période de renouvellement
+        // Date de la cellule : certification ou attestation selon le résultat de la formation
+        if ($this->trainingIssuesCertification($training)) {
+            $assignedTraining->cert_date = $attestDate;
+            $assignedTraining->attest_date = null;
+        } else {
+            $assignedTraining->attest_date = $attestDate;
+        }
+        // refresh_date = date du résultat + refresh (en années) si la formation a une période de renouvellement
         if ($training->refresh && $training->refresh > 0) {
             $refreshDate = Carbon::parse($attestDate)->addYears($training->refresh)->format('Y-m-d');
             $assignedTraining->refresh_date = $refreshDate;
@@ -953,22 +997,36 @@ class ImportPresentielTrainings extends Command
      */
     private function updateAssignedTraining(AssignedTraining $assignedTraining, string $attestDate, $presentielId = null, string $sessionStartDate = null, array $activitiesPresentielByType = [])
     {
-        // Mettre à jour si la date est plus récente ou si pas encore complétée
-        if (!$assignedTraining->attest_date || $attestDate > $assignedTraining->attest_date) {
-            // attest_date = date d'attestation à chaque cellule (date spécifique de l'utilisateur)
-            $assignedTraining->attest_date = $attestDate;
+        $training = $assignedTraining->training;
+        $isCertification = $training && $this->trainingIssuesCertification($training);
+        $currentResultDate = $isCertification ? $assignedTraining->cert_date : $assignedTraining->attest_date;
+        $shouldUpdateDate = !$currentResultDate || $attestDate > $currentResultDate;
+        $shouldClearWrongAttest = $isCertification && $assignedTraining->attest_date;
+
+        // Mettre à jour si la date du résultat est plus récente, absente, ou encore stockée comme attestation
+        if ($shouldUpdateDate || $shouldClearWrongAttest) {
+            if ($isCertification) {
+                if ($shouldUpdateDate) {
+                    $assignedTraining->cert_date = $attestDate;
+                }
+                $assignedTraining->attest_date = null;
+            } else {
+                $assignedTraining->attest_date = $attestDate;
+            }
             // start_date = date la plus petite pour chaque colonne (date de début de session)
             if ($sessionStartDate && (!$assignedTraining->start_date || $sessionStartDate < $assignedTraining->start_date)) {
                 $assignedTraining->start_date = $sessionStartDate;
             }
             // due_date = null pour les formations présentielles importées
             $assignedTraining->due_date = null;
-            // refresh_date = attest_date + refresh (en années) si la formation a un période de renouvellement
-            $training = $assignedTraining->training;
-            if ($training && $training->refresh && $training->refresh > 0) {
-                $refreshDate = Carbon::parse($attestDate)->addYears($training->refresh)->format('Y-m-d');
+            // refresh_date = date du résultat + refresh (en années)
+            $dateForRefresh = $isCertification
+                ? ($assignedTraining->cert_date ?: $attestDate)
+                : $attestDate;
+            if ($shouldUpdateDate && $training && $training->refresh && $training->refresh > 0) {
+                $refreshDate = Carbon::parse($dateForRefresh)->addYears($training->refresh)->format('Y-m-d');
                 $assignedTraining->refresh_date = $refreshDate;
-            } else {
+            } elseif ($shouldUpdateDate) {
                 $assignedTraining->refresh_date = null;
             }
             // comments = commentaire pour les formations présentielles importées
