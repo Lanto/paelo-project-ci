@@ -2542,6 +2542,7 @@ class UserTrainingController extends Controller
         $gender = $request->query('gender');
         $language_id = $request->query('language_id');
         $work_status = $request->query('work_status');
+        $all_active = $request->query('all_active');
 
         \Log::info('create_filters_group appelée', [
             'category_id' => $category_id,
@@ -2727,6 +2728,9 @@ class UserTrainingController extends Controller
                     default => $work_status
                 };
                 $filters_info[] = __('app.work_status') . ': ' . $workStatusText;
+            }
+            if ($all_active) {
+                $filters_info[] = __('app.all_active_users');
             }
 
             $data["category"] = $category;
@@ -2916,6 +2920,7 @@ class UserTrainingController extends Controller
             $gender = $request->query('gender');
             $language_id = $request->query('language_id');
             $work_status = $request->query('work_status');
+            $all_active = $request->query('all_active');
 
             \Log::info('create_job_itinerary_filters appelée', [
                 'category_id' => $category_id,
@@ -3059,6 +3064,9 @@ class UserTrainingController extends Controller
                     default => $work_status
                 };
                 $filters_info[] = __('app.work_status') . ': ' . $workStatusText;
+            }
+            if ($all_active) {
+                $filters_info[] = __('app.all_active_users');
             }
 
             $data["category"] = $category;
@@ -3935,6 +3943,7 @@ class UserTrainingController extends Controller
         $gender = $request->query('gender');
         $language_id = $request->query('language_id');
         $work_status = $request->query('work_status');
+        $all_active = $request->query('all_active');
 
         $trainingGroups = \App\Models\TrainingGroup::where('company_id', $this->company->id)
             ->visibleToUser($this->user)
@@ -3963,6 +3972,7 @@ class UserTrainingController extends Controller
             'gender' => $gender,
             'language_id' => $language_id,
             'work_status' => $work_status,
+            'all_active' => $all_active,
         ]);
     }
 
@@ -4231,6 +4241,7 @@ class UserTrainingController extends Controller
         $gender = $request->query('gender');
         $language_id = $request->query('language_id');
         $work_status = $request->query('work_status');
+        $all_active = $request->query('all_active');
 
         // Construire la requête pour récupérer les utilisateurs selon les filtres
         $usersQuery = User::where('company_id', $this->company->id)
@@ -4308,7 +4319,8 @@ class UserTrainingController extends Controller
             'minority_id' => $minority_id,
             'gender' => $gender,
             'language_id' => $language_id,
-            'work_status' => $work_status
+            'work_status' => $work_status,
+            'all_active' => $all_active
         ]);
     }
 

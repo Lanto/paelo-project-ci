@@ -292,6 +292,7 @@ return [
     "yes" => "Oui",
     "no" => "Non",
     "clear_filters" => "Effacer les filtres",
+    "all_active_users" => "Tous les utilisateurs actifs",
     "Trainee Signature" => "Signature de l'apprenti",
     "Instructor Signature" => "Signature de l'instructeur",
     "Supervisor Signature" => "Signature du superviseur",

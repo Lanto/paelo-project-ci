@@ -371,6 +371,13 @@
                                                             </div>
                                                         </div>
                                                     </div>
+
+                                                    <div class="text-center mt-4">
+                                                        <button type="button" class="btn btn-success btn-lg px-5" id="btnAllActiveUsers" onclick="filterAllActiveUsers()" aria-pressed="false">
+                                                            <i class="ti ti-users me-2"></i>
+                                                            {{ __('app.all_active_users') }}
+                                                        </button>
+                                                    </div>
                                                     
                                                     <div id="filtersUserCount" class="text-center mt-4" style="display: none;">
                                                         <span class="badge bg-info fs-6">
@@ -784,6 +791,10 @@
     box-shadow: 0 8px 25px rgba(23, 162, 184, 0.4);
 }
 
+#btnAllActiveUsers.active {
+    box-shadow: 0 0 0 4px rgba(25, 135, 84, 0.35);
+}
+
 /* Responsive pour les boutons */
 @media (max-width: 768px) {
     .action-buttons {
@@ -830,6 +841,82 @@ const userCounts = {
         @endforeach
     }
 };
+
+let allActiveUsers = false;
+
+const advancedFilterIds = [
+    'filterDepartment',
+    'filterSubdepartment',
+    'filterEmployer',
+    'filterPosition',
+    'filterLocation',
+    'filterSection',
+    'filterTeam',
+    'filterEmployeeCategory',
+    'filterBirthPlace',
+    'filterMinority',
+    'filterGender',
+    'filterLanguage',
+    'filterWorkStatus'
+];
+
+const updateAllActiveButton = () => {
+    const btn = document.getElementById('btnAllActiveUsers');
+    if (!btn) return;
+    btn.classList.toggle('active', allActiveUsers);
+    btn.setAttribute('aria-pressed', allActiveUsers ? 'true' : 'false');
+};
+
+const readAdvancedFilters = () => ({
+    departmentId: document.getElementById('filterDepartment').value,
+    subdepartmentId: document.getElementById('filterSubdepartment').value,
+    employerId: document.getElementById('filterEmployer').value,
+    positionId: document.getElementById('filterPosition').value,
+    locationId: document.getElementById('filterLocation').value,
+    sectionId: document.getElementById('filterSection').value,
+    teamId: document.getElementById('filterTeam').value,
+    employeeCategoryId: document.getElementById('filterEmployeeCategory').value,
+    birthPlaceId: document.getElementById('filterBirthPlace').value,
+    minorityId: document.getElementById('filterMinority').value,
+    gender: document.getElementById('filterGender').value,
+    languageId: document.getElementById('filterLanguage').value,
+    workStatus: document.getElementById('filterWorkStatus').value
+});
+
+const hasAdvancedFilters = (filters) => {
+    return allActiveUsers || filters.departmentId || filters.subdepartmentId || filters.employerId || filters.positionId ||
+        filters.locationId || filters.sectionId || filters.teamId || filters.employeeCategoryId ||
+        filters.birthPlaceId || filters.minorityId || filters.gender || filters.languageId || filters.workStatus;
+};
+
+const appendAdvancedFilterParams = (params, filters) => {
+    if (allActiveUsers) params.append('all_active', '1');
+    if (filters.departmentId) params.append('department_id', filters.departmentId);
+    if (filters.subdepartmentId) params.append('subdepartment_id', filters.subdepartmentId);
+    if (filters.employerId) params.append('employer_id', filters.employerId);
+    if (filters.positionId) params.append('position_id', filters.positionId);
+    if (filters.locationId) params.append('location_id', filters.locationId);
+    if (filters.sectionId) params.append('section_id', filters.sectionId);
+    if (filters.teamId) params.append('team_id', filters.teamId);
+    if (filters.employeeCategoryId) params.append('employee_category_id', filters.employeeCategoryId);
+    if (filters.birthPlaceId) params.append('birth_place_id', filters.birthPlaceId);
+    if (filters.minorityId) params.append('minority_id', filters.minorityId);
+    if (filters.gender) params.append('gender', filters.gender);
+    if (filters.languageId) params.append('language_id', filters.languageId);
+    if (filters.workStatus) params.append('work_status', filters.workStatus);
+};
+
+const filterAllActiveUsers = () => {
+    advancedFilterIds.forEach((id) => {
+        const field = document.getElementById(id);
+        if (field) field.value = '';
+    });
+    allActiveUsers = true;
+    updateAllActiveButton();
+    applyAdvancedFilters();
+};
+
+window.filterAllActiveUsers = filterAllActiveUsers;
 
 const applyAdvancedFilters = () => {
     const departmentId = document.getElementById('filterDepartment').value;
@@ -932,19 +1019,12 @@ const applyAdvancedFilters = () => {
 
 const clearAdvancedFilters = () => {
     // Réinitialiser tous les filtres
-    document.getElementById('filterDepartment').value = '';
-    document.getElementById('filterSubdepartment').value = '';
-    document.getElementById('filterEmployer').value = '';
-    document.getElementById('filterPosition').value = '';
-    document.getElementById('filterLocation').value = '';
-    document.getElementById('filterSection').value = '';
-    document.getElementById('filterTeam').value = '';
-    document.getElementById('filterEmployeeCategory').value = '';
-    document.getElementById('filterBirthPlace').value = '';
-    document.getElementById('filterMinority').value = '';
-    document.getElementById('filterGender').value = '';
-    document.getElementById('filterLanguage').value = '';
-    document.getElementById('filterWorkStatus').value = '';
+    advancedFilterIds.forEach((id) => {
+        const field = document.getElementById(id);
+        if (field) field.value = '';
+    });
+    allActiveUsers = false;
+    updateAllActiveButton();
     
     // Masquer le compteur d'utilisateurs
     document.getElementById('filtersUserCount').style.display = 'none';
@@ -965,6 +1045,16 @@ const clearAdvancedFilters = () => {
     }
     
     myFunction();
+
+    advancedFilterIds.forEach((id) => {
+        const field = document.getElementById(id);
+        if (!field) return;
+        field.addEventListener('change', function() {
+            if (!this.value) return;
+            allActiveUsers = false;
+            updateAllActiveButton();
+        });
+    });
     
     // Ajouter des effets de hover sur les cartes
     const cards = document.querySelectorAll('.card');
@@ -1014,43 +1104,9 @@ const clearAdvancedFilters = () => {
         link.addEventListener('click', function(e) {
             e.preventDefault();
 
-            // Récupérer les valeurs des filtres
-            const departmentId = document.getElementById('filterDepartment').value;
-            const subdepartmentId = document.getElementById('filterSubdepartment').value;
-            const employerId = document.getElementById('filterEmployer').value;
-            const positionId = document.getElementById('filterPosition').value;
-            const locationId = document.getElementById('filterLocation').value;
-            const sectionId = document.getElementById('filterSection').value;
-            const teamId = document.getElementById('filterTeam').value;
-            const employeeCategoryId = document.getElementById('filterEmployeeCategory').value;
-            const birthPlaceId = document.getElementById('filterBirthPlace').value;
-            const minorityId = document.getElementById('filterMinority').value;
-            const gender = document.getElementById('filterGender').value;
-            const languageId = document.getElementById('filterLanguage').value;
-            const workStatus = document.getElementById('filterWorkStatus').value;
+            const filters = readAdvancedFilters();
 
-            console.log('Filtres avancés sélectionnés:', {
-                departmentId,
-                subdepartmentId,
-                employerId,
-                positionId,
-                locationId,
-                sectionId,
-                teamId,
-                employeeCategoryId,
-                birthPlaceId,
-                minorityId,
-                gender,
-                languageId,
-                workStatus
-            });
-
-            // Vérifier qu'au moins un filtre est sélectionné
-            const hasFilters = departmentId || subdepartmentId || employerId || positionId || 
-                             locationId || sectionId || teamId || employeeCategoryId || 
-                             birthPlaceId || minorityId || gender || languageId || workStatus;
-
-            if (!hasFilters) {
+            if (!hasAdvancedFilters(filters)) {
                 alert('{{ __("app.please_select_first") }}');
                 return;
             }
@@ -1064,19 +1120,7 @@ const clearAdvancedFilters = () => {
                 .replace('CATEGORY_ID_PLACEHOLDER', categoryId);
 
             const params = new URLSearchParams();
-            if (departmentId) params.append('department_id', departmentId);
-            if (subdepartmentId) params.append('subdepartment_id', subdepartmentId);
-            if (employerId) params.append('employer_id', employerId);
-            if (positionId) params.append('position_id', positionId);
-            if (locationId) params.append('location_id', locationId);
-            if (sectionId) params.append('section_id', sectionId);
-            if (teamId) params.append('team_id', teamId);
-            if (employeeCategoryId) params.append('employee_category_id', employeeCategoryId);
-            if (birthPlaceId) params.append('birth_place_id', birthPlaceId);
-            if (minorityId) params.append('minority_id', minorityId);
-            if (gender) params.append('gender', gender);
-            if (languageId) params.append('language_id', languageId);
-            if (workStatus) params.append('work_status', workStatus);
+            appendAdvancedFilterParams(params, filters);
 
             url += '?' + params.toString();
             console.log('URL générée:', url);
@@ -1115,27 +1159,9 @@ const clearAdvancedFilters = () => {
     if (filtersGroupTrainingSelectionBtn) {
         filtersGroupTrainingSelectionBtn.addEventListener('click', function(e) {
             e.preventDefault();
-            // Récupérer les valeurs des filtres
-            const departmentId = document.getElementById('filterDepartment').value;
-            const subdepartmentId = document.getElementById('filterSubdepartment').value;
-            const employerId = document.getElementById('filterEmployer').value;
-            const positionId = document.getElementById('filterPosition').value;
-            const locationId = document.getElementById('filterLocation').value;
-            const sectionId = document.getElementById('filterSection').value;
-            const teamId = document.getElementById('filterTeam').value;
-            const employeeCategoryId = document.getElementById('filterEmployeeCategory').value;
-            const birthPlaceId = document.getElementById('filterBirthPlace').value;
-            const minorityId = document.getElementById('filterMinority').value;
-            const gender = document.getElementById('filterGender').value;
-            const languageId = document.getElementById('filterLanguage').value;
-            const workStatus = document.getElementById('filterWorkStatus').value;
+            const filters = readAdvancedFilters();
 
-            // Vérifier qu'au moins un filtre est sélectionné
-            const hasFilters = departmentId || subdepartmentId || employerId || positionId || 
-                             locationId || sectionId || teamId || employeeCategoryId || 
-                             birthPlaceId || minorityId || gender || languageId || workStatus;
-
-            if (!hasFilters) {
+            if (!hasAdvancedFilters(filters)) {
                 alert('{{ __("app.please_select_first") }}');
                 return;
             }
@@ -1143,19 +1169,7 @@ const clearAdvancedFilters = () => {
             // Construire l'URL pour la page de sélection des groupes de formations par filtres
             let url = `{{ route('user-training.select-training-group-filters', [app()->getLocale()]) }}`;
             const params = new URLSearchParams();
-            if (departmentId) params.append('department_id', departmentId);
-            if (subdepartmentId) params.append('subdepartment_id', subdepartmentId);
-            if (employerId) params.append('employer_id', employerId);
-            if (positionId) params.append('position_id', positionId);
-            if (locationId) params.append('location_id', locationId);
-            if (sectionId) params.append('section_id', sectionId);
-            if (teamId) params.append('team_id', teamId);
-            if (employeeCategoryId) params.append('employee_category_id', employeeCategoryId);
-            if (birthPlaceId) params.append('birth_place_id', birthPlaceId);
-            if (minorityId) params.append('minority_id', minorityId);
-            if (gender) params.append('gender', gender);
-            if (languageId) params.append('language_id', languageId);
-            if (workStatus) params.append('work_status', workStatus);
+            appendAdvancedFilterParams(params, filters);
             url += '?' + params.toString();
             window.location.href = url;
         });
@@ -1203,33 +1217,10 @@ const clearAdvancedFilters = () => {
             e.stopPropagation();
             console.log('Clic sur le bouton sélection itinéraire de travail par filtres');
             
-            // Récupérer les valeurs des filtres
-            const departmentId = document.getElementById('filterDepartment').value;
-            const subdepartmentId = document.getElementById('filterSubdepartment').value;
-            const employerId = document.getElementById('filterEmployer').value;
-            const positionId = document.getElementById('filterPosition').value;
-            const locationId = document.getElementById('filterLocation').value;
-            const sectionId = document.getElementById('filterSection').value;
-            const teamId = document.getElementById('filterTeam').value;
-            const employeeCategoryId = document.getElementById('filterEmployeeCategory').value;
-            const birthPlaceId = document.getElementById('filterBirthPlace').value;
-            const minorityId = document.getElementById('filterMinority').value;
-            const gender = document.getElementById('filterGender').value;
-            const languageId = document.getElementById('filterLanguage').value;
-            const workStatus = document.getElementById('filterWorkStatus').value;
+            const filters = readAdvancedFilters();
+            console.log('Filtres sélectionnés:', filters);
 
-            console.log('Filtres sélectionnés:', {
-                departmentId, subdepartmentId, employerId, positionId, locationId, 
-                sectionId, teamId, employeeCategoryId, birthPlaceId, minorityId, 
-                gender, languageId, workStatus
-            });
-
-            // Vérifier qu'au moins un filtre est sélectionné
-            const hasFilters = departmentId || subdepartmentId || employerId || positionId || 
-                             locationId || sectionId || teamId || employeeCategoryId || 
-                             birthPlaceId || minorityId || gender || languageId || workStatus;
-
-            if (!hasFilters) {
+            if (!hasAdvancedFilters(filters)) {
                 alert('{{ __("app.please_select_first") }}');
                 return;
             }
@@ -1237,19 +1228,7 @@ const clearAdvancedFilters = () => {
             // Construire l'URL pour la page de sélection des itinéraires de travail par filtres
             let url = `{{ route('user-training.select-job-itinerary-filters', [app()->getLocale()]) }}`;
             const params = new URLSearchParams();
-            if (departmentId) params.append('department_id', departmentId);
-            if (subdepartmentId) params.append('subdepartment_id', subdepartmentId);
-            if (employerId) params.append('employer_id', employerId);
-            if (positionId) params.append('position_id', positionId);
-            if (locationId) params.append('location_id', locationId);
-            if (sectionId) params.append('section_id', sectionId);
-            if (teamId) params.append('team_id', teamId);
-            if (employeeCategoryId) params.append('employee_category_id', employeeCategoryId);
-            if (birthPlaceId) params.append('birth_place_id', birthPlaceId);
-            if (minorityId) params.append('minority_id', minorityId);
-            if (gender) params.append('gender', gender);
-            if (languageId) params.append('language_id', languageId);
-            if (workStatus) params.append('work_status', workStatus);
+            appendAdvancedFilterParams(params, filters);
             url += '?' + params.toString();
             
             console.log('URL générée:', url);
