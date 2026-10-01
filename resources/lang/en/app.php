@@ -278,6 +278,7 @@ return [
     "yes" => "Yes",
     "no" => "No",
     "clear_filters" => "Clear filters",
+    "all_active_users" => "All active users",
     "Choice" => "Choice",
     "Phone" => "Phone",
     "E-mail" => "E-mail",

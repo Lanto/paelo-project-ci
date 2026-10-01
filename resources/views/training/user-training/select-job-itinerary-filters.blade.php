@@ -22,6 +22,12 @@
                     <div class="col-md-6">
                         <h6 class="text-info">{{ __('app.filter_criteria') }}</h6>
                         <div class="filter-info">
+                            @if(!empty($all_active))
+                                <span class="badge bg-success me-2 mb-2">
+                                    <i class="ti ti-users me-1"></i>
+                                    {{ __('app.all_active_users') }}
+                                </span>
+                            @endif
                             @if($department_id)
                                 @php
                                     $department = \App\Models\Department::find($department_id);

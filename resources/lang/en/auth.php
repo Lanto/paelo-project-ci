@@ -76,6 +76,8 @@ return [
     'login_code' => 'Login code',
     'invalid_credentials' => "Invalid login credentials",
     'other_issue' => 'Other issue',
+    'account_is_blocked' => 'My account is locked',
+    'no_password' => 'I don\'t have a password',
     'company_temporarily_stopped_connection' => 'Attention: Your company has temporarily stopped your connection to PAELO, please contact your supervisor for more information. Thank you !',
     
     // New translations for modified unblock process
@@ -120,4 +122,8 @@ return [
     'temporary_password_sent' => "The password has been successfully reset and the user has been notified.",
     'reset_password_button' => "Reset Password",
     'password_changed_successfully' => "The password has been changed successfully.",
+    'tried_reset_password' => "Have you tried resetting your password?",
+    'reset_link_check_inbox' => "Please check your inbox for the password reset link. If you have already done so but still cannot log in, please contact us",
+    'contact_form_link' => "FORM",
+    'please_click_here' => "Please click here",
 ];

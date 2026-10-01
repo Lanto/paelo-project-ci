@@ -16,7 +16,8 @@
             <label class="control-label" for="subject">{{ __('auth.reason_for_contact') }}<span style="color:red"><b> *</b></span></label>
             <select id="subject" class="form-control" name="subject" required>
                 <option value="">{{ __('Select...') }}</option>
-                <option value="{{ __('auth.login_issue') }}" {{ old('subject') == __('auth.login_issue') ? 'selected' : ''}}>{{ __('auth.login_issue') }}</option>
+                <option value="{{ __('auth.account_is_blocked') }}" {{ old('subject') == __('auth.account_is_blocked') ? 'selected' : ''}}>{{ __('auth.account_is_blocked') }}</option>
+                <option value="{{ __('auth.no_password') }}" {{ old('subject') == __('auth.no_password') ? 'selected' : ''}}>{{ __('auth.no_password') }}</option>
                 <option value="{{ __('auth.other_issue') }}" {{ old('subject') == __('auth.other_issue') ? 'selected' : ''}}>{{ __('auth.other_issue') }}</option>
             </select>
             <x-input-error :messages="$errors->get('subject')" class="mt-2" />

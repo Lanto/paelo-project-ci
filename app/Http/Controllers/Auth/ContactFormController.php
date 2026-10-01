@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Company;
+use App\Models\Langs;
 use App\Mail\ContactFormMail;
 use App\Rules\CaptchaRule;
 use Illuminate\Mail\Mailables\Address;
@@ -16,6 +17,17 @@ use Illuminate\Support\Facades\Mail;
 
 class ContactFormController extends Controller
 {
+    public function cantConnect(Request $request, $locale)
+    {
+        $langs = Langs::all();
+        $uri = str_replace('/'.$locale, '', $request->getRequestUri());
+
+        return view('auth.cant-connect', [
+            'langs' => $langs,
+            'uri' => $uri,
+        ]);
+    }
+
     public function create()
     {
         $companies = Company::orderBy('name')->get();

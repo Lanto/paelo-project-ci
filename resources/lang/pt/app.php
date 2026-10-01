@@ -202,6 +202,7 @@ return [
     'certification' => 'Certificação',
     'checked' => 'Verificado',
     'clear_filters' => 'Limpar filtros',
+    'all_active_users' => 'Todos os utilizadores ativos',
     'clear_signature' => 'Limpar assinatura',
     'click_here_contact' => 'Clique aqui para nos contactar',
     'click_here_to_enlarge' => 'Clique aqui para ampliar',

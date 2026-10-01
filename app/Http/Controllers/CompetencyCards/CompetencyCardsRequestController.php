@@ -34,6 +34,9 @@ class CompetencyCardsRequestController extends Controller
             $query->whereIn('role_id', [1, 5]); // 1 for super_trainer, 5 for trainer
         })
         ->where('company_id', $this->company->id)
+        ->where('is_deleted', 0)
+        ->orderBy('lname')
+        ->orderBy('fname')
         ->get();
 
         $competencies = CompetencyCard::where('company_id', $this->company->id)->get();
@@ -133,6 +136,7 @@ class CompetencyCardsRequestController extends Controller
             if (!empty($validatedApproverIds)) {
                 $approvers = User::whereIn('id', $validatedApproverIds)
                     ->where('company_id', auth()->user()->company_id)
+                    ->where('is_deleted', 0)
                     ->get();
 
                 foreach ($approvers as $approver) {
@@ -468,6 +472,7 @@ class CompetencyCardsRequestController extends Controller
 
         $validatedIds = User::whereIn('id', $approverIds)
             ->where('company_id', $this->company->id)
+            ->where('is_deleted', 0)
             ->whereHas('role_user', function ($query) {
                 $query->whereIn('role_id', [1, 5]);
             })

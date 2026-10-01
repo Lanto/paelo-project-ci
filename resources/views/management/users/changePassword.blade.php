@@ -1,6 +1,49 @@
 @extends('layouts.app-guest')
 @section('title', __('auth.rester_password'))
 @section('content')
+<style>
+    .password-input-wrap {
+        position: relative;
+    }
+    .password-input-wrap .password-field-icon {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 3;
+        color: #6c757d;
+        pointer-events: none;
+        line-height: 1;
+    }
+    .password-input-wrap .form-control {
+        padding-left: 38px;
+        padding-right: 42px;
+        background-image: none !important;
+    }
+    .password-input-wrap .password-visibility-toggle {
+        position: absolute;
+        right: 0;
+        top: 0;
+        height: 100%;
+        width: 42px;
+        border: 0;
+        background: transparent;
+        color: #6c757d;
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: none;
+    }
+    #password-length-error,
+    #password-digit-error,
+    #password-match-message {
+        position: static !important;
+        padding-left: 0 !important;
+        margin-top: 0.35rem;
+        width: 100%;
+    }
+</style>
 <div class="container-fluid">
     <div class="row justify-content-center">
         {{-- <div class="col-md-8"> --}}
@@ -22,10 +65,11 @@
 
                                 <div class="form-group mb-3">
                                     <label for="old_password">{{ __('auth.old_password') }}</label>
-                                    <div class="input-group">
+                                    <div class="password-input-wrap">
+                                        <span class="password-field-icon" aria-hidden="true"><i class="fas fa-lock"></i></span>
                                         <input type="password" class="form-control @error('old_password') is-invalid @enderror" 
                                             id="old_password" name="old_password_display" value="{{ $user->password_plain }}" disabled>
-                                        <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('old_password')">
+                                        <button class="btn password-visibility-toggle" type="button" onclick="togglePassword('old_password')">
                                             <i class="fas fa-eye"></i>
                                         </button>
                                     </div>
@@ -39,24 +83,25 @@
 
                                 <div class="form-group mb-3">
                                     <label for="new_password">{{ __('auth.new_password') }}</label>
-                                    <div class="input-group">
+                                    <div class="password-input-wrap">
+                                        <span class="password-field-icon" aria-hidden="true"><i class="fas fa-lock"></i></span>
                                         <input type="password" class="form-control @error('new_password') is-invalid @enderror" 
                                             id="new_password" name="new_password" required onkeyup="checkPasswordMatch()" minlength="8">
-                                        <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('new_password')">
+                                        <button class="btn password-visibility-toggle" type="button" onclick="togglePassword('new_password')">
                                             <i class="fas fa-eye"></i>
                                         </button>
                                     </div>
                                     <div id="password-requirements" class="form-text">
                                         <small class="text-muted">
                                             <i class="fas fa-info-circle"></i> 
-                                            Le mot de passe doit contenir au moins 8 caractères et au moins 1 chiffre.
+                                            {{ __('users.new_password_format') }}
                                         </small>
                                     </div>
                                     <div id="password-length-error" class="invalid-feedback" style="display: none;">
-                                        <strong>Le mot de passe doit contenir au moins 8 caractères.</strong>
+                                        <strong>{{ __('auth.password_min_8_chars') }}</strong>
                                     </div>
                                     <div id="password-digit-error" class="invalid-feedback" style="display: none;">
-                                        <strong>Le mot de passe doit contenir au moins 1 chiffre.</strong>
+                                        <strong>{{ __('auth.password_must_contain_digit') }}</strong>
                                     </div>
                                     @error('new_password')
                                         <span class="invalid-feedback" role="alert">
@@ -67,10 +112,11 @@
 
                                 <div class="form-group mb-3">
                                     <label for="confirm_password">{{ __('auth.confirm_password') }}</label>
-                                    <div class="input-group">
+                                    <div class="password-input-wrap">
+                                        <span class="password-field-icon" aria-hidden="true"><i class="fas fa-lock"></i></span>
                                         <input type="password" class="form-control @error('confirm_password') is-invalid @enderror" 
                                             id="confirm_password" name="confirm_password" required onkeyup="checkPasswordMatch()">
-                                        <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('confirm_password')">
+                                        <button class="btn password-visibility-toggle" type="button" onclick="togglePassword('confirm_password')">
                                             <i class="fas fa-eye"></i>
                                         </button>
                                     </div>
