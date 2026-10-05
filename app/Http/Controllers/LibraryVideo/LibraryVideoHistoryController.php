@@ -32,7 +32,7 @@ class LibraryVideoHistoryController extends Controller
         }
 
         if ($request->filled('matricule')) {
-            $query->where('users.matricule', 'like', '%' . $request->matricule . '%');
+            $query->where('users.uid', 'like', '%' . $request->matricule . '%');
         }
 
         if ($request->filled('date')) {
