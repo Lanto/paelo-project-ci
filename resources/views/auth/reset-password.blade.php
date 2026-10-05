@@ -2,82 +2,66 @@
 @section('title', __('auth.rester_password'))
 @section('content')
 <style>
-    /* Styles pour garantir que l'icône reste bien positionnée */
-    .form-control-icon {
-        position: absolute;
-        z-index: 2;
-        left: 0;
-        top: 25px; /* Position fixe par rapport au haut du conteneur */
-        padding: 10px;
-        width: 40px;
-        text-align: center;
-    }
-
-    /* Ajuster la position du label pour qu'il ne chevauche pas l'icône */
     .form-group label {
         display: block;
         margin-bottom: 5px;
     }
 
-    /* Ajouter de l'espace pour l'icône dans les inputs */
-    .form-control, select.form-control {
-        padding-left: 40px !important; /* S'assurer que le texte ne chevauche pas l'icône */
-    }
-
-    .position-relative {
-        position: relative;
-    }
-
-    /* Style pour tous les messages d'erreur */
-    .text-danger, .invalid-feedback {
-        color: #dc3545 !important;
-        font-size: 0.875rem;
-        font-weight: bold;
-        display: block;
-        margin-top: 0.5rem;
-    }
-
-    /* S'assurer que le conteneur des champs prend en compte la hauteur du message d'erreur */
     .form-group {
         margin-bottom: 1.5rem;
     }
 
-    /* Ajustement de l'espacement pour les messages d'erreur */
-    #password-match-error {
-        margin-top: 0.5rem;
-        clear: both;
-        display: block;
+    .password-input-wrap {
+        position: relative;
     }
-
-    /* Style spécifique pour les sélecteurs */
-    select.form-control {
-        -webkit-appearance: none;
-        -moz-appearance: none;
-        appearance: none;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8'%3E%3Cpath fill='%23333' d='M0 0l4 4 4-4z'/%3E%3C/svg%3E");
-        background-repeat: no-repeat;
-        background-position: right 10px center;
-        background-size: 8px 8px;
-    }
-
-    /* Style supplémentaire pour les messages d'erreur de validation */
-    .form-control.is-invalid {
-        border-color: #dc3545 !important;
-    }
-
-    /* Style pour le message spécifique de réponse incorrecte */
-    [data-validation-error="security_answer"] {
-        color: #dc3545 !important;
-        font-weight: bold;
-    }
-
-    /* Style pour l'icône show/hide password */
-    .password-toggle {
+    .password-input-wrap .password-lock-icon {
         position: absolute;
-        right: 10px;
-        top: 35px;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 3;
+        width: auto;
+        height: auto;
+        padding: 0;
+        pointer-events: none;
+        line-height: 0;
+        color: #6c757d;
+    }
+    .password-input-wrap .password-lock-icon svg {
+        width: 16px;
+        height: 16px;
+    }
+    .password-input-wrap .form-control {
+        padding-left: 38px !important;
+        padding-right: 42px !important;
+        background-image: none !important;
+    }
+    .password-input-wrap .password-toggle {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
         cursor: pointer;
         z-index: 3;
+        color: #6c757d;
+    }
+
+    .text-danger, .invalid-feedback {
+        color: #dc3545 !important;
+        font-size: 0.875rem;
+        font-weight: bold;
+        margin-top: 0.35rem;
+        position: static !important;
+        padding-left: 0 !important;
+    }
+    #password-length-error,
+    #password-digit-error,
+    #password-match-error {
+        display: none;
+    }
+
+    .form-control.is-invalid {
+        border-color: #dc3545 !important;
     }
 </style>
 
@@ -141,37 +125,63 @@
             <h4 class="mb-3">{{ __('auth.new_password') }}</h4>
 
             <!-- Password -->
-            <div class="form-group position-relative has-icon-left mb-4">
-                <div class="position-relative">
-                    <div class="form-control-icon">
-                        <i data-feather="lock"></i>
-                    </div>
-                    <x-input-label for="password" :value="__('auth.password')" />
+            <div class="form-group mb-4">
+                <x-input-label for="password" :value="__('auth.password')" />
+                <div class="password-input-wrap">
+                    <span class="password-lock-icon" aria-hidden="true"><i data-feather="lock"></i></span>
                     <x-text-input id="password" class="block mt-1 w-full form-control {{ $errors->has('password') ? 'is-invalid' : '' }}" type="password" name="password" required autocomplete="new-password" minlength="8" onkeyup="checkPasswordValidation()" />
                     <i class="password-toggle" data-feather="eye" onclick="togglePassword('password')"></i>
-
-                    <div id="password-length-error" class="invalid-feedback" style="display: none;">
-                        <strong>{{ __('auth.password_min_8_chars') }}</strong>
-                    </div>
-                    <div id="password-digit-error" class="invalid-feedback" style="display: none;">
-                        <strong>{{ __('auth.password_must_contain_digit') }}</strong>
-                    </div>
-                    <x-input-error :messages="$errors->get('password')" class="mt-2" />
                 </div>
+                <div id="password-length-error" class="invalid-feedback" style="display: none;">
+                    <strong>{{ __('auth.password_min_8_chars') }}</strong>
+                </div>
+                <div id="password-digit-error" class="invalid-feedback" style="display: none;">
+                    <strong>{{ __('auth.password_must_contain_digit') }}</strong>
+                </div>
+                <x-input-error :messages="$errors->get('password')" class="mt-2" />
             </div>
 
             <!-- Confirm Password -->
-            <div class="form-group position-relative has-icon-left mb-4">
-                <div class="position-relative">
-                    <div class="form-control-icon">
-                        <i data-feather="lock"></i>
-                    </div>
-                    <x-input-label for="password_confirmation" :value="__('auth.confirm_password')" />
+            <div class="form-group mb-4">
+                <x-input-label for="password_confirmation" :value="__('auth.confirm_password')" />
+                <div class="password-input-wrap">
+                    <span class="password-lock-icon" aria-hidden="true"><i data-feather="lock"></i></span>
                     <x-text-input id="password_confirmation" class="block mt-1 w-full form-control" type="password" name="password_confirmation" required autocomplete="new-password" onkeyup="checkPasswordMatch()" />
                     <i class="password-toggle" data-feather="eye" onclick="togglePassword('password_confirmation')"></i>
-                    <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
                 </div>
+                <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
                 <div id="password-match-error" class="text-danger mt-2" style="display: none;">{{ __('auth.passwords_do_not_match') }}</div>
+            </div>
+
+            <div class="form-group mb-4">
+                <x-input-label for="login_code" :value="__('auth.login_code')" />
+                <x-text-input id="login_code" class="block mt-1 w-full form-control" type="text" name="login_code" :value="old('login_code')" required autocomplete="off" />
+                <x-input-error :messages="$errors->get('login_code')" class="mt-2" />
+            </div>
+
+            <div class="form-group mb-4">
+                <x-input-label for="username" :value="__('auth.username')" />
+                <x-text-input id="username" class="block mt-1 w-full form-control" type="text" name="username" :value="old('username')" required autocomplete="username" />
+                <x-input-error :messages="$errors->get('username')" class="mt-2" />
+            </div>
+
+            <div class="form-group mb-4">
+                <x-input-label for="security_question" :value="__('auth.security_question')" />
+                <select class="form-control" id="security_question" name="security_question" required>
+                    <option value="">{{ __('auth.select_security_question') }}</option>
+                    @foreach(\App\Models\User::SECURITY_QUESTIONS as $key => $question)
+                        <option value="{{ $key }}" {{ old('security_question') == $key ? 'selected' : '' }}>
+                            {{ __('users.'.$question) }}
+                        </option>
+                    @endforeach
+                </select>
+                <x-input-error :messages="$errors->get('security_question')" class="mt-2" />
+            </div>
+
+            <div class="form-group mb-4">
+                <x-input-label for="security_answer" :value="__('auth.security_answer')" />
+                <x-text-input id="security_answer" class="block mt-1 w-full form-control" type="text" name="security_answer" :value="old('security_answer')" required minlength="3" />
+                <x-input-error :messages="$errors->get('security_answer')" class="mt-2" />
             </div>
         </div>
 

@@ -40,6 +40,9 @@ Route::middleware(['guest'])->group(function () {
     Route::post('/{locale}/reset-password', [NewPasswordController::class, 'store'])
         ->name('password.store');
 
+    Route::get('/{locale}/cant-connect', [ContactFormController::class, 'cantConnect'])
+        ->name('login.help');
+
     Route::get('/{locale}/contact/create', [ContactFormController::class, 'create'])
         ->name('contact.create');
 

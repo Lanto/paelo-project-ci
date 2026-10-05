@@ -530,4 +530,6 @@ return [
     "delete_user_confirm_label" => "Para confirmar, escriba eliminar o delete en el campo de abajo.",
     "delete_user_confirm_placeholder" => "eliminar",
     "delete_competency_user_confirm" => "¿Está seguro de que desea eliminar esta competencia para el usuario :name?",
+    "delete_competency_confirm" => "¿Está seguro de que desea eliminar la competencia :name?",
+    "delete_service_confirm" => "¿Está seguro de que desea eliminar el servicio :name?",
 ];

@@ -129,7 +129,7 @@ class LoginRequest extends FormRequest
         // Vérifier si l'utilisateur est inactif (status = 0)
         if ($user && $user->status == 0) {
             throw ValidationException::withMessages([
-                'status' => 'Attention: Your company has temporarily stopped your connection to PAELO, please contact your supervisor for more information. Thank you !'
+                'status' => __('auth.company_temporarily_stopped_connection')
             ])->redirectTo(route('login', ['locale' => app()->getLocale()]));
         }
 

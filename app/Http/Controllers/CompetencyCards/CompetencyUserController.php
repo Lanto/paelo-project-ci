@@ -5,6 +5,7 @@ namespace App\Http\Controllers\CompetencyCards;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\CompetencyUser;
+use App\Models\Employer;
 use App\Models\TrainingService;
 use App\Models\User;
 use App\Models\Competency; // assuming you have a Competency model
@@ -26,11 +27,11 @@ class CompetencyUserController extends Controller
     {
         $query = $this->buildListQuery($request);
 
-        $sortBy = $request->input('sort_by', 'user_name');
+        $sortBy = $request->input('sort_by', 'user_lname');
         $sortDir = strtolower($request->input('sort_dir', 'asc')) === 'desc' ? 'desc' : 'asc';
-        $allowedSort = ['user_name', 'user_status', 'service_name', 'competency_name', 'date_of_issue', 'validity', 'validate', 'certificate'];
+        $allowedSort = ['user_lname', 'user_fname', 'matricule', 'employer', 'user_name', 'user_status', 'service_name', 'competency_name', 'date_of_issue', 'validity', 'validate', 'certificate'];
         if (!in_array($sortBy, $allowedSort, true)) {
-            $sortBy = 'user_name';
+            $sortBy = 'user_lname';
         }
 
         $orderedQuery = $query
@@ -40,9 +41,17 @@ class CompetencyUserController extends Controller
         $activeStatuses = implode(',', array_map('intval', User::STATUSES_ACTIVE));
 
         match ($sortBy) {
-            'user_name' => $orderedQuery
+            'user_lname', 'user_name' => $orderedQuery
+                ->orderBy('users.lname', $sortDir)
+                ->orderBy('users.fname', $sortDir),
+            'user_fname' => $orderedQuery
                 ->orderBy('users.fname', $sortDir)
                 ->orderBy('users.lname', $sortDir),
+            'matricule' => $orderedQuery->orderBy('users.uid', $sortDir),
+            'employer' => $orderedQuery->orderBy(
+                Employer::select('name')->whereColumn('employers.id', 'users.employer_id')->limit(1),
+                $sortDir
+            ),
             'user_status' => $orderedQuery->orderByRaw(
                 "CASE WHEN users.status IN ({$activeStatuses}) THEN 1 ELSE 0 END {$sortDir}"
             ),
@@ -66,8 +75,8 @@ class CompetencyUserController extends Controller
             ),
             'certificate' => $orderedQuery->orderBy('user_competencies.certification', $sortDir),
             default => $orderedQuery
-                ->orderBy('users.fname', $sortDir)
-                ->orderBy('users.lname', $sortDir),
+                ->orderBy('users.lname', $sortDir)
+                ->orderBy('users.fname', $sortDir),
         };
 
         $orderedQuery->orderBy('user_competencies.id');
@@ -364,14 +373,17 @@ class CompetencyUserController extends Controller
         // Set headers
         $row = 1;
         $sheet->setCellValue('A' . $row, __('#'));
-        $sheet->setCellValue('B' . $row, __('users.users'));
-        $sheet->setCellValue('C' . $row, __('app.user_status'));
-        $sheet->setCellValue('D' . $row, __('users.competency'));
-        $sheet->setCellValue('E' . $row, __('users.service'));
-        $sheet->setCellValue('F' . $row, __('users.Date_of_issue'));
-        $sheet->setCellValue('G' . $row, __('users.Validity_in_years'));
-        $sheet->setCellValue('H' . $row, __('users.validate'));
-        $sheet->setCellValue('I' . $row, __('users.certificate'));
+        $sheet->setCellValue('B' . $row, __('users.last_name'));
+        $sheet->setCellValue('C' . $row, __('users.first_name'));
+        $sheet->setCellValue('D' . $row, __('app.matricule'));
+        $sheet->setCellValue('E' . $row, __('users.employer'));
+        $sheet->setCellValue('F' . $row, __('app.user_status'));
+        $sheet->setCellValue('G' . $row, __('users.competency'));
+        $sheet->setCellValue('H' . $row, __('users.service'));
+        $sheet->setCellValue('I' . $row, __('users.Date_of_issue'));
+        $sheet->setCellValue('J' . $row, __('users.Validity_in_years'));
+        $sheet->setCellValue('K' . $row, __('users.validate'));
+        $sheet->setCellValue('L' . $row, __('users.certificate'));
 
         $competencyUsers = $this->buildListQuery($request)
             ->join('users', 'users.id', '=', 'user_competencies.user_id')
@@ -388,24 +400,27 @@ class CompetencyUserController extends Controller
                 : '—';
 
             $sheet->setCellValue('A' . $row, $index + 1);
-            $sheet->setCellValue('B' . $row, optional($competencyUser->user)->fname . ' ' . optional($competencyUser->user)->lname);
-            $sheet->setCellValue('C' . $row, $userStatus);
-            $sheet->setCellValue('D' . $row, optional($competencyUser->competency)->name);
-            $sheet->setCellValue('E' . $row, optional($competencyUser->service)->name);
-            $sheet->setCellValue('F' . $row, $competencyUser->date);
-            $sheet->setCellValue('G' . $row, ($competencyUser->validity ?? 0) . ' ' . __('users.years'));
-            $sheet->setCellValue('H' . $row, $competencyUser->is_valid ? __('app.yes') : __('app.no'));
-            $sheet->setCellValue('I' . $row, $competencyUser->has_certificate ? __('app.yes') : __('app.no'));
+            $sheet->setCellValue('B' . $row, optional($competencyUser->user)->lname);
+            $sheet->setCellValue('C' . $row, optional($competencyUser->user)->fname);
+            $sheet->setCellValue('D' . $row, optional($competencyUser->user)->uid);
+            $sheet->setCellValue('E' . $row, optional(optional($competencyUser->user)->employer)->name);
+            $sheet->setCellValue('F' . $row, $userStatus);
+            $sheet->setCellValue('G' . $row, optional($competencyUser->competency)->name);
+            $sheet->setCellValue('H' . $row, optional($competencyUser->service)->name);
+            $sheet->setCellValue('I' . $row, $competencyUser->date);
+            $sheet->setCellValue('J' . $row, ($competencyUser->validity ?? 0) . ' ' . __('users.years'));
+            $sheet->setCellValue('K' . $row, $competencyUser->is_valid ? __('app.yes') : __('app.no'));
+            $sheet->setCellValue('L' . $row, $competencyUser->has_certificate ? __('app.yes') : __('app.no'));
             $row++;
         }
 
         // Auto size columns
-        foreach (range('A', 'I') as $col) {
+        foreach (range('A', 'L') as $col) {
             $sheet->getColumnDimension($col)->setAutoSize(true);
         }
 
         // Auto filter first line
-        $sheet->setAutoFilter('A1:I1');
+        $sheet->setAutoFilter('A1:L1');
 
         // Create Excel file
         $writer = new Xlsx($spreadsheet);
@@ -481,7 +496,10 @@ class CompetencyUserController extends Controller
 
     private function buildListQuery(Request $request)
     {
-        $searchUser        = $request->input('user_name');
+        $searchUserLname   = $request->input('user_lname');
+        $searchUserFname   = $request->input('user_fname');
+        $searchMatricule   = $request->input('matricule');
+        $searchEmployer    = $request->input('employer');
         $searchUserStatus  = $request->input('user_status');
         $searchService     = $request->input('service_name');
         $searchCompetency  = $request->input('competency_name');
@@ -494,7 +512,8 @@ class CompetencyUserController extends Controller
             ->with([
                 'competency:id,name',
                 'service:id,name',
-                'user:id,fname,lname,status',
+                'user:id,fname,lname,status,uid,employer_id',
+                'user.employer:id,name',
             ])
             ->where('user_competencies.company_id', $this->company->id);
 
@@ -504,12 +523,27 @@ class CompetencyUserController extends Controller
             });
         }
 
-        if (!empty($searchUser)) {
-            $query->whereHas('user', function ($q) use ($searchUser) {
-                $q->where(function ($sub) use ($searchUser) {
-                    $sub->where('fname', 'like', "%{$searchUser}%")
-                        ->orWhere('lname', 'like', "%{$searchUser}%");
-                });
+        if (!empty($searchUserLname)) {
+            $query->whereHas('user', function ($q) use ($searchUserLname) {
+                $q->where('lname', 'like', "%{$searchUserLname}%");
+            });
+        }
+
+        if (!empty($searchUserFname)) {
+            $query->whereHas('user', function ($q) use ($searchUserFname) {
+                $q->where('fname', 'like', "%{$searchUserFname}%");
+            });
+        }
+
+        if (!empty($searchMatricule)) {
+            $query->whereHas('user', function ($q) use ($searchMatricule) {
+                $q->where('uid', 'like', "%{$searchMatricule}%");
+            });
+        }
+
+        if (!empty($searchEmployer)) {
+            $query->whereHas('user.employer', function ($q) use ($searchEmployer) {
+                $q->where('name', 'like', "%{$searchEmployer}%");
             });
         }
 

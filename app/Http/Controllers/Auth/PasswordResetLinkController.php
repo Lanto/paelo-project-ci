@@ -73,7 +73,9 @@ class PasswordResetLinkController extends Controller
                 ->with('popup_warning', __('auth.unblock_notification_not_sent_invalid_email'));
         }
 
-        return back()->with('status', __('auth.account_recovery_link_sent'));
+        return redirect()
+            ->route('login', ['locale' => app()->getLocale()])
+            ->with('status', __('auth.account_recovery_link_sent'));
                     
     }
 

@@ -70,13 +70,47 @@
         border-color: #dc3545 !important;
     }
 
-    /* Style pour l'icône show/hide password */
-    .password-toggle {
+    /* Lock and eye stay inside the password field */
+    .password-input-wrap {
+        position: relative;
+    }
+    .password-input-wrap .password-lock-icon {
         position: absolute;
-        right: 10px;
-        top: 35px;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 3;
+        width: auto;
+        height: auto;
+        padding: 0;
+        pointer-events: none;
+        line-height: 0;
+        color: #6c757d;
+    }
+    .password-input-wrap .password-lock-icon svg {
+        width: 16px;
+        height: 16px;
+    }
+    .password-input-wrap .form-control {
+        padding-left: 38px !important;
+        padding-right: 42px !important;
+        background-image: none !important;
+    }
+    .password-input-wrap .password-toggle {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
         cursor: pointer;
         z-index: 3;
+        color: #6c757d;
+    }
+    #password-length-error,
+    #password-digit-error,
+    #password-match-error {
+        display: none;
+        position: static !important;
+        padding-left: 0 !important;
     }
 </style>
 
@@ -178,42 +212,37 @@
             <h4 class="mb-3">{{ __('auth.new_password') }}</h4>
 
             <!-- Password -->
-            <div class="form-group position-relative has-icon-left mb-4">
-                <div class="position-relative">
-                    <div class="form-control-icon">
-                        <i data-feather="lock"></i>
-                    </div>
-                    <x-input-label for="password" :value="__('auth.password')" />
+            <div class="form-group mb-4">
+                <x-input-label for="password" :value="__('auth.password')" />
+                <div class="password-input-wrap">
+                    <span class="password-lock-icon" aria-hidden="true"><i data-feather="lock"></i></span>
                     <x-text-input id="password" class="block mt-1 w-full form-control @error('password') is-invalid @enderror" 
                         type="password" name="password" required autocomplete="new-password" minlength="8" onkeyup="checkPasswordValidation()" />
                     <i class="password-toggle" data-feather="eye" onclick="togglePassword('password')"></i>
-
-                    <div id="password-length-error" class="invalid-feedback" style="display: none;">
-                        <strong>{{ __('auth.password_min_8_chars') }}</strong>
-                    </div>
-                    <div id="password-digit-error" class="invalid-feedback" style="display: none;">
-                        <strong>{{ __('auth.password_must_contain_digit') }}</strong>
-                    </div>
-                    @error('password')
-                        <div class="text-danger mt-2">{{ $message }}</div>
-                    @enderror
                 </div>
+                <div id="password-length-error" class="invalid-feedback" style="display: none;">
+                    <strong>{{ __('auth.password_min_8_chars') }}</strong>
+                </div>
+                <div id="password-digit-error" class="invalid-feedback" style="display: none;">
+                    <strong>{{ __('auth.password_must_contain_digit') }}</strong>
+                </div>
+                @error('password')
+                    <div class="text-danger mt-2">{{ $message }}</div>
+                @enderror
             </div>
 
             <!-- Confirm Password -->
-            <div class="form-group position-relative has-icon-left mb-4">
-                <div class="position-relative">
-                    <div class="form-control-icon">
-                        <i data-feather="lock"></i>
-                    </div>
-                    <x-input-label for="password_confirmation" :value="__('auth.confirm_password')" />
+            <div class="form-group mb-4">
+                <x-input-label for="password_confirmation" :value="__('auth.confirm_password')" />
+                <div class="password-input-wrap">
+                    <span class="password-lock-icon" aria-hidden="true"><i data-feather="lock"></i></span>
                     <x-text-input id="password_confirmation" class="block mt-1 w-full form-control" 
                         type="password" name="password_confirmation" required autocomplete="new-password" onkeyup="checkPasswordMatch()" />
                     <i class="password-toggle" data-feather="eye" onclick="togglePassword('password_confirmation')"></i>
-                    @error('password_confirmation')
-                        <div class="text-danger mt-2">{{ $message }}</div>
-                    @enderror
                 </div>
+                @error('password_confirmation')
+                    <div class="text-danger mt-2">{{ $message }}</div>
+                @enderror
                 <div id="password-match-error" class="text-danger mt-2" style="display: none;">{{ __('auth.passwords_do_not_match') }}</div>
             </div>
         </div>
