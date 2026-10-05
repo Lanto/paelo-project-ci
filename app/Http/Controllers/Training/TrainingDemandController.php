@@ -79,8 +79,8 @@ class TrainingDemandController extends Controller
         {
             $data['users_level' . $training_demand_level->level][$training_demand_level->user_id] = $training_demand_level->user;
         }
-        $data['training_locations'] = TrainingLocation::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $data['teams'] = Team::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['training_locations'] = TrainingLocation::where('company_id', $this->company->id)->get();
+        $data['teams'] = Team::where('company_id', $this->company->id)->get();
         $data['decision_status'] = [0 => __('app.Pending'), 1 => __('app.Approved'), -1 => __('app.Declined')];
 
         $request_data = $request->all();
@@ -209,8 +209,8 @@ class TrainingDemandController extends Controller
         {
             $data['users_level' . $training_demand_level->level][$training_demand_level->user_id] = $training_demand_level->user;
         }
-        $data['training_locations'] = TrainingLocation::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $data['teams'] = Team::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['training_locations'] = TrainingLocation::where('company_id', $this->company->id)->get();
+        $data['teams'] = Team::where('company_id', $this->company->id)->get();
         $data['decision_status'] = [0 => __('app.Pending'), 1 => __('app.Approved'), -1 => __('app.Declined')];
         $data['training_demand_level1'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 1)->first();
         $data['training_demand_level2'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 2)->first();

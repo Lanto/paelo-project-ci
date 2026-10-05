@@ -132,16 +132,16 @@ class MeetingReportController extends Controller
         $available_users = $qb_available_users->orderBy('lname')->get();
 
         // Récupérer les listes pour les filtres
-        $departments = Department::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $subdepartments = Subdepartment::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $locations = Location::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $employers = Employer::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $works = Work::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $sections = Section::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $teams = Team::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $employeeCategories = EmployeCategory::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $birthPlaces = PlaceOfBirth::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $groups = Group::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $departments = Department::where('company_id', $this->company->id)->get();
+        $subdepartments = Subdepartment::where('company_id', $this->company->id)->get();
+        $locations = Location::where('company_id', $this->company->id)->get();
+        $employers = Employer::where('company_id', $this->company->id)->get();
+        $works = Work::where('company_id', $this->company->id)->get();
+        $sections = Section::where('company_id', $this->company->id)->get();
+        $teams = Team::where('company_id', $this->company->id)->get();
+        $employeeCategories = EmployeCategory::where('company_id', $this->company->id)->get();
+        $birthPlaces = PlaceOfBirth::where('company_id', $this->company->id)->get();
+        $groups = Group::where('company_id', $this->company->id)->get();
         
         // Langues disponibles
         $languages = collect([

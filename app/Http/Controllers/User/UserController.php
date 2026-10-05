@@ -373,7 +373,7 @@ class UserController extends Controller
         $employeeCategories = EmployeCategory::where('company_id', $this->company->id)->get();
         $jobs = Work::where('company_id', $this->company->id)->get();
         $jobs_family = JobFamily::where('company_id', $this->user->company_id)->get();
-        $subjobs= Subjob::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $subjobs= Subjob::where('company_id', $this->company->id)->get();
         if ($editor && $editor->id == 1 && $editor->company_id == 1) {
             $rols = Role::all();
         } else {
@@ -584,7 +584,7 @@ class UserController extends Controller
         $employeeCategories = EmployeCategory::where('company_id', $this->company->id)->get();
         $jobs = Work::where('company_id', $this->company->id)->get();
         $jobs_family = JobFamily::where('company_id', $this->user->company_id)->get();
-        $subjobs= Subjob::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $subjobs= Subjob::where('company_id', $this->company->id)->get();
         if ($editor && $editor->id == 1 && $editor->company_id == 1) {
             $rols = Role::all();
         } else {

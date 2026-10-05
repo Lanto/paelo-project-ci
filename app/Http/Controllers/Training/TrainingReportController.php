@@ -109,10 +109,7 @@ class TrainingReportController extends Controller
     {
         $data = $this->data;
         
-        $qb_training_reports = TrainingReport::where(function ($q) {
-            $q->where('company_id', $this->company->id)
-              ->orWhereNull('company_id');
-        });
+        $qb_training_reports = TrainingReport::where('company_id', $this->company->id);
 
         // Filtres server-side
         if ($request->filled('filter_name')) {
