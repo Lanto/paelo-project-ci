@@ -60,6 +60,13 @@ class Kernel extends ConsoleKernel
             ->dailyAt('00:06')
             ->withoutOverlapping()
             ->sendOutputTo(storage_path('logs/notify-trainers-expiring-trainings.log'));
+
+        // Rapports de formation programmés (envoi récurrent par email)
+        // Vérification horaire : met en file les rapports dont l'échéance est atteinte.
+        $schedule->command('app:dispatch-scheduled-reports')
+            ->hourly()
+            ->withoutOverlapping()
+            ->sendOutputTo(storage_path('logs/dispatch-scheduled-reports.log'));
     }
 
     /**

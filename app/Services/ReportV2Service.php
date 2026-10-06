@@ -170,16 +170,40 @@ class ReportV2Service
         }
 
         if (in_array('hours_real', $metrics)) {
-            // Heures réelles : somme des durées des track_records
+            // Heures réelles = temps en ligne (track_record) + temps présentiel (activities)
             $userTrainingIds = $assignations->pluck('user_training_id')->filter()->unique();
-            $realSeconds = DB::table('track_record')
-                ->whereIn('user_training_id', $userTrainingIds)
-                ->sum('duration');
+            $assignedTrainingIds = $assignations->pluck('id')->filter()->unique();
+            $realSeconds = self::computeRealSeconds($userTrainingIds, $assignedTrainingIds);
             $kpis['hours_real'] = Times::sec_to_time_full($realSeconds);
             $kpis['hours_real_raw'] = $realSeconds;
         }
 
         return $kpis;
+    }
+
+    /**
+     * Calcule les secondes réelles passées :
+     *  - formations en ligne : somme de track_record.duration (par user_training_id)
+     *  - formations présentielles : somme de activities.duration (par assigned_training_id)
+     */
+    protected static function computeRealSeconds($userTrainingIds, $assignedTrainingIds): int
+    {
+        $online = 0;
+        if ($userTrainingIds->isNotEmpty()) {
+            $online = (int) DB::table('track_record')
+                ->whereIn('user_training_id', $userTrainingIds->all())
+                ->sum('duration');
+        }
+
+        $presentiel = 0;
+        if ($assignedTrainingIds->isNotEmpty()) {
+            // activities.duration est en secondes
+            $presentiel = (int) DB::table('activities')
+                ->whereIn('assigned_training_id', $assignedTrainingIds->all())
+                ->sum('duration');
+        }
+
+        return $online + $presentiel;
     }
 
     /**
@@ -196,20 +220,10 @@ class ReportV2Service
             $results[] = $categoryDimension;
         }
 
-        // Dimensions par défaut à toujours afficher
-        $defaultDimensions = [
-            'department_id',
-            'subdepartment_id',
-            'employer_id',
-            'location_id',
-            'team_id',
-            'sex',
-            'lang',
-        ];
-
-        // Si des filtres sont sélectionnés, afficher seulement ces dimensions
+        // Sans filtre sélectionné : n'afficher QUE la catégorie de formation (déjà ajoutée).
+        // Avec filtres : afficher uniquement les dimensions filtrées.
         $activeFilters = array_filter($filters, fn($v) => !empty($v));
-        $dimensionsToShow = !empty($activeFilters) ? array_keys($activeFilters) : $defaultDimensions;
+        $dimensionsToShow = !empty($activeFilters) ? array_keys($activeFilters) : [];
 
         // Ajouter les dimensions parentes automatiquement
         if (in_array('subdepartment_id', $dimensionsToShow) && !in_array('department_id', $dimensionsToShow)) {
@@ -314,7 +328,8 @@ class ReportV2Service
             }
             if (in_array('hours_real', $metrics)) {
                 $utIds = $group->pluck('user_training_id')->filter()->unique();
-                $secs = DB::table('track_record')->whereIn('user_training_id', $utIds)->sum('duration');
+                $atIds = $group->pluck('id')->filter()->unique();
+                $secs = self::computeRealSeconds($utIds, $atIds);
                 $item['hours_real'] = Times::sec_to_time_full($secs);
             }
 
@@ -367,12 +382,9 @@ class ReportV2Service
                     + array_slice($dynamicCols, array_search('subjob_id', array_keys($dynamicCols)), null, true);
             }
         } else {
-            $dynamicCols = [
-                'department_id' => $allDynamicCols['department_id'],
-                'subdepartment_id' => $allDynamicCols['subdepartment_id'],
-                'team_id' => $allDynamicCols['team_id'],
-                'work_id' => $allDynamicCols['work_id'],
-            ];
+            // Aucun filtre sélectionné : ne pas afficher de colonnes dynamiques
+            // (département, sous-département, équipe, poste, etc.)
+            $dynamicCols = [];
         }
 
         // Charger les labels pour chaque colonne dynamique
@@ -427,7 +439,8 @@ class ReportV2Service
             }
             if (in_array('hours_real', $metrics)) {
                 $utIds = $group->pluck('user_training_id')->filter()->unique();
-                $secs = DB::table('track_record')->whereIn('user_training_id', $utIds)->sum('duration');
+                $atIds = $group->pluck('id')->filter()->unique();
+                $secs = self::computeRealSeconds($utIds, $atIds);
                 $row['hours_real'] = Times::sec_to_time_full($secs);
             }
 
@@ -656,6 +669,229 @@ class ReportV2Service
     }
 
     /**
+     * Construit le contenu CSV (chaîne) du tableau détaillé d'un rapport.
+     */
+    public static function buildCsvContent(array $results): string
+    {
+        $handle = fopen('php://temp', 'r+');
+        fwrite($handle, "\xEF\xBB\xBF"); // BOM UTF-8
+
+        $header = [__('app.training'), __('app.category')];
+        foreach ($results['dynamic_columns'] as $col) {
+            $header[] = $col['label'];
+        }
+        $header[] = __('app.assigned');
+        $header[] = __('app.completed');
+        $header[] = __('app.not_completed');
+        $header[] = __('app.performance') . ' %';
+        if (in_array('hours_scheduled', $results['metrics'])) $header[] = __('app.scheduled_hours');
+        if (in_array('hours_real', $results['metrics'])) $header[] = __('app.hours_real');
+        fputcsv($handle, $header, ';');
+
+        foreach ($results['table_data'] as $row) {
+            $line = [
+                ($row['prefix'] ? $row['prefix'] . ' - ' : '') . $row['name'],
+                $row['category'],
+            ];
+            foreach ($results['dynamic_columns'] as $colKey => $col) {
+                $line[] = $row['dynamic_' . $colKey] ?? '-';
+            }
+            $line[] = $row['assigned'];
+            $line[] = $row['completed'];
+            $line[] = $row['not_completed'];
+            $line[] = $row['performance'] . '%';
+            if (in_array('hours_scheduled', $results['metrics'])) $line[] = $row['hours_scheduled'] ?? '';
+            if (in_array('hours_real', $results['metrics'])) $line[] = $row['hours_real'] ?? '';
+            fputcsv($handle, $line, ';');
+        }
+
+        rewind($handle);
+        $content = stream_get_contents($handle);
+        fclose($handle);
+
+        return $content;
+    }
+
+    /**
+     * Construit le contenu Excel (XLSX) binaire du tableau détaillé.
+     */
+    public static function buildExcelContent(array $results): string
+    {
+        $spreadSheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+        $sheet = $spreadSheet->getActiveSheet();
+        $sheet->setTitle(mb_substr(__('app.training_report'), 0, 31));
+
+        $headers = [__('app.training'), __('app.category')];
+        foreach ($results['dynamic_columns'] as $col) {
+            $headers[] = $col['label'];
+        }
+        $headers[] = __('app.assigned');
+        $headers[] = __('app.completed');
+        $headers[] = __('app.not_completed');
+        $headers[] = __('app.performance') . ' %';
+        if (in_array('hours_scheduled', $results['metrics'])) $headers[] = __('app.scheduled_hours');
+        if (in_array('hours_real', $results['metrics'])) $headers[] = __('app.hours_real');
+
+        foreach ($headers as $col => $header) {
+            $sheet->setCellValue([$col + 1, 1], $header);
+        }
+        $sheet->getStyle('1:1')->getFont()->setBold(true);
+
+        $rowIdx = 2;
+        foreach ($results['table_data'] as $data) {
+            $col = 1;
+            $sheet->setCellValue([$col++, $rowIdx], ($data['prefix'] ? $data['prefix'] . ' - ' : '') . $data['name']);
+            $sheet->setCellValue([$col++, $rowIdx], $data['category']);
+            foreach ($results['dynamic_columns'] as $colKey => $colDef) {
+                $sheet->setCellValue([$col++, $rowIdx], $data['dynamic_' . $colKey] ?? '-');
+            }
+            $sheet->setCellValue([$col++, $rowIdx], $data['assigned']);
+            $sheet->setCellValue([$col++, $rowIdx], $data['completed']);
+            $sheet->setCellValue([$col++, $rowIdx], $data['not_completed']);
+            $sheet->setCellValue([$col++, $rowIdx], $data['performance'] . '%');
+            if (in_array('hours_scheduled', $results['metrics'])) $sheet->setCellValue([$col++, $rowIdx], $data['hours_scheduled'] ?? '');
+            if (in_array('hours_real', $results['metrics'])) $sheet->setCellValue([$col++, $rowIdx], $data['hours_real'] ?? '');
+            $rowIdx++;
+        }
+
+        foreach (range(1, count($headers)) as $col) {
+            $sheet->getColumnDimensionByColumn($col)->setAutoSize(true);
+        }
+
+        $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadSheet);
+        $tmp = tempnam(sys_get_temp_dir(), 'rv2xlsx');
+        $writer->save($tmp);
+        $content = file_get_contents($tmp);
+        @unlink($tmp);
+
+        return $content;
+    }
+
+    /**
+     * Construit le contenu PDF binaire du rapport (via la vue d'export HTML).
+     */
+    public static function buildPdfContent(array $results, array $params, $company, ?string $colorTheme = null): string
+    {
+        $html = view('reporting-v2.export', array_merge([
+            'results' => $results,
+            'params' => $params,
+            'company' => $company,
+        ], self::exportThemeData($company, $colorTheme)))->render();
+
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadHTML($html)->setPaper('a4', 'landscape');
+
+        return $pdf->output();
+    }
+
+    /**
+     * Palettes des thèmes prédéfinis de l'application (identiques à styles.css).
+     * primary / secondary en hexadécimal.
+     */
+    public const COLOR_THEMES = [
+        'Blue_Theme'   => ['#009efb', '#963BF1'],
+        'Aqua_Theme'   => ['#0074ba', '#47d7bc'],
+        'Purple_Theme' => ['#763ebd', '#95cfd5'],
+        'Green_Theme'  => ['#0a7ea4', '#ccda4e'],
+        'Cyan_Theme'   => ['#01c0c8', '#fb9678'],
+        'Orange_Theme' => ['#fa896b', '#0074ba'],
+    ];
+
+    /**
+     * Résout le thème de couleur choisi par une entreprise.
+     *
+     * Le thème est stocké par utilisateur (users_settings.color_theme) mais
+     * l'option "Appliquer à tous les utilisateurs" réplique le thème via le
+     * compte de référence strainer1 de l'entreprise. On lit donc en priorité
+     * le réglage de strainer1 ; à défaut, celui de n'importe quel utilisateur
+     * de l'entreprise.
+     */
+    public static function resolveCompanyColorTheme($company): ?string
+    {
+        if (!$company) {
+            return null;
+        }
+
+        // Thème appliqué à l'entreprise via le compte de référence strainer1
+        $theme = \App\Models\UserSetting::query()
+            ->join('users', 'users.id', '=', 'users_settings.user_id')
+            ->where('users.company_id', $company->id)
+            ->where('users.username', 'strainer1')
+            ->value('users_settings.color_theme');
+
+        if ($theme) {
+            return $theme;
+        }
+
+        // Repli : thème d'un utilisateur quelconque de l'entreprise
+        $theme = \App\Models\UserSetting::query()
+            ->join('users', 'users.id', '=', 'users_settings.user_id')
+            ->where('users.company_id', $company->id)
+            ->whereNotNull('users_settings.color_theme')
+            ->value('users_settings.color_theme');
+
+        return $theme ?: null;
+    }
+
+    /**
+     * Prépare les couleurs du thème et les logos pour la vue d'export
+     * (utilisée aussi pour le PDF des rapports programmés).
+     *
+     * Le thème est résolu à partir du thème sélectionné dans les réglages
+     * ($colorTheme : Blue_Theme, Aqua_Theme, ..., ou Custom_Theme), avec
+     * repli sur le thème personnalisé de l'entreprise puis sur le thème bleu.
+     */
+    public static function exportThemeData($company, ?string $colorTheme = null): array
+    {
+        // Si aucun thème explicite fourni, résoudre celui choisi par l'entreprise.
+        if (!$colorTheme) {
+            $colorTheme = self::resolveCompanyColorTheme($company);
+        }
+
+        // Par défaut : thème bleu de l'application
+        $primary = '#009efb';
+        $secondary = '#963BF1';
+
+        if ($colorTheme === 'Custom_Theme' && $company && !empty($company->custom_theme_colors)) {
+            // Thème personnalisé de l'entreprise : "primary,secondary"
+            $parts = array_map('trim', explode(',', $company->custom_theme_colors));
+            if (!empty($parts[0])) $primary = $parts[0];
+            if (!empty($parts[1])) $secondary = $parts[1];
+        } elseif ($colorTheme && isset(self::COLOR_THEMES[$colorTheme])) {
+            // Thème prédéfini sélectionné dans les réglages
+            [$primary, $secondary] = self::COLOR_THEMES[$colorTheme];
+        } elseif ($company && !empty($company->custom_theme_colors)) {
+            // Repli : thème personnalisé de l'entreprise si défini
+            $parts = array_map('trim', explode(',', $company->custom_theme_colors));
+            if (!empty($parts[0])) $primary = $parts[0];
+            if (!empty($parts[1])) $secondary = $parts[1];
+        }
+
+        return [
+            'theme_primary' => $primary,
+            'theme_secondary' => $secondary,
+            'theme_primary_rgb' => self::hexToRgb($primary),
+            'theme_secondary_rgb' => self::hexToRgb($secondary),
+            'paelo_logo' => url('assets/images/logos/dark-logo.svg'),
+            'company_logo' => ($company && $company->logo) ? \Illuminate\Support\Facades\Storage::url($company->logo) : null,
+        ];
+    }
+
+    /**
+     * Convertit une couleur hexadécimale en triplet "r, g, b".
+     */
+    protected static function hexToRgb(string $hex): string
+    {
+        $hex = ltrim($hex, '#');
+        if (strlen($hex) === 3) {
+            $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+        }
+        if (strlen($hex) !== 6) {
+            return '0, 158, 251';
+        }
+        return hexdec(substr($hex, 0, 2)) . ', ' . hexdec(substr($hex, 2, 2)) . ', ' . hexdec(substr($hex, 4, 2));
+    }
+
+    /**
      * Retourne les formations regroupées par type (catégorie|plateforme)
      * pour permettre la sélection individuelle dans le builder.
      * Résultat : ['category_id|platform_id' => [ ['id'=>, 'name'=>, 'prefix'=>], ... ]]
@@ -694,6 +930,11 @@ class ReportV2Service
         $dateTo = $params['date_to'] ?? null;
         $filters = $params['filters'] ?? [];
 
+        // Y a-t-il au moins un filtre actif ? (détermine l'affichage des colonnes
+        // département / sous-département / équipe / poste dans la liste des utilisateurs)
+        $activeFilters = array_filter($filters, fn($v) => !empty($v));
+        $hasFilters = !empty($activeFilters);
+
         $query = AssignedTraining::query()
             ->where('assigned_training.company_id', $companyId)
             ->join('users', 'users.id', '=', 'assigned_training.user_id')
@@ -725,14 +966,21 @@ class ReportV2Service
             'users.department_id',
             'users.subdepartment_id',
             'users.employer_id',
+            'users.team_id',
+            'users.work_id',
             'training.name as training_name',
             'training.prefix as training_prefix'
         )->get();
 
-        // Labels pour départements / sous-départements / employeurs
+        // Labels
         $deptLabels = Department::where('company_id', $companyId)->pluck('name', 'id')->toArray();
         $subdeptLabels = Subdepartment::where('company_id', $companyId)->pluck('name', 'id')->toArray();
         $employerLabels = Employer::where('company_id', $companyId)->pluck('name', 'id')->toArray();
+        $teamLabels = Team::where('company_id', $companyId)->pluck('name', 'id')->toArray();
+        $workLabels = \App\Models\Work::where('company_id', $companyId)->pluck('name', 'id')->toArray();
+
+        $completedLabel = __('app.completed');
+        $notCompletedLabel = __('app.not_completed');
 
         $details = [];
         $completedCount = 0;
@@ -743,14 +991,18 @@ class ReportV2Service
             }
             $details[] = [
                 'matricule' => $r->uid ?? '-',
-                'user' => trim(($r->fname ?? '') . ' ' . ($r->lname ?? '')),
+                'fname' => $r->fname ?? '',
+                'lname' => $r->lname ?? '',
                 'department' => $deptLabels[$r->department_id] ?? '-',
                 'subdepartment' => $subdeptLabels[$r->subdepartment_id] ?? '-',
                 'employer' => $employerLabels[$r->employer_id] ?? '-',
+                'team' => $teamLabels[$r->team_id] ?? '-',
+                'work' => $workLabels[$r->work_id] ?? '-',
                 'assign_date' => $r->start_date ? Carbon::parse($r->start_date)->format('d/m/Y') : '-',
                 'completion_date' => ($isCompleted && $r->attest_date) ? Carbon::parse($r->attest_date)->format('d/m/Y') : '-',
                 'completed' => $isCompleted,
-                'status' => $r->status ?? '-',
+                // Libellé de statut traduit (utilisé pour l'affichage ET la recherche)
+                'status_label' => $isCompleted ? $completedLabel : $notCompletedLabel,
             ];
         }
 
@@ -764,6 +1016,7 @@ class ReportV2Service
             'total' => count($details),
             'completed' => $completedCount,
             'not_completed' => count($details) - $completedCount,
+            'has_filters' => $hasFilters,
             'rows' => $details,
         ];
     }

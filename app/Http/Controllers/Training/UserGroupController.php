@@ -19,8 +19,7 @@ class UserGroupController extends Controller
     {
         $data = array();
         
-        $qb_groups = Group::where('company_id', $this->company->id)
-                                ->orWhereNull('company_id');
+        $qb_groups = Group::where('company_id', $this->company->id);
 
         $groups = $qb_groups->paginate($this->setting->paginate);
 
@@ -117,9 +116,9 @@ class UserGroupController extends Controller
             $qb_available_users = $location_id ? $qb_available_users->where('location_id', $location_id) : $qb_available_users;
             $available_users = $qb_available_users->get();
 
-            $departments = Department::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-            $subdepartments = Subdepartment::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-            $locations = Location::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+            $departments = Department::where('company_id', $this->company->id)->get();
+            $subdepartments = Subdepartment::where('company_id', $this->company->id)->get();
+            $locations = Location::where('company_id', $this->company->id)->get();
 
             $data['group'] = $group;
             $data['users_in_group'] = $users_in_group;

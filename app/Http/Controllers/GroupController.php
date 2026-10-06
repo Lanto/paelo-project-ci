@@ -135,15 +135,12 @@ class GroupController extends Controller
 
         // Charger les départements, sous-départements et locations
         $departments = \App\Models\Department::where('company_id', Auth::user()->company_id)
-            ->orWhereNull('company_id')
             ->get();
 
         $subdepartments = \App\Models\Subdepartment::where('company_id', Auth::user()->company_id)
-            ->orWhereNull('company_id')
             ->get();
 
         $locations = \App\Models\Location::where('company_id', Auth::user()->company_id)
-            ->orWhereNull('company_id')
             ->get();
 
         // Build query for available users with filters

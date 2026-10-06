@@ -26,6 +26,23 @@
         <span><b>3</b> {{ __('app.preview') }}</span>
     </div>
 
+    @php
+        // Valeurs mémorisées (session) pour pré-remplir le builder
+        $pf = $prefill ?? [];
+        $pfMetrics = $pf['metrics'] ?? ['trainings'];
+        $pfTypes = $pf['types'] ?? null;              // null = tout coché par défaut
+        $pfFilters = $pf['filters'] ?? [];
+        $pfTrainingIds = $pf['training_ids'] ?? [];
+        $pfDateFrom = $pf['date_from'] ?? (date('Y') . '-01-01');
+        $pfDateTo = $pf['date_to'] ?? date('Y-m-d');
+        $pfSchedule = $pf['schedule'] ?? [];
+        $hasPrefill = !empty($pf);
+        $pfFilterVals = function($key) use ($pfFilters) {
+            $v = $pfFilters[$key] ?? [];
+            return is_array($v) ? array_map('strval', $v) : [strval($v)];
+        };
+    @endphp
+
     <form action="{{ route('reporting-v2.generate', [$locale]) }}" method="POST" id="reportForm">
         @csrf
         <input type="hidden" name="mode" value="{{ $mode }}">
@@ -40,20 +57,21 @@
             <div class="rv2-schedule-grid">
                 <label class="rv2-field wide">
                     <span>{{ __('app.schedule_name') }}</span>
-                    <input name="schedule[name]" value="{{ __('app.monthly_training_report') }}" required>
+                    <input name="schedule[name]" value="{{ $pfSchedule['name'] ?? __('app.monthly_training_report') }}" required>
                 </label>
                 <label class="rv2-field wide">
                     <span>{{ __('app.recipient') }}</span>
-                    <input name="schedule[recipient]" type="email" value="formation@paelo.ca" required>
+                    <input name="schedule[recipient]" type="email" value="{{ $pfSchedule['recipient'] ?? 'formation@paelo.ca' }}" required>
                 </label>
                 <label class="rv2-field">
                     <span>{{ __('app.frequency') }}</span>
+                    @php $pfFreq = $pfSchedule['frequency'] ?? 'monthly'; @endphp
                     <select name="schedule[frequency]" id="frequency">
-                        <option value="monthly">{{ __('app.monthly') }}</option>
-                        <option value="bimonthly">{{ __('app.bimonthly') }}</option>
-                        <option value="quarterly">{{ __('app.quarterly') }}</option>
-                        <option value="semiannual">{{ __('app.semiannual') }}</option>
-                        <option value="annual">{{ __('app.annual') }}</option>
+                        <option value="monthly" {{ $pfFreq === 'monthly' ? 'selected' : '' }}>{{ __('app.monthly') }}</option>
+                        <option value="bimonthly" {{ $pfFreq === 'bimonthly' ? 'selected' : '' }}>{{ __('app.bimonthly') }}</option>
+                        <option value="quarterly" {{ $pfFreq === 'quarterly' ? 'selected' : '' }}>{{ __('app.quarterly') }}</option>
+                        <option value="semiannual" {{ $pfFreq === 'semiannual' ? 'selected' : '' }}>{{ __('app.semiannual') }}</option>
+                        <option value="annual" {{ $pfFreq === 'annual' ? 'selected' : '' }}>{{ __('app.annual') }}</option>
                     </select>
                 </label>
                 <label class="rv2-field">
@@ -71,13 +89,32 @@
                 </label>
                 <label class="rv2-field">
                     <span>{{ __('app.format') }}</span>
+                    @php $pfFmt = $pfSchedule['format'] ?? 'pdf_csv'; @endphp
                     <select name="schedule[format]">
-                        <option value="pdf_csv">PDF + CSV</option>
-                        <option value="pdf">PDF</option>
-                        <option value="csv">CSV</option>
+                        <option value="pdf_csv" {{ $pfFmt === 'pdf_csv' ? 'selected' : '' }}>PDF + CSV</option>
+                        <option value="pdf" {{ $pfFmt === 'pdf' ? 'selected' : '' }}>PDF</option>
+                        <option value="csv" {{ $pfFmt === 'csv' ? 'selected' : '' }}>CSV</option>
                     </select>
                 </label>
             </div>
+
+            {{-- Mode de période couverte --}}
+            <div class="rv2-period-options" style="display:flex;gap:12px;margin-top:14px;flex-wrap:wrap;">
+                <label class="rv2-period-option" style="flex:1;min-width:220px;padding:12px;border:1px solid #dfe5e9;border-radius:8px;cursor:pointer;">
+                    <input type="radio" name="period_mode" value="previous" checked onchange="rv2TogglePeriodMode()">
+                    <strong>↶ {{ __('app.previous_period') }}</strong>
+                    <small style="display:block;color:#7b8998;margin-top:4px;">{{ __('app.previous_period_hint') }}</small>
+                </label>
+                <label class="rv2-period-option" style="flex:1;min-width:220px;padding:12px;border:1px solid #dfe5e9;border-radius:8px;cursor:pointer;">
+                    <input type="radio" name="period_mode" value="cumulative" onchange="rv2TogglePeriodMode()">
+                    <strong>↗ {{ __('app.cumulative_since_date') }}</strong>
+                    <small style="display:block;color:#7b8998;margin-top:4px;">{{ __('app.cumulative_hint') }}</small>
+                </label>
+            </div>
+            <label class="rv2-field" id="rv2-cumulative-field" style="max-width:260px;margin-top:12px;display:none;">
+                <span>{{ __('app.cumulative_start_date') }}</span>
+                <input type="date" name="cumulative_start" value="{{ date('Y') }}-01-01">
+            </label>
         </section>
         @endif
 
@@ -88,22 +125,22 @@
                 <p class="rv2-muted">{{ __('app.select_one_or_more_indicators') }}</p>
             </header>
             <div class="rv2-metric-grid">
-                <label class="rv2-check-card selected">
-                    <input type="checkbox" name="metrics[]" value="trainings" checked>
+                <label class="rv2-check-card {{ in_array('trainings', $pfMetrics) ? 'selected' : '' }}">
+                    <input type="checkbox" name="metrics[]" value="trainings" {{ in_array('trainings', $pfMetrics) ? 'checked' : '' }}>
                     <div>
                         <strong>{{ __('app.number_of_trainings') }}</strong>
                         <small>{{ __('app.assignments_completions_performance') }}</small>
                     </div>
                 </label>
-                <label class="rv2-check-card">
-                    <input type="checkbox" name="metrics[]" value="hours_scheduled">
+                <label class="rv2-check-card {{ in_array('hours_scheduled', $pfMetrics) ? 'selected' : '' }}">
+                    <input type="checkbox" name="metrics[]" value="hours_scheduled" {{ in_array('hours_scheduled', $pfMetrics) ? 'checked' : '' }}>
                     <div>
                         <strong>{{ __('app.scheduled_hours') }}</strong>
                         <small>{{ __('app.total_planned_duration') }}</small>
                     </div>
                 </label>
-                <label class="rv2-check-card">
-                    <input type="checkbox" name="metrics[]" value="hours_real">
+                <label class="rv2-check-card {{ in_array('hours_real', $pfMetrics) ? 'selected' : '' }}">
+                    <input type="checkbox" name="metrics[]" value="hours_real" {{ in_array('hours_real', $pfMetrics) ? 'checked' : '' }}>
                     <div>
                         <strong>{{ __('app.hours_real') }}</strong>
                         <small>{{ __('app.time_actually_spent') }}</small>
@@ -121,26 +158,27 @@
             <div class="rv2-period">
                 <label class="rv2-field">
                     <span>{{ __('app.start_date') }}</span>
-                    <input type="date" name="date_from" value="{{ date('Y') }}-01-01" required>
+                    <input type="date" name="date_from" value="{{ $pfDateFrom }}" required>
                 </label>
                 <span class="rv2-arrow">→</span>
                 <label class="rv2-field">
                     <span>{{ __('app.end_date') }}</span>
-                    <input type="date" name="date_to" value="{{ date('Y-m-d') }}" required>
+                    <input type="date" name="date_to" value="{{ $pfDateTo }}" required>
                 </label>
             </div>
             @else
             <div class="rv2-preview">
                 ◷ {{ __('app.period_calculated_automatically') }}
             </div>
-            <input type="hidden" name="date_from" value="{{ date('Y') }}-01-01">
-            <input type="hidden" name="date_to" value="{{ date('Y-m-d') }}">
+            <input type="hidden" name="date_from" value="{{ $pfDateFrom }}">
+            <input type="hidden" name="date_to" value="{{ $pfDateTo }}">
             @endif
 
             <div class="rv2-type-grid">
                 @foreach ($training_types as $key => $label)
-                <label class="rv2-check-card selected" data-type-key="{{ $key }}">
-                    <input type="checkbox" name="types[]" value="{{ $key }}" checked onchange="rv2OnTypeChange(this)">
+                @php $typeChecked = ($pfTypes === null) ? true : in_array((string) $key, array_map('strval', $pfTypes)); @endphp
+                <label class="rv2-check-card {{ $typeChecked ? 'selected' : '' }}" data-type-key="{{ $key }}">
+                    <input type="checkbox" name="types[]" value="{{ $key }}" {{ $typeChecked ? 'checked' : '' }} onchange="rv2OnTypeChange(this)">
                     <div><strong>{{ $label }}</strong></div>
                 </label>
                 @endforeach
@@ -167,120 +205,134 @@
                 <div class="rv2-filter">
                     <label>{{ __('app.department') }}</label>
                     <select name="filters[department_id][]" multiple class="select2 rv2-select">
+                        @php $sel = $pfFilterVals('department_id'); @endphp
                         @foreach ($filter_options['departments'] as $dept)
-                        <option value="{{ $dept->id }}">{{ $dept->name }}</option>
+                        <option value="{{ $dept->id }}" {{ in_array((string) $dept->id, $sel) ? 'selected' : '' }}>{{ $dept->name }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="rv2-filter">
                     <label>{{ __('app.subdepartment') }}</label>
                     <select name="filters[subdepartment_id][]" multiple class="select2 rv2-select">
+                        @php $sel = $pfFilterVals('subdepartment_id'); @endphp
                         @foreach ($filter_options['subdepartments'] as $sub)
-                        <option value="{{ $sub->id }}">{{ $sub->name }}</option>
+                        <option value="{{ $sub->id }}" {{ in_array((string) $sub->id, $sel) ? 'selected' : '' }}>{{ $sub->name }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="rv2-filter">
                     <label>{{ __('app.employer') }}</label>
                     <select name="filters[employer_id][]" multiple class="select2 rv2-select">
+                        @php $sel = $pfFilterVals('employer_id'); @endphp
                         @foreach ($filter_options['employers'] as $emp)
-                        <option value="{{ $emp->id }}">{{ $emp->name }}</option>
+                        <option value="{{ $emp->id }}" {{ in_array((string) $emp->id, $sel) ? 'selected' : '' }}>{{ $emp->name }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="rv2-filter">
                     <label>{{ __('app.location_division') }}</label>
                     <select name="filters[location_id][]" multiple class="select2 rv2-select">
+                        @php $sel = $pfFilterVals('location_id'); @endphp
                         @foreach ($filter_options['locations'] as $loc)
-                        <option value="{{ $loc->id }}">{{ $loc->name }}</option>
+                        <option value="{{ $loc->id }}" {{ in_array((string) $loc->id, $sel) ? 'selected' : '' }}>{{ $loc->name }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="rv2-filter">
                     <label>{{ __('app.team') }}</label>
                     <select name="filters[team_id][]" multiple class="select2 rv2-select">
+                        @php $sel = $pfFilterVals('team_id'); @endphp
                         @foreach ($filter_options['teams'] as $team)
-                        <option value="{{ $team->id }}">{{ $team->name }}</option>
+                        <option value="{{ $team->id }}" {{ in_array((string) $team->id, $sel) ? 'selected' : '' }}>{{ $team->name }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="rv2-filter">
                     <label>{{ __('users.sex') }}</label>
                     <select name="filters[sex][]" multiple class="select2 rv2-select">
-                        <option value="0">{{ __('users.male') }}</option>
-                        <option value="1">{{ __('users.female') }}</option>
+                        @php $sel = $pfFilterVals('sex'); @endphp
+                        <option value="0" {{ in_array('0', $sel) ? 'selected' : '' }}>{{ __('users.male') }}</option>
+                        <option value="1" {{ in_array('1', $sel) ? 'selected' : '' }}>{{ __('users.female') }}</option>
                     </select>
                 </div>
                 <div class="rv2-filter">
                     <label>{{ __('users.lang') }}</label>
                     <select name="filters[lang][]" multiple class="select2 rv2-select">
-                        @php $langs = \App\Models\Langs::all(); @endphp
+                        @php $langs = \App\Models\Langs::all(); $sel = $pfFilterVals('lang'); @endphp
                         @foreach ($langs as $lang)
-                        <option value="{{ $lang->id }}">{{ $lang->name }}</option>
+                        <option value="{{ $lang->id }}" {{ in_array((string) $lang->id, $sel) ? 'selected' : '' }}>{{ $lang->name }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="rv2-filter">
                     <label>{{ __('app.status') }}</label>
+                    @php $pfUserStatus = $pfFilters['user_status'] ?? ''; @endphp
                     <select name="filters[user_status]" class="select2 rv2-select">
                         <option value="">{{ __('app.all') }}</option>
-                        <option value="active">{{ __('app.active') }}</option>
-                        <option value="inactive">{{ __('app.inactive') }}</option>
+                        <option value="active" {{ $pfUserStatus === 'active' ? 'selected' : '' }}>{{ __('app.active') }}</option>
+                        <option value="inactive" {{ $pfUserStatus === 'inactive' ? 'selected' : '' }}>{{ __('app.inactive') }}</option>
                     </select>
                 </div>
                 <div class="rv2-filter">
                     <label>{{ __('app.employee_category') }}</label>
                     <select name="filters[employe_category_id][]" multiple class="select2 rv2-select">
+                        @php $sel = $pfFilterVals('employe_category_id'); @endphp
                         @foreach ($filter_options['employe_categories'] as $cat)
-                        <option value="{{ $cat->id }}">{{ $cat->name }}</option>
+                        <option value="{{ $cat->id }}" {{ in_array((string) $cat->id, $sel) ? 'selected' : '' }}>{{ $cat->name }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="rv2-filter">
                     <label>{{ __('users.section') }}</label>
                     <select name="filters[section_id][]" multiple class="select2 rv2-select">
+                        @php $sel = $pfFilterVals('section_id'); @endphp
                         @foreach ($filter_options['sections'] as $section)
-                        <option value="{{ $section->id }}">{{ $section->name }}</option>
+                        <option value="{{ $section->id }}" {{ in_array((string) $section->id, $sel) ? 'selected' : '' }}>{{ $section->name }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="rv2-filter">
                     <label>{{ __('users.job') }}</label>
                     <select name="filters[work_id][]" multiple class="select2 rv2-select">
+                        @php $sel = $pfFilterVals('work_id'); @endphp
                         @foreach ($filter_options['works'] as $work)
-                        <option value="{{ $work->id }}">{{ $work->name }}</option>
+                        <option value="{{ $work->id }}" {{ in_array((string) $work->id, $sel) ? 'selected' : '' }}>{{ $work->name }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="rv2-filter">
                     <label>{{ __('users.sub_posts') }}</label>
                     <select name="filters[subjob_id][]" multiple class="select2 rv2-select">
+                        @php $sel = $pfFilterVals('subjob_id'); @endphp
                         @foreach ($filter_options['subjobs'] as $subjob)
-                        <option value="{{ $subjob->id }}">{{ $subjob->name }}</option>
+                        <option value="{{ $subjob->id }}" {{ in_array((string) $subjob->id, $sel) ? 'selected' : '' }}>{{ $subjob->name }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="rv2-filter">
                     <label>{{ __('users.job_family') }}</label>
                     <select name="filters[job_family_id][]" multiple class="select2 rv2-select">
+                        @php $sel = $pfFilterVals('job_family_id'); @endphp
                         @foreach ($filter_options['job_families'] as $jf)
-                        <option value="{{ $jf->id }}">{{ $jf->name }}</option>
+                        <option value="{{ $jf->id }}" {{ in_array((string) $jf->id, $sel) ? 'selected' : '' }}>{{ $jf->name }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="rv2-filter">
                     <label>{{ __('users.job_status') }}</label>
                     <select name="filters[job_status][]" multiple class="select2 rv2-select">
+                        @php $sel = $pfFilterVals('job_status'); @endphp
                         @foreach ($filter_options['work_statuses'] as $ws)
-                        <option value="{{ $ws->id }}">{{ $ws->name }}</option>
+                        <option value="{{ $ws->id }}" {{ in_array((string) $ws->id, $sel) ? 'selected' : '' }}>{{ $ws->name }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="rv2-filter">
                     <label>{{ __('users.supervisor') }}</label>
                     <select name="filters[supervisor_id][]" multiple class="select2 rv2-select">
+                        @php $sel = $pfFilterVals('supervisor_id'); @endphp
                         @foreach ($filter_options['supervisors'] as $sup)
-                        <option value="{{ $sup->id }}">{{ $sup->lname }} {{ $sup->fname }}</option>
+                        <option value="{{ $sup->id }}" {{ in_array((string) $sup->id, $sel) ? 'selected' : '' }}>{{ $sup->lname }} {{ $sup->fname }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -304,13 +356,37 @@ document.querySelectorAll('.rv2-check-card input[type="checkbox"]').forEach(cb =
     });
 });
 
+// Affiche/masque le champ "date de début du cumul" selon le mode de période
+function rv2TogglePeriodMode() {
+    var cumulative = document.querySelector('input[name="period_mode"]:checked');
+    var field = document.getElementById('rv2-cumulative-field');
+    if (field && cumulative) {
+        field.style.display = cumulative.value === 'cumulative' ? '' : 'none';
+    }
+}
+document.addEventListener('DOMContentLoaded', rv2TogglePeriodMode);
+
 // ============================================================
 // Sélection des formations par catégorie
 // ============================================================
 var rv2TrainingsByType = @json($trainings_by_type ?? []);
 var rv2TypeLabels = @json($training_types ?? []);
 // Etat : { "cat|plat": null (toutes) | [ids...] (spécifiques) }
-var rv2TrainingSelections = {};
+// Pré-rempli depuis les paramètres mémorisés (session) : si une catégorie a des
+// formations spécifiques choisies, on initialise son tableau d'ids.
+var rv2TrainingSelections = (function() {
+    var prefill = @json($pfTrainingIds ?? []);
+    var state = {};
+    for (var key in prefill) {
+        if (Object.prototype.hasOwnProperty.call(prefill, key)) {
+            var ids = prefill[key];
+            if (Array.isArray(ids)) {
+                state[key] = ids.map(String);
+            }
+        }
+    }
+    return state;
+})();
 
 var rv2Labels = {
     all: @json(__('app.all_trainings_of_this_category')),
@@ -380,6 +456,13 @@ function rv2RenderTrainingScope() {
     var container = document.getElementById('rv2-training-scope');
     if (!container) return;
 
+    // Mémoriser les accordéons actuellement ouverts pour les rouvrir après re-render,
+    // afin de ne pas refermer la catégorie quand on sélectionne un mode / une formation.
+    var openKeys = {};
+    container.querySelectorAll('details.rv2-scope-category[open]').forEach(function(d) {
+        openKeys[d.getAttribute('data-type-key')] = true;
+    });
+
     container.innerHTML = types.map(function(typeKey) {
         var available = rv2TrainingsByType[typeKey] || [];
         var label = rv2TypeLabels[typeKey] || typeKey;
@@ -403,7 +486,8 @@ function rv2RenderTrainingScope() {
             itemsHtml = '<p class="rv2-muted" style="padding:8px;">' + rv2Labels.noTraining + '</p>';
         }
 
-        return '<details class="rv2-scope-category" data-type-key="' + safeKey + '">' +
+        var isOpen = openKeys[safeKey] ? ' open' : '';
+        return '<details class="rv2-scope-category" data-type-key="' + safeKey + '"' + isOpen + '>' +
             '<summary class="rv2-scope-summary"><strong>' + rv2Escape(label) + '</strong>' +
             '<span class="rv2-scope-count">' + selectedCount + ' ' + rv2Labels.on + ' ' + available.length + '</span></summary>' +
             '<div class="rv2-scope-body">' +
