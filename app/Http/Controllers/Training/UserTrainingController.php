@@ -2010,12 +2010,17 @@ class UserTrainingController extends Controller
 
     public function store_reminder(Request $request)
     {
-        $query = $this->getFilteredUsersQuery($request);
+        $request->validate([
+            'training_category_id' => 'required',
+            'training_id' => 'required',
+        ]);
 
-        $data = $query->select('users.id', 'users.fname', 'users.lname', 'users.email', 'users.email2')->get();
+        $userIds = $this->getFilteredUsersQuery($request)
+            ->distinct()
+            ->pluck('users.id');
 
-        foreach($data as $user) {
-            dispatch(new FriendlyReminderToCompleteMailJob($user->id));
+        foreach ($userIds as $userId) {
+            dispatch(new FriendlyReminderToCompleteMailJob($userId));
         }
 
         return redirect()->back()->with('success', __('message.successfully_registered'));
@@ -2034,14 +2039,6 @@ class UserTrainingController extends Controller
         }
 
         $query = $this->getFilteredUsersQuery($request);
-
-        $query->where(function ($q) {
-            $q->where('user_training.attestation', 0)
-              ->orWhereNull('user_training.attestation');
-        })->where(function ($q) {
-            $q->where('user_training.certification', 0)
-              ->orWhereNull('user_training.certification');
-        });
 
         $count = (clone $query)->distinct('users.id')->count('users.id');
 
@@ -2134,6 +2131,15 @@ class UserTrainingController extends Controller
         if ($request->team_id) {
             $query->where('users.team_id', $request->team_id);
         }
+
+        // (ni attestation, ni certification).
+        $query->where(function ($q) {
+            $q->where('user_training.attestation', 0)
+              ->orWhereNull('user_training.attestation');
+        })->where(function ($q) {
+            $q->where('user_training.certification', 0)
+              ->orWhereNull('user_training.certification');
+        });
 
         return $query;
     }
