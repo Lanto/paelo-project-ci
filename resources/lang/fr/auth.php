@@ -123,6 +123,6 @@ return [
     'password_changed_successfully' => "Le mot de passe a été modifié avec succès.",
     'tried_reset_password' => "Avez-vous essayé de réinitialiser votre mot de passe ?",
     'reset_link_check_inbox' => "Veuillez vérifier votre boîte de réception pour le lien de réinitialisation de mot de passe. Si vous l'avez déjà fait mais que vous n'arrivez pas encore à vous connecter, veuillez nous contacter",
-    'contact_form_link' => "FORMULAIRE",
+    'contact_form_link' => "Cliquez ici pour le formulaire",
     'please_click_here' => "Veuillez cliquer ici",
 ];

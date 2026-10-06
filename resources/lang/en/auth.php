@@ -124,6 +124,6 @@ return [
     'password_changed_successfully' => "The password has been changed successfully.",
     'tried_reset_password' => "Have you tried resetting your password?",
     'reset_link_check_inbox' => "Please check your inbox for the password reset link. If you have already done so but still cannot log in, please contact us",
-    'contact_form_link' => "FORM",
+    'contact_form_link' => "Click here for the form",
     'please_click_here' => "Please click here",
 ];

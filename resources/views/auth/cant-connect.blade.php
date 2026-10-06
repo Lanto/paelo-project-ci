@@ -40,13 +40,64 @@
         color: #8a6d3b;
     }
 
-    .cant-connect-question {
-        border: 2px solid #5bc0de;
-        border-radius: 4px;
-        padding: 12px 14px;
+    .cant-connect-question,
+    .cant-connect-success {
+        font-weight: bold;
+        color: #115e39;
+        background-color: #d4edda;
+        border: 1px solid #c3e6cb;
+        padding: 15px;
+        border-radius: 5px;
         text-align: center;
+    }
+
+    .cant-connect-question {
         margin-bottom: 16px;
+    }
+
+    .cant-connect-form-link {
+        display: inline-block;
+        margin-top: 12px;
+        padding: 8px 16px;
+        background: #fff;
+        color: #1e7e34;
+        border: 2px solid #28a745;
+        border-radius: 4px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .cant-connect-form-link:hover {
+        background: #f4fff6;
+        color: #1e7e34;
+    }
+
+    .cant-connect-reset-link,
+    .cant-connect-reset-link:hover,
+    .cant-connect-reset-link:focus,
+    .cant-connect-reset-link:visited {
+        color: #8a6d3b;
+        font-weight: 700;
+        text-decoration: underline;
+    }
+
+    .cant-connect-back {
+        display: block;
+        width: 100%;
+        margin-top: 4px;
+        padding: 14px 16px;
+        background: #fff;
+        border: 2px solid #6c757d;
+        border-radius: 4px;
+        color: #495057;
         font-weight: 600;
+        text-align: center;
+        text-decoration: none;
+    }
+
+    .cant-connect-back:hover {
+        background: #f8f9fa;
+        color: #495057;
     }
 </style>
 
@@ -75,15 +126,20 @@
         <h3>{{ __('auth.having_issues') }}</h3>
     </div>
 
-    <p class="cant-connect-question">{{ __('auth.tried_reset_password') }}</p>
+    <p class="cant-connect-question">
+        <i data-feather="check-circle" style="width: 24px; height: 24px; margin-right: 10px; vertical-align: middle;"></i>
+        {{ __('auth.tried_reset_password') }}
+    </p>
 
     <button type="button" class="cant-connect-choice cant-connect-choice-yes" id="cant-connect-yes">
         {{ __('app.yes') }}
     </button>
 
-    <div id="cant-connect-yes-message" class="alert alert-success text-center mb-3" style="display: none;">
+    <div id="cant-connect-yes-message" class="alert cant-connect-success text-center mb-3" style="display: none;">
+        <i data-feather="check-circle" style="width: 24px; height: 24px; margin-right: 10px; vertical-align: middle;"></i>
         {{ __('auth.reset_link_check_inbox') }}
-        <a href="{{ route('contact.create', ['locale' => app()->getLocale()]) }}" class="fw-bold">{{ __('auth.contact_form_link') }}</a>
+        <br>
+        <a href="{{ route('contact.create', ['locale' => app()->getLocale()]) }}" class="cant-connect-form-link">{{ __('auth.contact_form_link') }}</a>
     </div>
 
     <button type="button" class="cant-connect-choice cant-connect-choice-no" id="cant-connect-no">
@@ -91,12 +147,20 @@
     </button>
 
     <div id="cant-connect-no-message" class="alert text-center mb-3" style="display: none; background-color: #fff3cd; border: 1px solid #f0ad4e; color: #856404;">
-        <a href="{{ route('password.request', ['locale' => app()->getLocale()]) }}" class="fw-bold">{{ __('auth.please_click_here') }}</a>
+        <a href="{{ route('password.request', ['locale' => app()->getLocale()]) }}" class="cant-connect-reset-link">{{ __('auth.please_click_here') }}</a>
     </div>
+
+    <a href="{{ route('login', ['locale' => app()->getLocale()]) }}" class="cant-connect-back">
+        {{ __('app.back') }}
+    </a>
 </div>
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+        if (typeof feather !== 'undefined') {
+            feather.replace();
+        }
+
         var yesButton = document.getElementById('cant-connect-yes');
         var yesMessage = document.getElementById('cant-connect-yes-message');
         var noButton = document.getElementById('cant-connect-no');

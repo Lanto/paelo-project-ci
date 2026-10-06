@@ -123,6 +123,6 @@ return [
     'password_changed_successfully' => "La contraseña se ha cambiado con éxito.",
     'tried_reset_password' => "¿Ha intentado restablecer su contraseña?",
     'reset_link_check_inbox' => "Revise su bandeja de entrada para encontrar el enlace de restablecimiento de contraseña. Si ya lo ha hecho pero aún no puede conectarse, contáctenos",
-    'contact_form_link' => "FORMULARIO",
+    'contact_form_link' => "Haga clic aquí para el formulario",
     'please_click_here' => "Por favor, haga clic aquí",
 ];
