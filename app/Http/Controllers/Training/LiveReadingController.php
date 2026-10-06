@@ -211,10 +211,10 @@ class LiveReadingController extends Controller
 
             $available_users = $qb_available_users->orderBy('users.lname')->orderBy('users.fname')->get();
 
-            $departments   = Department::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-            $subdepartments = Subdepartment::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-            $locations     = Location::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-            $groups        = Group::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+            $departments   = Department::where('company_id', $this->company->id)->get();
+            $subdepartments = Subdepartment::where('company_id', $this->company->id)->get();
+            $locations     = Location::where('company_id', $this->company->id)->get();
+            $groups        = Group::where('company_id', $this->company->id)->get();
 
             $data['users_in_group']    = $users_in_group;
             $data['available_users']   = $available_users;

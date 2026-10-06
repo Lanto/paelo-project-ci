@@ -310,7 +310,7 @@
                         <label for="approved_by" class="form-label">{{ __('users.approved_by') }}</label>
                         <select id="approved_by" class="form-control select2" name="approved_by[]" multiple required>
                             @foreach($users as $user)
-                            <option value="{{ $user->id }}">{{ $user->name }} [{{ $user->username }}]</option>
+                            <option value="{{ $user->id }}">{{ trim($user->lname . ' ' . $user->fname) }}</option>
                             @endforeach
                         </select>
                         
@@ -420,7 +420,7 @@
             $('#approved_by').select2({
                 width: '100%',
                 dropdownParent: createModal,
-                placeholder: "{{ __('users.username') }}",
+                placeholder: "{{ __('users.approved_by') }}",
                 allowClear: true
             });
         }

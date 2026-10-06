@@ -149,6 +149,8 @@ return [
     'email' => 'Email',
     'email2' => 'Email secundário',
     'email_contractor' => 'Email do contratante',
+    'user_created_successfully' => 'Utilizador criado com sucesso.',
+    'user_updated_successfully' => 'Utilizador atualizado com sucesso.',
     'emergency_address' => 'Endereço em caso de emergência',
     'emergency_city' => 'Cidade em caso de emergência',
     'emergency_contact' => 'Contacto de emergência',
@@ -528,4 +530,6 @@ return [
     "delete_user_confirm_label" => "Para confirmar, digite eliminar ou delete no campo abaixo.",
     "delete_user_confirm_placeholder" => "eliminar",
     "delete_competency_user_confirm" => "Tem a certeza de que deseja eliminar esta competência para o utilizador :name?",
+    "delete_competency_confirm" => "Tem a certeza de que deseja eliminar a competência :name?",
+    "delete_service_confirm" => "Tem a certeza de que deseja eliminar o serviço :name?",
 ];

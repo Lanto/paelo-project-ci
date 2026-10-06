@@ -13,11 +13,11 @@
     $expiredUrlFr = url('/fr/user-training/expired');
     $expiredUrlEn = url('/en/user-training/expired');
     $introFr = $horizon === 'day'
-        ? 'Les formations en ligne et procédures suivantes arrivent à échéance demain. Une réassignation manuelle est nécessaire.'
-        : 'Les formations en ligne et procédures suivantes arrivent à échéance dans 1 mois. Une réassignation manuelle est nécessaire.';
+        ? 'Les formations en ligne et procédures ci-dessous expireront demain. Vous devez effectuer manuellement leur réassignation afin de renouveler leur période de validité. À défaut de réassignation avant leur expiration, celles-ci passeront au statut « Expiré ».'
+        : 'Les formations en ligne et procédures ci-dessous expireront dans un mois. Vous devez effectuer manuellement leur réassignation afin de renouveler leur période de validité. À défaut de réassignation avant leur expiration, celles-ci passeront au statut « Expiré ».';
     $introEn = $horizon === 'day'
-        ? 'The following online trainings and procedures expire tomorrow. A manual reassignment is required.'
-        : 'The following online trainings and procedures expire in 1 month. A manual reassignment is required.';
+        ? 'The online training courses and procedures listed below will expire tomorrow. You must manually reassign them to renew their validity period. If they are not reassigned before their expiration date, they will be marked as “Expired.”'
+        : 'The online training courses and procedures listed below will expire in one month. You must manually reassign them to renew their validity period. If they are not reassigned before their expiration date, they will be marked as “Expired.”';
 @endphp
 
 {{-- Version française --}}

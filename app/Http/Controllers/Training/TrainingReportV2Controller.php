@@ -30,7 +30,17 @@ class TrainingReportV2Controller extends Controller
      */
     public function builder(Request $request, $locale)
     {
-        $mode = $request->get('mode', 'instant');
+        // Nouveau rapport (depuis la page de choix) : réinitialiser les filtres
+        // (aucune valeur mémorisée) et oublier tout rapport en cours d'édition.
+        if ($request->boolean('fresh')) {
+            Session::forget('report_v2_params');
+            Session::forget('report_v2_editing_id');
+        }
+
+        // Paramètres mémorisés en session (non enregistrés de façon permanente),
+        // pour pré-remplir le builder quand on clique sur "Modifier".
+        $saved = Session::get('report_v2_params', []);
+        $mode = $request->get('mode', $saved['mode'] ?? 'instant');
 
         $filterOptions = ReportV2Service::getFilterOptions($this->company->id);
         $trainingTypes = ReportV2Service::getTrainingTypes($this->company->id);
@@ -41,6 +51,9 @@ class TrainingReportV2Controller extends Controller
             'filter_options' => $filterOptions,
             'training_types' => $trainingTypes,
             'trainings_by_type' => $trainingsByType,
+            // Pré-remplissage
+            'prefill' => $saved,
+            'editing_config_id' => Session::get('report_v2_editing_id'),
         ]);
     }
 
@@ -72,6 +85,11 @@ class TrainingReportV2Controller extends Controller
             'schedule' => $request->input('schedule', []),
         ];
 
+        // Mode programmé : enregistrer et activer la programmation récurrente.
+        if ($params['mode'] === 'scheduled') {
+            return $this->activateSchedule($request, $locale, $params);
+        }
+
         // Stocker les paramètres en session pour les réutiliser
         Session::put('report_v2_params', $params);
 
@@ -81,11 +99,90 @@ class TrainingReportV2Controller extends Controller
         $trainingTypes = ReportV2Service::getTrainingTypes($this->company->id);
 
         return view('reporting-v2.results', [
+            'editing_config_id' => Session::get('report_v2_editing_id'),
             'results' => $results,
             'params' => $params,
             'filter_options' => $filterOptions,
             'training_types' => $trainingTypes,
         ]);
+    }
+
+    /**
+     * Crée et active une programmation de rapport récurrent.
+     */
+    protected function activateSchedule(Request $request, $locale, array $params)
+    {
+        $validator = Validator::make($request->all(), [
+            'schedule.name' => 'required|string|max:255',
+            'schedule.recipient' => 'required|email|max:255',
+            'schedule.frequency' => 'required|in:monthly,bimonthly,quarterly,semiannual,annual',
+            'schedule.format' => 'nullable|in:pdf_csv,pdf,csv',
+        ]);
+
+        if ($validator->fails()) {
+            return redirect()->back()->withErrors($validator)->withInput();
+        }
+
+        $schedule = $params['schedule'];
+        $frequency = $schedule['frequency'];
+        $periodMode = $request->input('period_mode', 'previous');
+        $cumulativeStart = $request->input('cumulative_start');
+
+        $nextRun = \App\Services\ReportScheduleService::computeNextRun($frequency);
+
+        $config = \App\Models\ReportV2Config::create([
+            'company_id' => $this->company->id,
+            'user_id' => $this->user->id,
+            'name' => $schedule['name'],
+            'mode' => 'scheduled',
+            'params' => $params,
+            'recipient' => $schedule['recipient'],
+            'frequency' => $frequency,
+            'delivery_day' => $schedule['delivery_day'] ?? null,
+            'format' => $schedule['format'] ?? 'pdf_csv',
+            'period_mode' => $periodMode,
+            'cumulative_start' => ($periodMode === 'cumulative' && $cumulativeStart) ? $cumulativeStart : null,
+            'is_active' => true,
+            'next_run_at' => $nextRun,
+        ]);
+
+        // Calculer la période couverte par le prochain envoi (pour l'aperçu).
+        $period = \App\Services\ReportScheduleService::computePeriod(
+            $frequency,
+            $periodMode,
+            null,
+            ($periodMode === 'cumulative' && $cumulativeStart) ? \Carbon\Carbon::parse($cumulativeStart) : null
+        );
+
+        // Générer un aperçu immédiat du rapport sur cette période.
+        $previewParams = $params;
+        $previewParams['date_from'] = $period['from'];
+        $previewParams['date_to'] = $period['to'];
+
+        Session::put('report_v2_params', $previewParams);
+        Session::put('report_v2_editing_id', $config->id);
+
+        $results = ReportV2Service::generate($previewParams, $this->company->id);
+        $filterOptions = ReportV2Service::getFilterOptions($this->company->id);
+        $trainingTypes = ReportV2Service::getTrainingTypes($this->company->id);
+
+        return view('reporting-v2.results', [
+            'results' => $results,
+            'params' => $previewParams,
+            'filter_options' => $filterOptions,
+            'training_types' => $trainingTypes,
+            'editing_config_id' => $config->id,
+            'editing_name' => $config->name,
+            // Bannière d'information : programmation activée + prochaine exécution
+            'schedule_activated' => [
+                'name' => $config->name,
+                'recipient' => $config->recipient,
+                'next_run' => $nextRun->format('d/m/Y'),
+                'frequency' => $frequency,
+            ],
+        ])->with('success', __('app.scheduled_report_activated', [
+            'date' => $nextRun->format('d/m/Y'),
+        ]));
     }
 
     /**
@@ -122,30 +219,39 @@ class TrainingReportV2Controller extends Controller
             'Content-Disposition' => "attachment; filename=\"$filename\"",
         ];
 
-        $callback = function () use ($details) {
+        $hasFilters = !empty($details['has_filters']);
+
+        $callback = function () use ($details, $hasFilters) {
             $handle = fopen('php://output', 'w');
             fwrite($handle, "\xEF\xBB\xBF");
-            fputcsv($handle, [
-                __('app.matricule'),
-                __('app.user'),
-                __('app.department'),
-                __('app.employer'),
-                __('app.subdepartment'),
-                __('app.assignment_date'),
-                __('app.completion_date'),
-                __('app.status'),
-            ], ';');
+
+            // En-tête : nom/prénom séparés ; colonnes organisationnelles seulement si filtres actifs
+            $header = [__('app.matricule'), __('users.first_name'), __('users.last_name')];
+            if ($hasFilters) {
+                $header[] = __('app.department');
+                $header[] = __('app.subdepartment');
+                $header[] = __('app.employer');
+                $header[] = __('app.team');
+                $header[] = __('users.job');
+            }
+            $header[] = __('app.assignment_date');
+            $header[] = __('app.completion_date');
+            $header[] = __('app.status');
+            fputcsv($handle, $header, ';');
+
             foreach ($details['rows'] as $row) {
-                fputcsv($handle, [
-                    $row['matricule'],
-                    $row['user'],
-                    $row['department'],
-                    $row['employer'],
-                    $row['subdepartment'],
-                    $row['assign_date'],
-                    $row['completion_date'],
-                    $row['completed'] ? __('app.completed') : __('app.not_completed'),
-                ], ';');
+                $line = [$row['matricule'], $row['fname'], $row['lname']];
+                if ($hasFilters) {
+                    $line[] = $row['department'];
+                    $line[] = $row['subdepartment'];
+                    $line[] = $row['employer'];
+                    $line[] = $row['team'];
+                    $line[] = $row['work'];
+                }
+                $line[] = $row['assign_date'];
+                $line[] = $row['completion_date'];
+                $line[] = $row['status_label'];
+                fputcsv($handle, $line, ';');
             }
             fclose($handle);
         };
@@ -165,11 +271,16 @@ class TrainingReportV2Controller extends Controller
 
         $results = ReportV2Service::generate($params, $this->company->id);
 
-        return view('reporting-v2.export', [
+        // Thème de l'entreprise : réglage de l'utilisateur courant, sinon
+        // résolution automatique à partir du thème appliqué à l'entreprise.
+        $colorTheme = $this->user_setting->color_theme
+            ?? ReportV2Service::resolveCompanyColorTheme($this->company);
+
+        return view('reporting-v2.export', array_merge([
             'results' => $results,
             'params' => $params,
             'company' => $this->company,
-        ]);
+        ], ReportV2Service::exportThemeData($this->company, $colorTheme)));
     }
 
     /**
@@ -321,13 +432,37 @@ class TrainingReportV2Controller extends Controller
         $params = Session::get('report_v2_params', []);
         $name = $request->input('name', __('app.training_report') . ' ' . date('d/m/Y H:i'));
 
-        \App\Models\ReportV2Config::create([
-            'company_id' => $this->company->id,
-            'user_id' => $this->user->id,
-            'name' => $name,
-            'mode' => $params['mode'] ?? 'instant',
-            'params' => $params,
-        ]);
+        // Si on édite un rapport déjà enregistré (chargé ou précédemment sauvegardé),
+        // mettre à jour cette configuration ; sinon en créer une nouvelle.
+        $configId = $request->input('config_id') ?: Session::get('report_v2_editing_id');
+
+        $existing = null;
+        if ($configId) {
+            $existing = \App\Models\ReportV2Config::where('company_id', $this->company->id)
+                ->where('user_id', $this->user->id)
+                ->where('id', $configId)
+                ->first();
+        }
+
+        if ($existing) {
+            $existing->update([
+                'name' => $name,
+                'mode' => $params['mode'] ?? 'instant',
+                'params' => $params,
+            ]);
+            $saved = $existing;
+        } else {
+            $saved = \App\Models\ReportV2Config::create([
+                'company_id' => $this->company->id,
+                'user_id' => $this->user->id,
+                'name' => $name,
+                'mode' => $params['mode'] ?? 'instant',
+                'params' => $params,
+            ]);
+        }
+
+        // Mémoriser l'id édité pour pouvoir re-sauvegarder/modifier ensuite.
+        Session::put('report_v2_editing_id', $saved->id);
 
         return redirect()->route('reporting-v2.choice', ['locale' => $locale])
             ->with('success', __('message.successfully_registered'));
@@ -347,6 +482,7 @@ class TrainingReportV2Controller extends Controller
         }
 
         Session::put('report_v2_params', $report->params);
+        Session::put('report_v2_editing_id', $report->id);
 
         $results = ReportV2Service::generate($report->params, $this->company->id);
         $filterOptions = ReportV2Service::getFilterOptions($this->company->id);
@@ -357,6 +493,31 @@ class TrainingReportV2Controller extends Controller
             'params' => $report->params,
             'filter_options' => $filterOptions,
             'training_types' => $trainingTypes,
+            'editing_config_id' => $report->id,
+            'editing_name' => $report->name,
+        ]);
+    }
+
+    /**
+     * Modifier un rapport sauvegardé : charger ses paramètres en session puis
+     * ouvrir le builder pré-rempli (sans générer les résultats).
+     */
+    public function edit(Request $request, $locale, $id)
+    {
+        $report = \App\Models\ReportV2Config::where('company_id', $this->company->id)
+            ->where('id', $id)
+            ->first();
+
+        if (!$report) {
+            return redirect()->route('reporting-v2.choice', ['locale' => $locale]);
+        }
+
+        Session::put('report_v2_params', $report->params);
+        Session::put('report_v2_editing_id', $report->id);
+
+        return redirect()->route('reporting-v2.builder', [
+            'locale' => $locale,
+            'mode' => $report->mode ?? 'instant',
         ]);
     }
 

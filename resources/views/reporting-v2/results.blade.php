@@ -19,10 +19,14 @@
             </p>
         </div>
         <div class="d-flex gap-2">
-            <a href="{{ route('reporting-v2.builder', [$locale, 'mode' => $params['mode']]) }}" class="btn btn-outline-secondary btn-sm">✎ {{ __('app.edit') }}</a>
-            <form action="{{ route('reporting-v2.save', [$locale]) }}" method="POST" class="d-inline">
+            <a href="{{ route('reporting-v2.builder', [$locale, 'mode' => $params['mode']]) }}" class="btn btn-outline-secondary btn-sm">↶ {{ __('app.edit') }}</a>
+            <form action="{{ route('reporting-v2.save', [$locale]) }}" method="POST" class="d-inline" id="rv2-save-form"
+                  onsubmit="return rv2PrepareSave();">
                 @csrf
-                <button type="submit" class="btn btn-outline-secondary btn-sm">☆ {{ __('app.save') }}</button>
+                <input type="hidden" name="name" id="rv2-save-name" value="">
+                <button type="submit" class="btn btn-outline-secondary btn-sm">
+                    ☆ {{ __('app.save_to_favorites') }}
+                </button>
             </form>
             <form action="{{ route('reporting-v2.export-csv', [$locale]) }}" method="POST" class="d-inline">
                 @csrf
@@ -38,6 +42,21 @@
             </form>
         </div>
     </div>
+
+    {{-- Bannière : programmation activée --}}
+    @if (!empty($schedule_activated))
+    <section class="rv2-program-banner card">
+        <div class="rv2-program-icon">◷</div>
+        <div class="rv2-program-text">
+            <strong>{{ __('app.scheduled_report_activated', ['date' => $schedule_activated['next_run']]) }}</strong>
+            <small>
+                {{ $schedule_activated['name'] }} —
+                {{ __('app.recipient') }} : {{ $schedule_activated['recipient'] }} —
+                {{ __('app.frequency') }} : {{ __('app.' . $schedule_activated['frequency']) }}
+            </small>
+        </div>
+    </section>
+    @endif
 
     {{-- KPIs --}}
     <section class="rv2-kpis">
@@ -147,8 +166,8 @@
                         </div>
                         @if (isset($item['hours_scheduled']) || isset($item['hours_real']))
                         <div class="rv2-hours-proof">
-                            @if (isset($item['hours_scheduled'])) <span>{{ $item['hours_scheduled'] }} h. prog.</span> @endif
-                            @if (isset($item['hours_real'])) <span>{{ $item['hours_real'] }} h. réelles</span> @endif
+                            @if (isset($item['hours_scheduled'])) <span class="rv2-hours-badge scheduled">{{ $item['hours_scheduled'] }} {{ __('app.scheduled_hours_short') }}</span> @endif
+                            @if (isset($item['hours_real'])) <span class="rv2-hours-badge real">{{ $item['hours_real'] }} {{ __('app.real_hours_short') }}</span> @endif
                         </div>
                         @endif
                     </div>
@@ -241,7 +260,7 @@
                         <th class="rv2-sortable" data-col="1" data-sort-type="text" onclick="rv2SortTable(1,'text')">{{ __('app.category') }} <span class="rv2-sort-ind"></span></th>
                         @foreach ($results['dynamic_columns'] as $colKey => $col)
                         @php $ci = 2 + $loop->index; @endphp
-                        <th class="text-center rv2-sortable" data-col="{{ $ci }}" data-sort-type="text" onclick="rv2SortTable({{ $ci }},'text')" style="color:var(--rv2-coral);background:#fff2ef;font-size:9px;">{{ $col['label'] }} <span class="rv2-sort-ind"></span></th>
+                        <th class="text-center rv2-sortable" data-col="{{ $ci }}" data-sort-type="text" onclick="rv2SortTable({{ $ci }},'text')" style="color:var(--rv2-coral);background:var(--rv2-primary-soft);font-size:9px;">{{ $col['label'] }} <span class="rv2-sort-ind"></span></th>
                         @endforeach
                         @php $base = 2 + count($results['dynamic_columns']); @endphp
                         <th class="text-center rv2-col-assigned rv2-sortable" data-col="{{ $base }}" data-sort-type="number" onclick="rv2SortTable({{ $base }},'number')">{{ __('app.assigned') }} <span class="rv2-sort-ind"></span></th>
@@ -266,7 +285,7 @@
                         <td>{{ $row['prefix'] ? $row['prefix'] . ' - ' : '' }}{{ $row['name'] }}</td>
                         <td><span class="badge bg-light text-dark">{{ $row['category'] }}</span></td>
                         @foreach ($results['dynamic_columns'] as $colKey => $col)
-                        <td class="text-center"><span class="badge" style="background:#fff0ed;color:#c65f4c;font-size:8px;">{{ $row['dynamic_' . $colKey] ?? '-' }}</span></td>
+                        <td class="text-center"><span class="badge" style="background:var(--rv2-primary-soft);color:var(--rv2-coral);font-size:8px;">{{ $row['dynamic_' . $colKey] ?? '-' }}</span></td>
                         @endforeach
                         <td class="text-center fw-bold" style="color:var(--bs-primary)">{{ $row['assigned'] }}</td>
                         <td class="text-center fw-bold text-success">{{ $row['completed'] }}</td>
@@ -311,7 +330,15 @@
             <div class="rv2-raw-stats" id="rv2-raw-stats"></div>
             <div class="rv2-raw-search-wrap">
                 <label>{{ __('app.search_a_user') }}</label>
-                <input id="rv2-raw-search" placeholder="{{ __('app.name_matricule_or_status') }}" oninput="rv2RenderRawTable()">
+                <input id="rv2-raw-search" placeholder="{{ __('app.name_or_matricule') }}" oninput="rv2RenderRawTable()">
+            </div>
+            <div class="rv2-raw-status-wrap">
+                <label>{{ __('app.status') }}</label>
+                <select id="rv2-raw-status" onchange="rv2RenderRawTable()">
+                    <option value="">{{ __('app.all') }}</option>
+                    <option value="completed">{{ __('app.completed') }}</option>
+                    <option value="not_completed">{{ __('app.not_completed') }}</option>
+                </select>
             </div>
             <a id="rv2-raw-export" href="#" class="btn btn-outline-secondary btn-sm">↓ {{ __('app.export_raw_data') }}</a>
         </div>
@@ -320,18 +347,7 @@
         </div>
         <div class="rv2-raw-table-wrap">
             <table class="table table-sm">
-                <thead>
-                    <tr>
-                        <th class="rv2-sortable" onclick="rv2SortRaw('matricule','text')">{{ __('app.matricule') }} <span class="rv2-sort-ind" data-key="matricule"></span></th>
-                        <th class="rv2-sortable" onclick="rv2SortRaw('user','text')">{{ __('app.user') }} <span class="rv2-sort-ind" data-key="user"></span></th>
-                        <th class="rv2-sortable" onclick="rv2SortRaw('department','text')">{{ __('app.department') }} <span class="rv2-sort-ind" data-key="department"></span></th>
-                        <th class="rv2-sortable" onclick="rv2SortRaw('employer','text')">{{ __('app.employer') }} <span class="rv2-sort-ind" data-key="employer"></span></th>
-                        <th class="rv2-sortable" onclick="rv2SortRaw('subdepartment','text')">{{ __('app.subdepartment') }} <span class="rv2-sort-ind" data-key="subdepartment"></span></th>
-                        <th class="rv2-sortable" onclick="rv2SortRaw('assign_date','date')">{{ __('app.assignment_date') }} <span class="rv2-sort-ind" data-key="assign_date"></span></th>
-                        <th class="rv2-sortable" onclick="rv2SortRaw('completion_date','date')">{{ __('app.completion_date') }} <span class="rv2-sort-ind" data-key="completion_date"></span></th>
-                        <th class="rv2-sortable" onclick="rv2SortRaw('completed','number')">{{ __('app.status') }} <span class="rv2-sort-ind" data-key="completed"></span></th>
-                    </tr>
-                </thead>
+                <thead id="rv2-raw-thead"></thead>
                 <tbody id="rv2-raw-tbody"></tbody>
             </table>
         </div>
@@ -349,8 +365,54 @@
 // ============================================================
 // Modale des données brutes des assignations
 // ============================================================
-var rv2RawState = { rows: [], filtered: [], page: 1, pageSize: 50, trainingId: null };
+var rv2RawState = { rows: [], filtered: [], page: 1, pageSize: 50, trainingId: null, columns: [] };
 var rv2RawSort = { key: null, dir: 1 };
+
+// Libellés des colonnes
+var rv2RawLabels = {
+    matricule: @json(__('app.matricule')),
+    fname: @json(__('users.first_name')),
+    lname: @json(__('users.last_name')),
+    department: @json(__('app.department')),
+    subdepartment: @json(__('app.subdepartment')),
+    employer: @json(__('app.employer')),
+    team: @json(__('app.team')),
+    work: @json(__('users.job')),
+    assign_date: @json(__('app.assignment_date')),
+    completion_date: @json(__('app.completion_date')),
+    status: @json(__('app.status'))
+};
+
+// Construit la liste des colonnes selon la présence de filtres actifs.
+function rv2RawColumns(hasFilters) {
+    var cols = [
+        { key: 'matricule', type: 'text' },
+        { key: 'fname', type: 'text' },
+        { key: 'lname', type: 'text' }
+    ];
+    // Colonnes département / sous-département / employeur / équipe / poste
+    // uniquement si au moins un filtre a été sélectionné.
+    if (hasFilters) {
+        cols.push({ key: 'department', type: 'text' });
+        cols.push({ key: 'subdepartment', type: 'text' });
+        cols.push({ key: 'employer', type: 'text' });
+        cols.push({ key: 'team', type: 'text' });
+        cols.push({ key: 'work', type: 'text' });
+    }
+    cols.push({ key: 'assign_date', type: 'date' });
+    cols.push({ key: 'completion_date', type: 'date' });
+    cols.push({ key: 'status', type: 'status' });
+    return cols;
+}
+
+function rv2RenderRawThead() {
+    var thead = document.getElementById('rv2-raw-thead');
+    thead.innerHTML = '<tr>' + rv2RawState.columns.map(function(c) {
+        var ind = (rv2RawSort.key === c.key) ? (rv2RawSort.dir === 1 ? ' ▲' : ' ▼') : '';
+        return '<th class="rv2-sortable" onclick="rv2SortRaw(\'' + c.key + '\',\'' + c.type + '\')">' +
+            rv2E(rv2RawLabels[c.key] || c.key) + ' <span class="rv2-sort-ind">' + ind + '</span></th>';
+    }).join('') + '</tr>';
+}
 
 function rv2SortRaw(key, type) {
     if (rv2RawSort.key === key) {
@@ -362,13 +424,12 @@ function rv2SortRaw(key, type) {
     var dir = rv2RawSort.dir;
 
     var parseVal = function(row) {
-        var v = row[key];
-        if (type === 'number') {
-            return v ? 1 : 0;
+        if (type === 'status') {
+            return row.completed ? 1 : 0;
         }
+        var v = row[key];
         if (type === 'date') {
             if (!v || v === '-') return -Infinity;
-            // format d/m/Y
             var parts = String(v).split('/');
             if (parts.length === 3) return new Date(parts[2], parts[1] - 1, parts[0]).getTime();
             return -Infinity;
@@ -383,27 +444,21 @@ function rv2SortRaw(key, type) {
         return 0;
     });
 
-    // Indicateurs visuels
-    document.querySelectorAll('#rv2-raw-modal .rv2-sort-ind').forEach(function(ind) {
-        if (ind.getAttribute('data-key') === key) {
-            ind.textContent = dir === 1 ? ' ▲' : ' ▼';
-        } else {
-            ind.textContent = '';
-        }
-    });
-
+    rv2RenderRawThead();
     rv2RawState.page = 1;
     rv2RenderRawTable();
 }
 
 function rv2OpenRawModal(trainingId, trainingName) {
-    rv2RawState = { rows: [], filtered: [], page: 1, pageSize: 50, trainingId: trainingId };
+    rv2RawState = { rows: [], filtered: [], page: 1, pageSize: 50, trainingId: trainingId, columns: [] };
     rv2RawSort = { key: null, dir: 1 };
-    document.querySelectorAll('#rv2-raw-modal .rv2-sort-ind').forEach(function(ind) { ind.textContent = ''; });
     document.getElementById('rv2-raw-title').textContent = trainingName;
     document.getElementById('rv2-raw-subtitle').textContent = '';
     document.getElementById('rv2-raw-search').value = '';
+    var statusSel = document.getElementById('rv2-raw-status');
+    if (statusSel) statusSel.value = '';
     document.getElementById('rv2-raw-stats').innerHTML = '';
+    document.getElementById('rv2-raw-thead').innerHTML = '';
     document.getElementById('rv2-raw-tbody').innerHTML = '';
     document.getElementById('rv2-raw-export').setAttribute('href',
         '{{ url($locale . "/rapport-v2/assignations") }}/' + trainingId + '/export');
@@ -421,16 +476,18 @@ function rv2OpenRawModal(trainingId, trainingName) {
     .then(data => {
         document.getElementById('rv2-raw-loading').style.display = 'none';
         rv2RawState.rows = data.rows || [];
+        rv2RawState.columns = rv2RawColumns(!!data.has_filters);
         document.getElementById('rv2-raw-stats').innerHTML =
             '<span class="rv2-raw-stat assigned"><b>' + (data.total || 0) + '</b> {{ __("app.assigned_plural") }}</span>' +
             '<span class="rv2-raw-stat completed"><b>' + (data.completed || 0) + '</b> {{ __("app.completed_plural") }}</span>' +
             '<span class="rv2-raw-stat remaining"><b>' + (data.not_completed || 0) + '</b> {{ __("app.not_completed_plural") }}</span>';
+        rv2RenderRawThead();
         rv2RenderRawTable();
     })
     .catch(() => {
         document.getElementById('rv2-raw-loading').style.display = 'none';
         document.getElementById('rv2-raw-tbody').innerHTML =
-            '<tr><td colspan="8" class="text-center text-muted py-4">{{ __("app.no_results_found") }}</td></tr>';
+            '<tr><td colspan="10" class="text-center text-muted py-4">{{ __("app.no_results_found") }}</td></tr>';
     });
 }
 
@@ -446,9 +503,15 @@ function rv2ChangeRawPage(dir) {
 
 function rv2RenderRawTable() {
     var q = document.getElementById('rv2-raw-search').value.trim().toLowerCase();
+    var statusEl = document.getElementById('rv2-raw-status');
+    var statusFilter = statusEl ? statusEl.value : '';
     var filtered = rv2RawState.rows.filter(function(r) {
+        // Filtre de statut (menu déroulant), séparé de la recherche texte
+        if (statusFilter === 'completed' && !r.completed) return false;
+        if (statusFilter === 'not_completed' && r.completed) return false;
         if (!q) return true;
-        var hay = [r.matricule, r.user, r.status, r.department, r.employer, r.subdepartment].join(' ').toLowerCase();
+        // Recherche texte : matricule, prénom, nom (plus colonnes org. si présentes)
+        var hay = [r.matricule, r.fname, r.lname, r.department, r.employer, r.subdepartment, r.team, r.work].join(' ').toLowerCase();
         return hay.indexOf(q) !== -1;
     });
     rv2RawState.filtered = filtered;
@@ -461,24 +524,19 @@ function rv2RenderRawTable() {
     var start = (rv2RawState.page - 1) * rv2RawState.pageSize;
     var pageRows = filtered.slice(start, start + rv2RawState.pageSize);
 
-    var doneLabel = '{{ __("app.completed") }}';
-    var pendingLabel = '{{ __("app.not_completed") }}';
+    var cols = rv2RawState.columns;
+    var colCount = cols.length || 1;
 
     document.getElementById('rv2-raw-tbody').innerHTML = pageRows.length ? pageRows.map(function(r) {
-        var pill = r.completed
-            ? '<span class="rv2-status-pill done">' + doneLabel + '</span>'
-            : '<span class="rv2-status-pill pending">' + pendingLabel + '</span>';
-        return '<tr>' +
-            '<td>' + rv2E(r.matricule) + '</td>' +
-            '<td>' + rv2E(r.user) + '</td>' +
-            '<td>' + rv2E(r.department) + '</td>' +
-            '<td>' + rv2E(r.employer) + '</td>' +
-            '<td>' + rv2E(r.subdepartment) + '</td>' +
-            '<td>' + rv2E(r.assign_date) + '</td>' +
-            '<td>' + rv2E(r.completion_date) + '</td>' +
-            '<td>' + pill + '</td>' +
-        '</tr>';
-    }).join('') : '<tr><td colspan="8" class="text-center text-muted py-4">{{ __("app.no_results_found") }}</td></tr>';
+        return '<tr>' + cols.map(function(c) {
+            if (c.key === 'status') {
+                return '<td>' + (r.completed
+                    ? '<span class="rv2-status-pill done">' + rv2E(r.status_label) + '</span>'
+                    : '<span class="rv2-status-pill pending">' + rv2E(r.status_label) + '</span>') + '</td>';
+            }
+            return '<td>' + rv2E(r[c.key]) + '</td>';
+        }).join('') + '</tr>';
+    }).join('') : '<tr><td colspan="' + colCount + '" class="text-center text-muted py-4">{{ __("app.no_results_found") }}</td></tr>';
 
     var from = total === 0 ? 0 : start + 1;
     var to = Math.min(start + rv2RawState.pageSize, total);
@@ -502,6 +560,17 @@ document.getElementById('rv2-raw-modal').addEventListener('click', function(e) {
 </script>
 
 <script>
+// Enregistrer / Mettre à jour : demander (ou confirmer) le nom du rapport.
+function rv2PrepareSave() {
+    var nameInput = document.getElementById('rv2-save-name');
+    var current = nameInput ? nameInput.value : '';
+    var defaultName = current || '{{ __("app.training_report") }} ' + new Date().toLocaleDateString();
+    var name = window.prompt('{{ __("app.report_name") }}', defaultName);
+    if (name === null) return false; // annulé
+    if (nameInput) nameInput.value = name.trim() || defaultName;
+    return true;
+}
+
 var rv2CurrentPage = 1;
 var rv2SortState = { col: null, dir: 1 };
 
@@ -642,13 +711,40 @@ document.addEventListener('DOMContentLoaded', function() {
 
 function rv2ToggleExpand(id) {
     var el = document.getElementById(id);
-    el.classList.toggle('rv2-expanded');
-    document.body.classList.toggle('rv2-chart-open');
+    var opening = !el.classList.contains('rv2-expanded');
+    el.classList.toggle('rv2-expanded', opening);
+    document.body.classList.toggle('rv2-chart-open', opening);
     var btn = el.querySelector('.rv2-expand-btn');
-    if (el.classList.contains('rv2-expanded')) {
-        btn.textContent = '× {{ __("app.reduce") }}';
+    if (btn) {
+        btn.textContent = opening ? '× {{ __("app.reduce") }}' : '⛶ {{ __("app.expand") }}';
+    }
+
+    // Panneau de gauche (résultats par filtres) : à l'agrandissement, ouvrir
+    // TOUS les accordéons (catégorie, département, etc.) pour tout afficher.
+    if (id === 'rv2-bar-chart') {
+        el.querySelectorAll('details.rv2-dimension-block').forEach(function(d) {
+            d.open = opening;
+        });
+    }
+
+    // Masquer le bouton flottant "Voir tout" tant qu'un panneau est agrandi.
+    rv2UpdateFloatingBtnVisibility();
+}
+
+// Cache le bouton flottant "Voir tout" si un panneau est agrandi, le réaffiche sinon.
+function rv2UpdateFloatingBtnVisibility() {
+    var btn = document.getElementById('rv2-toggle-view-btn');
+    if (!btn) return;
+    var anyExpanded = document.querySelector('.rv2-expanded') !== null;
+    if (anyExpanded) {
+        btn.dataset.hiddenByExpand = '1';
+        btn.style.display = 'none';
     } else {
-        btn.textContent = '⛶ {{ __("app.expand") }}';
+        delete btn.dataset.hiddenByExpand;
+        // La visibilité réelle est gérée par updateShowAllButton (selon le nombre d'items).
+        if (typeof updateShowAllButton === 'function' && typeof currentDimensionIndex !== 'undefined' && allDimensions[currentDimensionIndex]) {
+            updateShowAllButton(allDimensions[currentDimensionIndex].items.length);
+        }
     }
 }
 
@@ -656,9 +752,11 @@ document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
         document.querySelectorAll('.rv2-expanded').forEach(function(el) {
             el.classList.remove('rv2-expanded');
-            el.querySelector('.rv2-expand-btn').textContent = '⛶ {{ __("app.expand") }}';
+            var b = el.querySelector('.rv2-expand-btn');
+            if (b) b.textContent = '⛶ {{ __("app.expand") }}';
         });
         document.body.classList.remove('rv2-chart-open');
+        rv2UpdateFloatingBtnVisibility();
     }
 });
 </script>
@@ -751,8 +849,8 @@ loadingOverlayStyle.textContent = `
     .rv2-spinner {
         width: 50px;
         height: 50px;
-        border: 4px solid rgba(119, 98, 204, 0.2);
-        border-top-color: #7762cc;
+        border: 4px solid rgba(var(--bs-primary-rgb, 119, 98, 204), 0.2);
+        border-top-color: var(--bs-primary, #7762cc);
         border-radius: 50%;
         animation: rv2-spin 0.8s linear infinite;
     }
@@ -792,7 +890,7 @@ floatingBtnStyle.textContent = `
         bottom: 75px;
         right: 30px;
         z-index: 9999;
-        background: linear-gradient(135deg, #7762cc, #5a47a8) !important;
+        background: var(--bs-primary, #7762cc) !important;
         color: #ffffff !important;
         border: none !important;
         border-radius: 50px !important;
@@ -809,8 +907,9 @@ floatingBtnStyle.textContent = `
     }
     #rv2-toggle-view-btn:hover {
         transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(119, 98, 204, 0.6) !important;
-        background: linear-gradient(135deg, #8b77d6, #6a57b8) !important;
+        box-shadow: 0 6px 20px rgba(var(--bs-primary-rgb, 119, 98, 204), 0.6) !important;
+        background: var(--bs-primary, #8b77d6) !important;
+        filter: brightness(1.1);
     }
     #rv2-toggle-view-btn:active {
         transform: translateY(0);
@@ -824,8 +923,9 @@ floatingBtnStyle.textContent = `
     }
     [data-bs-theme="dark"] #rv2-toggle-view-btn,
     body.dark-layout #rv2-toggle-view-btn {
-        background: linear-gradient(135deg, #8b77d6, #6a57b8) !important;
-        box-shadow: 0 4px 15px rgba(139, 119, 214, 0.5) !important;
+        background: var(--bs-primary, #8b77d6) !important;
+        box-shadow: 0 4px 15px rgba(var(--bs-primary-rgb, 139, 119, 214), 0.5) !important;
+        filter: brightness(1.1);
     }
     @media (max-width: 768px) {
         #rv2-toggle-view-btn {
@@ -1006,7 +1106,14 @@ function updateCharts(dimensionIndex) {
 function updateShowAllButton(totalItems) {
     const btn = document.getElementById('rv2-toggle-view-btn');
     if (!btn) return;
-    
+
+    // Si un panneau est agrandi, le bouton flottant reste masqué.
+    if (btn.dataset.hiddenByExpand === '1') {
+        btn.classList.remove('show');
+        btn.style.display = 'none';
+        return;
+    }
+
     if (totalItems <= 10) {
         btn.classList.remove('show');
         btn.style.display = 'none';

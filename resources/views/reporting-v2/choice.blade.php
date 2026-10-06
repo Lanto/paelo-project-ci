@@ -12,7 +12,7 @@
         <p class="rv2-muted">{{ __('app.choose_instant_or_scheduled_report') }}</p>
     </div>
     <section class="rv2-choice-grid">
-        <a href="{{ route('reporting-v2.builder', [$locale, 'mode' => 'instant']) }}" class="rv2-choice instant">
+        <a href="{{ route('reporting-v2.builder', [$locale, 'mode' => 'instant', 'fresh' => 1]) }}" class="rv2-choice instant">
             <span class="rv2-choice-icon">▥</span>
             <small>{{ strtoupper(__('app.instant_report')) }}</small>
             <h2>{{ __('app.apply_filters_and_see_results') }}</h2>
@@ -24,7 +24,7 @@
             </ul>
             <strong>{{ __('app.create_instant_report') }} →</strong>
         </a>
-        <a href="{{ route('reporting-v2.builder', [$locale, 'mode' => 'scheduled']) }}" class="rv2-choice scheduled">
+        <a href="{{ route('reporting-v2.builder', [$locale, 'mode' => 'scheduled', 'fresh' => 1]) }}" class="rv2-choice scheduled">
             <span class="rv2-choice-icon">◷</span>
             <small>{{ strtoupper(__('app.scheduled_report')) }}</small>
             <h2>{{ __('app.schedule_results_from_start') }}</h2>
@@ -52,6 +52,7 @@
                 </a>
                 <div class="d-flex gap-2 align-items-center">
                     <a href="{{ route('reporting-v2.load', [$locale, $report->id]) }}" class="btn btn-sm btn-outline-primary">{{ __('app.open') }}</a>
+                    <a href="{{ route('reporting-v2.edit', [$locale, $report->id]) }}" class="btn btn-sm btn-outline-secondary">✎ {{ __('app.edit') }}</a>
                     <form action="{{ route('reporting-v2.destroy', [$locale, $report->id]) }}" method="POST" onsubmit="return confirm('{{ __('app.are_you_sure') }}')">
                         @csrf
                         @method('DELETE')

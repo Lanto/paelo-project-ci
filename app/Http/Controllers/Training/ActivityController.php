@@ -27,7 +27,7 @@ class ActivityController extends Controller
             $parameters = Session::get('assigned_training_filter', []);
             $parameters['locale'] = $locale;
             $data['parameters'] = $parameters;
-            $data['trainers'] = Trainer::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+            $data['trainers'] = Trainer::where('company_id', $this->company->id)->get();
             $data['assigned_training'] = $assigned_training;
             $data['activities_status'] = ['Not Completed' => __('app.not_completed'), 'Completed' => __('app.completed')];
             $data['activities_type'] = ['Theory' => __('app.Theory'), 'Practice' => __('app.Practice')];

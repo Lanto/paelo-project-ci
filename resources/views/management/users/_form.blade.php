@@ -379,7 +379,7 @@ use Illuminate\Support\Facades\DB;
                                     <option value="">Select ...</option>
                                     @foreach ($job_status as $status)
                                     <option value="{{ $status->id }}"
-                                        {{ old('job_status_id', isset($user) ? $user->job_status_id : '') == $status->id ? 'selected' : '' }}>
+                                        {{ (string) old('job_status', isset($user) ? $user->job_status : '') === (string) $status->id ? 'selected' : '' }}>
                                         {{ $status->company_id == 1 ? __($status->name) : $status->name }}
                                     </option>
                                     @endforeach

@@ -266,14 +266,14 @@ class UserController extends Controller
     {
         $data = [];
 
-        $data['place_of_births'] = PlaceOfBirth::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['place_of_births'] = PlaceOfBirth::where('company_id', $this->company->id)->get();
         $data['roles'] = Role::where('status', 1)->get();
         $data['langs'] = Langs::all();
-        $data['subdepartments'] = Subdepartment::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $data['departments'] = Department::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $data['locations'] = Location::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $data['employe_categories'] = EmployeCategory::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $data['employers'] = Employer::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['subdepartments'] = Subdepartment::where('company_id', $this->company->id)->get();
+        $data['departments'] = Department::where('company_id', $this->company->id)->get();
+        $data['locations'] = Location::where('company_id', $this->company->id)->get();
+        $data['employe_categories'] = EmployeCategory::where('company_id', $this->company->id)->get();
+        $data['employers'] = Employer::where('company_id', $this->company->id)->get();
         $data['lockouts'] = [0 => __('app.no'), 1 => __('app.yes')];
         $data['procedures'] = [0 => __('app.no'), 1 => __('app.yes')];
         $data['minorities'] = [0 => __('app.no'), 1 => __('app.yes')];
@@ -282,11 +282,11 @@ class UserController extends Controller
             'active'   => __('users.active'),
         ];
         $data['sexes'] = [0 => __('users.male'), 1 => __('users.female'), -1 => __('app.other')];
-        $data['works'] = Work::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $data['jobs_family'] = JobFamily::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $data['teams'] = Team::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $data['sections'] = Section::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $data['subjobs'] = Subjob::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['works'] = Work::where('company_id', $this->company->id)->get();
+        $data['jobs_family'] = JobFamily::where('company_id', $this->company->id)->get();
+        $data['teams'] = Team::where('company_id', $this->company->id)->get();
+        $data['sections'] = Section::where('company_id', $this->company->id)->get();
+        $data['subjobs'] = Subjob::where('company_id', $this->company->id)->get();
         $job_status = WorkStatus::where('company_id', $this->company->id)->get();
         if ($job_status->isEmpty()) {
             $job_status = WorkStatus::where('company_id', 1)->get();
@@ -727,16 +727,19 @@ class UserController extends Controller
         if ($job_status_collection->isEmpty()) {
             // Charger tous les statuts de l'entreprise par défaut (company_id = 1)
             $job_status = WorkStatus::where('company_id', 1)->get();
-
-            // Toujours inclure le statut actuel de l'utilisateur s'il existe
-            if ($user->job_status) {
-                $current_status = WorkStatus::find($user->job_status);
-                if ($current_status && !$job_status->contains('id', $user->job_status)) {
-                    $job_status->push($current_status);
-                }
-            }
         } else {
             $job_status = $job_status_collection;
+        }
+
+        // Toujours inclure le statut actuel de l'utilisateur s'il existe, même
+        // s'il n'appartient pas à la liste de la compagnie (ex. statut global
+        // company_id = 1). Sans cela, l'option n'existe pas et le select
+        // n'affiche aucune valeur sélectionnée en édition.
+        if ($user->job_status && !$job_status->contains('id', $user->job_status)) {
+            $current_status = WorkStatus::find($user->job_status);
+            if ($current_status) {
+                $job_status->push($current_status);
+            }
         }
         $departments = Department::where('company_id', $this->company->id)->get();
         $employers = Employer::where('company_id', $this->company->id)->get();

@@ -9,10 +9,13 @@ use App\Models\InspectionDetail;
 use App\Models\InspectionLevel;
 use App\Models\InspectionLocation;
 use App\Models\InspectionNonConformity;
+use App\Models\User;
 use App\Models\UserInspection;
 use App\Models\UserInspectionDetail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
+use Vinkla\Hashids\Facades\Hashids;
 
 class InspectionController extends Controller
 {
@@ -587,6 +590,50 @@ class InspectionController extends Controller
         ];
 
         return view('inspection.user-inspections.statistics', compact('inspectionsStats', 'userInspections'));
+    }
+
+    public function userInspectionsForUser(Request $request, string $locale, string $inspectionUser): View
+    {
+        $decoded = Hashids::decode($inspectionUser);
+        abort_if($decoded === [], 404);
+
+        $companyId = auth()->user()->company_id;
+        $user = User::query()
+            ->where('id', $decoded[0])
+            ->where('company_id', $companyId)
+            ->where('is_deleted', 0)
+            ->firstOrFail();
+
+        $sort = in_array($request->query('sort'), ['inspection_name', 'assigned_date', 'expiration_date', 'status'], true)
+            ? $request->query('sort')
+            : 'assigned_date';
+        $dir = $request->query('dir') === 'asc' ? 'asc' : 'desc';
+        $status = in_array($request->query('status'), ['Assigned', 'In Progress', 'Completed', 'Closed'], true)
+            ? $request->query('status')
+            : null;
+
+        $items = UserInspection::query()
+            ->select('user_inspections.*')
+            ->leftJoin('inspections', 'inspections.id', '=', 'user_inspections.inspection_id')
+            ->where('user_inspections.company_id', $companyId)
+            ->where('user_inspections.user_id', $user->id)
+            ->when($request->filled('q'), function ($query) use ($request) {
+                $query->where('inspections.inspection_name', 'like', '%' . $request->query('q') . '%');
+            })
+            ->when($status, fn ($query) => $query->where('user_inspections.status', $status))
+            ->when(
+                $sort === 'inspection_name',
+                fn ($query) => $query->orderBy('inspections.inspection_name', $dir),
+                fn ($query) => $query->orderBy('user_inspections.' . $sort, $dir)
+            )
+            ->with('inspection')
+            ->withCount('nonConformities')
+            ->paginate((int) env('PAGINATION_DEFAULT_LIMIT', 10))
+            ->appends($request->query());
+
+        $userHash = Hashids::encode($user->id);
+
+        return view('inspection.user-inspections.for-user', compact('user', 'items', 'sort', 'dir', 'status', 'userHash'));
     }
 
     public function userInspectionsStatsExport($locale)

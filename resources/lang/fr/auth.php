@@ -76,6 +76,8 @@ return [
     'login_code' => 'Code de connexion',
     'invalid_credentials' => "Identifiants de connexion invalides",
     'other_issue' => 'Autre problème',
+    'account_is_blocked' => 'Mon compte est bloqué',
+    'no_password' => 'Je n\'ai pas de mot de passe',
     'company_temporarily_stopped_connection' => 'Attention: Votre entreprise a temporairement arrêté votre connexion à PAELO, veuillez contacter votre superviseur pour plus d\'informations. Merci !',
     
     // Nouvelles traductions pour le processus de déblocage modifié
@@ -119,4 +121,8 @@ return [
     'temporary_password_sent' => "Le mot de passe a bien été réinitialisé et l'utilisateur a été informé.",
     'reset_password_button' => "Réinitialiser le mot de passe",
     'password_changed_successfully' => "Le mot de passe a été modifié avec succès.",
+    'tried_reset_password' => "Avez-vous essayé de réinitialiser votre mot de passe ?",
+    'reset_link_check_inbox' => "Veuillez vérifier votre boîte de réception pour le lien de réinitialisation de mot de passe. Si vous l'avez déjà fait mais que vous n'arrivez pas encore à vous connecter, veuillez nous contacter",
+    'contact_form_link' => "FORMULAIRE",
+    'please_click_here' => "Veuillez cliquer ici",
 ];

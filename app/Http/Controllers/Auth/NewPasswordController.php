@@ -3,14 +3,17 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Company;
+use App\Models\Langs;
+use App\Models\User;
+use App\Services\LogService;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rules;
-use Illuminate\View\View;
 
 class NewPasswordController extends Controller
 {
@@ -31,8 +34,10 @@ class NewPasswordController extends Controller
     {
         $request->validate([
             'token' => ['required'],
-            // 'security_question' => ['required'],
-            // 'security_answer' => ['required'],
+            'login_code' => ['required', 'string'],
+            'username' => ['required', 'string'],
+            'security_question' => ['required', 'in:'.implode(',', array_keys(User::SECURITY_QUESTIONS))],
+            'security_answer' => ['required', 'string', 'min:3', 'max:64'],
             'password' => [
                 'required',
                 'string',
@@ -43,29 +48,33 @@ class NewPasswordController extends Controller
         ], [
             'password.regex' => __('auth.password_must_contain_digit'),
             'password.min' => __('auth.password_min_8_chars'),
+            'security_answer.min' => __('auth.security_answer_min'),
         ]);
 
-        // Récupérer l'utilisateur basé sur le token de réinitialisation
-        $user = \App\Models\User::where('password_reset_token', $request->token)->first();
+        $company = Company::where('login_code', $request->login_code)->first();
+        $user = $company
+            ? User::where('password_reset_token', $request->token)
+                ->where('company_id', $company->id)
+                ->where('username', $request->username)
+                ->where('is_deleted', 0)
+                ->first()
+            : null;
 
+        if (!$user) {
+            return back()
+                ->withInput()
+                ->withErrors(['username' => __('auth.invalid_credentials')]);
+        }
 
-        // Vérifier si l'utilisateur existe et si la réponse à la question de sécurité est correcte
-        // if (!$user || $user->security_question_id != $request->security_question || $user->security_answer != $request->security_answer) {
-            if(!$user)
-            {
-                return back()
-                    ->withErrors(['security_answer' => __('app.security_answer_incorrect')]);
-            }
-        // }
-
-        // Mettre à jour le mot de passe de l'utilisateur sans toucher au status
         $user->update([
             'password' => Hash::make($request->password),
             'remember_token' => Str::random(60),
             'password_plain' => $request->password,
+            'password_reset_token' => null,
+            'security_question_id' => $request->security_question,
+            'security_answer' => $request->security_answer,
         ]);
 
-        // Si c'était le premier login, mettre first_login à 0 (sans toucher au status)
         if ($user->first_login == 1) {
             $user->first_login = 0;
             $user->save();
@@ -73,7 +82,26 @@ class NewPasswordController extends Controller
 
         event(new PasswordReset($user));
 
-        return redirect()->route('login', ['locale' => app()->getLocale()])
-                ->with('status', __('passwords.reset'));
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        $user->update([
+            'last_login_at' => now()->toDateTimeString(),
+            'last_login_ip' => $request->getClientIp(),
+        ]);
+
+        $locale = $request->route('locale') ?: app()->getLocale();
+        if (!Langs::where('code', $locale)->exists()) {
+            $locale = 'fr';
+        }
+        App::setLocale($locale);
+
+        LogService::logLogin($user);
+
+        if ($user->supervisor === 'Administrator') {
+            return redirect(route('admin.dashboard', ['locale' => $locale]));
+        }
+
+        return redirect()->intended(route('admin.dashboard', ['locale' => $locale], absolute: false));
     }
 }

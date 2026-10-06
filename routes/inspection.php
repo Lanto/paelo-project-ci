@@ -112,6 +112,7 @@ Route::middleware('auth', 'access')->group(function () {
 
         // Route pour afficher les inspections assignées à l'utilisateur connecté
         Route::get('/user-inspections', [InspectionController::class, 'userInspections'])->name('user-inspections.index');
+        Route::get('/user-inspections/user/{inspectionUser}', [InspectionController::class, 'userInspectionsForUser'])->name('user-inspections.for-user')->middleware(CAN_ACCESS_INSPECTION_ADMINISTRATION);
         Route::get('/inspections/duplicate/{inspection}', [InspectionController::class, 'duplicate'])->name('inspections.duplicate')->middleware(CAN_ACCESS_INSPECTION_ADMINISTRATION);
         Route::get('/user-inspections/view-completed/{userInspection}', [InspectionController::class, 'viewCompletedInspection'])->name('user-inspections.view-completed');
         Route::get('/user-inspections/stats', [InspectionController::class, 'userInspectionsStats'])->name('user-inspections.stats')->middleware(CAN_ACCESS_INSPECTION_ADMINISTRATION);

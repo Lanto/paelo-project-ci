@@ -21,9 +21,15 @@
                                 </select>
                                 <label for="auto_reassign_training">{{ __('admin.auto_reassign_training') }}</label>
                             </div>
+                            <div class="badge bg-danger-subtle text-danger text-wrap text-center fw-normal p-3 mb-3 {{ (int)($company->auto_reassign_training ?? 0) === 1 ? '' : 'd-none' }}" id="auto-reassign-yes-warning">
+                                <i class="ti ti-alert-circle fs-5 me-1 align-middle"></i>
+                                {{ __('admin.auto_reassign_training_yes_warning') }}
+                                <br>
+                                {{ __('admin.auto_reassign_training_yes_warning_2') }}
+                            </div>
                         </div>
                     </div>
-                    <div class="row" id="expiry-notify-users-wrapper">
+                    <div class="row {{ (int)($company->auto_reassign_training ?? 0) === 1 ? 'd-none' : '' }}" id="expiry-notify-users-wrapper">
                         <div class="col-md-6">
                             <div class="mb-3">
                                 <label for="expiry_notify_user_ids" class="form-label">{{ __('admin.expiry_notify_users') }}</label>
@@ -56,8 +62,9 @@
 <script>
     $(document).ready(function() {
         function toggleExpiryNotifyUsers() {
-            var isNo = String($('#auto_reassign_training').val()) === '0';
-            $('#expiry-notify-users-wrapper').toggle(isNo);
+            var isYes = String($('#auto_reassign_training').val()) === '1';
+            $('#expiry-notify-users-wrapper').toggleClass('d-none', isYes);
+            $('#auto-reassign-yes-warning').toggleClass('d-none', !isYes);
         }
 
         $('#auto_reassign_training').on('change', toggleExpiryNotifyUsers);

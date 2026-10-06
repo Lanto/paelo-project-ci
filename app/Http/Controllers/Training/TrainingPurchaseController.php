@@ -462,10 +462,10 @@ class TrainingPurchaseController extends Controller
             $this->set_qb('work_id', 'users.work_id', '=', $qb_available_users);
             $available_users = $qb_available_users->get();
 
-            $departments = Department::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-            $subdepartments = Subdepartment::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-            $locations = Location::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-            $groups = Group::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+            $departments = Department::where('company_id', $this->company->id)->get();
+            $subdepartments = Subdepartment::where('company_id', $this->company->id)->get();
+            $locations = Location::where('company_id', $this->company->id)->get();
+            $groups = Group::where('company_id', $this->company->id)->get();
 
             $employers = Employer::where('company_id', $this->company->id)->get();
             $roles = Role::where('status', 1)->get();

@@ -425,6 +425,8 @@ class AssignedTrainingController extends Controller
         $this->set_qb('activity_date', 'activities.date', 'between', $assigned_trainings_qb);
         $this->set_qb('training_status', 'assigned_training.status', '=', $assigned_trainings_qb);
         $this->set_qb('training_department_id', 'training.department_id', '=', $assigned_trainings_qb);
+        $this->set_qb('training_section_id', 'training.section_id', '=', $assigned_trainings_qb);
+        $this->set_qb('training_work_id', 'training.work_id', '=', $assigned_trainings_qb);
         $this->set_qb('training_subdepartment_id', 'training.subdepartment_id', '=', $assigned_trainings_qb);
         $this->set_qb('training_location_id', 'training.location_id', '=', $assigned_trainings_qb);
         $this->set_qb('trainer_id', 'assigned_training.trainer_id', '=', $assigned_trainings_qb);

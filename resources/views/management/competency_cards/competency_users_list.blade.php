@@ -4,7 +4,7 @@
 
 @section('content')
 @php
-    $defaultSort = 'user_name';
+    $defaultSort = 'user_lname';
     $defaultDir = 'asc';
     $sortUrl = function (string $column) use ($defaultSort, $defaultDir) {
         return request()->fullUrlWithQuery([
@@ -56,8 +56,23 @@
                         <tr>
                             <th class="col-1" style="display: none;">#</th>
                             <th class="col-2">
-                                <a href="{{ $sortUrl('user_name') }}" class="text-decoration-none text-dark">
-                                    {{ __('users.users') }}{!! $sortIcon('user_name') !!}
+                                <a href="{{ $sortUrl('user_lname') }}" class="text-decoration-none text-dark">
+                                    {{ __('users.last_name') }}{!! $sortIcon('user_lname') !!}
+                                </a>
+                            </th>
+                            <th class="col-2">
+                                <a href="{{ $sortUrl('user_fname') }}" class="text-decoration-none text-dark">
+                                    {{ __('users.first_name') }}{!! $sortIcon('user_fname') !!}
+                                </a>
+                            </th>
+                            <th class="col-1">
+                                <a href="{{ $sortUrl('matricule') }}" class="text-decoration-none text-dark">
+                                    {{ __('app.matricule') }}{!! $sortIcon('matricule') !!}
+                                </a>
+                            </th>
+                            <th class="col-2">
+                                <a href="{{ $sortUrl('employer') }}" class="text-decoration-none text-dark">
+                                    {{ __('users.employer') }}{!! $sortIcon('employer') !!}
                                 </a>
                             </th>
                             <th class="col-1">
@@ -99,11 +114,20 @@
                         </tr>
                         <tr>
                             <form method="GET" action="{{ route('competencyuser.list', ['locale' => app()->getLocale()]) }}" class="mb-0">
-                                <input type="hidden" name="sort_by" value="{{ request('sort_by', 'user_name') }}">
+                                <input type="hidden" name="sort_by" value="{{ request('sort_by', 'user_lname') }}">
                                 <input type="hidden" name="sort_dir" value="{{ request('sort_dir', 'asc') }}">
                                 <th class="col-1" style="display: none;"></th>
                                 <th class="col-2">
-                                    <input type="text" name="user_name" class="form-control" placeholder="{{ __('users.users') }}" value="{{ request('user_name') }}">
+                                    <input type="text" name="user_lname" class="form-control" placeholder="{{ __('users.last_name') }}" value="{{ request('user_lname') }}">
+                                </th>
+                                <th class="col-2">
+                                    <input type="text" name="user_fname" class="form-control" placeholder="{{ __('users.first_name') }}" value="{{ request('user_fname') }}">
+                                </th>
+                                <th class="col-1">
+                                    <input type="text" name="matricule" class="form-control" placeholder="{{ __('app.matricule') }}" value="{{ request('matricule') }}">
+                                </th>
+                                <th class="col-2">
+                                    <input type="text" name="employer" class="form-control" placeholder="{{ __('users.employer') }}" value="{{ request('employer') }}">
                                 </th>
                                 <th class="col-1">
                                     <select name="user_status" class="form-select">
@@ -163,13 +187,10 @@
                         @foreach($competencyUsers as $index => $location)
                         <tr>
                             <td style="display: none;">{{ $competencyUsers->firstItem() + $index }}</td>
-                            <td>
-                                @if($location->user)
-                                    {{ trim($location->user->fname . ' ' . $location->user->lname) }}
-                                @else
-                                    &mdash;
-                                @endif
-                            </td>
+                            <td>{{ $location->user?->lname ?: '—' }}</td>
+                            <td>{{ $location->user?->fname ?: '—' }}</td>
+                            <td>{{ $location->user?->uid ?: '—' }}</td>
+                            <td>{{ $location->user?->employer?->name ?: '—' }}</td>
                             <td>
                                 @if($location->user)
                                     @php

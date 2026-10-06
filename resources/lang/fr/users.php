@@ -151,6 +151,7 @@ return [
     'email_already_used' => "L'adresse e-mail :email est déjà utilisée.",
     'creation_failed' => 'Échec de la création de l’utilisateur.',
     'user_created_successfully' => 'Utilisateur créé avec succès.',
+    'user_updated_successfully' => 'Utilisateur mis à jour avec succès.',
     "email_contractor" => "Courriel du contracteur",
     "emergency_address" => "Adresse en cas d'urgence",
     "emergency_city" => "Ville en cas d'urgence",
@@ -537,4 +538,6 @@ return [
     "delete_user_confirm_label" => "Pour confirmer cette action, écrivez supprimer ou delete dans le champ ci-dessous.",
     "delete_user_confirm_placeholder" => "supprimer",
     "delete_competency_user_confirm" => "Êtes-vous sûr de vouloir supprimer cette compétence pour l'utilisateur :name ?",
+    "delete_competency_confirm" => "Êtes-vous sûr de vouloir supprimer la compétence :name ?",
+    "delete_service_confirm" => "Êtes-vous sûr de vouloir supprimer le service :name ?",
 ];

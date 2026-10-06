@@ -76,6 +76,8 @@ return [
     'login_code' => 'Código de login',
     'invalid_credentials' => "Credenciais de login inválidas",
     'other_issue' => 'Outro problema',
+    'account_is_blocked' => 'Minha conta está bloqueada',
+    'no_password' => 'Não tenho senha',
     'company_temporarily_stopped_connection' => 'Atenção: A sua empresa suspendeu temporariamente a sua ligação ao PAELO, por favor contacte o seu supervisor para mais informações. Obrigado!',
     
     // Novas traduções para o processo de desbloqueio modificado
@@ -121,4 +123,8 @@ return [
     'temporary_password_sent' => "A senha foi redefinida com sucesso e o utilizador foi notificado.",
     'reset_password_button' => "Redefinir senha",
     'password_changed_successfully' => "A senha foi alterada com sucesso.",
+    'tried_reset_password' => "Você já tentou redefinir sua senha?",
+    'reset_link_check_inbox' => "Verifique sua caixa de entrada para o link de redefinição de senha. Se você já fez isso, mas ainda não consegue se conectar, entre em contato conosco",
+    'contact_form_link' => "FORMULÁRIO",
+    'please_click_here' => "Por favor, clique aqui",
 ];

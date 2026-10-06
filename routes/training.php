@@ -913,6 +913,8 @@ Route::middleware(['auth', 'access'])->prefix('{locale}')->group(function () {
             ->name('reporting-v2.save');
         Route::get('/charger/{id}', [TrainingReportV2Controller::class, 'load'])
             ->name('reporting-v2.load');
+        Route::get('/modifier/{id}', [TrainingReportV2Controller::class, 'edit'])
+            ->name('reporting-v2.edit');
         Route::delete('/supprimer/{id}', [TrainingReportV2Controller::class, 'destroy'])
             ->name('reporting-v2.destroy');
         Route::get('/assignations/{trainingId}', [TrainingReportV2Controller::class, 'assignmentDetails'])

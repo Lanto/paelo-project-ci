@@ -25,7 +25,6 @@ class TrainingCostController extends Controller
             $this->check_company($presentiel);
 
             $training_cost_types = TrainingCostType::where('company_id', $this->company->id)
-                                        ->orWhereNull('company_id')
                                         ->get();
 
             $data['presentiel'] = $presentiel;
@@ -53,7 +52,6 @@ class TrainingCostController extends Controller
             $this->check_company($presentiel);
 
             $training_cost_types = TrainingCostType::where('company_id', $this->company->id)
-                                        ->orWhereNull('company_id')
                                         ->get();
 
             $data['presentiel'] = $presentiel;

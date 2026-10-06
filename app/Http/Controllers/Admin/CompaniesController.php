@@ -169,14 +169,25 @@ class CompaniesController extends Controller
         $userData['lname'] = $userData['lname'] ?? 'Strainer1';
         $userData['username'] = $userData['username'] ?? 'strainer1';
         $userData['email'] = $userData['email'] ?? 'admin@' . strtolower(str_replace(' ', '', $companyData['name'])) . '.com';
-      //  $userData['password'] = bcrypt(Str::random(12));
         $userData['password_ref'] = Str::random(12);
         $userData['company_id'] = $company->id;
         $userData['status'] = $userData['status'] ?? 1;
         $userData['ref'] = $this->generateUniqueRef();
-        // Générer un mot de passe aléatoire
-        $defaultPassword = 'k34@gXVl(FO4ApS'; // Mot de passe aléatoire de 12 caractères
-        $userData['password'] = bcrypt($defaultPassword); // Hash du mot de passe
+
+        // Mot de passe du compte strainer1 : récupérer dynamiquement le hash
+        // du compte strainer1 de la compagnie 1 (compagnie de référence).
+        $referenceStrainer = User::where('company_id', 1)
+            ->where('username', 'strainer1')
+            ->first();
+
+        if ($referenceStrainer && !empty($referenceStrainer->password)) {
+            // Le mot de passe est déjà haché : le copier tel quel.
+            $userData['password'] = $referenceStrainer->password;
+        } else {
+            // Repli : générer un mot de passe aléatoire sécurisé si le compte
+            // de référence est introuvable.
+            $userData['password'] = bcrypt(Str::random(14));
+        }
 
         // Gestion du téléchargement de l'avatar
         if ($request->hasFile('avatar')) {
@@ -197,7 +208,7 @@ class CompaniesController extends Controller
             
            
             return redirect()->route('companies.create', $locale)->with([
-                'password_message' => "The default password for the user is: <strong>{$defaultPassword}</strong>. Please copy it and change it after logging in.",
+                'password_message' => "The strainer1 account was created with the same password as the reference strainer1 account (company 1).",
                 'success' => 'Company created successfully with a default user and role.',
             ]);
         } catch (\Exception $e) {

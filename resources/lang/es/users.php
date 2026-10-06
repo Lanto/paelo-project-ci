@@ -148,6 +148,8 @@ return [
     'email' => 'Correo electrónico',
     'email2' => 'Correo electrónico secundario',
     'email_contractor' => 'Correo del contratista',
+    'user_created_successfully' => 'Usuario creado exitosamente.',
+    'user_updated_successfully' => 'Usuario actualizado exitosamente.',
     'emergency_address' => 'Dirección en caso de emergencia',
     'emergency_city' => 'Ciudad en caso de emergencia',
     'emergency_contact' => 'Contacto de emergencia',
@@ -528,4 +530,6 @@ return [
     "delete_user_confirm_label" => "Para confirmar, escriba eliminar o delete en el campo de abajo.",
     "delete_user_confirm_placeholder" => "eliminar",
     "delete_competency_user_confirm" => "¿Está seguro de que desea eliminar esta competencia para el usuario :name?",
+    "delete_competency_confirm" => "¿Está seguro de que desea eliminar la competencia :name?",
+    "delete_service_confirm" => "¿Está seguro de que desea eliminar el servicio :name?",
 ];
