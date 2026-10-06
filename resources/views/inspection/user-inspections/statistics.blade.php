@@ -81,6 +81,8 @@
                 'id' => $ui->id,
                 'report' => $ui->inspection?->inspection_name ?? '',
                 'supervisor' => $ui->user ? trim($ui->user->fname . ' ' . $ui->user->lname) : '',
+                'userHash' => $ui->user_id ? \Vinkla\Hashids\Facades\Hashids::encode($ui->user_id) : '',
+                'userHash' => $ui->user_id ? \Vinkla\Hashids\Facades\Hashids::encode($ui->user_id) : '',
                 'level' => $nc->level_name ?? '',
                 'place' => $nc->location_name ?? '',
                 'component' => $nc->component_name ?? '',
@@ -402,7 +404,7 @@
                                                             <th>{{ __('inspection.stats_demo.performance_rate') }}</th>
                                                         </tr>
                                                     </thead>
-                                                    <tbody id="demo-ranking-body"></tbody>
+                                                    <tbody id="ranking-body"></tbody>
                                                 </table>
                                             </div>
                                             <p class="small text-muted mb-0 mt-2">
@@ -758,6 +760,14 @@
             font-size: 0.95rem;
         }
 
+        #ranking-body tr[data-href] {
+            cursor: pointer;
+        }
+
+        #ranking-body tr[data-href]:hover {
+            background: var(--bs-tertiary-bg, #f8f9fa);
+        }
+
         .select2-container--default .select2-selection--single .select2-selection__arrow b {
             margin-left: -4px;
             margin-top: -2px;
@@ -931,6 +941,7 @@
         let rankingBase = supervisors;
         let months = @json($statsMonths);
         const demoNcs = @json($statsDemoNcs);
+        const supervisorInspectionUrl = @json(route('user-inspections.for-user', ['locale' => app()->getLocale(), 'inspectionUser' => '__USER__']));
         const palette = {
             assigned: '#539BFF',
             completed: '#13DEB9',
@@ -1142,6 +1153,7 @@
                     const closed = row.completed + row.missed;
                     return {
                         name: row.name,
+                        userHash: row.userHash || '',
                         assigned: row.assigned,
                         completed: row.completed,
                         missed: row.missed,
@@ -1153,13 +1165,18 @@
                     return right.rate - left.rate;
                 });
 
-            const rankingBody = document.getElementById('demo-ranking-body');
+            const rankingBody = document.getElementById('ranking-body');
             if (ranking.length === 0 || ranking.every(function (row) { return row.assigned === 0; })) {
                 rankingBody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">' + esc(text('ranking_empty')) + '</td></tr>';
             } else {
                 rankingBody.innerHTML = ranking.map(function (row, index) {
                     const rateClass = row.rate < 50 ? 'text-danger fw-semibold' : 'fw-semibold';
-                    return '<tr><td>' + (index + 1) + '</td><td>' + esc(row.name) + '</td><td>' + row.assigned + '</td><td>' + row.pending + '</td><td>' + row.completed + '</td><td>' + row.missed + '</td><td class="' + rateClass + '">' + row.rate + '%</td></tr>';
+                    const href = row.userHash ? supervisorInspectionUrl.replace('__USER__', encodeURIComponent(row.userHash)) : '';
+                    const openLabel = text('ranking_open', { name: row.name });
+                    const rowAttrs = href
+                        ? ' data-href="' + esc(href) + '" tabindex="0" role="link" title="' + esc(openLabel) + '"'
+                        : '';
+                    return '<tr' + rowAttrs + '><td>' + (index + 1) + '</td><td>' + esc(row.name) + '</td><td>' + row.assigned + '</td><td>' + row.pending + '</td><td>' + row.completed + '</td><td>' + row.missed + '</td><td class="' + rateClass + '">' + row.rate + '%</td></tr>';
                 }).join('');
             }
 
@@ -1317,16 +1334,17 @@
             const map = {};
             rows.forEach(function (row) {
                 const name = row.supervisor || '—';
-                if (!map[name]) {
-                    map[name] = { name: name, assigned: 0, completed: 0, missed: 0, pending: 0 };
+                const key = row.userHash || name;
+                if (!map[key]) {
+                    map[key] = { name: name, userHash: row.userHash || '', assigned: 0, completed: 0, missed: 0, pending: 0 };
                 }
-                map[name].assigned += 1;
+                map[key].assigned += 1;
                 if (row.status === 'completed') {
-                    map[name].completed += 1;
+                    map[key].completed += 1;
                 } else if (row.status === 'missed') {
-                    map[name].missed += 1;
+                    map[key].missed += 1;
                 } else {
-                    map[name].pending += 1;
+                    map[key].pending += 1;
                 }
             });
             return Object.values(map);
@@ -1395,6 +1413,25 @@
         $('#filter-report').on('change', function () {
             state.report = this.value;
             applyFilters();
+        });
+
+        const rankingBodyEl = document.getElementById('ranking-body');
+        rankingBodyEl.addEventListener('click', function (event) {
+            const row = event.target.closest('tr[data-href]');
+            if (row) {
+                window.location.assign(row.getAttribute('data-href'));
+            }
+        });
+        rankingBodyEl.addEventListener('keydown', function (event) {
+            if (event.key !== 'Enter' && event.key !== ' ') {
+                return;
+            }
+            const row = event.target.closest('tr[data-href]');
+            if (!row) {
+                return;
+            }
+            event.preventDefault();
+            window.location.assign(row.getAttribute('data-href'));
         });
 
         document.getElementById('filter-reset').addEventListener('click', function () {

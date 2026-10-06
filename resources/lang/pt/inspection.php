@@ -86,6 +86,9 @@ return [
     'no_blank_inspections' => 'Não há inspeções em branco',
     'my_inspections' => 'Minhas inspeções',
     'no_inspections_assigned' => 'Não há inspeções atribuídas',
+    'for_user_title' => 'Inspeções atribuídas a :name',
+    'status_assigned' => 'Atribuída',
+    'all_statuses' => 'Todos os estados',
     'assigned_date' => 'Data de atribuição',
     'status' => 'Status',
     'assign_to_users' => 'Atribuir aos usuários',
@@ -166,6 +169,7 @@ return [
         'see_detail' => 'Ver o detalhe',
         'rank' => 'Posição',
         'ranking_empty' => 'Nenhuma inspeção para esta combinação de filtros.',
+        'ranking_open' => 'Ver as inspeções de :name',
         'performance_formula' => 'Desempenho = concluídas ÷ inspeções fechadas (concluídas + fechadas sem conclusão)',
         'alerts_title' => 'A vigiar agora',
         'alerts_text' => 'Prioridades que exigem uma ação',
@@ -213,4 +217,3 @@ return [
         ],
     ],
 ];
-
