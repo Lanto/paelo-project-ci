@@ -44,8 +44,6 @@
                                 <option value="">{{ __('inspection.all_statuses') }}</option>
                                 <option value="Assigned" @selected($status === 'Assigned')>
                                     {{ __('inspection.status_assigned') }}</option>
-                                <option value="In Progress" @selected($status === 'In Progress')>
-                                    {{ __('inspection.in_progress') }}</option>
                                 <option value="Completed" @selected($status === 'Completed')>{{ __('inspection.completed') }}
                                 </option>
                                 <option value="Closed" @selected($status === 'Closed')>{{ __('inspection.closed') }}</option>
