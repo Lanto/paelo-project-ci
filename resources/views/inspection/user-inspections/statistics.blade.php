@@ -90,6 +90,20 @@
             ];
         })->filter(fn($row) => $row['date'] !== '')->values();
 
+        $statsDemoNcs = $userInspections->flatMap(function ($ui) {
+            $report = $ui->inspection?->inspection_name ?? '';
+            $supervisor = $ui->user ? trim($ui->user->fname . ' ' . $ui->user->lname) : '';
+
+            return $ui->nonConformities
+                ->filter(fn ($nc) => $nc->observation_date !== null)
+                ->map(fn ($nc) => [
+                    'date' => $nc->observation_date->format('Y-m-d'),
+                    'resolved' => (bool) $nc->resolved,
+                    'report' => $report,
+                    'supervisor' => $supervisor,
+                ]);
+        })->values();
+
         $alertUnresolvedInspections = $userInspections->filter(function ($ui) {
             return $ui->nonConformities->contains(fn($nc) => !$nc->resolved);
         })->count();
@@ -137,6 +151,52 @@
                         </div>
                     </div>
                     {{-- End of title, button export and return --}}
+                    {{-- Filter --}}
+                    <div class="row g-2 align-items-end mb-4" aria-label="{{ __('inspection.stats_demo.filters') }}">
+                        <div class="col-12 col-md-6 col-xl-3">
+                            <label class="form-label mb-1"
+                                for="filter-period">{{ __('inspection.stats_demo.period') }}</label>
+                            <input type="text" id="filter-period" class="form-control" autocomplete="off">
+                        </div>
+                        <div class="col-12 col-md-6 col-xl-3">
+                            <label class="form-label mb-1"
+                                for="filter-supervisor">{{ __('inspection.stats_demo.supervisor') }}</label>
+                            <select id="filter-supervisor" class="form-select"></select>
+                        </div>
+                        <div class="col-12 col-md-6 col-xl-3">
+                            <label class="form-label mb-1"
+                                for="filter-report">{{ __('inspection.stats_demo.report') }}</label>
+                            <select id="filter-report" class="form-select"></select>
+                        </div>
+                        {{--
+                        <div class="col-12 col-md-6 col-xl-3">
+                            <label class="form-label mb-1"
+                                for="demo-filter-level">{{ __('inspection.stats_demo.level') }}</label>
+                            <select id="demo-filter-level" class="form-select"></select>
+                        </div>
+                        <div class="col-12 col-md-6 col-xl-3">
+                            <label class="form-label mb-1"
+                                for="demo-filter-place">{{ __('inspection.stats_demo.place') }}</label>
+                            <select id="demo-filter-place" class="form-select"></select>
+                        </div>
+                        <div class="col-12 col-md-6 col-xl-3">
+                            <label class="form-label mb-1"
+                                for="demo-filter-component">{{ __('inspection.stats_demo.component') }}</label>
+                            <select id="demo-filter-component" class="form-select"></select>
+                        </div>
+                        <div class="col-12 col-md-6 col-xl-3">
+                            <label class="form-label mb-1"
+                                for="demo-filter-point">{{ __('inspection.stats_demo.point') }}</label>
+                            <select id="demo-filter-point" class="form-select"></select>
+                        </div>
+                        --}}
+                        <div class="col-12 col-md-6 col-xl-3">
+                            <button type="button" id="filter-reset" class="btn btn-secondary w-100">
+                                {{ __('app.reset') }}
+                            </button>
+                        </div>
+                    </div>
+                    {{-- End of filter --}}
                     {{-- Carte stats --}}
                     <div class="row mb-4">
                         <div class="col mb-3 mb-md-0">
@@ -198,12 +258,12 @@
                         <div class="col">
                             <div class="card border-info shadow-sm h-100">
                                 <div class="card-body d-flex align-items-center gap-3">
-                                    <div id="demo-performance-ring" class="stats-demo-ring" style="--value: 0">
-                                        <span id="demo-performance-value">0%</span>
+                                    <div id="performance-ring" class="stats-demo-ring" style="--value: 0">
+                                        <span id="performance-value">0%</span>
                                     </div>
                                     <div>
                                         <p class="mb-1 text-muted">{{ __('inspection.stats_demo.performance_rate') }}</p>
-                                        <h5 class="fw-bold mb-1" id="demo-performance-label">
+                                        <h5 class="fw-bold mb-1" id="performance-label">
                                             {{ __('inspection.stats_demo.below_target') }}</h5>
                                         <small class="text-muted">{{ __('inspection.stats_demo.target') }}</small>
                                     </div>
@@ -697,6 +757,18 @@
         .stats-demo-ring-nc span {
             font-size: 0.95rem;
         }
+
+        .select2-container--default .select2-selection--single .select2-selection__arrow b {
+            margin-left: -4px;
+            margin-top: -2px;
+            position: absolute;
+            top: 110%;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__clear {
+            margin-right: 15px;
+            color: gray;
+        }
     </style>
 @endpush
 
@@ -846,15 +918,19 @@
             component: '',
             point: '',
             search: '',
+            start: '',
+            end: '',
             pageInspections: 1,
             pageNc: 1,
             zoom: 'inspections',
         };
         const i18n = @json(__('inspection.stats_demo'));
+        const chartLocale = @json(app()->getLocale());
 
         const supervisors = @json($statsSupervisors);
-        const rankingBase = supervisors;
-        const months = @json($statsMonths);
+        let rankingBase = supervisors;
+        let months = @json($statsMonths);
+        const demoNcs = @json($statsDemoNcs);
         const palette = {
             assigned: '#539BFF',
             completed: '#13DEB9',
@@ -888,7 +964,7 @@
         }
 
         function scaledMonths() {
-            return sliceMonths(state.period);
+            return months;
         }
 
         function text(key, vars) {
@@ -997,13 +1073,7 @@
         }
 
         function filteredInspections() {
-            const bounds = periodBounds(state.period);
-            return inspections.filter(function (row) {
-                if (!row.date || row.date < bounds.start || row.date > bounds.end) {
-                    return false;
-                }
-                return !state.supervisor || row.supervisor === state.supervisor;
-            });
+            return inspections.filter(matchesDemoFilters);
         }
 
         function filteredNonConformities() {
@@ -1022,10 +1092,10 @@
             const performance = closed ? Math.round(completed / closed * 100) : 0;
             const resolution = found ? Math.round(resolved / found * 100) : 100;
 
-            const ring = document.getElementById('demo-performance-ring');
+            const ring = document.getElementById('performance-ring');
             ring.style.setProperty('--value', String(performance));
-            document.getElementById('demo-performance-value').textContent = performance + '%';
-            const label = document.getElementById('demo-performance-label');
+            document.getElementById('performance-value').textContent = performance + '%';
+            const label = document.getElementById('performance-label');
             label.textContent = text(performance >= 70 ? 'on_target' : 'below_target');
             label.className = 'fw-bold mb-1 ' + (performance >= 70 ? 'text-success' : 'text-danger');
 
@@ -1173,6 +1243,175 @@
                 }
             });
 
-        render();
+        function matchesDemoFilters(row) {
+            if (!row.date || row.date < state.start || row.date > state.end) {
+                return false;
+            }
+            if (state.supervisor && row.supervisor !== state.supervisor) {
+                return false;
+            }
+            return !state.report || row.report === state.report;
+        }
+
+        function uniqueLabels(rows, key) {
+            return Array.from(new Set(rows.map(function (row) {
+                return row[key];
+            }).filter(Boolean))).sort(function (a, b) {
+                return a.localeCompare(b, chartLocale);
+            });
+        }
+
+        function buildMonths(rows, ncs) {
+            const start = new Date(state.start + 'T12:00:00');
+            const end = new Date(state.end + 'T12:00:00');
+            const buckets = [];
+            const cursor = new Date(start.getFullYear(), start.getMonth(), 1);
+            const last = new Date(end.getFullYear(), end.getMonth(), 1);
+            while (cursor <= last) {
+                const key = cursor.getFullYear() + '-' + String(cursor.getMonth() + 1).padStart(2, '0');
+                const label = cursor.toLocaleDateString(chartLocale, { month: 'short', year: 'numeric' });
+                buckets.push({
+                    key: key,
+                    label: label,
+                    assigned: 0,
+                    completed: 0,
+                    missed: 0,
+                    pending: 0,
+                    found: 0,
+                    resolved: 0,
+                });
+                cursor.setMonth(cursor.getMonth() + 1);
+            }
+            const index = {};
+            buckets.forEach(function (bucket) {
+                index[bucket.key] = bucket;
+            });
+            rows.forEach(function (row) {
+                const bucket = index[row.date.slice(0, 7)];
+                if (!bucket) {
+                    return;
+                }
+                bucket.assigned += 1;
+                if (row.status === 'completed') {
+                    bucket.completed += 1;
+                } else if (row.status === 'missed') {
+                    bucket.missed += 1;
+                } else {
+                    bucket.pending += 1;
+                }
+            });
+            ncs.forEach(function (nc) {
+                const bucket = index[nc.date.slice(0, 7)];
+                if (!bucket) {
+                    return;
+                }
+                bucket.found += 1;
+                if (nc.resolved) {
+                    bucket.resolved += 1;
+                }
+            });
+            return buckets;
+        }
+
+        function buildRanking(rows) {
+            const map = {};
+            rows.forEach(function (row) {
+                const name = row.supervisor || '—';
+                if (!map[name]) {
+                    map[name] = { name: name, assigned: 0, completed: 0, missed: 0, pending: 0 };
+                }
+                map[name].assigned += 1;
+                if (row.status === 'completed') {
+                    map[name].completed += 1;
+                } else if (row.status === 'missed') {
+                    map[name].missed += 1;
+                } else {
+                    map[name].pending += 1;
+                }
+            });
+            return Object.values(map);
+        }
+
+        function applyFilters() {
+            const rows = inspections.filter(matchesDemoFilters);
+            const ncs = demoNcs.filter(matchesDemoFilters);
+            months = buildMonths(rows, ncs);
+            rankingBase = buildRanking(rows);
+            render();
+        }
+
+        function fillSearchSelect(id, placeholder, values) {
+            const select = document.getElementById(id);
+            select.innerHTML = '';
+            const blank = document.createElement('option');
+            blank.value = '';
+            select.appendChild(blank);
+            values.forEach(function (value) {
+                const option = document.createElement('option');
+                option.value = value;
+                option.textContent = value;
+                select.appendChild(option);
+            });
+            $(select).select2({
+                width: '100%',
+                allowClear: true,
+                placeholder: placeholder,
+            });
+        }
+
+        function defaultRange() {
+            const end = new Date();
+            const start = new Date(end.getFullYear(), end.getMonth() - 11, 1);
+            return { start: toIso(start), end: toIso(end) };
+        }
+
+        const initialRange = defaultRange();
+        state.start = initialRange.start;
+        state.end = initialRange.end;
+
+        $('#filter-period').daterangepicker({
+            startDate: moment(state.start),
+            endDate: moment(state.end),
+            autoUpdateInput: true,
+            locale: {
+                format: 'YYYY-MM-DD',
+                separator: ' – ',
+                applyLabel: @json(__('app.search')),
+                cancelLabel: @json(__('app.reset')),
+            },
+        }).on('apply.daterangepicker', function (event, picker) {
+            state.start = picker.startDate.format('YYYY-MM-DD');
+            state.end = picker.endDate.format('YYYY-MM-DD');
+            applyFilters();
+        });
+
+        fillSearchSelect('filter-supervisor', i18n.all_supervisors, uniqueLabels(inspections, 'supervisor'));
+        fillSearchSelect('filter-report', i18n.all_reports, uniqueLabels(inspections, 'report'));
+
+        $('#filter-supervisor').on('change', function () {
+            state.supervisor = this.value;
+            applyFilters();
+        });
+        $('#filter-report').on('change', function () {
+            state.report = this.value;
+            applyFilters();
+        });
+
+        document.getElementById('filter-reset').addEventListener('click', function () {
+            const range = defaultRange();
+            state.start = range.start;
+            state.end = range.end;
+            state.supervisor = '';
+            state.report = '';
+            const picker = $('#filter-period').data('daterangepicker');
+            picker.setStartDate(moment(range.start));
+            picker.setEndDate(moment(range.end));
+            $('#filter-period').val(picker.startDate.format('YYYY-MM-DD') + ' – ' + picker.endDate.format('YYYY-MM-DD'));
+            $('#filter-supervisor').val('').trigger('change.select2');
+            $('#filter-report').val('').trigger('change.select2');
+            applyFilters();
+        });
+
+        applyFilters();
     </script>
 @endpush
