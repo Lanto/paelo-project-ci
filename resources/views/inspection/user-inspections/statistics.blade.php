@@ -201,7 +201,7 @@
                     {{-- End of filter --}}
                     {{-- Carte stats --}}
                     <div class="row mb-4">
-                        <div class="col mb-3 mb-md-0">
+                        <div class="col-12 col-md-6 col-xl mb-3 mb-xl-0">
                             <div class="card border-primary shadow-sm h-100">
                                 <div class="card-body d-flex align-items-center h-100">
                                     <div class="me-3 d-flex align-items-center justify-content-center"
@@ -209,27 +209,13 @@
                                         <i class="ti ti-clipboard-list fs-2 text-primary"></i>
                                     </div>
                                     <div>
-                                        <h3 class="fw-bold mb-1">{{ $inspectionsStats['completed'] ?? 0 }}</h3>
-                                        <p class="mb-0 text-muted">{{ __('inspection.complete_inspections') }}</p>
+                                        <h3 class="fw-bold mb-1" id="card-assigned">{{ $statsMonths->sum('assigned') }}</h3>
+                                        <p class="mb-0 text-muted">{{ __('inspection.stats_demo.card_assigned') }}</p>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        <div class="col mb-3 mb-md-0">
-                            <div class="card border-primary shadow-sm h-100">
-                                <div class="card-body d-flex align-items-center h-100">
-                                    <div class="me-3 d-flex align-items-center justify-content-center"
-                                        style="min-width:48px;">
-                                        <i class="ti ti-clipboard-list fs-2 text-primary"></i>
-                                    </div>
-                                    <div>
-                                        <h3 class="fw-bold mb-1">{{ $inspectionsStats['not_completed'] ?? 0 }}</h3>
-                                        <p class="mb-0 text-muted">{{ __('inspection.not_completed') }}</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col mb-3 mb-md-0">
+                        <div class="col-12 col-md-6 col-xl mb-3 mb-xl-0">
                             <div class="card border-success shadow-sm h-100">
                                 <div class="card-body d-flex align-items-center h-100">
                                     <div class="me-3 d-flex align-items-center justify-content-center"
@@ -237,27 +223,41 @@
                                         <i class="ti ti-checklist fs-2 text-success"></i>
                                     </div>
                                     <div>
-                                        <h3 class="fw-bold mb-1">{{ $allFilterNcs->count() ?? 0 }}</h3>
-                                        <p class="mb-0 text-muted">{{ __('inspection.non_conformities') }}</p>
+                                        <h3 class="fw-bold mb-1" id="card-completed">{{ $statsMonths->sum('completed') }}</h3>
+                                        <p class="mb-0 text-muted">{{ __('inspection.stats_demo.card_completed') }}</p>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        <div class="col">
+                        <div class="col-12 col-md-6 col-xl mb-3 mb-xl-0">
+                            <div class="card border-danger shadow-sm h-100">
+                                <div class="card-body d-flex align-items-center h-100">
+                                    <div class="me-3 d-flex align-items-center justify-content-center"
+                                        style="min-width:48px;">
+                                        <i class="ti ti-clipboard-x fs-2 text-danger"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="fw-bold mb-1" id="card-missed">{{ $statsMonths->sum('missed') }}</h3>
+                                        <p class="mb-0 text-muted">{{ __('inspection.stats_demo.card_closed') }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6 col-xl mb-3 mb-xl-0">
                             <div class="card border-warning shadow-sm h-100">
                                 <div class="card-body d-flex align-items-center h-100">
                                     <div class="me-3 d-flex align-items-center justify-content-center"
                                         style="min-width:48px;">
-                                        <i class="ti ti-alert-triangle fs-2 text-warning"></i>
+                                        <i class="ti ti-clock fs-2 text-warning"></i>
                                     </div>
                                     <div>
-                                        <h3 class="fw-bold mb-1">{{ $inspectionsStats['assigned'] ?? 0 }}</h3>
-                                        <p class="mb-0 text-muted">{{ __('inspection.pending_inspections') }}</p>
+                                        <h3 class="fw-bold mb-1" id="card-pending">{{ $statsMonths->sum('pending') }}</h3>
+                                        <p class="mb-0 text-muted">{{ __('inspection.stats_demo.card_pending') }}</p>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        <div class="col">
+                        <div class="col-12 col-md-6 col-xl">
                             <div class="card border-info shadow-sm h-100">
                                 <div class="card-body d-flex align-items-center gap-3">
                                     <div id="performance-ring" class="stats-demo-ring" style="--value: 0">
@@ -1102,6 +1102,11 @@
             const closed = completed + missed;
             const performance = closed ? Math.round(completed / closed * 100) : 0;
             const resolution = found ? Math.round(resolved / found * 100) : 100;
+
+            document.getElementById('card-assigned').textContent = String(assigned);
+            document.getElementById('card-completed').textContent = String(completed);
+            document.getElementById('card-missed').textContent = String(missed);
+            document.getElementById('card-pending').textContent = String(pending);
 
             const ring = document.getElementById('performance-ring');
             ring.style.setProperty('--value', String(performance));
