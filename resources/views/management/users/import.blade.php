@@ -172,6 +172,20 @@
                 }
             });
 
+            let uidInput = document.getElementById("uid");
+            let uidExists = document.getElementById("uid_exists");
+            if (uidExists) {
+                uidExists.checked = true;
+            }
+            if (!uidInput || uidInput.value.trim() === "") {
+                valid = false;
+                document.getElementById("uid_errors").innerHTML =
+                    "{{ __('users.users_import_matricule_required') }}";
+                if (uidInput) {
+                    uidInput.className = uidInput.className + " error";
+                }
+            }
+
             let worksheet = document.getElementById('worksheet');
             // console.log(worksheet.value === "");
             if (worksheet.value === "") {
@@ -337,7 +351,7 @@
                             <x-import-field field_name="username" />
 
                             <!-- id -->
-                            <x-import-field field_name="uid" />
+                            <x-import-field :required="true" field_name="uid" />
 
                             <!-- personID -->
                             <x-import-field field_name="person_id" />
@@ -461,4 +475,17 @@
         </div>
     </div>
 
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const uidExists = document.getElementById('uid_exists');
+            if (!uidExists) {
+                return;
+            }
+            uidExists.checked = true;
+            uidExists.addEventListener('click', function (event) {
+                event.preventDefault();
+                this.checked = true;
+            });
+        });
+    </script>
 @endsection

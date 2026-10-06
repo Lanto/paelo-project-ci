@@ -351,6 +351,7 @@ return [
     'users_import_error_text' => 'Tiene errores en su formulario. Por favor corríjalos y envíe nuevamente su solicitud.',
     'users_import_error_title' => '¡Errores encontrados!',
     'users_import_validate_email' => '¡Por favor seleccione al menos uno de los campos de correo electrónico y complete el nombre de la columna reveladora!',
+    'users_import_matricule_required' => 'La columna de matrícula es obligatoria. Indique el nombre de la columna.',
     'users_import_validate_empty_field' => 'Por favor complete el nombre de la columna',
     'users_import_worksheet_name' => 'Nombre de la hoja de cálculo en el archivo Excel:',
     'validate' => 'Estado de validación',
