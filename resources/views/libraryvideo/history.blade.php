@@ -87,7 +87,7 @@
                                     <td>{{ $loop->iteration }}</td>
                                     <td>{{ $item->video->name ?? '-' }}</td>
                                     <td>{{ $item->user->uid ?: '-' }}</td>
-                                    <td>{{ $item->user->name ?? '-' }}</td>
+                                    <td>{{ $item->user->username ?: '-' }}</td>
                                     <td>{{ $item->date }}</td>
                                 </tr>
                                 @empty

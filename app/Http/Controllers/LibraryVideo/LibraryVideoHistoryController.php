@@ -28,7 +28,7 @@ class LibraryVideoHistoryController extends Controller
         }
 
         if ($request->filled('user_name')) {
-            $query->where('users.name', 'like', '%' . $request->user_name . '%');
+            $query->where('users.username', 'like', '%' . $request->user_name . '%');
         }
 
         if ($request->filled('matricule')) {
