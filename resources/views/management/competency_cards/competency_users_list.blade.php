@@ -2,6 +2,99 @@
 
 @section('title', __('users.competency_user'))
 
+@push('styles')
+<style>
+    .competency-users-wrap {
+        container-type: inline-size;
+        overflow-x: auto;
+    }
+    .competency-users-table {
+        width: 100%;
+        table-layout: fixed;
+        margin-bottom: 0;
+    }
+    .competency-users-table th,
+    .competency-users-table td {
+        white-space: normal;
+        overflow-wrap: break-word;
+        word-break: normal;
+        vertical-align: middle;
+        padding: 0.45rem 0.4rem;
+        font-size: 0.8125rem;
+        line-height: 1.3;
+        min-width: 0;
+    }
+    .competency-users-table thead th a {
+        white-space: normal;
+    }
+    .competency-users-table thead th.col-1,
+    .competency-users-table thead th.col-2 {
+        width: auto;
+    }
+    .competency-users-table .form-control,
+    .competency-users-table .form-select {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        padding: 0.25rem 0.4rem;
+        font-size: 0.75rem;
+        line-height: 1.3;
+    }
+    .competency-users-table .form-select {
+        padding-right: 1.25rem;
+        background-position: right 0.3rem center;
+    }
+    .competency-users-table tbody td {
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
+    }
+    .competency-users-table .btn-group,
+    .competency-users-table .competency-user-actions {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.2rem;
+    }
+    .competency-users-table .btn-group > .btn,
+    .competency-users-table .competency-user-actions .btn {
+        width: 1.55rem;
+        height: 1.55rem;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        font-size: 0.7rem;
+        line-height: 1;
+    }
+    .competency-users-table .badge {
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    .competency-users-table th:nth-child(1),
+    .competency-users-table td:nth-child(1) {
+        display: none;
+    }
+    .competency-users-table td:nth-child(11),
+    .competency-users-table td:nth-child(12),
+    .competency-users-table th:nth-child(11),
+    .competency-users-table th:nth-child(12) {
+        text-align: center;
+    }
+    @container (max-width: 1200px) {
+        .competency-users-table th,
+        .competency-users-table td {
+            padding: 0.35rem 0.28rem;
+            font-size: 0.75rem;
+        }
+        .competency-users-table tbody td {
+            padding-top: 0.65rem;
+            padding-bottom: 0.65rem;
+        }
+    }
+</style>
+@endpush
+
 @section('content')
 @php
     $defaultSort = 'user_lname';
@@ -50,8 +143,22 @@
                     </div>
                 </div>
             </div>
-            <div class="card-body table-responsive">
-                <table class="table table-striped table-bordered text-nowrap">
+            <div class="card-body competency-users-wrap">
+                <table class="table table-striped table-bordered table-sm competency-users-table">
+                    <colgroup>
+                        <col style="width:9%">
+                        <col style="width:8%">
+                        <col style="width:9%">
+                        <col style="width:10%">
+                        <col style="width:8%">
+                        <col style="width:10%">
+                        <col style="width:10%">
+                        <col style="width:8%">
+                        <col style="width:8%">
+                        <col style="width:5%">
+                        <col style="width:5%">
+                        <col style="width:10%">
+                    </colgroup>
                     <thead>
                         <tr>
                             <th class="col-1" style="display: none;">#</th>
@@ -163,7 +270,7 @@
                                     </select>
                                 </th>
                                 <th class="col-2">
-                                    <div class="d-flex flex-nowrap gap-1 align-items-center">
+                                    <div class="d-flex flex-wrap gap-1 align-items-center competency-user-actions">
                                         <button type="submit" class="btn btn-primary btn-sm" title="{{ __('app.search') }}">
                                             <i class="fa fa-search"></i>
                                         </button>

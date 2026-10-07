@@ -46,7 +46,9 @@
         color: #6c757d;
     }
 
-    .text-danger, .invalid-feedback {
+    .text-danger, .invalid-feedback,
+    ul.text-red-600,
+    ul.text-red-600 li {
         color: #dc3545 !important;
         font-size: 0.875rem;
         font-weight: bold;
