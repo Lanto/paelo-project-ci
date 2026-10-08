@@ -11,39 +11,66 @@ class RenewUserInspections extends Command
     protected $signature = 'app:renew-user-inspections';
     protected $description = 'Crée de nouvelles UserInspection selon la périodicité';
 
-    public function handle()
+    public function handle(): int
     {
-        $this->info("Renouvellement des inspections...");
-        // Récupère toutes les inspections qui ont une date d'échéance passée
-        $expired = UserInspection::whereNotNull('periodicity')
+        $today = Carbon::today();
+
+        $this->info('Renouvellement des inspections...');
+
+        $expired = UserInspection::query()
+            ->whereNotNull('periodicity')
+            ->whereNotNull('assigned_date')
             ->whereNotNull('expiration_date')
-            ->where('status', '!=', 'Closed')
-            ->where('status', '!=', 'Completed')
-            ->where('expiration_date', '<=', Carbon::today())
-            ->whereNull('deleted_at')
+            ->whereDate('expiration_date', '<=', $today)
+            ->whereIn('status', ['Assigned', 'In Progress', 'Completed'])
             ->get();
 
-        // dd($expired);
-
         foreach ($expired as $ui) {
-            // Calcule la prochaine date d'assignation selon la périodicité (en mois)
-            $nextDate = $ui->expiration_date->addMonths((int)$ui->periodicity);
+            $periodMonths = (int) $ui->periodicity;
+
+            if ($periodMonths < 1) {
+                continue;
+            }
+
+            $alreadyRenewed = UserInspection::query()
+                ->where('user_id', $ui->user_id)
+                ->where('inspection_id', $ui->inspection_id)
+                ->where('company_id', $ui->company_id)
+                ->where('id', '!=', $ui->id)
+                ->whereDate('assigned_date', '>=', $ui->expiration_date)
+                ->exists();
+
+            if ($alreadyRenewed) {
+                continue;
+            }
+
+            $previousStatus = $ui->status;
+            $assignedDate = $ui->assigned_date->copy()->startOfDay();
+            $expirationDate = $assignedDate->copy()->addMonths($periodMonths);
+
+            while ($expirationDate->lte($today)) {
+                $assignedDate = $expirationDate->copy();
+                $expirationDate = $assignedDate->copy()->addMonths($periodMonths);
+            }
 
             UserInspection::create([
-                'user_id'       => $ui->user_id,
+                'user_id' => $ui->user_id,
                 'inspection_id' => $ui->inspection_id,
-                'periodicity'   => $ui->periodicity,
-                'assigned_date' => Carbon::today(),
-                'status'        => 'Assigned',
-                'company_id'    => $ui->company_id,
-                'expiration_date' => $nextDate
+                'periodicity' => $ui->periodicity,
+                'assigned_date' => $assignedDate->toDateString(),
+                'expiration_date' => $expirationDate->toDateString(),
+                'status' => 'Assigned',
+                'company_id' => $ui->company_id,
             ]);
 
-            //close the previous user inspection
-            $ui->status = 'Closed';
-            $ui->save();
+            if (in_array($previousStatus, ['Assigned', 'In Progress'], true)) {
+                $ui->status = 'Closed';
+                $ui->save();
+            }
 
-            $this->info("Nouvelle inspection créée pour user_id={$ui->user_id}, inspection_id={$ui->inspection_id}");
+            $this->info("Nouvelle inspection créée pour user_id={$ui->user_id}, inspection_id={$ui->inspection_id}, ancien statut={$previousStatus}");
         }
+
+        return self::SUCCESS;
     }
 }
