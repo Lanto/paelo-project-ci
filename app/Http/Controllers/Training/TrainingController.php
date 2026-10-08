@@ -178,6 +178,8 @@ class TrainingController extends Controller
         $parameters['company_id'] = $parameters['company_id'] ?? '';
         $parameters['department_id'] = $parameters['department_id'] ?? '';
         $parameters['subdepartment_id'] = $parameters['subdepartment_id'] ?? '';
+        $parameters['section_id'] = $parameters['section_id'] ?? '';
+        $parameters['work_id'] = $parameters['work_id'] ?? '';
         $parameters['cost'] = $parameters['cost'] ?? '';
         $parameters['paid'] = $parameters['paid'] ?? '';
         $parameters['refresh'] = $parameters['refresh'] ?? '';
@@ -271,6 +273,8 @@ class TrainingController extends Controller
         $this->set_qb('company_id', 'training.company_id', '=', $training_qb);
         $this->set_qb('department_id', 'training.department_id', '=', $training_qb);
         $this->set_qb('subdepartment_id', 'training.subdepartment_id', '=', $training_qb);
+        $this->set_qb('section_id', 'training.section_id', '=', $training_qb);
+        $this->set_qb('work_id', 'training.work_id', '=', $training_qb);
         $this->set_qb('location_id', 'training.location_id', '=', $training_qb);
         $this->set_qb('prefix', 'training.prefix', 'like', $training_qb);
         $this->set_qb('rev', 'training.rev', 'like', $training_qb);

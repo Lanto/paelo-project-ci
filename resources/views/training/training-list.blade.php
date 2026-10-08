@@ -78,6 +78,8 @@ foreach ($is_visible_training_list as $var => $val)
                             @endif
                             @if ($is_visible_training_department_id)<th class="sortable-col">{{ __('app.department') }}</th>@endif
                             @if ($is_visible_training_subdepartment_id)<th class="sortable-col">{{ __('app.sub_department') }}</th>@endif
+                            @if ($is_visible_training_section_id)<th class="sortable-col">{{ __('app.section') }}</th>@endif
+                            @if ($is_visible_training_work_id)<th class="sortable-col">{{ __('menus.jobs') }}</th>@endif
                             @if ($is_visible_training_location_id)<th class="sortable-col">{{ __('app.location_division') }}</th>@endif
                             <th class="sortable-col">{{ __("app.prefix") }}</th>
                             <th class="sortable-col">{{ __("app.revision") }}</th>
@@ -137,6 +139,26 @@ foreach ($is_visible_training_list as $var => $val)
                                     <option value="">&nbsp;</option>
                                     @foreach ($subdepartments as $subdepartment)
                                     <option value="{{ $subdepartment->id }}">{{ $subdepartment->name }}</option>
+                                    @endforeach
+                                </select>
+                            </th>
+                            @endif
+                            @if ($is_visible_training_section_id)
+                            <th>
+                                <select class="form-select" id="section_id-{{ $category_id }}" name="section_id" aria-label="{{ __('app.section') }}">
+                                    <option value="">&nbsp;</option>
+                                    @foreach ($sections as $section)
+                                    <option value="{{ $section->id }}">{{ $section->name }}</option>
+                                    @endforeach
+                                </select>
+                            </th>
+                            @endif
+                            @if ($is_visible_training_work_id)
+                            <th>
+                                <select class="form-select" id="work_id-{{ $category_id }}" name="work_id" aria-label="{{ __('menus.jobs') }}">
+                                    <option value="">&nbsp;</option>
+                                    @foreach ($works as $work)
+                                    <option value="{{ $work->id }}">{{ $work->name }}</option>
                                     @endforeach
                                 </select>
                             </th>
@@ -281,6 +303,12 @@ foreach ($is_visible_training_list as $var => $val)
                             @endif
                             @if ($is_visible_training_subdepartment_id)
                             <td>{{ $training->subdepartment->name }}</td>
+                            @endif
+                            @if ($is_visible_training_section_id)
+                            <td>{{ $training->section->name }}</td>
+                            @endif
+                            @if ($is_visible_training_work_id)
+                            <td>{{ $training->work->name }}</td>
                             @endif
                             @if ($is_visible_training_location_id)
                             <td>{{ $training->location->name }}</td>

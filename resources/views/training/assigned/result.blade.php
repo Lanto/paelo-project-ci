@@ -136,8 +136,8 @@ if (in_array(auth()->user()->role_user->role->id, [2, 3, 5])) {
                                     </th>
                                     <th>{{ __("app.platform") }}</th>
                                     @if ($is_visible_training_department_id)<th>{{ __('app.training_department') }}</th>@endif
-                                    <th>{{ __('app.training_section') }}</th>
-                                    <th>{{ __('app.training_work') }}</th>
+                                    @if ($is_visible_training_section_id)<th>{{ __('app.training_section') }}</th>@endif
+                                    @if ($is_visible_training_work_id)<th>{{ __('app.training_work') }}</th>@endif
                                     @if ($is_visible_training_subdepartment_id)<th>{{ __('app.training_sub_department') }}</th>@endif
                                     @if ($is_visible_training_location_id)<th>{{ __('app.training_location_division') }}</th>@endif
                                     <th>{{ __("app.attestation") }}</th>
@@ -267,6 +267,7 @@ if (in_array(auth()->user()->role_user->role->id, [2, 3, 5])) {
                                         </select>
                                     </th>
                                     @endif
+                                    @if ($is_visible_training_section_id)
                                     <th>
                                         <select class="form-select select2" id="training_section_id" name="training_section_id" aria-label="{{ __('app.training_section') }}">
                                             <option value="">&nbsp;</option>
@@ -275,6 +276,8 @@ if (in_array(auth()->user()->role_user->role->id, [2, 3, 5])) {
                                             @endforeach
                                         </select>
                                     </th>
+                                    @endif
+                                    @if ($is_visible_training_work_id)
                                     <th>
                                         <select class="form-select select2" id="training_work_id" name="training_work_id" aria-label="{{ __('app.training_work') }}">
                                             <option value="">&nbsp;</option>
@@ -283,6 +286,7 @@ if (in_array(auth()->user()->role_user->role->id, [2, 3, 5])) {
                                             @endforeach
                                         </select>
                                     </th>
+                                    @endif
                                     @if ($is_visible_training_subdepartment_id)
                                     <th>
                                         <select class="form-select select2" id="training_subdepartment_id" name="training_subdepartment_id" aria-label="{{ __('app.training_sub_department') }}">
@@ -632,8 +636,8 @@ if (in_array(auth()->user()->role_user->role->id, [2, 3, 5])) {
                                     <td>{{ $assigned_training->training->platform->type }}</td>
                                     {{-- ✅ CORRECTION : conditions training_* (et non user) pour les colonnes de la formation --}}
                                     @if ($is_visible_training_department_id)<td>{{ $assigned_training->training->department->name }}</td>@endif
-                                    <td>{{ $assigned_training->training->section->name }}</td>
-                                    <td>{{ $assigned_training->training->work->name }}</td>
+                                    @if ($is_visible_training_section_id)<td>{{ $assigned_training->training->section->name }}</td>@endif
+                                    @if ($is_visible_training_work_id)<td>{{ $assigned_training->training->work->name }}</td>@endif
                                     @if ($is_visible_training_subdepartment_id)<td>{{ $assigned_training->training->subdepartment->name }}</td>@endif
                                     @if ($is_visible_training_location_id)<td>{{ $assigned_training->training->location->name }}</td>@endif
                                     <td>{{ $assigned_training->attest_date }}</td>
