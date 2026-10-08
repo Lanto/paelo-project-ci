@@ -626,7 +626,7 @@ class User extends Authenticatable
 
     public function validate_by()
     {
-        return $this->belongsTo(User::class, 'validator_id', 'userID');
+        return $this->belongsTo(User::class, 'validator_id', 'id');
     }
 
 

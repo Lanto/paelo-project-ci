@@ -3759,7 +3759,7 @@ class UserController extends Controller
         try {
             // Update user status and validation info
             $user->status = User::STATUS_PASSWORDCHANGE;
-            $user->validator_id = $this->user->userID;
+            $user->validator_id = $this->user->id;
             $user->validate_date = now()->format('Y-m-d');
 
             // Ensure user has a password_plain for notification
@@ -3825,6 +3825,7 @@ class UserController extends Controller
         DB::beginTransaction();
         try {
             $user->status = User::STATUS_TEMPORARY;
+            $user->authorizer = $this->user->id;
             $user->authorize_date = now()->format('Y-m-d');
             $user->save();
 
