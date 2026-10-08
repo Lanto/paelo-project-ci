@@ -219,20 +219,24 @@ class TrainingReportV2Controller extends Controller
             'Content-Disposition' => "attachment; filename=\"$filename\"",
         ];
 
-        $hasFilters = !empty($details['has_filters']);
+        // Colonnes organisationnelles réellement filtrées (ex: ['department', 'team'])
+        $orgColumns = $details['org_columns'] ?? [];
+        $orgLabels = [
+            'department' => __('app.department'),
+            'subdepartment' => __('app.subdepartment'),
+            'employer' => __('app.employer'),
+            'team' => __('app.team'),
+            'work' => __('users.job'),
+        ];
 
-        $callback = function () use ($details, $hasFilters) {
+        $callback = function () use ($details, $orgColumns, $orgLabels) {
             $handle = fopen('php://output', 'w');
             fwrite($handle, "\xEF\xBB\xBF");
 
-            // En-tête : nom/prénom séparés ; colonnes organisationnelles seulement si filtres actifs
+            // En-tête : nom/prénom séparés ; uniquement les colonnes org. filtrées
             $header = [__('app.matricule'), __('users.first_name'), __('users.last_name')];
-            if ($hasFilters) {
-                $header[] = __('app.department');
-                $header[] = __('app.subdepartment');
-                $header[] = __('app.employer');
-                $header[] = __('app.team');
-                $header[] = __('users.job');
+            foreach ($orgColumns as $colKey) {
+                $header[] = $orgLabels[$colKey] ?? $colKey;
             }
             $header[] = __('app.assignment_date');
             $header[] = __('app.completion_date');
@@ -241,12 +245,8 @@ class TrainingReportV2Controller extends Controller
 
             foreach ($details['rows'] as $row) {
                 $line = [$row['matricule'], $row['fname'], $row['lname']];
-                if ($hasFilters) {
-                    $line[] = $row['department'];
-                    $line[] = $row['subdepartment'];
-                    $line[] = $row['employer'];
-                    $line[] = $row['team'];
-                    $line[] = $row['work'];
+                foreach ($orgColumns as $colKey) {
+                    $line[] = $row[$colKey] ?? '-';
                 }
                 $line[] = $row['assign_date'];
                 $line[] = $row['completion_date'];

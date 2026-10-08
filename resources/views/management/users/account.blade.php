@@ -114,7 +114,19 @@
                                                     </tr>
                                                     <tr>
                                                         <td class="fw-bold text-muted">{{ __('app.work_status') }}</td>
-                                                        <td class="border-end">{{ $user->job_status == 1 ? 'Permanent' : ($user->job_status == 2 ? 'Permanent part-time' : ($user->job_status == 3 ? 'Temporary full-time' : ($user->job_status == 4 ? 'Temporary part-time' : ''))) }}</td>
+                                                        <td class="border-end">
+                                                            @php
+                                                                $jobStatusItem = (isset($job_status) && $user->job_status)
+                                                                    ? $job_status->firstWhere('id', $user->job_status)
+                                                                    : null;
+                                                                $jsLabel = '';
+                                                                if ($jobStatusItem) {
+                                                                    $jsKey = 'app.' . $jobStatusItem->name;
+                                                                    $jsLabel = \Illuminate\Support\Facades\Lang::has($jsKey) ? __($jsKey) : $jobStatusItem->name;
+                                                                }
+                                                            @endphp
+                                                            {{ $jsLabel }}
+                                                        </td>
                                                         <td class="fw-bold text-muted"></td>
                                                         <td>
                                                            

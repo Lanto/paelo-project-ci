@@ -930,10 +930,39 @@ class ReportV2Service
         $dateTo = $params['date_to'] ?? null;
         $filters = $params['filters'] ?? [];
 
-        // Y a-t-il au moins un filtre actif ? (détermine l'affichage des colonnes
-        // département / sous-département / équipe / poste dans la liste des utilisateurs)
-        $activeFilters = array_filter($filters, fn($v) => !empty($v));
-        $hasFilters = !empty($activeFilters);
+        // Déterminer les colonnes organisationnelles à afficher dans la liste
+        // des utilisateurs : UNIQUEMENT celles réellement filtrées.
+        // Un filtre n'est "actif" que s'il contient au moins une valeur réelle.
+        $orgColumnMap = [
+            'department_id' => 'department',
+            'subdepartment_id' => 'subdepartment',
+            'employer_id' => 'employer',
+            'team_id' => 'team',
+            'work_id' => 'work',
+        ];
+
+        $activeOrgKeys = [];
+        foreach ($orgColumnMap as $filterKey => $colKey) {
+            $fv = $filters[$filterKey] ?? null;
+            $hasValue = false;
+            if (is_array($fv)) {
+                $hasValue = !empty(array_filter($fv, fn($x) => $x !== '' && $x !== null));
+            } elseif ($fv !== '' && $fv !== null) {
+                $hasValue = true;
+            }
+            if ($hasValue) {
+                $activeOrgKeys[$filterKey] = $colKey;
+            }
+        }
+
+        // Ajouter la colonne parente automatiquement (sous-département -> département).
+        if (isset($activeOrgKeys['subdepartment_id']) && !isset($activeOrgKeys['department_id'])) {
+            $activeOrgKeys = ['department_id' => 'department'] + $activeOrgKeys;
+        }
+
+        // Liste ordonnée des colonnes org. à afficher (ex: ['department', 'team']).
+        $orgColumns = array_values($activeOrgKeys);
+        $hasFilters = !empty($orgColumns);
 
         $query = AssignedTraining::query()
             ->where('assigned_training.company_id', $companyId)
@@ -1017,6 +1046,8 @@ class ReportV2Service
             'completed' => $completedCount,
             'not_completed' => count($details) - $completedCount,
             'has_filters' => $hasFilters,
+            // Colonnes organisationnelles à afficher (uniquement celles filtrées)
+            'org_columns' => $orgColumns,
             'rows' => $details,
         ];
     }

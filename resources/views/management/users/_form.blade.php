@@ -378,9 +378,14 @@ use Illuminate\Support\Facades\DB;
                                 <select id="users-job_status" class="form-control input-lg @error('job_status') is-invalid @enderror" name="job_status">
                                     <option value="">Select ...</option>
                                     @foreach ($job_status as $status)
+                                    @php
+                                        // Traduire via app.<nom> si une traduction existe, sinon garder le nom tel quel.
+                                        $jsKey = 'app.' . $status->name;
+                                        $jsLabel = \Illuminate\Support\Facades\Lang::has($jsKey) ? __($jsKey) : $status->name;
+                                    @endphp
                                     <option value="{{ $status->id }}"
                                         {{ (string) old('job_status', isset($user) ? $user->job_status : '') === (string) $status->id ? 'selected' : '' }}>
-                                        {{ $status->company_id == 1 ? __($status->name) : $status->name }}
+                                        {{ $jsLabel }}
                                     </option>
                                     @endforeach
                                 </select>

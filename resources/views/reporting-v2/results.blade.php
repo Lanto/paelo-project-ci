@@ -383,22 +383,17 @@ var rv2RawLabels = {
     status: @json(__('app.status'))
 };
 
-// Construit la liste des colonnes selon la présence de filtres actifs.
-function rv2RawColumns(hasFilters) {
+// Construit la liste des colonnes : seules les dimensions org. réellement
+// filtrées (fournies par le serveur dans org_columns) sont ajoutées.
+function rv2RawColumns(orgColumns) {
     var cols = [
         { key: 'matricule', type: 'text' },
         { key: 'fname', type: 'text' },
         { key: 'lname', type: 'text' }
     ];
-    // Colonnes département / sous-département / employeur / équipe / poste
-    // uniquement si au moins un filtre a été sélectionné.
-    if (hasFilters) {
-        cols.push({ key: 'department', type: 'text' });
-        cols.push({ key: 'subdepartment', type: 'text' });
-        cols.push({ key: 'employer', type: 'text' });
-        cols.push({ key: 'team', type: 'text' });
-        cols.push({ key: 'work', type: 'text' });
-    }
+    (orgColumns || []).forEach(function(key) {
+        cols.push({ key: key, type: 'text' });
+    });
     cols.push({ key: 'assign_date', type: 'date' });
     cols.push({ key: 'completion_date', type: 'date' });
     cols.push({ key: 'status', type: 'status' });
@@ -476,7 +471,7 @@ function rv2OpenRawModal(trainingId, trainingName) {
     .then(data => {
         document.getElementById('rv2-raw-loading').style.display = 'none';
         rv2RawState.rows = data.rows || [];
-        rv2RawState.columns = rv2RawColumns(!!data.has_filters);
+        rv2RawState.columns = rv2RawColumns(data.org_columns || []);
         document.getElementById('rv2-raw-stats').innerHTML =
             '<span class="rv2-raw-stat assigned"><b>' + (data.total || 0) + '</b> {{ __("app.assigned_plural") }}</span>' +
             '<span class="rv2-raw-stat completed"><b>' + (data.completed || 0) + '</b> {{ __("app.completed_plural") }}</span>' +
