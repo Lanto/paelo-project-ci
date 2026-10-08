@@ -45,9 +45,13 @@ class Kernel extends ConsoleKernel
             ->sendOutputTo(storage_path('logs/api-evolia.log'));
 
         // app/Console/Commands/RenewUserInspections.php
+        $renewalLogDirectory = storage_path('logs/renew-user-inspections');
+        if (! is_dir($renewalLogDirectory)) {
+            mkdir($renewalLogDirectory, 0755, true);
+        }
         $schedule->command('app:renew-user-inspections')
             ->dailyAt('00:01')
-            ->sendOutputTo(storage_path('logs/renew-user-inspections.log'));
+            ->sendOutputTo($renewalLogDirectory.'/'.now()->format('Y-m-d_His').'.log');
 
         // Réassignation automatique des formations expirées (entreprises qui l'ont activé)
         $schedule->command('app:auto-reassign-expired-trainings')
