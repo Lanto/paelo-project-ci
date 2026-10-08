@@ -62,6 +62,12 @@ foreach ($is_visible_training_list as $var => $val)
                             @if ($is_visible_training_subdepartment_id)
                             <th>{{ __("app.sub_department") }}</th>
                             @endif
+                            @if ($is_visible_training_section_id)
+                            <th>{{ __("app.section") }}</th>
+                            @endif
+                            @if ($is_visible_training_work_id)
+                            <th>{{ __("menus.jobs") }}</th>
+                            @endif
                             @if ($is_visible_training_location_id)
                             <th>{{ __("app.location_division") }}</th>
                             @endif
@@ -100,6 +106,12 @@ foreach ($is_visible_training_list as $var => $val)
                             <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
                             @endif
                             @if ($is_visible_training_subdepartment_id)
+                            <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
+                            @endif
+                            @if ($is_visible_training_section_id)
+                            <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
+                            @endif
+                            @if ($is_visible_training_work_id)
                             <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
                             @endif
                             @if ($is_visible_training_location_id)
@@ -294,6 +306,12 @@ foreach ($is_visible_training_list as $var => $val)
                                 @endif
                                 @if ($is_visible_training_subdepartment_id)
                                 <td>{{ $user_training->training->subdepartment->name }}</td>
+                                @endif
+                                @if ($is_visible_training_section_id)
+                                <td>{{ $user_training->training->section->name }}</td>
+                                @endif
+                                @if ($is_visible_training_work_id)
+                                <td>{{ $user_training->training->work->name }}</td>
                                 @endif
                                 @if ($is_visible_training_location_id)
                                 <td>{{ $user_training->training->location->name }}</td>
