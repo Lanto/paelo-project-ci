@@ -616,7 +616,7 @@ class User extends Authenticatable
      */
     public function creator()
     {
-        return $this->belongsTo(User::class, 'creator_id');
+        return $this->belongsTo(User::class, 'creator_id', 'userID');
     }
 
     public function authorize_by()
@@ -626,7 +626,7 @@ class User extends Authenticatable
 
     public function validate_by()
     {
-        return $this->belongsTo(User::class, 'validator_id');
+        return $this->belongsTo(User::class, 'validator_id', 'id');
     }
 
 

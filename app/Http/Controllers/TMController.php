@@ -449,6 +449,11 @@ class TMController extends Controller
         $user_status = [0 => __('users.inactive'), 1 => __('users.active')];
         $minorities = [0 => __('app.no'), 1 => __('app.yes')];
 
+        // Préférences d'affichage des champs de formation (section/poste de formation)
+        $is_visible_training_list = TableView::is_visible_training('visible_dashboard');
+        $is_visible_training_section_id = $is_visible_training_list['is_visible_training_section_id'] ?? 0;
+        $is_visible_training_work_id = $is_visible_training_list['is_visible_training_work_id'] ?? 0;
+
         $is_visible_list = TableView::is_visible('visible');
         $col_user_visible = 0;
         foreach ($is_visible_list as $var => $val)
@@ -516,7 +521,14 @@ class TMController extends Controller
             foreach ($result_trainings[$type_id] as $training)
             {
                 $data['type'][] = __('menus.' . $category->code) .  ($platform ? ' | ' . $platform->type : '');
-                $data['head'][] = $training->name ;
+                $head_label = $training->name;
+                if ($is_visible_training_section_id && !empty($training->section->name)) {
+                    $head_label .= ' | ' . __('app.training_section') . ' : ' . $training->section->name;
+                }
+                if ($is_visible_training_work_id && !empty($training->work->name)) {
+                    $head_label .= ' | ' . __('app.training_work') . ' : ' . $training->work->name;
+                }
+                $data['head'][] = $head_label;
             }
         }
         

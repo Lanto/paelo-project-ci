@@ -125,6 +125,6 @@ return [
     'password_changed_successfully' => "A senha foi alterada com sucesso.",
     'tried_reset_password' => "Você já tentou redefinir sua senha?",
     'reset_link_check_inbox' => "Verifique sua caixa de entrada para o link de redefinição de senha. Se você já fez isso, mas ainda não consegue se conectar, entre em contato conosco",
-    'contact_form_link' => "FORMULÁRIO",
+    'contact_form_link' => "Clique aqui para o formulário",
     'please_click_here' => "Por favor, clique aqui",
 ];

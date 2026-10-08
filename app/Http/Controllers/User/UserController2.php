@@ -2714,7 +2714,7 @@ class UserController extends Controller
                 $user->password = Hash::make($tempPassword);
                 $user->password_plain = $tempPassword;
 
-                $user->creator_id = $this->user->id;
+                $user->creator_id = $this->user->userID;
 
                 $user->save();
 
@@ -2970,7 +2970,7 @@ class UserController extends Controller
         try {
             // Update user status and validation info
             $user->status = User::STATUS_PASSWORDCHANGE;
-            $user->validator_id = $this->user->id;
+            $user->validator_id = $this->user->userID;
             $user->validate_date = now()->format('Y-m-d');
 
             // Ensure user has a password_plain for notification
@@ -3079,7 +3079,7 @@ class UserController extends Controller
             $query->where('employer_id', $this->user->employer_id);
         }
 
-        $users = $query->orderBy('authorize_date', 'DESC')->get();
+        $users = $query->with(['authorize_by', 'validate_by'])->orderBy('authorize_date', 'DESC')->get();
 
         return view('management.users.temporary-log', [
             'users' => $users,

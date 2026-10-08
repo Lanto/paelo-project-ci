@@ -354,6 +354,7 @@ return [
     "users_import_error_text" => "Vous avez des erreurs dans votre formulaire. Veuillez les corriger et soumettre à nouveau votre demande.",
     "users_import_error_title" => "Erreurs trouvées !",
     "users_import_validate_email" => "Veuillez sélectionner au moins un des champs d'e-mail et remplir le nom de la colonne révélatrice !",
+    "users_import_matricule_required" => "La colonne matricule est obligatoire. Veuillez indiquer le nom de la colonne.",
     "users_import_validate_empty_field" => "Veuillez remplir le nom de la colonne",
     "users_import_worksheet_name" => "Nom de la feuille de calcul dans le fichier Excel :",
     "validate" => "Valider",

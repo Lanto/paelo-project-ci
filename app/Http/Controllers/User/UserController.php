@@ -3466,7 +3466,7 @@ class UserController extends Controller
                 $user->password = Hash::make($tempPassword);
                 $user->password_plain = $tempPassword;
 
-                $user->creator_id = $this->user->id;
+                $user->creator_id = $this->user->userID;
                 $user->approval_responsible = $validatedData['approval_responsible'] ?? null;
                 if (!empty($validatedData['approval_responsible'])) {
                     // Keep backward compatibility with existing single-approver logic.
@@ -3825,6 +3825,7 @@ class UserController extends Controller
         DB::beginTransaction();
         try {
             $user->status = User::STATUS_TEMPORARY;
+            $user->authorizer = $this->user->id;
             $user->authorize_date = now()->format('Y-m-d');
             $user->save();
 
@@ -3876,7 +3877,7 @@ class UserController extends Controller
             $query->where('employer_id', $this->user->employer_id);
         }
 
-        $users = $query->orderBy('authorize_date', 'DESC')->get();
+        $users = $query->with(['authorize_by', 'validate_by'])->orderBy('authorize_date', 'DESC')->get();
 
         return view('management.users.temporary-log', [
             'users' => $users,
@@ -4036,6 +4037,13 @@ class UserController extends Controller
                 }
             }
 
+            if (!isset($model['uid']) || trim((string) $model['uid']) === '') {
+                return redirect()->route('users.import', $locale)->with(
+                    'error',
+                    __('users.users_import_matricule_required')
+                );
+            }
+
             $data = $this->convertToNamedArray($this->handleFileUpload($request), $model);
 
             [$inserted, $failure, $updated] = $this->handleUsersArray($data, $model, $match, $notify_users);
@@ -4142,14 +4150,13 @@ class UserController extends Controller
         $user->lname = $user_data['lname'];
         $user->fname = $user_data['fname'];
 
-        // Gestion du matricule (uid)
-        if (!array_key_exists('uid', $user_data) || empty(trim($user_data['uid']))) {
-            $user->setUid();
-            \Log::info("Matricule généré automatiquement pour: {$user->fname} {$user->lname}");
-        } else {
-            $user->uid = trim($user_data['uid']);
-            \Log::info("Matricule du fichier Excel utilisé: " . $user->uid . " pour {$user->fname} {$user->lname}");
+        // Le matricule est obligatoire : aucune génération automatique à l'import
+        if (!array_key_exists('uid', $user_data) || trim((string) $user_data['uid']) === '') {
+            \Log::warning("Import refusé: matricule manquant pour {$user->fname} {$user->lname}");
+            return false;
         }
+        $user->uid = trim((string) $user_data['uid']);
+        \Log::info("Matricule du fichier Excel utilisé: " . $user->uid . " pour {$user->fname} {$user->lname}");
 
         if (!array_key_exists('username', $user_data)) {
             $user->setUsername($user_data['lname'], $user_data['fname']);
@@ -4347,11 +4354,11 @@ class UserController extends Controller
         $user->lname = $user_data['lname'];
         $user->fname = $user_data['fname'];
 
-        if (!array_key_exists('uid', $user_data)) {
-            $user->setUid();
-        } else {
-            $user->uid = $user_data['uid'];
+        if (!array_key_exists('uid', $user_data) || trim((string) $user_data['uid']) === '') {
+            \Log::warning("Mise à jour refusée: matricule manquant pour l'utilisateur {$user->id}");
+            return false;
         }
+        $user->uid = trim((string) $user_data['uid']);
 
         if (!array_key_exists('username', $user_data)) {
             $user->setUsername($user_data['lname'], $user_data['fname']);

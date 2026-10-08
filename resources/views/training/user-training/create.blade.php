@@ -39,12 +39,16 @@
                                     <th class="sortable-col">{{ __("app.platform") }}</th>
                                     <th class="sortable-col">{{ __("app.department") }}</th>
                                     <th class="sortable-col">{{ __("app.sub_department") }}</th>
+                                    <th class="sortable-col">{{ __("app.section") }}</th>
+                                    <th class="sortable-col">{{ __("menus.jobs") }}</th>
                                     <th class="sortable-col">{{ __("app.prefix") }}</th>
                                     <th class="sortable-col">{{ __("app.revision") }}</th>
                                     <th class="sortable-col">{{ __("app.name") }}</th>
                                 </tr>
                                 <tr class="thead-search-row">
                                     <th></th>
+                                    <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
+                                    <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
                                     <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
                                     <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
                                     <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
@@ -64,6 +68,8 @@
                                     <td>{{ $training->platform->type }}</td>
                                     <td>{{ $training->department->name }}</td>
                                     <td>{{ $training->subdepartment->name }}</td>
+                                    <td>{{ $training->section->name }}</td>
+                                    <td>{{ $training->work->name }}</td>
                                     <td>{{ $training->prefix }}</td>
                                     <td>{{ $training->rev }}</td>
                                     <td>{{ $training->name }}</td>

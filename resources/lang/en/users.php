@@ -349,6 +349,7 @@ return [
     "users_import_error_text" => "You have some errors in your form. Please fix them and submit again.",
     "users_import_error_title" => "Errors found!",
     "users_import_validate_email" => "Please select at least one of the e-mail fields and fill the relevant column name!",
+    "users_import_matricule_required" => "The matricule column is required. Please fill in the column name.",
     "users_import_validate_empty_field" => "Please fill the Column Name",
     "users_import_worksheet_name" => "Worksheet name in Excel File:",
     "validate" => "Validate",

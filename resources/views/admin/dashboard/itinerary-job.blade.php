@@ -173,28 +173,6 @@ foreach ($is_visible_list as $var => $val)
                                         </div>
                                     </div>
                                     @endif
-                                    <div class="col-md-3">
-                                        <div class="form-floating mb-3 select2-auto-height">
-                                            <select class="form-select select2" id="training_section_id" name="training_section_id" aria-label="{{ __('app.training_section') }}">
-                                                <option value="">{{ __('app.select') }} ...</option>
-                                                @foreach ($sections as $section)
-                                                <option value="{{ $section->id }}">{{ $section->name }}</option>
-                                                @endforeach
-                                            </select>
-                                            <label for="training_section_id">{{ __('app.training_section') }}</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <div class="form-floating mb-3 select2-auto-height">
-                                            <select class="form-select select2" id="training_work_id" name="training_work_id" aria-label="{{ __('app.training_work') }}">
-                                                <option value="">{{ __('app.select') }} ...</option>
-                                                @foreach ($works as $work)
-                                                <option value="{{ $work->id }}">{{ $work->name }}</option>
-                                                @endforeach
-                                            </select>
-                                            <label for="training_work_id">{{ __('app.training_work') }}</label>
-                                        </div>
-                                    </div>
                                     @if ($is_visible_subdepartment_id ?? true)
                                     <div class="col-md-3">
                                         <div class="form-floating mb-3 select2-auto-height">
@@ -428,6 +406,32 @@ foreach ($is_visible_list as $var => $val)
                                             <label for="due_date">{{ __('app.due_date') }}</label>
                                         </div>
                                     </div>
+                                    @if ($is_visible_training_section_id ?? true)
+                                    <div class="col-md-3">
+                                        <div class="form-floating mb-3 select2-auto-height">
+                                            <select class="form-select select2" id="training_section_id" name="training_section_id" aria-label="{{ __('app.training_section') }}">
+                                                <option value="">{{ __('app.select') }} ...</option>
+                                                @foreach ($sections as $section)
+                                                <option value="{{ $section->id }}">{{ $section->name }}</option>
+                                                @endforeach
+                                            </select>
+                                            <label for="training_section_id">{{ __('app.training_section') }}</label>
+                                        </div>
+                                    </div>
+                                    @endif
+                                    @if ($is_visible_training_work_id ?? true)
+                                    <div class="col-md-3">
+                                        <div class="form-floating mb-3 select2-auto-height">
+                                            <select class="form-select select2" id="training_work_id" name="training_work_id" aria-label="{{ __('app.training_work') }}">
+                                                <option value="">{{ __('app.select') }} ...</option>
+                                                @foreach ($works as $work)
+                                                <option value="{{ $work->id }}">{{ $work->name }}</option>
+                                                @endforeach
+                                            </select>
+                                            <label for="training_work_id">{{ __('app.training_work') }}</label>
+                                        </div>
+                                    </div>
+                                    @endif
                                     <div class="col-md-6">
                                         <div class="form mb-3">
                                             <label for="job_training_group_prefix_id">{{ __('app.prefix') }} - {{ __('app.job_itinerary') }}</label>
@@ -682,6 +686,12 @@ foreach ($is_visible_list as $var => $val)
                                                         <span class="text-muted small">{{ $training->prefix }} — </span>
                                                     @endif
                                                     {{ $training->name }}
+                                                    @if (($is_visible_training_section_id ?? false) && !empty($training->section->name))
+                                                        <br><span class="text-muted small">{{ __('app.training_section') }} : {{ $training->section->name }}</span>
+                                                    @endif
+                                                    @if (($is_visible_training_work_id ?? false) && !empty($training->work->name))
+                                                        <br><span class="text-muted small">{{ __('app.training_work') }} : {{ $training->work->name }}</span>
+                                                    @endif
                                                 </th>
                                                 @php $i++; @endphp
                                             @endforeach
