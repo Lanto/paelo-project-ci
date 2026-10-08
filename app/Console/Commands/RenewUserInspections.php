@@ -63,7 +63,7 @@ class RenewUserInspections extends Command
                 'company_id' => $ui->company_id,
             ]);
 
-            if (in_array($previousStatus, ['Assigned', 'In Progress'], true)) {
+            if (in_array($previousStatus, ['Assigned'], true)) {
                 $ui->status = 'Closed';
                 $ui->save();
             }
