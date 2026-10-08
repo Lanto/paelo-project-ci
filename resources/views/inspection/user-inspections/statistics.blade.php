@@ -70,23 +70,62 @@
             ];
         })->values();
 
+        $statsStructure = $userInspections
+            ->pluck('inspection')
+            ->filter()
+            ->unique('id')
+            ->mapWithKeys(function ($inspection) {
+                $points = collect();
+                foreach ($inspection->levels as $level) {
+                    foreach ($level->locations as $location) {
+                        if ($location->components->isEmpty()) {
+                            $points->push([
+                                'level' => (string) ($level->level_name ?? ''),
+                                'place' => (string) ($location->location_name ?? ''),
+                                'component' => '',
+                                'point' => '',
+                            ]);
+
+                            continue;
+                        }
+                        foreach ($location->components as $component) {
+                            if ($component->details->isEmpty()) {
+                                $points->push([
+                                    'level' => (string) ($level->level_name ?? ''),
+                                    'place' => (string) ($location->location_name ?? ''),
+                                    'component' => (string) ($component->component_name ?? ''),
+                                    'point' => '',
+                                ]);
+
+                                continue;
+                            }
+                            foreach ($component->details as $detail) {
+                                $points->push([
+                                    'level' => (string) ($level->level_name ?? ''),
+                                    'place' => (string) ($location->location_name ?? ''),
+                                    'component' => (string) ($component->component_name ?? ''),
+                                    'point' => (string) ($detail->details_name ?? ''),
+                                ]);
+                            }
+                        }
+                    }
+                }
+
+                return [(string) $inspection->id => $points->values()];
+            });
+
         $statsDemoInspections = $userInspections->map(function ($ui) use ($isMissedInspection) {
             $date = $ui->assigned_date ?? $ui->created_at;
             $status = strcasecmp((string) $ui->status, 'Completed') === 0
                 ? 'completed'
                 : ($isMissedInspection($ui) ? 'missed' : 'pending');
-            $nc = $ui->nonConformities->first(fn($item) => $item->level_name || $item->location_name || $item->component_name || $item->detail_name);
 
             return [
                 'id' => $ui->id,
+                'inspectionId' => $ui->inspection_id,
                 'report' => $ui->inspection?->inspection_name ?? '',
                 'supervisor' => $ui->user ? trim($ui->user->fname . ' ' . $ui->user->lname) : '',
                 'userHash' => $ui->user_id ? \Vinkla\Hashids\Facades\Hashids::encode($ui->user_id) : '',
-                'userHash' => $ui->user_id ? \Vinkla\Hashids\Facades\Hashids::encode($ui->user_id) : '',
-                'level' => $nc->level_name ?? '',
-                'place' => $nc->location_name ?? '',
-                'component' => $nc->component_name ?? '',
-                'point' => $nc->detail_name ?? '',
                 'date' => $date ? $date->format('Y-m-d') : '',
                 'status' => $status,
             ];
@@ -103,6 +142,10 @@
                     'resolved' => (bool) $nc->resolved,
                     'report' => $report,
                     'supervisor' => $supervisor,
+                    'level' => (string) ($nc->level_name ?? ''),
+                    'place' => (string) ($nc->location_name ?? ''),
+                    'component' => (string) ($nc->component_name ?? ''),
+                    'point' => (string) ($nc->detail_name ?? ''),
                 ]);
         })->values();
 
@@ -170,28 +213,26 @@
                                 for="filter-report">{{ __('inspection.stats_demo.report') }}</label>
                             <select id="filter-report" class="form-select"></select>
                         </div>
-                        {{--
                         <div class="col-12 col-md-6 col-xl-3">
                             <label class="form-label mb-1"
-                                for="demo-filter-level">{{ __('inspection.stats_demo.level') }}</label>
-                            <select id="demo-filter-level" class="form-select"></select>
+                                for="filter-level">{{ __('inspection.stats_demo.level') }}</label>
+                            <select id="filter-level" class="form-select"></select>
                         </div>
                         <div class="col-12 col-md-6 col-xl-3">
                             <label class="form-label mb-1"
-                                for="demo-filter-place">{{ __('inspection.stats_demo.place') }}</label>
-                            <select id="demo-filter-place" class="form-select"></select>
+                                for="filter-place">{{ __('inspection.stats_demo.place') }}</label>
+                            <select id="filter-place" class="form-select"></select>
                         </div>
                         <div class="col-12 col-md-6 col-xl-3">
                             <label class="form-label mb-1"
-                                for="demo-filter-component">{{ __('inspection.stats_demo.component') }}</label>
-                            <select id="demo-filter-component" class="form-select"></select>
+                                for="filter-component">{{ __('inspection.stats_demo.component') }}</label>
+                            <select id="filter-component" class="form-select"></select>
                         </div>
                         <div class="col-12 col-md-6 col-xl-3">
                             <label class="form-label mb-1"
-                                for="demo-filter-point">{{ __('inspection.stats_demo.point') }}</label>
-                            <select id="demo-filter-point" class="form-select"></select>
+                                for="filter-point">{{ __('inspection.stats_demo.point') }}</label>
+                            <select id="filter-point" class="form-select"></select>
                         </div>
-                        --}}
                         <div class="col-12 col-md-6 col-xl-3">
                             <button type="button" id="filter-reset" class="btn btn-secondary w-100">
                                 {{ __('app.reset') }}
@@ -941,6 +982,7 @@
         let rankingBase = supervisors;
         let months = @json($statsMonths);
         const demoNcs = @json($statsDemoNcs);
+        const structure = @json($statsStructure);
         const supervisorInspectionUrl = @json(route('user-inspections.for-user', ['locale' => app()->getLocale(), 'inspectionUser' => '__USER__']));
         const palette = {
             assigned: '#539BFF',
@@ -1272,7 +1314,34 @@
             if (state.supervisor && row.supervisor !== state.supervisor) {
                 return false;
             }
-            return !state.report || row.report === state.report;
+            if (state.report && row.report !== state.report) {
+                return false;
+            }
+            return matchesStructure(row);
+        }
+
+        function rowPoints(row) {
+            if (row.inspectionId && structure[String(row.inspectionId)]) {
+                return structure[String(row.inspectionId)];
+            }
+            return [{
+                level: row.level || '',
+                place: row.place || '',
+                component: row.component || '',
+                point: row.point || '',
+            }];
+        }
+
+        function matchesStructure(row) {
+            if (!state.level && !state.place && !state.component && !state.point) {
+                return true;
+            }
+            return rowPoints(row).some(function (point) {
+                return (!state.level || point.level === state.level)
+                    && (!state.place || point.place === state.place)
+                    && (!state.component || point.component === state.component)
+                    && (!state.point || point.point === state.point);
+            });
         }
 
         function uniqueLabels(rows, key) {
@@ -1411,6 +1480,92 @@
         fillSearchSelect('filter-supervisor', i18n.all_supervisors, uniqueLabels(inspections, 'supervisor'));
         fillSearchSelect('filter-report', i18n.all_reports, uniqueLabels(inspections, 'report'));
 
+        const structuralFilters = [
+            { id: 'filter-level', key: 'level', placeholder: i18n.all_levels },
+            { id: 'filter-place', key: 'place', placeholder: i18n.all_places },
+            { id: 'filter-component', key: 'component', placeholder: i18n.all_components },
+            { id: 'filter-point', key: 'point', placeholder: i18n.all_points },
+        ];
+        let refreshingStructure = false;
+
+        function allStructurePoints() {
+            const list = [];
+            Object.keys(structure).forEach(function (id) {
+                (structure[id] || []).forEach(function (point) {
+                    list.push(point);
+                });
+            });
+            return list;
+        }
+
+        function structureOptions(field) {
+            return Array.from(new Set(allStructurePoints().filter(function (point) {
+                if (field !== 'level' && state.level && point.level !== state.level) {
+                    return false;
+                }
+                if (field !== 'level' && field !== 'place' && state.place && point.place !== state.place) {
+                    return false;
+                }
+                if (field === 'point' && state.component && point.component !== state.component) {
+                    return false;
+                }
+                return Boolean(point[field]);
+            }).map(function (point) {
+                return point[field];
+            }))).sort(function (left, right) {
+                return left.localeCompare(right, chartLocale);
+            });
+        }
+
+        function refillStructureSelect(filter) {
+            const select = document.getElementById(filter.id);
+            const $select = $(select);
+            const values = structureOptions(filter.key);
+            const keep = values.indexOf(state[filter.key]) >= 0 ? state[filter.key] : '';
+            if ($select.hasClass('select2-hidden-accessible')) {
+                $select.off('change.statsStructure');
+                $select.select2('destroy');
+            }
+            select.innerHTML = '';
+            const blank = document.createElement('option');
+            blank.value = '';
+            select.appendChild(blank);
+            values.forEach(function (value) {
+                const option = document.createElement('option');
+                option.value = value;
+                option.textContent = value;
+                select.appendChild(option);
+            });
+            select.value = keep;
+            $select.select2({
+                width: '100%',
+                allowClear: true,
+                placeholder: filter.placeholder,
+            });
+            $select.on('change.statsStructure', function () {
+                if (refreshingStructure) {
+                    return;
+                }
+                state[filter.key] = this.value;
+                const order = ['level', 'place', 'component', 'point'];
+                const index = order.indexOf(filter.key);
+                order.slice(index + 1).forEach(function (key) {
+                    state[key] = '';
+                });
+                refillStructureFilters();
+                applyFilters();
+            });
+            state[filter.key] = keep;
+        }
+
+        function refillStructureFilters() {
+            refreshingStructure = true;
+            structuralFilters.forEach(refillStructureSelect);
+            refreshingStructure = false;
+        }
+
+        refillStructureFilters();
+
         $('#filter-supervisor').on('change', function () {
             state.supervisor = this.value;
             applyFilters();
@@ -1445,12 +1600,17 @@
             state.end = range.end;
             state.supervisor = '';
             state.report = '';
+            state.level = '';
+            state.place = '';
+            state.component = '';
+            state.point = '';
             const picker = $('#filter-period').data('daterangepicker');
             picker.setStartDate(moment(range.start));
             picker.setEndDate(moment(range.end));
             $('#filter-period').val(picker.startDate.format('YYYY-MM-DD') + ' – ' + picker.endDate.format('YYYY-MM-DD'));
             $('#filter-supervisor').val('').trigger('change.select2');
             $('#filter-report').val('').trigger('change.select2');
+            refillStructureFilters();
             applyFilters();
         });
 

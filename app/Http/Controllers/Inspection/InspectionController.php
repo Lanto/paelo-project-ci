@@ -572,7 +572,11 @@ class InspectionController extends Controller
     {
         $user = auth()->user();
         $userInspections = UserInspection::where('company_id', $user->company_id)
-            ->with('inspection', 'user', 'nonConformities.responsible')
+            ->with([
+                'inspection.levels.locations.components.details',
+                'user',
+                'nonConformities.responsible',
+            ])
             ->orderBy('assigned_date', 'desc')
             ->get();
 
