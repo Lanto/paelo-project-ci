@@ -1060,13 +1060,30 @@ class TrainingController extends Controller
 
     public function get_by_category($locale, $category_id)
     {
+        $category = Category::select('id', 'code')->find($category_id);
+
+        if ($category && $category->code === 'form') {
+            $forms = Form::select('id', 'name')
+                ->where('category_id', $category_id)
+                ->where('company_id', $this->user->company_id);
+
+            if (request()->boolean('exclude_archived')) {
+                $forms->where('is_archived', 0);
+            }
+
+            return response()->json($forms->orderBy('name')->get());
+        }
+
         $trainings = Training::select('id', 'name')
             ->where('category_id', $category_id)
             ->where('company_id', $this->user->company_id)
-            ->where('platform_id', 1)
-            ->orderBy('name')
-            ->get();
-        return response()->json($trainings);
+            ->where('platform_id', 1);
+
+        if (request()->boolean('exclude_archived')) {
+            $trainings->where('is_archived', 0);
+        }
+
+        return response()->json($trainings->orderBy('name')->get());
     }
 
     public function select_trainee($locale, $category_id, $training_id)

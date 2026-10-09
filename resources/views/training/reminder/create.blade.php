@@ -61,7 +61,7 @@
                             <select name="training_category_id" id="training_category_id" class="form-control" onchange="loadTrainings(this.value)">
                                 <option value="">{{ __("app.select_training_category") }}</option>
                                 @foreach ($trainingCategories as $trainingCategory)
-                                    <option value="{{ $trainingCategory->id }}">{{ $trainingCategory->new_name }}</option>
+                                    <option value="{{ $trainingCategory->id }}">{{ __('menus.' . $trainingCategory->code) }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -239,7 +239,7 @@
         initTrainingIdSelect2(true);
 
         if (categoryId) {
-            fetch(`{{ route('trainings.get-by-category', ['locale' => $locale, 'category_id' => '__CATEGORY_ID__']) }}`.replace('__CATEGORY_ID__', categoryId))
+            fetch(`{{ route('trainings.get-by-category', ['locale' => $locale, 'category_id' => '__CATEGORY_ID__']) }}?exclude_archived=1`.replace('__CATEGORY_ID__', categoryId))
                 .then(response => response.json())
                 .then(data => {
                     destroyTrainingIdSelect2();

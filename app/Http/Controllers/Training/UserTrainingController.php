@@ -31,6 +31,7 @@ use App\Models\Training;
 use App\Models\TrainingGroup;
 use App\Models\TrainingSelection;
 use App\Models\User;
+use App\Models\UserForm;
 use App\Models\UserTraining;
 use App\Models\UserTrainingModule;
 use App\Models\Notification;
@@ -1962,7 +1963,15 @@ class UserTrainingController extends Controller
 
     public function create_reminder()
     {
-        $trainingCategories = Category::where('code', '!=', 'lockout_sheets')->select('id', 'cat_name', 'new_name')->get();
+        $trainingCategories = Category::whereIn('code', [
+                'online_training_and_evaluation',
+                'online_reading_procedures',
+                'interactive_apprentice_booklet',
+                'form',
+            ])
+            ->select('id', 'cat_name', 'new_name', 'code')
+            ->orderBy('id')
+            ->get();
 
         
         $departments = Department::select('id', 'name')
@@ -2019,8 +2028,10 @@ class UserTrainingController extends Controller
             ->distinct()
             ->pluck('users.id');
 
+        $managerMessage = trim((string) $request->input('message', ''));
+
         foreach ($userIds as $userId) {
-            dispatch(new FriendlyReminderToCompleteMailJob($userId));
+            dispatch(new FriendlyReminderToCompleteMailJob($userId, $managerMessage !== '' ? $managerMessage : null));
         }
 
         return redirect()->back()->with('success', __('message.successfully_registered'));
@@ -2089,6 +2100,14 @@ class UserTrainingController extends Controller
 
     private function getFilteredUsersQuery(Request $request)
     {
+        $category = $request->training_category_id
+            ? Category::select('id', 'code')->find($request->training_category_id)
+            : null;
+
+        if ($category && $category->code === 'form') {
+            return $this->getFilteredFormUsersQuery($request);
+        }
+
         $query = UserTraining::query()
             ->join('users', 'user_training.user_id', '=', 'users.id');
 
@@ -2139,6 +2158,59 @@ class UserTrainingController extends Controller
         })->where(function ($q) {
             $q->where('user_training.certification', 0)
               ->orWhereNull('user_training.certification');
+        });
+
+        return $query;
+    }
+
+    private function getFilteredFormUsersQuery(Request $request)
+    {
+        $query = UserForm::query()
+            ->join('users', 'user_forms.user_id', '=', 'users.id');
+
+        if ($request->training_category_id) {
+            $query->where('user_forms.category_id', $request->training_category_id);
+        }
+
+        if ($request->training_id) {
+            $query->where('user_forms.form_id', $request->training_id);
+        }
+
+        if ($request->department_id) {
+            $query->where('users.department_id', $request->department_id);
+        }
+
+        if ($request->subdepartment_id) {
+            $query->where('users.subdepartment_id', $request->subdepartment_id);
+        }
+
+        if ($request->employer_id) {
+            $query->where('users.employer_id', $request->employer_id);
+        }
+
+        if ($request->job_id) {
+            $query->where('users.work_id', $request->job_id);
+        }
+
+        if ($request->location_id) {
+            $query->where('users.location_id', $request->location_id);
+        }
+
+        if ($request->section_id) {
+            $query->where('users.section_id', $request->section_id);
+        }
+
+        if ($request->employe_category_id) {
+            $query->where('users.employe_category_id', $request->employe_category_id);
+        }
+
+        if ($request->team_id) {
+            $query->where('users.team_id', $request->team_id);
+        }
+
+        $query->where(function ($q) {
+            $q->where('user_forms.completed', 0)
+              ->orWhereNull('user_forms.completed');
         });
 
         return $query;
