@@ -27,4 +27,7 @@ return [
     'disable_selection_title' => 'Disable companies (maintenance mode)',
     'disable_selection_description' => 'Select the companies to put in maintenance mode. Uncheck those you want to keep active.',
     'confirm_disable_selected' => 'Disable selected companies',
+    'company_parent' => 'Parent company',
+    'create_companies_parent' => 'Create a parent company',
+    'group' => 'Group',
 ];

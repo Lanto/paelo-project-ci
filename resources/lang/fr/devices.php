@@ -38,6 +38,9 @@ return [
             'delete' => 'Dispositif supprimé avec succés',
         ],
         'confirm_delete' => 'Êtes-vous sûr de vouloir supprimer ce dispositif ?',
+        'confirm' => [
+            'delete' => 'Êtes-vous sûr de vouloir supprimer ce dispositif ?',
+        ],
     ],
     'table' => [
         'cadenas' => 'Cadenas',

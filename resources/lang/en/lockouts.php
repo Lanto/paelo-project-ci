@@ -108,7 +108,16 @@ return [
         'confirm_delete' => 'Are you sure you want to delete this lockout sheet?',
         'confirm' => [
             'unlink' => 'Are you sure you want to unlink these lockout sheets?',
+            'delete' => 'Are you sure you want to delete this item?',
+            'delete_device' => 'Are you sure you want to delete this device?',
+            'delete_note' => 'Are you sure you want to delete this note?',
+            'delete_trade' => 'Are you sure you want to delete this trade?',
         ],
+        'delete_item_success' => 'Item deleted successfully',
+        'move_item_success' => 'Item moved successfully',
+        'move_note_success' => 'Note moved successfully',
+        'move_trade_success' => 'Trade moved successfully',
+        'store_note_verification_success' => 'Verification note saved successfully',
     ],
     'sections' => [
         'business' => 'Trades',
@@ -144,7 +153,7 @@ return [
     ],
     'table' => [
         'code' => 'Code',
-        'created_at' => 'Created',
+        'created_at' => 'Created on',
         'created_by' => 'Created By',
         'department' => 'Department',
         'equipment_description' => 'Equipment Description',
@@ -167,7 +176,6 @@ return [
         'last_name' => 'Last name',
         'lockout_role' => 'Lockout role',
         'email' => 'Email',
-        'created_at' => 'Created on',
         'last_login' => 'Last login',
         'is_lockout_resp' => 'Lockout responsible',
     ],
@@ -220,16 +228,6 @@ return [
     'is_lockout_resp_description' => 'Is lockout responsible?',
     'lockout_role_description' => 'Lockout role',
     'history' => [
-        'object' => 'Object',
-    ],
-    'role' => [
-        'checker' => 'Checker',
-        'approver' => 'Approver',
-    ],
-    'title' => [
-        'delete_verification' => 'Delete verification',
-    ],
-    'history' => [
         'action' => [
             'CREATE' => 'Create',
             'UPDATE' => 'Edit',
@@ -238,9 +236,9 @@ return [
             'PRINT' => 'Print',
             'DOWNLOAD BLANK LOCKOUT' => 'Download blank lockout sheet',
             'REMISE EN REDACTION' => 'Return to drafting',
-            "AJOUT D'UN APPROBATEUR" => 'Add an approver',
-            "AJOUT D'UN VERIFICATEUR" => 'Add a verifier',
-            "SUPPRESSION D'UN VERIFICATEUR" => 'Remove a verifier',
+            'AJOUT D\'UN APPROBATEUR' => 'Add an approver',
+            'AJOUT D\'UN VERIFICATEUR' => 'Add a verifier',
+            'SUPPRESSION D\'UN VERIFICATEUR' => 'Remove a verifier',
             'SUPPRESSION METIER' => 'Remove a trade',
             'AJOUT NOTE DE PREPARATION' => 'Add a preparation note',
             'AJOUT NOTE DE DECADENASSAGE' => 'Add a release note',
@@ -264,5 +262,16 @@ return [
         'empty_hint' => 'Actions will appear here as changes are made.',
         'unknown_user' => 'Unknown user',
     ],
+    'role' => [
+        'checker' => 'Checker',
+        'approver' => 'Approver',
+    ],
+    'title' => [
+        'delete_verification' => 'Delete verification',
+    ],
     'no_data_available' => 'No data available',
+    'validation' => [
+        'comment_delete_max' => 'The comment must not exceed the maximum number of characters',
+        'comment_delete_required' => 'A comment is required for deletion',
+    ],
 ];

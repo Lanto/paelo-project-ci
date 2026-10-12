@@ -74,13 +74,11 @@ return [
     'verify_code' => 'Vérifier le code',
     'welcome_paelo' => 'Bienvenue à PAÉLO !',
     'login_code' => 'Code de connexion',
-    'invalid_credentials' => "Identifiants de connexion invalides",
+    'invalid_credentials' => 'Identifiants de connexion invalides',
     'other_issue' => 'Autre problème',
     'account_is_blocked' => 'Mon compte est bloqué',
     'no_password' => 'Je n\'ai pas de mot de passe',
     'company_temporarily_stopped_connection' => 'Attention: Votre entreprise a temporairement arrêté votre connexion à PAELO, veuillez contacter votre superviseur pour plus d\'informations. Merci !',
-    
-    // Nouvelles traductions pour le processus de déblocage modifié
     'set_personal_password' => 'Définir votre mot de passe personnel',
     'set_personal_password_instructions' => 'Votre compte a été débloqué avec succès. Veuillez maintenant définir votre mot de passe personnel et votre question de sécurité.',
     'account_unblocked_set_password' => 'Votre compte a été débloqué avec succès. Veuillez maintenant définir votre mot de passe personnel.',
@@ -90,14 +88,10 @@ return [
     'password_min_8_chars' => 'Le mot de passe doit contenir au moins 8 caractères.',
     'password_must_contain_digit' => 'Le mot de passe doit contenir au moins 1 chiffre.',
     'invalid_request' => 'Requête invalide.',
-    
-    // CAPTCHA translations
     'captcha_required' => 'Le code de vérification est requis.',
     'captcha_invalid' => 'Le code de vérification est incorrect.',
     'enter_captcha' => 'Entrez le code de vérification',
     'click_to_refresh' => 'Cliquez sur l\'image pour rafraîchir le code',
-    // login message migration
-
     'welcome_title' => '🔄 Bienvenue sur la nouvelle version de PAELO!',
     'auto_redirect' => 'Vous avez été automatiquement redirigé vers notre nouvelle application PAELO, suite à la mise en service officielle de la nouvelle plateforme. 🎉',
     'action_required_title' => '⚠️ Action requise pour accéder à votre compte :',
@@ -112,17 +106,35 @@ return [
     'reassurance_title' => '🗂️ Rassurez-vous :',
     'reassurance_text' => 'Toutes les autres données (formations, progression, groupes, etc.) ont bien été migrées. Vous devriez retrouver l\'ensemble de votre contenu et historique comme dans l\'ancienne application.',
     'thanks' => 'Merci de votre confiance et bienvenue dans votre nouvelle expérience PAELO !',
-    'migration_alert' => "🔄 Bienvenue sur la nouvelle version de PAELO!\n\nVous avez été automatiquement redirigé vers notre nouvelle application PAELO, suite à la mise en service officielle de la nouvelle plateforme. 🎉\n\n⚠️ Action requise pour accéder à votre compte :\nVeuillez vous connecter avec les mêmes identifiants que vous aviez précédemment.\n\n👉 Pour vous connecter :\n1. Veuillez entrer le code de votre entreprise. Si vous n'avez pas le code, veuillez nous contacter au support@paelo.ca\n2. Veuillez utiliser les mêmes identifiants que vous avez déjà utilisés dans l'ancienne version de PAELO (nom d'utilisateur et mot de passe)\n3. Si vous avez oublié votre mot de passe, veuillez cliquer sur « Mot de passe oublié ».\n4. Si vous êtes complètement bloqué dans le processus de connexion, veuillez nous contacter au support@paelo.ca\n\n🗂️ Rassurez-vous :\nToutes les autres données (formations, progression, groupes, etc.) ont bien été migrées. Vous devriez retrouver l'ensemble de votre contenu et historique comme dans l'ancienne application.\n\nMerci de votre confiance et bienvenue dans votre nouvelle expérience PAELO!",
-    'licence_expired_message' => "La licence de votre entreprise a expiré. Veuillez contacter support@paelo.ca pour demander un renouvellement.",
-    'temporary_shutdown_message' => "L'application n'est actuellement pas accessible en raison d'une fermeture temporaire. Veuillez réessayer plus tard ou contacter support@paelo.ca pour plus de détails.",
-    'technical_problem_message' => "L'application n'est actuellement pas accessible pour des raisons de maintenance technique. Veuillez réessayer plus tard ou contacter support@paelo.ca pour plus de détails.",
-    'use_username_instead' => "Cette adresse email est reliée à plusieurs comptes. Veuillez utiliser votre nom d'utilisateur au lieu de l'email pour vous connecter.",
-    'confirm_reset_password' => "Souhaitez-vous réellement réinitialiser le mot de passe de cet utilisateur? À noter que cette action va lui régénérer un nouveau mot de passe temporaire qui sera envoyé au courriel lié à son profil.",
-    'temporary_password_sent' => "Le mot de passe a bien été réinitialisé et l'utilisateur a été informé.",
-    'reset_password_button' => "Réinitialiser le mot de passe",
-    'password_changed_successfully' => "Le mot de passe a été modifié avec succès.",
-    'tried_reset_password' => "Avez-vous essayé de réinitialiser votre mot de passe ?",
-    'reset_link_check_inbox' => "Veuillez vérifier votre boîte de réception pour le lien de réinitialisation de mot de passe. Si vous l'avez déjà fait mais que vous n'arrivez pas encore à vous connecter, veuillez nous contacter",
-    'contact_form_link' => "Cliquez ici pour le formulaire",
-    'please_click_here' => "Veuillez cliquer ici",
+    'migration_alert' => '🔄 Bienvenue sur la nouvelle version de PAELO!
+
+Vous avez été automatiquement redirigé vers notre nouvelle application PAELO, suite à la mise en service officielle de la nouvelle plateforme. 🎉
+
+⚠️ Action requise pour accéder à votre compte :
+Veuillez vous connecter avec les mêmes identifiants que vous aviez précédemment.
+
+👉 Pour vous connecter :
+1. Veuillez entrer le code de votre entreprise. Si vous n\'avez pas le code, veuillez nous contacter au support@paelo.ca
+2. Veuillez utiliser les mêmes identifiants que vous avez déjà utilisés dans l\'ancienne version de PAELO (nom d\'utilisateur et mot de passe)
+3. Si vous avez oublié votre mot de passe, veuillez cliquer sur « Mot de passe oublié ».
+4. Si vous êtes complètement bloqué dans le processus de connexion, veuillez nous contacter au support@paelo.ca
+
+🗂️ Rassurez-vous :
+Toutes les autres données (formations, progression, groupes, etc.) ont bien été migrées. Vous devriez retrouver l\'ensemble de votre contenu et historique comme dans l\'ancienne application.
+
+Merci de votre confiance et bienvenue dans votre nouvelle expérience PAELO!',
+    'licence_expired_message' => 'La licence de votre entreprise a expiré. Veuillez contacter support@paelo.ca pour demander un renouvellement.',
+    'temporary_shutdown_message' => 'L\'application n\'est actuellement pas accessible en raison d\'une fermeture temporaire. Veuillez réessayer plus tard ou contacter support@paelo.ca pour plus de détails.',
+    'technical_problem_message' => 'L\'application n\'est actuellement pas accessible pour des raisons de maintenance technique. Veuillez réessayer plus tard ou contacter support@paelo.ca pour plus de détails.',
+    'use_username_instead' => 'Cette adresse email est reliée à plusieurs comptes. Veuillez utiliser votre nom d\'utilisateur au lieu de l\'email pour vous connecter.',
+    'confirm_reset_password' => 'Souhaitez-vous réellement réinitialiser le mot de passe de cet utilisateur? À noter que cette action va lui régénérer un nouveau mot de passe temporaire qui sera envoyé au courriel lié à son profil.',
+    'temporary_password_sent' => 'Le mot de passe a bien été réinitialisé et l\'utilisateur a été informé.',
+    'reset_password_button' => 'Réinitialiser le mot de passe',
+    'password_changed_successfully' => 'Le mot de passe a été modifié avec succès.',
+    'tried_reset_password' => 'Avez-vous essayé de réinitialiser votre mot de passe ?',
+    'reset_link_check_inbox' => 'Veuillez vérifier votre boîte de réception pour le lien de réinitialisation de mot de passe. Si vous l\'avez déjà fait mais que vous n\'arrivez pas encore à vous connecter, veuillez nous contacter',
+    'contact_form_link' => 'Cliquez ici pour le formulaire',
+    'please_click_here' => 'Veuillez cliquer ici',
+    'password_incorrect' => 'Le mot de passe est incorrect',
+    'verify_email' => 'Vérifier le courriel',
 ];

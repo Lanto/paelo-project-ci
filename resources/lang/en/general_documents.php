@@ -23,4 +23,6 @@ return [
     'name_required' => 'Name Is Required',
     'save' => 'Save',
     'updated_success' => 'Document Updated Successfully',
+    'confirm_delete' => 'Are you sure you want to delete this document?',
+    'edit_document' => 'Edit document',
 ];

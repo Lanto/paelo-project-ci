@@ -2,8 +2,8 @@
 
 return [
     'assign_presentiel' => 'Atribuir formação presencial',
-    "assign_presentiel_training_to_one_or_more_users" => "Formação presencial",
-    "lms_training_to_one_user" => "Formação LMS",
+    'assign_presentiel_training_to_one_or_more_users' => 'Formação presencial',
+    'lms_training_to_one_user' => 'Formação LMS para um Utilizador',
     'assign_training' => 'Atribuir formação LMS',
     'assign_trainings' => 'Atribuir formações',
     'assignment' => 'Atribuição',
@@ -65,7 +65,6 @@ return [
     'list_of_trainers' => 'Lista de Formadores',
     'live_reading' => 'Leitura ao vivo',
     'lms_training_to_a_batch_of_users' => 'Formação LMS para um grupo de utilizadores',
-    'lms_training_to_one_user' => 'Formação LMS para um Utilizador',
     'location_division' => 'Localização-Divisão',
     'lockout_sheets' => 'Fichas de bloqueio',
     'lockouts' => 'Bloqueio',
@@ -81,7 +80,7 @@ return [
     'my_qr_code' => 'O meu Código QR',
     'entrix' => 'Entrix',
     'my_trainees' => 'Os meus formandos',
-    "my_trainings" => "Minhas ferramentas e formações",
+    'my_trainings' => 'Minhas ferramentas e formações',
     'name_video' => 'Nome do vídeo',
     'non_conform_h_s_inspection_report' => 'Relatório de inspeção de H&S não conforme',
     'notes' => 'Notas',
@@ -152,5 +151,8 @@ return [
     'inspections' => 'Inspeções',
     'import_online_users' => 'Importar utilizadores online',
     'import_presentiel_trainings' => 'Importar formações presenciais',
-    "job_family" => "Família de cargos"
+    'job_family' => 'Família de cargos',
+    'libraryVideos' => 'Videoteca',
+    'libraryvideos' => 'Videoteca',
+    'code_qr_equipment' => 'Código QR do equipamento',
 ];

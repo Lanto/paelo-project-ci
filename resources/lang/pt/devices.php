@@ -38,6 +38,9 @@ return [
             'delete' => 'Dispositivo eliminado com sucesso',
         ],
         'confirm_delete' => 'Tem certeza de que deseja excluir este dispositivo?',
+        'confirm' => [
+            'delete' => 'Tem certeza de que deseja eliminar este dispositivo?',
+        ],
     ],
     'table' => [
         'cadenas' => 'Cadeados',

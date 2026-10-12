@@ -22,6 +22,9 @@ return [
     'items' => 'itens',
     'message' => [
         'empty_list' => 'Nenhuma posição encontrada.',
+        'confirm' => [
+            'delete' => 'Tem certeza de que deseja eliminar esta posição?',
+        ],
     ],
     'position_management' => 'Gestão de cargos',
     'show_title' => 'Detalhes do cargo',

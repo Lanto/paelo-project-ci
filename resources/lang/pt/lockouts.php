@@ -108,7 +108,16 @@ return [
         'confirm_delete' => 'Tem certeza de que deseja excluir esta ficha de bloqueio?',
         'confirm' => [
             'unlink' => 'Tem certeza de que deseja remover o vínculo entre estas fichas de bloqueio?',
+            'delete' => 'Tem certeza de que deseja eliminar este elemento?',
+            'delete_device' => 'Tem certeza de que deseja eliminar este dispositivo?',
+            'delete_note' => 'Tem certeza de que deseja eliminar esta nota?',
+            'delete_trade' => 'Tem certeza de que deseja eliminar esta profissão?',
         ],
+        'delete_item_success' => 'Elemento eliminado com sucesso',
+        'move_item_success' => 'Elemento movido com sucesso',
+        'move_note_success' => 'Nota movida com sucesso',
+        'move_trade_success' => 'Profissão movida com sucesso',
+        'store_note_verification_success' => 'Nota de verificação guardada com sucesso',
     ],
     'sections' => [
         'business' => 'Ocupações',
@@ -219,16 +228,6 @@ return [
     'is_lockout_resp_description' => 'É responsável pelo bloqueio?',
     'lockout_role_description' => 'Função de bloqueio',
     'history' => [
-        'object' => 'Objeto',
-    ],
-    'role' => [
-        'checker' => 'Verificador',
-        'approver' => 'Aprovador',
-    ],
-    'title' => [
-        'delete_verification' => 'Excluir verificação',
-    ],
-    'history' => [
         'action' => [
             'CREATE' => 'Criar',
             'UPDATE' => 'Editar',
@@ -237,9 +236,9 @@ return [
             'PRINT' => 'Imprimir',
             'DOWNLOAD BLANK LOCKOUT' => 'Baixar ficha de bloqueio em branco',
             'REMISE EN REDACTION' => 'Voltar à redação',
-            "AJOUT D'UN APPROBATEUR" => 'Adicionar um aprovador',
-            "AJOUT D'UN VERIFICATEUR" => 'Adicionar um verificador',
-            "SUPPRESSION D'UN VERIFICATEUR" => 'Remover um verificador',
+            'AJOUT D\'UN APPROBATEUR' => 'Adicionar um aprovador',
+            'AJOUT D\'UN VERIFICATEUR' => 'Adicionar um verificador',
+            'SUPPRESSION D\'UN VERIFICATEUR' => 'Remover um verificador',
             'SUPPRESSION METIER' => 'Remover uma ocupação',
             'AJOUT NOTE DE PREPARATION' => 'Adicionar uma nota de preparação',
             'AJOUT NOTE DE DECADENASSAGE' => 'Adicionar uma nota de desbloqueio',
@@ -263,5 +262,16 @@ return [
         'empty_hint' => 'As ações aparecerão aqui à medida que as alterações forem feitas.',
         'unknown_user' => 'Usuário desconhecido',
     ],
+    'role' => [
+        'checker' => 'Verificador',
+        'approver' => 'Aprovador',
+    ],
+    'title' => [
+        'delete_verification' => 'Excluir verificação',
+    ],
     'no_data_available' => 'Nenhum dado de ficha disponível',
+    'validation' => [
+        'comment_delete_max' => 'O comentário não deve exceder o número máximo de caracteres',
+        'comment_delete_required' => 'É necessário um comentário para a eliminação',
+    ],
 ];

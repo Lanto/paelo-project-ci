@@ -38,6 +38,9 @@ return [
             'delete' => 'Device Deleted Successfully',
         ],
         'confirm_delete' => 'Are you sure you want to delete this device?',
+        'confirm' => [
+            'delete' => 'Are you sure you want to delete this device?',
+        ],
     ],
     'table' => [
         'cadenas' => 'Padlock',

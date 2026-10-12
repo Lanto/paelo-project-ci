@@ -44,4 +44,5 @@ return [
     'user_management' => 'Gestión del grupo',
     'users_required' => 'Por favor seleccione al menos un usuario.',
     'clear' => 'Borrar',
+    'matricule_ids' => 'Introduzca una lista de identificadores separados por comas para agregar esos usuarios al grupo',
 ];

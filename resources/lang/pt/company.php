@@ -21,4 +21,11 @@ return [
     'disable_selection_title' => 'Desativar empresas (modo manutenção)',
     'disable_selection_description' => 'Selecione as empresas a colocar em modo manutenção. Desmarque aquelas que deseja manter ativas.',
     'confirm_disable_selected' => 'Desativar empresas selecionadas',
+    'company_parent' => 'Empresa-mãe',
+    'create_companies_parent' => 'Criar uma empresa-mãe',
+    'group' => 'Grupo',
+    'disable_maintenance_all' => 'Desativar a manutenção (todas)',
+    'enable_maintenance_all' => 'Ativar a manutenção (todas)',
+    'maintenance_mode_disabled' => 'Todas as empresas foram reativadas.',
+    'maintenance_mode_enabled' => 'Modo de manutenção ativado para todas as empresas.',
 ];

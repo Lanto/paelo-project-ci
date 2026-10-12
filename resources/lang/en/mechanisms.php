@@ -30,6 +30,7 @@ return [
         ],
         'success' => [
             'delete' => 'The mechanism has been successfully removed',
+            'create' => 'Mechanism created successfully',
         ],
     ],
     'table' => [

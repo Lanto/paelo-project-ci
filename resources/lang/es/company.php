@@ -21,5 +21,11 @@ return [
     'disable_selection_title' => 'Desactivar empresas (modo mantenimiento)',
     'disable_selection_description' => 'Seleccione las empresas a poner en modo mantenimiento. Desmarque las que desea mantener activas.',
     'confirm_disable_selected' => 'Desactivar empresas seleccionadas',
-
+    'company_parent' => 'Empresa matriz',
+    'create_companies_parent' => 'Crear una empresa matriz',
+    'group' => 'Grupo',
+    'disable_maintenance_all' => 'Desactivar el mantenimiento (todas)',
+    'enable_maintenance_all' => 'Activar el mantenimiento (todas)',
+    'maintenance_mode_disabled' => 'Todas las empresas han sido reactivadas.',
+    'maintenance_mode_enabled' => 'Modo de mantenimiento activado para todas las empresas.',
 ];
