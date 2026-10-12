@@ -809,6 +809,20 @@
             background: var(--bs-tertiary-bg, #f8f9fa);
         }
 
+        [data-bs-theme="dark"] .apexcharts-tooltip.apexcharts-theme-light,
+        [data-bs-theme="dark"] .apexcharts-tooltip.apexcharts-theme-dark {
+            background: rgba(17, 28, 45, .96);
+            color: #f1f5f9;
+            border-color: rgba(255, 255, 255, .12);
+        }
+
+        [data-bs-theme="dark"] .apexcharts-tooltip.apexcharts-theme-light .apexcharts-tooltip-title,
+        [data-bs-theme="dark"] .apexcharts-tooltip.apexcharts-theme-dark .apexcharts-tooltip-title {
+            background: rgba(17, 28, 45, .7);
+            color: #f1f5f9;
+            border-bottom-color: rgba(255, 255, 255, .12);
+        }
+
         .select2-container--default .select2-selection--single .select2-selection__arrow b {
             margin-left: -4px;
             margin-top: -2px;
@@ -1083,9 +1097,22 @@
             ];
         }
 
+        function isDarkTheme() {
+            return document.documentElement.getAttribute('data-bs-theme') === 'dark';
+        }
+
         function barOptions(rows, series, height, showLabels) {
+            const mode = isDarkTheme() ? 'dark' : 'light';
             return {
-                chart: { type: 'bar', height: height, toolbar: { show: false }, fontFamily: 'inherit' },
+                chart: {
+                    type: 'bar',
+                    height: height,
+                    toolbar: { show: false },
+                    fontFamily: 'inherit',
+                    background: 'transparent',
+                    foreColor: mode === 'dark' ? '#e9ecef' : '#373d3f',
+                },
+                theme: { mode: mode },
                 series: series,
                 colors: series.map(function (item) { return item.color; }),
                 xaxis: { categories: rows.map(monthLabel) },
@@ -1093,7 +1120,7 @@
                 dataLabels: { enabled: showLabels },
                 legend: { show: false },
                 grid: { strokeDashArray: 4 },
-                tooltip: { shared: true, intersect: false },
+                tooltip: { shared: true, intersect: false, theme: mode },
             };
         }
 
@@ -1190,7 +1217,7 @@
             document.getElementById('demo-nc-ring-value').textContent = String(resolved);
             document.getElementById('demo-nc-ring-caption').textContent = text('of_total', { count: found });
             document.getElementById('demo-nc-legend').innerHTML = '<div>' + dot(palette.resolved) + esc(text('resolved')) + ' <b>' + resolved + '</b></div>'
-                + '<div>' + dot(palette.missed) + esc(text('unresolved')) + ' <b>' + (found - resolved) + '</b></div>';
+                + '<div>' + dot(palette.found) + esc(text('detected')) + ' <b>' + found + '</b></div>';
 
             const ranking = rankingBase
                 .filter(function (row) {
