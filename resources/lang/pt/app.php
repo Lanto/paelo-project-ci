@@ -171,6 +171,7 @@ return [
     'average' => 'Média',
     'back' => 'Voltar',
     'back_to_groups' => 'Voltar aos grupos',
+    'back_to_my_trainings' => 'Voltar às minhas formações',
     'bad_request_400' => 'Pedido inválido (#400)',
     'birth_place' => 'Local de nascimento',
     'board' => 'Painel de controlo',

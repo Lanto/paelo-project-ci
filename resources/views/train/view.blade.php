@@ -46,13 +46,18 @@
                             </a>
                             @endif
                         @endif
-                        <a href="{{ route('train-user.index', [$locale, $user_training->training->category->id]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
-                            <i class="ti ti-arrow-back-up fs-4"></i>
-                            {{ __("app.back") }}
-                        </a>
                     </div>
                 </div>
             </div>
+        </div>
+
+        {{-- Grand bouton centré : revenir à la liste des formations de l'apprenant --}}
+        <div class="text-center my-4">
+            <a href="{{ route('train-user.index', [$locale, $user_training->training->category->id]) }}"
+               class="btn btn-info btn-lg btn-allow-leave d-inline-flex align-items-center justify-content-center gap-2 fs-3 py-3 px-9 shadow-sm">
+                <i class="ti ti-arrow-back-up fs-4"></i>
+                {{ __("app.back_to_my_trainings") }}
+            </a>
         </div>
         <div class="card">
             <div class="card-body">
@@ -339,5 +344,8 @@
 @if ($completed_training && request()->get('ct') && ($user_training->attest_date || $user_training->cert_date))
     @include('components.confetti-celebration')
 @endif
+
+{{-- Restriction de navigation (F5 / recharger / bouton Précédent) spécifique à track-record --}}
+@include('train.partials.lock-navigation', ['redirectUrl' => route('train-user.index', [$locale, $user_training->training->category->id])])
 
 @endsection

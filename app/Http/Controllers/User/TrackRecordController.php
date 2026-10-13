@@ -793,7 +793,12 @@ class TrackRecordController extends Controller
             $completed = $completed_info['completed'];
             $date = $completed_info['date'];
             $duration = $completed_info['duration'];
-            if ($completed && $date)
+            // Garde anti-doublon : ne pas ré-attribuer d'attestation/certification si elle
+            // existe déjà (évite les étoiles multiples lors d'un rechargement/re-soumission).
+            // La réassignation reste possible (remet attestation/certification à 0 au préalable).
+            $already_attested = ($user_training->attestation && $user_training->attest_date)
+                || ($user_training->certification && $user_training->cert_date);
+            if ($completed && $date && (!$already_attested || $user_training->reassigned))
             {
                 $assigned_training = AssignedTraining::where('user_training_id', $user_training->id)->first();
                 AppController::save_training($user_training, $assigned_training, $this->user->id, $date);
@@ -907,7 +912,11 @@ class TrackRecordController extends Controller
             $completed = $completed_info['completed'];
             $date = $completed_info['date'];
             $duration = $completed_info['duration'];
-            if ($completed && $date)
+            // Garde anti-doublon : ne pas ré-attribuer d'attestation/certification si elle
+            // existe déjà (évite les étoiles multiples lors d'un rechargement/re-soumission).
+            $already_attested = ($user_training->attestation && $user_training->attest_date)
+                || ($user_training->certification && $user_training->cert_date);
+            if ($completed && $date && (!$already_attested || $user_training->reassigned))
             {
                 $assigned_training = AssignedTraining::where('user_training_id', $user_training->id)->first();
                 AppController::save_training($user_training, $assigned_training, $this->user->id, $date);

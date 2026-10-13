@@ -171,6 +171,7 @@ return [
     'average' => 'Promedio',
     'back' => 'Atrás',
     'back_to_groups' => 'Volver a los grupos',
+    'back_to_my_trainings' => 'Volver a mis formaciones',
     'bad_request_400' => 'Solicitud incorrecta (#400)',
     'birth_place' => 'Lugar de nacimiento',
     'board' => 'Tablero',

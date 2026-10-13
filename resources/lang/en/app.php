@@ -53,6 +53,7 @@ return [
     'create_training' => 'Create Training',
     'update_training' => 'Update Training',
     'back' => 'Back',
+    'back_to_my_trainings' => 'Back to my trainings',
     'save' => 'Save',
     'saving' => 'Saving',
     'cancel' => 'Cancel',

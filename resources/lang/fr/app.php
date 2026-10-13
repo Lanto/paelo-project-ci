@@ -53,6 +53,7 @@ return [
     'create_training' => 'Créer une formation',
     'update_training' => 'Mettre à jour la formation',
     'back' => 'Retour',
+    'back_to_my_trainings' => 'Revenir à mes formations',
     'save' => 'Enregistrer',
     'saving' => 'Enregistrement en cours',
     'cancel' => 'Annuler',

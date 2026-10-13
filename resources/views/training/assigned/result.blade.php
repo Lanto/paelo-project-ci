@@ -1142,6 +1142,27 @@ if (in_array(auth()->user()->role_user->role->id, [2, 3, 5])) {
                 }
             });
         });
+
+        // Anti double-soumission : empêcher les clics multiples sur "Soumettre"
+        // du modal "Date d'attestation" (évite l'attribution de plusieurs attestations).
+        $(document).on("submit", "#modal-dialog-assigned-training-attestation-form", function() {
+            var $form = $(this);
+            if ($form.data("submitting")) {
+                return false; // soumission déjà en cours -> on bloque
+            }
+            $form.data("submitting", true);
+            $form.find("button[type='submit']").prop("disabled", true)
+                 .css("pointer-events", "none")
+                 .html('<span class="spinner-border spinner-border-sm me-1"></span>{{ __("app.saving") }}');
+        });
+
+        // Réarmer le bouton si le modal est rouvert (ex: erreur serveur sans rechargement).
+        $("#modal-dialog-assigned-training-attestation").on("show.bs.modal", function() {
+            var $form = $("#modal-dialog-assigned-training-attestation-form");
+            $form.removeData("submitting");
+            $form.find("button[type='submit']").prop("disabled", false).css("pointer-events", "")
+                 .html('<i class="ti ti-device-floppy fs-4"></i> {{ __("app.submit") }}');
+        });
     });
 </script>
 
