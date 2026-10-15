@@ -3,11 +3,15 @@
 @section('content')
 @php
     $statusFilter = $statusFilter ?? request('status', 'active');
-    $sortUrl = function (string $column) use ($statusFilter): string {
+    $dossierFilter = $dossierFilter ?? request('dossier', 'all');
+    $dossierSummary = $dossierSummary ?? ['completed' => 0, 'in_progress' => 0, 'none' => 0, 'unassigned' => 0];
+    $dossiers = $dossiers ?? [];
+    $sortUrl = function (string $column) use ($statusFilter, $dossierFilter): string {
         return request()->fullUrlWithQuery([
             'sort_by' => $column,
             'sort_dir' => (request('sort_by', 'fname') === $column && request('sort_dir', 'asc') === 'asc') ? 'desc' : 'asc',
             'status' => $statusFilter,
+            'dossier' => $dossierFilter,
         ]);
     };
     $sortIcon = function (string $column): string {
@@ -18,55 +22,224 @@
             ? '<i class="ti ti-chevron-up"></i>'
             : '<i class="ti ti-chevron-down"></i>';
     };
+    $emptyCategory = ['percent' => 0, 'assigned' => false, 'state' => 'unassigned'];
+    $emptyDossier = [
+        'overall' => 0,
+        'state' => 'unassigned',
+        'categories' => [1 => $emptyCategory, 2 => $emptyCategory, 3 => $emptyCategory, 6 => $emptyCategory],
+    ];
 @endphp
 <style>
-    .table thead th a.sortable-col {
+    .my-trainees .card-header {
+        background: #fff;
+        border-bottom: 1px solid #eef1f4;
+    }
+    .my-trainees .dossier-summary {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: flex-end;
+    }
+    .my-trainees .dossier-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .my-trainees .dossier-pill__dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: currentColor;
+        display: inline-block;
+    }
+    .my-trainees .dossier-pill--completed {
+        color: #1c9b4b;
+        background: #e8f8ee;
+    }
+    .my-trainees .dossier-pill--in_progress {
+        color: #d48806;
+        background: #fff6e5;
+    }
+    .my-trainees .dossier-pill--none {
+        color: #d64545;
+        background: #fdecec;
+    }
+    .my-trainees .dossier-pill--unassigned {
+        color: #6b7280;
+        background: #f3f4f6;
+    }
+    .my-trainees .table thead th {
+        font-size: 13px;
+        font-weight: 700;
+        color: #3d4754;
+        vertical-align: middle;
+        white-space: nowrap;
+        background: #fbfcfd;
+    }
+    .my-trainees .table thead th a.sortable-col {
         color: inherit;
         text-decoration: none;
         cursor: pointer;
         white-space: nowrap;
     }
-    .table thead th a.sortable-col:hover {
+    .my-trainees .table thead th a.sortable-col:hover {
         text-decoration: underline;
     }
+    .my-trainees .table td {
+        vertical-align: middle;
+        min-width: 148px;
+    }
+    .my-trainees .table td.trainee-name {
+        min-width: 190px;
+        font-weight: 600;
+        color: #243140;
+        white-space: nowrap;
+    }
+    .my-trainees .table td.trainee-actions {
+        min-width: 120px;
+        white-space: nowrap;
+    }
+    .my-trainees tr.dossier-row--completed td {
+        background: #f3fbf6;
+    }
+    .my-trainees tr.dossier-row--in_progress td {
+        background: #fffaf0;
+    }
+    .my-trainees tr.dossier-row--none td {
+        background: #fff5f5;
+    }
+    .my-trainees tr.dossier-row--unassigned td {
+        background: #f7f8fa;
+    }
+    .my-trainees tr.dossier-row--completed:hover td {
+        background: #e7f6ed;
+    }
+    .my-trainees tr.dossier-row--in_progress:hover td {
+        background: #fff3dc;
+    }
+    .my-trainees tr.dossier-row--none:hover td {
+        background: #ffe8e8;
+    }
+    .my-trainees tr.dossier-row--unassigned:hover td {
+        background: #eef0f3;
+    }
+    .dossier-metric {
+        min-width: 132px;
+    }
+    .dossier-metric__head {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 700;
+        font-size: 13px;
+        line-height: 1;
+        margin-bottom: 4px;
+    }
+    .dossier-metric__head .ti {
+        font-size: 16px;
+    }
+    .dossier-metric__label {
+        margin-top: 4px;
+        font-size: 11px;
+        line-height: 1.2;
+    }
+    .dossier-bar {
+        height: 7px;
+        border-radius: 99px;
+        background: #e6ebf0;
+        overflow: hidden;
+    }
+    .dossier-bar__fill {
+        height: 100%;
+        border-radius: 99px;
+        min-width: 0;
+    }
+    .dossier-metric--completed { color: #1c9b4b; }
+    .dossier-metric--completed .dossier-bar__fill { background: #2fbe63; }
+    .dossier-metric--in_progress { color: #e09400; }
+    .dossier-metric--in_progress .dossier-bar__fill { background: #f0a202; }
+    .dossier-metric--none { color: #e15b5b; }
+    .dossier-metric--none .dossier-bar__fill {
+        background: #ef5b5b;
+        width: 10px !important;
+    }
+    .dossier-metric--unassigned { color: #6b7280; }
+    .dossier-metric--unassigned .dossier-bar__fill {
+        width: 0 !important;
+    }
+    .my-trainees .status-pill {
+        display: inline-block;
+        border-radius: 999px;
+        padding: 4px 12px;
+        font-size: 12px;
+        font-weight: 700;
+    }
 </style>
-    <div class="main-content container-fluid">
+    <div class="main-content container-fluid my-trainees">
         <section>
             <div class="card">
-                <div class="card-header">
-                    <h4>{{ __('app.trainee_list') }}</h4>
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <h4 class="mb-0">{{ __('app.trainee_list') }}</h4>
+                    <div class="dossier-summary">
+                        <span class="dossier-pill dossier-pill--completed">
+                            <span class="dossier-pill__dot"></span>
+                            {{ trans_choice('app.dossier_completed_count', $dossierSummary['completed'], ['count' => $dossierSummary['completed']]) }}
+                        </span>
+                        <span class="dossier-pill dossier-pill--in_progress">
+                            <span class="dossier-pill__dot"></span>
+                            {{ trans_choice('app.dossier_in_progress_count', $dossierSummary['in_progress'], ['count' => $dossierSummary['in_progress']]) }}
+                        </span>
+                        <span class="dossier-pill dossier-pill--none">
+                            <span class="dossier-pill__dot"></span>
+                            {{ trans_choice('app.dossier_none_count', $dossierSummary['none'], ['count' => $dossierSummary['none']]) }}
+                        </span>
+                        <span class="dossier-pill dossier-pill--unassigned">
+                            <span class="dossier-pill__dot"></span>
+                            {{ trans_choice('app.dossier_unassigned_count', $dossierSummary['unassigned'], ['count' => $dossierSummary['unassigned']]) }}
+                        </span>
+                    </div>
                 </div>
                 <div class="card-body">
                     <form method="GET" action="{{ route('users.mytrainees', $locale) }}" class="mb-3" id="filterForm">
                         <input type="hidden" name="sort_by" value="{{ request('sort_by', 'fname') }}">
                         <input type="hidden" name="sort_dir" value="{{ request('sort_dir', 'asc') }}">
-                        <div class="row g-2">
-                            <div class="col-md-4">
-                                <div class="d-flex gap-2">
-                                    <div style="flex: 1;">
-                                        <select name="search" id="traineeFilter" class="form-control select2" style="width: 100%;">
-                                            <option value="">{{ __('app.select') }}</option>
-                                            @foreach($allTrainees as $trainee)
-                                                <option value="{{ $trainee->id }}" {{ ($search ?? '') == $trainee->id ? 'selected' : '' }}>
-                                                    {{ $trainee->fname }} {{ $trainee->lname }}
-                                                    @if(!empty($trainee->uid))
-                                                        [{{ str_pad($trainee->uid, 3, '0', STR_PAD_LEFT) }}]
-                                                    @endif
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                </div>
+                        <div class="row g-2 align-items-center">
+                            <div class="col-lg-5">
+                                <select name="search" id="traineeFilter" class="form-control select2" style="width: 100%;">
+                                    <option value="">{{ __('app.select') }}</option>
+                                    @foreach($allTrainees as $trainee)
+                                        <option value="{{ $trainee->id }}" {{ ($search ?? '') == $trainee->id ? 'selected' : '' }}>
+                                            {{ $trainee->fname }} {{ $trainee->lname }}
+                                            @if(!empty($trainee->uid))
+                                                [{{ str_pad($trainee->uid, 3, '0', STR_PAD_LEFT) }}]
+                                            @endif
+                                        </option>
+                                    @endforeach
+                                </select>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-lg-3">
                                 <select name="status" id="statusFilter" class="form-select">
                                     <option value="active" {{ $statusFilter === 'active' ? 'selected' : '' }}>{{ __('users.active') }}</option>
                                     <option value="inactive" {{ $statusFilter === 'inactive' ? 'selected' : '' }}>{{ __('users.inactive') }}</option>
                                     <option value="all" {{ $statusFilter === 'all' ? 'selected' : '' }}>{{ __('app.all') }}</option>
                                 </select>
                             </div>
-                            <div class="col-md-auto">
-                                @if(($search ?? '') || $statusFilter !== 'active')
+                            <div class="col-lg-3">
+                                <select name="dossier" id="dossierFilter" class="form-select">
+                                    <option value="all" {{ $dossierFilter === 'all' ? 'selected' : '' }}>{{ __('app.all_dossier_states') }}</option>
+                                    <option value="completed" {{ $dossierFilter === 'completed' ? 'selected' : '' }}>{{ __('app.completed_at_100') }}</option>
+                                    <option value="in_progress" {{ $dossierFilter === 'in_progress' ? 'selected' : '' }}>{{ __('app.in_progress') }}</option>
+                                    <option value="none" {{ $dossierFilter === 'none' ? 'selected' : '' }}>{{ __('app.no_training_done') }}</option>
+                                    <option value="unassigned" {{ $dossierFilter === 'unassigned' ? 'selected' : '' }}>{{ __('app.no_training_assigned') }}</option>
+                                </select>
+                            </div>
+                            <div class="col-lg-auto">
+                                @if(($search ?? '') || $statusFilter !== 'active' || $dossierFilter !== 'all')
                                     <a href="{{ route('users.mytrainees', $locale) }}" class="btn btn-secondary" style="white-space: nowrap;">
                                         <iconify-icon icon="ph:x-bold"></iconify-icon>
                                         {{ __('app.reset') }}
@@ -76,7 +249,7 @@
                         </div>
                     </form>
                     <div class="table-responsive">
-                        <table class="table table-hover">
+                        <table class="table table-hover mb-0">
                             <thead>
                             <tr>
                                 <th>
@@ -86,120 +259,52 @@
                                     </a>
                                 </th>
                                 <th>{{ __('app.status') }}</th>
-                                @if($isSupervisor || $isInstructor)
-                                    <th>{{ __('app.progress') }}</th>
-                                    <th>{{ __('app.attestations') }}</th>
-                                    <th>{{ __('app.certifications') }}</th>
-                                    <th>{{ __('app.time_spent') }}</th>
-                                @endif
+                                <th>{{ __('app.dossier_state') }}</th>
+                                <th>{{ __('app.online_training_short') }}</th>
+                                <th>{{ __('app.procedure_reading_short') }}</th>
+                                <th>{{ __('app.booklet_short') }}</th>
+                                <th>{{ __('app.environment_3d_short') }}</th>
                                 <th>{{ __('app.actions') }}</th>
                             </tr>
                             </thead>
                             <tbody>
                             @forelse($trainees as $trainee)
-                                <tr>
-                                    <td>
+                                @php
+                                    $dossier = $dossiers[$trainee->id] ?? $emptyDossier;
+                                    $isActive = in_array((int) $trainee->status, \App\Models\User::STATUSES_ACTIVE, true);
+                                @endphp
+                                <tr class="dossier-row--{{ $dossier['state'] }}">
+                                    <td class="trainee-name">
                                         {{ $trainee->fname }} {{ $trainee->lname }}
                                         @if(!empty($trainee->uid))
                                             [{{ str_pad($trainee->uid, 3, '0', STR_PAD_LEFT) }}]
                                         @endif
                                     </td>
                                     <td>
-                                        @php
-                                            $isActive = in_array((int) $trainee->status, \App\Models\User::STATUSES_ACTIVE, true);
-                                        @endphp
-                                        <span class="badge {{ $isActive ? 'bg-success' : 'bg-danger' }}">
+                                        <span class="status-pill {{ $isActive ? 'bg-success text-white' : 'bg-danger text-white' }}">
                                             {{ \App\Models\User::statusLabel((int) $trainee->status) }}
                                         </span>
                                     </td>
-                                    
-                                @if($isSupervisor || $isInstructor)
-                                    <td>
-                                        @if($isSupervisor)
-                                            @php
-                                                    $progress = \App\Models\TrackRecord::where('trainee', 3)
-                                                    ->join('user_training', 'track_record.user_training_id', '=', 'user_training.id')
-                                                    ->join('supervisors', 'user_training.id', '=', 'supervisors.user_training_id')
-                                                    ->where('user_training.user_id', $trainee->id)
-                                                    ->where('supervisors.user_id', auth()->user()->id)
-                                                
-                                                    ->count();
-
-                                                $total = \App\Models\TrackRecord::join('user_training', 'track_record.user_training_id', '=', 'user_training.id')
-                                                    ->join('training', 'user_training.training_id', '=', 'training.id')
-                                                    ->join('supervisors', 'user_training.id', '=', 'supervisors.user_training_id')
-                                                    ->where('user_training.user_id', $trainee->id)
-                                                    ->where('supervisors.user_id', auth()->user()->id)
-                                                    ->where('training.category_id', 3)
-                                                    ->count();
-
-                                                $percentage = $total > 0 ? round(($progress / $total) * 100) : 0;
-                                            @endphp
-
-                                            <div class="progress" style="height: 20px;">
-                                                <div class="progress-bar bg-primary" role="progressbar" 
-                                                    style="width: {{ $percentage }}%; height: 20px;" 
-                                                    aria-valuenow="{{ $percentage }}" 
-                                                    aria-valuemin="0" 
-                                                    aria-valuemax="100">
-                                                    {{ $percentage }}%
-                                                </div>
-                                            </div>
-                                        @endif
-                                        @if($isInstructor)
-                                            @php
-                                                $progress = \App\Models\TrackRecord::where('trainee', 3)
-                                                    ->join('user_training', 'track_record.user_training_id', '=', 'user_training.id')
-                                                    ->join('instructors', 'user_training.id', '=', 'instructors.user_training_id')
-                                                    ->where('user_training.user_id', $trainee->id)
-                                                    ->where('instructors.user_id', auth()->user()->id)
-                                                
-                                                    ->count();
-
-                                                $total = \App\Models\TrackRecord::join('user_training', 'track_record.user_training_id', '=', 'user_training.id')
-                                                    ->join('training', 'user_training.training_id', '=', 'training.id')
-                                                    ->join('instructors', 'user_training.id', '=', 'instructors.user_training_id')
-                                                    ->where('user_training.user_id', $trainee->id)
-                                                    ->where('instructors.user_id', auth()->user()->id)
-                                                    ->where('training.category_id', 3)
-                                                    ->count();
-
-                                                $percentage = $total > 0 ? round(($progress / $total) * 100) : 0;
-                                            @endphp
-
-                                            <div class="progress" style="height: 20px;">
-                                                <div class="progress-bar bg-primary" role="progressbar" 
-                                                    style="width: {{ $percentage }}%; height: 20px;" 
-                                                    aria-valuenow="{{ $percentage }}" 
-                                                    aria-valuemin="0" 
-                                                    aria-valuemax="100">
-                                                    {{ $percentage }}%
-                                                </div>
-                                            </div>
-                                        @endif
-                                    </td>
-                                    <td></td>   
-                                    <td></td>
-                                    <td></td>
-                                @endif
-                                    <td>
+                                    <td>@include('management.users.partials.dossier-progress', ['percent' => $dossier['overall'], 'state' => $dossier['state']])</td>
+                                    @foreach([1, 2, 3, 6] as $categoryId)
+                                        <td>@include('management.users.partials.dossier-progress', ['percent' => $dossier['categories'][$categoryId]['percent'], 'state' => $dossier['categories'][$categoryId]['state']])</td>
+                                    @endforeach
+                                    <td class="trainee-actions">
                                         <a href="{{ route('users.traineedetails', [$locale, 'trainee_id' => $trainee->id]) }}" class="btn btn-sm btn-primary">
-                                            <iconify-icon icon="ph:select"></iconify-icon>
                                             {{ __('app.select') }}
                                         </a>
-
                                     </td>
                                 </tr>
-
                             @empty
                                 <tr>
-                                    <td colspan="{{ ($isSupervisor || $isInstructor) ? 7 : 3 }}" class="text-center">{{ __('app.no_trainees_found') }}</td>
+                                    <td colspan="8" class="text-center">{{ __('app.no_trainees_found') }}</td>
                                 </tr>
                             @endforelse
                             </tbody>
                         </table>
                     </div>
                 </div>
+            </div>
         </section>
     </div>
 
@@ -209,7 +314,6 @@
 @push('scripts')
 <script>
     $(document).ready(function() {
-        // Initialize Select2
         $('#traineeFilter').select2({
             placeholder: '{{ __('app.search_by_name_or_family_name_or_matricule_id') }}',
             allowClear: true,
@@ -224,12 +328,7 @@
             }
         });
 
-        // Auto-submit on change
-        $('#traineeFilter').on('change', function() {
-            $('#filterForm').submit();
-        });
-
-        $('#statusFilter').on('change', function() {
+        $('#traineeFilter, #statusFilter, #dossierFilter').on('change', function() {
             $('#filterForm').submit();
         });
     });

@@ -10,6 +10,12 @@ foreach ($is_visible_training_list as $var => $val)
         $col_training_visible++;
     }
 }
+$is_visible_training_department_id = $is_visible_training_department_id ?? 0;
+$is_visible_training_subdepartment_id = $is_visible_training_subdepartment_id ?? 0;
+$is_visible_training_section_id = $is_visible_training_section_id ?? 0;
+$is_visible_training_work_id = $is_visible_training_work_id ?? 0;
+$is_visible_training_location_id = $is_visible_training_location_id ?? 0;
+$is_visible_equipement_id = $is_visible_equipement_id ?? 0;
 @endphp
 <div class="card" id="{{ $training_name }}">
     <div class="card-body">

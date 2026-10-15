@@ -1557,5 +1557,18 @@ return [
     "cumulative_since_date" => "Cumul depuis une date",
     "cumulative_hint" => "La date de début reste fixe et la date de fin avance à chaque envoi.",
     "cumulative_start_date" => "Date de début du cumul",
+    "dossier_state" => "État du dossier",
+    "all_dossier_states" => "Tous les états du dossier",
+    "completed_at_100" => "Complété à 100 %",
+    "no_training_done" => "Aucune formation faite",
+    "no_training_assigned" => "Aucune formation assignée",
+    "dossier_completed_count" => "{0} 0 complété à 100 %|{1} :count complété à 100 %|[2,*] :count complétés à 100 %",
+    "dossier_in_progress_count" => "{0} 0 en cours|{1} :count en cours|[2,*] :count en cours",
+    "dossier_none_count" => "{0} 0 aucune formation faite|{1} :count aucune formation faite|[2,*] :count aucune formation faite",
+    "dossier_unassigned_count" => "{0} 0 aucune formation assignée|{1} :count aucune formation assignée|[2,*] :count aucune formation assignée",
+    "online_training_short" => "Formation en ligne",
+    "procedure_reading_short" => "Lecture de procédure",
+    "booklet_short" => "Carnet",
+    "environment_3d_short" => "Environnement 3D",
 ];
 
