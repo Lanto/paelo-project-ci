@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Lockouts;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Lockouts\ExportLockoutsRequest;
 use App\Http\Requests\Lockouts\ExportLockoutsUsersRequest;
+use App\Http\Requests\Lockouts\UpdateLockoutItemDeviceRequest;
 use App\Models\Company;
 use App\Models\Department;
 use App\Models\Devices;
@@ -24,10 +25,12 @@ use App\Models\Trades;
 use App\Models\User;
 use App\Services\SpreadsheetExportService;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 use Spatie\LaravelPdf\Facades\Pdf;
 use Storage;
 
@@ -716,6 +719,48 @@ class LockoutsController extends Controller
         return redirect()->route('lockouts.configure', [$locale, $lockout])
             ->with('success', trans('lockouts.message.delete_item_success'))
             ->withFragment('lockout');
+    }
+
+    public function editItem(string $locale, Lockouts $lockout, LockoutItems $item): View
+    {
+        $this->assertDeviceItem($lockout, $item);
+
+        $item->load([
+            'itemable.instruction',
+            'itemable.position',
+            'itemable.position_decad',
+            'itemable.mechanism',
+        ]);
+
+        $positions = Positions::forCompany(['id', 'label_fr', 'label_en']);
+        $instructions = Instructions::forCompany(['id', 'label_fr', 'label_en']);
+        $mechanisms = Mechanisms::forCompany(['id', 'type']);
+
+        return view('lockouts.configure.edit-device', compact(
+            'lockout',
+            'item',
+            'positions',
+            'instructions',
+            'mechanisms',
+        ));
+    }
+
+    public function updateItem(UpdateLockoutItemDeviceRequest $request, string $locale, Lockouts $lockout, LockoutItems $item): RedirectResponse
+    {
+        $this->assertDeviceItem($lockout, $item);
+
+        $item->update($request->validated());
+
+        return redirect()->route('lockouts.configure', [$locale, $lockout])
+            ->with('success', trans('lockouts.device_override.updated'))
+            ->withFragment('lockout');
+    }
+
+    private function assertDeviceItem(Lockouts $lockout, LockoutItems $item): void
+    {
+        abort_unless((int) $lockout->company_id === (int) auth()->user()->company_id, 404);
+        abort_unless((int) $item->lockout_id === (int) $lockout->id, 404);
+        abort_unless($lockout->isDevice($item), 404);
     }
 
     public function storeNotesPreparation($locale, Lockouts $lockout, Request $request)

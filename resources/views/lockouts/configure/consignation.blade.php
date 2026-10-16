@@ -15,7 +15,8 @@
                 <th>{{ __("devices.table.emplacement") }}</th>
                 <th width="20%">{{ __("devices.table.instruction") }}</th>
                 <th>{{ __("devices.table.image") }}</th>
-                <th>{{ __("devices.table.position") }}</th>
+                <th>{{ __("devices.table.position_cad") }}</th>
+                <th>{{ __("lockouts.device_override.position_operation") }}</th>
                 <th>{{ __("devices.table.cadenas") }}</th>
                 <th>{{ __("devices.table.mechanism") }}</th>
                 @if (isset($mode) && $mode == 'configure')
@@ -32,12 +33,13 @@
                         <td><img src="{{ $item->itemable->icon?->icon }}" alt="{{ $item->itemable->icon?->icon }}" title="{{ $item->itemable->icon?->icon }}" class="img-fluid" style="max-width: 50px;"></td>
                         <td>{{ $item->itemable->energy?->label }}</td>
                         <td>{{ $item->itemable->emplacement }}</td>
-                        <td>{{ $item->itemable->instruction->label }}</td>
+                        <td>{{ $item->resolvedInstruction()?->label }}</td>
                         <td><img src="{{ $item->itemable->image }}" alt="{{ $item->itemable->image }}" title="{{ $item->itemable->image }}" class="img-fluid" style="max-width: 50px;"></td>
-                        <td>{{ $item->itemable->position->label }}</td>
+                        <td>{{ $item->resolvedPositionCad()?->label }}</td>
+                        <td>{{ $item->resolvedPositionOperation()?->label }}</td>
                         <td>{{ $item->itemable->need_lockpad ? __('app.yes') : __('app.no') }}</td>
                         <td>
-                            <img src="{{ $item->itemable->mechanism?->icon }}" alt="{{ $item->itemable->mechanism?->type }}" title="{{ $item->itemable->mechanism?->title }}" class="img-fluid" style="max-width: 50px;">
+                            <img src="{{ $item->resolvedMechanism()?->icon }}" alt="{{ $item->resolvedMechanism()?->type }}" title="{{ $item->resolvedMechanism()?->title }}" class="img-fluid" style="max-width: 50px;">
                         </td>
                         @if (isset($mode) && $mode == 'configure')
                             <td>
@@ -58,7 +60,7 @@
                                             </button>
                                         </form>
                                     @endif
-                                    <a href="#" class="btn btn-link p-0 me-3" title="{{ __('app.button.title.edit') }}">
+                                    <a href="{{ route('lockouts.configure.items.edit', [$locale, $lockout, $item]) }}" class="btn btn-link p-0 me-3" title="{{ __('app.button.title.edit') }}">
                                         <i class="ti ti-edit fs-5 text-warning"></i>
                                     </a>
                                     <form action="{{ route('lockouts.configure.items.destroy', [$locale, $lockout, $item]) }}" method="post">
@@ -75,7 +77,7 @@
                 @elseif ($lockout->isNote($item))
                     <tr>
                         <td>{{ $item->order }}</td>
-                        <td colspan="9" class="note-label-full">
+                        <td colspan="10" class="note-label-full">
                             
                     {{-- @dd($item->itemable) --}}
                             {!! $item->itemable->labelFull !!}

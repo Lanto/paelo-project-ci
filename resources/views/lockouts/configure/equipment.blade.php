@@ -11,7 +11,7 @@
     </div>
     <div class="col-6 text-left"> 
         <h4>
-            <span class="text-center border rounded p-2">{{ $lockout->devicesWithMechanism()->count() }}</span>&nbsp;Mécanismes | mechanisms
+            <span class="text-center border rounded p-2">{{ $lockout->mechanismGroups()->sum('count') }}</span>&nbsp;Mécanismes | mechanisms
         </h4>
     </div>
 </div>
@@ -27,18 +27,14 @@
         </tr>
     </thead>
     <tbody>
-        @foreach ($lockout->devicesWithMechanism()->unique('itemable.mechanism_id') as $item)
+        @foreach ($lockout->mechanismGroups() as $group)
             <tr>
-                <td>{{ $loop->index + 1 }}</td>
+                <td>{{ $loop->iteration }}</td>
                 <td>
-                    <img src="{{ $item->itemable->mechanism->icon }}" alt="{{ $item->itemable->mechanism->type }}" title="{{ $item->itemable->mechanism->title }}" class="img-fluid" style="max-width: 50px;">
+                    <img src="{{ $group['mechanism']->icon }}" alt="{{ $group['mechanism']->type }}" title="{{ $group['mechanism']->title }}" class="img-fluid" style="max-width: 50px;">
                 </td>
-                <td>{{ $item->itemable->mechanism->type }}</td>
-                <td>
-                    {{ $lockout->devicesWithMechanism()->filter(function($_item) use ($item) {
-                        return $item->itemable->mechanism_id === $_item->itemable->mechanism_id;
-                    })->count() }}
-                </td>
+                <td>{{ $group['mechanism']->type }}</td>
+                <td>{{ $group['count'] }}</td>
             </tr>
         @endforeach
     </tbody>

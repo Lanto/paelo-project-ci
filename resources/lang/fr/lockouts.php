@@ -274,4 +274,11 @@ return [
         'comment_delete_max' => 'Le commentaire ne doit pas dépasser le nombre maximal de caractères',
         'comment_delete_required' => 'Un commentaire est requis pour la suppression',
     ],
+    'device_override' => [
+        'title' => 'Modifier le dispositif de cette fiche',
+        'position_operation' => 'Position d\'opération',
+        'use_device' => 'Valeur du dispositif : :value',
+        'empty' => 'aucune',
+        'updated' => 'Dispositif de la fiche mis à jour.',
+    ],
 ];

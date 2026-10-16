@@ -4,13 +4,16 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 
 class Lockouts extends Model
 {
     use HasFactory;
 
-    const STORAGE = "lockouts/equipment/images";
-    const PUBLIC_STORAGE = "lockouts/equipment/images/";
+    const STORAGE = 'lockouts/equipment/images';
+
+    const PUBLIC_STORAGE = 'lockouts/equipment/images/';
+
     const STATUSES = [
         'draft' => 'draft',
         'writed' => 'writed',
@@ -18,7 +21,7 @@ class Lockouts extends Model
         'approved' => 'approved',
     ];
 
-    const DEFAULT_IMAGE = "no-image.png";
+    const DEFAULT_IMAGE = 'no-image.png';
 
     protected $guarded = [];
 
@@ -84,13 +87,13 @@ class Lockouts extends Model
 
     public function notesPreparation()
     {
-        //filter notes by type preparation
+        // filter notes by type preparation
         return $this->belongsToMany(Notes::class, 'lockouts_notes', 'lockout_id', 'note_id')->withPivot('order')->orderBy('order')->where('type', 'PREPA');
     }
 
     public function notesDeconsignation()
     {
-        //filter notes by type deconsignation
+        // filter notes by type deconsignation
         return $this->belongsToMany(Notes::class, 'lockouts_notes', 'lockout_id', 'note_id')->withPivot('order')->orderBy('order')->where('type', 'DECAD');
     }
 
@@ -113,21 +116,42 @@ class Lockouts extends Model
     {
         return $this->lockoutItems()
             ->where('itemable_type', Devices::class)
-            ->with('itemable');
+            ->withResolvedRelations();
     }
 
     public function devicesWithLockpad()
     {
-        return $this->devices()->get()->filter(function($device) {
+        return $this->devices()->get()->filter(function ($device) {
             return $device->itemable->need_lockpad;
         });
     }
 
     public function devicesWithMechanism()
     {
-        return $this->devices()->get()->filter(function($device) {
-            return $device->itemable->mechanism !== null;
+        return $this->devices()->get()->filter(function (LockoutItems $item) {
+            return $item->resolvedMechanism() !== null;
         });
+    }
+
+    private ?Collection $resolvedMechanismGroups = null;
+
+    public function mechanismGroups(): Collection
+    {
+        if ($this->resolvedMechanismGroups instanceof Collection) {
+            return $this->resolvedMechanismGroups;
+        }
+
+        $this->resolvedMechanismGroups = $this->devicesWithMechanism()
+            ->groupBy(fn (LockoutItems $item): int => (int) $item->resolvedMechanismId())
+            ->map(function (Collection $items): array {
+                return [
+                    'mechanism' => $items->first()->resolvedMechanism(),
+                    'count' => $items->count(),
+                ];
+            })
+            ->values();
+
+        return $this->resolvedMechanismGroups;
     }
 
     public function notes()
@@ -139,13 +163,13 @@ class Lockouts extends Model
 
     public function getEquipmentImageFilepathAttribute()
     {
-        return $this->equipment_image ? asset(Lockouts::PUBLIC_STORAGE . $this->equipment_image) : asset(Lockouts::PUBLIC_STORAGE . Lockouts::DEFAULT_IMAGE);
+        return $this->equipment_image ? asset(Lockouts::PUBLIC_STORAGE.$this->equipment_image) : asset(Lockouts::PUBLIC_STORAGE.Lockouts::DEFAULT_IMAGE);
     }
 
     public function allItems()
     {
         return $this->lockoutItems()
-            ->with('itemable')
+            ->withResolvedRelations()
             ->orderBy('order');
     }
 

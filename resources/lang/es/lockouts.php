@@ -274,4 +274,11 @@ return [
         'comment_delete_max' => 'El comentario no debe superar el número máximo de caracteres',
         'comment_delete_required' => 'Se requiere un comentario para la eliminación',
     ],
+    'device_override' => [
+        'title' => 'Modificar el dispositivo de esta ficha',
+        'position_operation' => 'Posición de operación',
+        'use_device' => 'Valor del dispositivo: :value',
+        'empty' => 'ninguno',
+        'updated' => 'Dispositivo de la ficha actualizado.',
+    ],
 ];

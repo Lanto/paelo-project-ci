@@ -274,4 +274,11 @@ return [
         'comment_delete_max' => 'The comment must not exceed the maximum number of characters',
         'comment_delete_required' => 'A comment is required for deletion',
     ],
+    'device_override' => [
+        'title' => 'Edit the device on this sheet',
+        'position_operation' => 'Operating position',
+        'use_device' => 'Device value: :value',
+        'empty' => 'none',
+        'updated' => 'Sheet device updated.',
+    ],
 ];
