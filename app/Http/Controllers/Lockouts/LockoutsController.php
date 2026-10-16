@@ -8,6 +8,7 @@ use App\Http\Requests\Lockouts\ExportLockoutsUsersRequest;
 use App\Http\Requests\Lockouts\UpdateLockoutItemDeviceRequest;
 use App\Models\Company;
 use App\Models\Department;
+use App\Models\DeviceIcons;
 use App\Models\Devices;
 use App\Models\Energies;
 use App\Models\Instructions;
@@ -538,8 +539,13 @@ class LockoutsController extends Controller
         $mode = 'configure';
         $statuses = Lockouts::STATUSES;
         $data = $this->getDependencies();
+        $icons = DeviceIcons::forCompany(['id', 'description_fr', 'description_en']);
+        $energies = Energies::forCompany(['id', 'label_fr', 'label_en']);
+        $positions = Positions::forCompany(['id', 'label_fr', 'label_en']);
+        $instructions = Instructions::forCompany(['id', 'label_fr', 'label_en']);
+        $mechanisms = Mechanisms::forCompany(['id', 'type']);
 
-        return view('lockouts.configure', $data + compact('lockout', 'trades', 'notesPreparation', 'notesDeconsignation', 'devices', 'device_notes', 'mode', 'statuses', 'user_verifiers', 'lockout_verifications', 'lockout_note_verifications', 'user_approvers'));
+        return view('lockouts.configure', $data + compact('lockout', 'trades', 'notesPreparation', 'notesDeconsignation', 'devices', 'device_notes', 'mode', 'statuses', 'user_verifiers', 'lockout_verifications', 'lockout_note_verifications', 'user_approvers', 'icons', 'energies', 'positions', 'instructions', 'mechanisms'));
     }
 
     public function storeNotesDeconsignation($locale, Lockouts $lockout, Request $request)

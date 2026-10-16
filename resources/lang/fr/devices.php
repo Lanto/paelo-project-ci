@@ -41,6 +41,7 @@ return [
         'confirm' => [
             'delete' => 'Êtes-vous sûr de vouloir supprimer ce dispositif ?',
         ],
+        'network_error' => 'Impossible d\'enregistrer le dispositif. Réessayez.',
     ],
     'table' => [
         'cadenas' => 'Cadenas',
@@ -64,4 +65,7 @@ return [
     'alert_device_instruction' => 'Vous vous apprêtez à modifier le dispositif de consignation. Cette modification sera appliquée à <b>toutes les fiches de consignation</b> associées à ce dispositif.',
     'information_device' => 'Information sur le dispositif',
     'information_device_instruction' => 'Le dispositif de consignation est associé à des fiches de consignation. Vous ne pouvez pas modifier le dispositif sans modifier les fiches de consignation associées.',
-    ];
+    'modal' => [
+        'create_title' => 'Créer un dispositif',
+    ],
+];

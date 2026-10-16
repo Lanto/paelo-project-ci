@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Lockouts;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Lockouts\ExportDevicesRequest;
+use App\Http\Requests\Lockouts\StoreDeviceFromConfigurationRequest;
 use App\Models\DeviceIcons;
 use App\Models\Devices;
 use App\Models\Energies;
@@ -13,6 +14,7 @@ use App\Models\Mechanisms;
 use App\Models\Positions;
 use App\Services\SpreadsheetExportService;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 
@@ -197,6 +199,41 @@ class DevicesController extends Controller
         }
 
         return redirect()->route('devices.index', app()->getLocale())->with('success', __('devices.message.success.create'));
+    }
+
+    public function storeFromConfiguration(StoreDeviceFromConfigurationRequest $request): JsonResponse
+    {
+        $validated = $request->validated();
+        $imageName = time().'_'.$request->file('image')->getClientOriginalName();
+        $request->file('image')->storeAs(Devices::STORAGE, $imageName);
+
+        $device = new Devices;
+        $device->device_id = $validated['device_id'];
+        $device->icon_id = $validated['icon_id'];
+        $device->energy_id = $validated['energy_id'];
+        $device->position_id = $validated['position_id'];
+        $device->description = $validated['description'];
+        $device->emplacement = $validated['emplacement'];
+        $device->instruction_id = $validated['instruction_id'];
+        $device->mechanism_id = $validated['mechanism_id'];
+        $device->position_decad_id = $validated['position_decad_id'];
+        $device->need_lockpad = $validated['need_lockpad'];
+        $device->image = $imageName;
+        $device->company_id = auth()->user()->company_id;
+        $device->save();
+
+        LockoutHistory::logAction(
+            auth()->user()->id,
+            LockoutHistory::ACTION_CREATE,
+            LockoutHistory::OBJECT_DEVICE,
+            $device->id,
+            'Création d\'un device'
+        );
+
+        return response()->json([
+            'id' => $device->id,
+            'label' => $device->device_id,
+        ]);
     }
 
     /**

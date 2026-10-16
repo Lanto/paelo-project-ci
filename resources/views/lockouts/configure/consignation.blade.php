@@ -4,21 +4,21 @@
     </div>
 </div>
 <div class="row border py-3">
-    <div class="{{ $setting->table_div_class }}">
+    <div class="{{ $setting->table_div_class }} lockout-consignation-table">
         <table class="table mb-0 table-hover display">
             <thead class="{{ $setting->table_thead_class }}">
             <tr>
-                <th>{{ __("devices.table.order") }}</th>
+                <th class="col-order">{{ __("devices.table.order") }}</th>
                 <th>{{ __("devices.table.device_id") }}</th>
-                <th>{{ __("devices.table.icon") }}</th>
+                <th class="col-media">{{ __("devices.table.icon") }}</th>
                 <th>{{ __("devices.table.energy") }}</th>
                 <th>{{ __("devices.table.emplacement") }}</th>
-                <th width="20%">{{ __("devices.table.instruction") }}</th>
-                <th>{{ __("devices.table.image") }}</th>
-                <th>{{ __("devices.table.position_cad") }}</th>
-                <th>{{ __("lockouts.device_override.position_operation") }}</th>
-                <th>{{ __("devices.table.cadenas") }}</th>
-                <th>{{ __("devices.table.mechanism") }}</th>
+                <th class="col-text">{{ __("devices.table.instruction") }}</th>
+                <th class="col-media">{{ __("devices.table.image") }}</th>
+                <th class="col-text">{{ __("devices.table.position_cad") }}</th>
+                <th class="col-text">{{ __("lockouts.device_override.position_operation") }}</th>
+                <th class="col-flag">{{ __("devices.table.cadenas") }}</th>
+                <th class="col-media">{{ __("devices.table.mechanism") }}</th>
                 @if (isset($mode) && $mode == 'configure')
                     <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
                 @endif
@@ -124,6 +124,40 @@
     </div>
 </div>
 
+<style>
+    .lockout-consignation-table.table-responsive {
+        overflow-x: hidden;
+    }
+
+    .lockout-consignation-table table {
+        table-layout: fixed;
+        width: 100%;
+    }
+
+    .lockout-consignation-table table thead th,
+    .lockout-consignation-table table tbody td {
+        white-space: normal;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+        vertical-align: middle;
+    }
+
+    .lockout-consignation-table table .col-order { width: 4%; }
+    .lockout-consignation-table table .col-media { width: 6%; }
+    .lockout-consignation-table table .col-flag { width: 7%; }
+    .lockout-consignation-table table .col-text { width: 14%; }
+
+    .lockout-consignation-table table img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    .lockout-consignation-table table .table-actions {
+        width: 9%;
+        white-space: nowrap;
+    }
+</style>
+
 @if (isset($mode) && $mode == 'configure' && !in_array($lockout->status, ['verified', 'approved']))
 <div class="row py-3">
     <div class="col-12">
@@ -132,12 +166,18 @@
             @csrf
             <div class="form-group">
                 <label for="device_id">{{ __("devices.table.device_id") }}</label>
-                <select name="device_id" id="device_id" class="form-control">
-                    <option value="">{{ __("app.select") }}</option>
-                    @foreach ($devices as $device)
-                        <option value="{{ $device->id }}">{{ $device->device_id }}</option>
-                    @endforeach
-                </select>
+                <div class="d-flex flex-column flex-md-row gap-2 align-items-stretch">
+                    <select name="device_id" id="device_id" class="form-control">
+                        <option value="">{{ __("app.select") }}</option>
+                        @foreach ($devices as $device)
+                            <option value="{{ $device->id }}">{{ $device->device_id }}</option>
+                        @endforeach
+                    </select>
+                    <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#modal-create-device" aria-label="{{ __('devices.create_device') }}">
+                        <iconify-icon icon="tabler:plus"></iconify-icon>
+                        <span class="d-none d-md-inline ms-2">{{ __('devices.create_device') }}</span>
+                    </button>
+                </div>
             </div>
             <div class="row">or</div>
             <div class="form-group">
@@ -160,6 +200,7 @@
             </div>
             <button type="submit" class="btn btn-primary mt-3">{{ __("app.add") }}</button>
         </form>
+        @include('lockouts.configure.partials.create-device-modal')
     </div>
 </div>
 @endif

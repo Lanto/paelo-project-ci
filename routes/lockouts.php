@@ -183,6 +183,7 @@ Route::middleware('auth', 'access')->group(function () {
                 Route::get('/edit/{device}', [DevicesController::class, 'edit'])->name('devices.edit');
                 Route::put('/update/{device}', [DevicesController::class, 'update'])->name('devices.update');
                 Route::post('/store', [DevicesController::class, 'store'])->name('devices.store');
+                Route::post('/store-from-configuration', [DevicesController::class, 'storeFromConfiguration'])->name('devices.store-from-configuration');
                 Route::delete('/destroy/{device}', [DevicesController::class, 'destroy'])->name('devices.destroy');
             });
         });
