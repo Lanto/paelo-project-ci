@@ -62,4 +62,6 @@ return [
     ],
     'alert_device' => 'Alert of device modification',
     'alert_device_instruction' => 'You are about to modify the device. This modification will be applied to <b>all lockouts</b> associated with this device.',
+    'information_device' => 'Information on the device',
+    'information_device_instruction' => 'The device is associated with lockouts. You cannot modify the device without modifying the lockouts associated with it.',
 ];

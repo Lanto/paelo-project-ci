@@ -62,4 +62,6 @@ return [
     ],
     'alert_device' => 'Alerta de modificação de dispositivo de consignação',
     'alert_device_instruction' => 'Você está prestes a modificar o dispositivo de consignação. Esta modificação será aplicada a <b>todas as fichas de consignação</b> associadas a este dispositivo.',
+    'information_device' => 'Informação sobre o dispositivo',
+    'information_device_instruction' => 'O dispositivo de consignação está associado a fichas de consignação. Você não pode modificar o dispositivo sem modificar as fichas de consignação associadas.',
 ];
