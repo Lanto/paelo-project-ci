@@ -78,7 +78,7 @@ return [
     'meeting_presentation' => 'Reunión/presentación',
     'my_profile' => 'Mi perfil',
     'my_qr_code' => 'Mi Código QR',
-    'entrix' => 'Entrix',
+    'entrix' => 'Vorio',
     'my_trainees' => 'Mis aprendices',
     "my_trainings" => "Mis herramientas y formaciones",
     'name_video' => 'Nombre del video',

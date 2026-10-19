@@ -387,7 +387,7 @@ class AdminController extends Controller
     }
 
     /**
-     * Page dédiée Entrix (liée depuis la tuile du tableau de bord admin).
+     * Page dédiée Vorio (liée depuis la tuile du tableau de bord admin).
      */
     public function entrix(Request $request)
     {
