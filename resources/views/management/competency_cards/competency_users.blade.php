@@ -61,8 +61,8 @@
                                 <label for="service_id" class="form-label">{{ __('users.service') }}</label>
                                 <select id="service_id" class="form-control" name="service_id" required>
                                     <option value="">{{ __('users.sectionservice') }}</option>
-                                            @foreach($services as $service)
-                                    <option value="{{ $service->id }}" {{ (string) old('service_id') === (string) $service->id ? 'selected' : '' }}>{{ $service->name }}</option>
+                                    @foreach($services as $service)
+                                    <option value="{{ $service->id }}" data-competency-id="{{ $service->competency_id }}" {{ (string) old('service_id') === (string) $service->id ? 'selected' : '' }}>{{ $service->name }}</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -117,4 +117,54 @@
 
 </div>
 
+@endsection
+
+@section('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const competencySelect = document.getElementById('competency_id');
+    const serviceSelect = document.getElementById('service_id');
+    if (!competencySelect || !serviceSelect) {
+        return;
+    }
+
+    const placeholder = serviceSelect.querySelector('option[value=""]');
+    const services = Array.from(serviceSelect.querySelectorAll('option[data-competency-id]')).map(function (option) {
+        return {
+            value: option.value,
+            label: option.textContent,
+            competencyId: String(option.dataset.competencyId || '')
+        };
+    });
+    const initialServiceId = serviceSelect.value;
+
+    function renderServices(selectedId) {
+        const competencyId = String(competencySelect.value || '');
+        serviceSelect.innerHTML = '';
+        if (placeholder) {
+            serviceSelect.appendChild(placeholder.cloneNode(true));
+        }
+
+        services.forEach(function (service) {
+            if (competencyId === '' || service.competencyId !== competencyId) {
+                return;
+            }
+            const option = document.createElement('option');
+            option.value = service.value;
+            option.textContent = service.label;
+            option.dataset.competencyId = service.competencyId;
+            if (selectedId && String(selectedId) === service.value) {
+                option.selected = true;
+            }
+            serviceSelect.appendChild(option);
+        });
+    }
+
+    renderServices(initialServiceId);
+
+    competencySelect.addEventListener('change', function () {
+        renderServices('');
+    });
+});
+</script>
 @endsection

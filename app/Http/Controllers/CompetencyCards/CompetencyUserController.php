@@ -111,7 +111,7 @@ class CompetencyUserController extends Controller
                 ->orderBy('name')
                 ->get();
             $services = TrainingService::where('company_id', $this->company->id)
-                ->select('id', 'name')
+                ->select('id', 'name', 'competency_id')
                 ->orderBy('name')
                 ->get();
         }
@@ -147,7 +147,7 @@ class CompetencyUserController extends Controller
                 ->get();
         }
         $competencies = Competency::where('company_id', $this->company->id)->get();;
-        $services = TrainingService::where('company_id', $this->company->id)->get();
+        $services = TrainingService::where('company_id', $this->company->id)->orderBy('name')->get();
         $users = User::where('company_id', $this->company->id)
             ->whereIn('status', User::STATUSES_ACTIVE)
             ->where('is_deleted', 0)
@@ -176,7 +176,7 @@ class CompetencyUserController extends Controller
 
         $users = $usersQuery->get();
         $competencies = Competency::where('company_id', auth()->user()->company_id)->get(); // assuming you have a Competency model
-        $services = TrainingService::where('company_id', auth()->user()->company_id)->get();
+        $services = TrainingService::where('company_id', auth()->user()->company_id)->orderBy('name')->get();
         return view('management.competency_cards.competency_users', compact('users', 'competencies', 'services'));
     }
 
@@ -191,7 +191,11 @@ class CompetencyUserController extends Controller
         $request->validate([
             'user_id' => 'nullable',
             'competency_id' => 'required',
-            'service_id' => 'required',
+            'service_id' => ['required', function ($attribute, $value, $fail) use ($request) {
+                if (!$this->serviceBelongsToCompetency($request, $value)) {
+                    $fail(__('users.invalid_service'));
+                }
+            }],
             'date' => 'required|date',
             'validity' => 'nullable|integer|min:0',
             'coursePlan' => 'nullable|mimes:pdf,docx,jpg,jpeg,png|max:2048',
@@ -275,7 +279,11 @@ class CompetencyUserController extends Controller
         $request->validate([
             'user_id' => 'nullable',
             'competency_id' => 'required',
-            'service_id' => 'required',
+            'service_id' => ['required', function ($attribute, $value, $fail) use ($request) {
+                if (!$this->serviceBelongsToCompetency($request, $value)) {
+                    $fail(__('users.invalid_service'));
+                }
+            }],
             'date' => 'required|date',
             'validity' => 'nullable|integer|min:0',
             'coursePlan' => 'nullable|mimes:pdf,docx,jpg,jpeg,png|max:2048',
@@ -457,6 +465,14 @@ class CompetencyUserController extends Controller
         } catch (\Exception $e) {
             return redirect()->back()->with('error', __('users.error_loading_certification') . ': ' . $e->getMessage());
         }
+    }
+
+    private function serviceBelongsToCompetency(Request $request, $serviceId): bool
+    {
+        return TrainingService::where('company_id', auth()->user()->company_id)
+            ->where('id', $serviceId)
+            ->where('competency_id', $request->input('competency_id'))
+            ->exists();
     }
 
     private function competencyAlreadyAssigned(Request $request, $ignoreId = null): bool
