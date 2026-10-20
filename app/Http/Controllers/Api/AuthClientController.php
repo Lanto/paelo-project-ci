@@ -167,7 +167,9 @@ class AuthClientController extends Controller
         $sexes = ['Male' => 0, 'Female' => 1];
 
         $validator = $this->validateRequest($request, [
-            'id' => 'required|string|max:64|unique:users', // uid
+            // Matricule (uid) : l'unicité par compagnie est vérifiée manuellement plus bas
+            // (la colonne uid n'est pas la clé primaire 'id' de la table users).
+            'id' => 'required|string|max:64', // uid
             'prenom' => 'nullable|string|max:60|required_without:fullname', // fname
             'nom' => 'nullable|string|max:60|required_without:fullname', // lname
             'fullname' => 'nullable|string|max:120',
@@ -325,7 +327,7 @@ class AuthClientController extends Controller
         }
 
         $validator = $this->validateRequest($request, [
-            'id' => 'required|string|max:64|unique:users', // uid
+            'id' => 'required|string|max:64', // uid (recherche de l'utilisateur existant)
             'create_if_missing' => 'nullable|in:0,1'
         ]);
         if ($validator->fails()) 
@@ -342,7 +344,7 @@ class AuthClientController extends Controller
             $old_status = $user->status;
             $sexes = ['Male' => 0, 'Female' => 1];
             $validator = $this->validateRequest($request, [
-                'id' => 'required|string|max:64|unique:users', // uid
+                'id' => 'required|string|max:64', // uid
                 'prenom' => 'nullable|string|max:60', // fname
                 'nom' => 'nullable|string|max:60', // lname
                 'fullname' => 'nullable|string|max:120',

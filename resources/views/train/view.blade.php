@@ -1,178 +1,227 @@
 @extends('layouts.app-bo')
 @section('title', $user_training->training->name)
 @section('content')
+
+@include('train.partials.paelo-style')
 <style>
-    .header-group {
-        background-color: #AAAADD !important;
-    }
-
-    .blink {
-        animation: blinker 1s linear infinite;
-    }
-
-    @keyframes blinker {
-        50% {
-            opacity: 0;
-        }
-    }
+    .blink { animation: blinker 1s linear infinite; }
+    @keyframes blinker { 50% { opacity: 0; } }
 </style>
-<div class="main-content container-fluid">
-    <section class="section">
-        <div class="card">
-            <div class="card-body">
-                <div class="d-md-flex align-items-center justify-content-between">
-                    <div class="mb-4 mb-md-0">
-                        <h4 class="card-title">
-                            {{ $user_training->training->name }}
-                        </h4>
-                        <div class="mb-3 card-subtitle"><b> {{ __('app.trainee') }} : </b> {{ $user->fname }} {{ $user->lname }}</div>
-                    </div>
-                    <div class="d-flex align-items-center justify-content-between gap-6">
-                        @if ($user_training->training->signature_required)
-                        <a href="javascript:void()" class="btn btn-secondary d-flex align-items-center gap-1 fs-3 py-2 px-9" onclick="open_signature();">
-                            <i class="ti ti-writing-sign fs-4"></i>
-                            {{ __("app.signature") }}
-                        </a>
-                        @endif
-                        @if ($completed_training)
-                            @if ($user_training->training->prefix == 'APSM-FI-25')
-                            <a href="{{ route('user-training.view-attestation-apsm', [$locale, $user_training->id]) }}" target="_blank" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
-                                {{ __("app.attestation") }}
-                            </a>
-                            @else
-                            <a href="{{ route('user-training.view-attestation', [$locale, $user_training->id]) }}" target="_blank" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
-                                <i class="ti ti-certificate fs-4"></i>
-                            {{ __("app.attestation") }}
-                            </a>
-                            @endif
-                        @endif
-                    </div>
-                </div>
-            </div>
-        </div>
 
-        {{-- Grand bouton centré : revenir à la liste des formations de l'apprenant --}}
-        <div class="text-center my-4">
-            <a href="{{ route('train-user.index', [$locale, $user_training->training->category->id]) }}"
-               class="btn btn-info btn-lg btn-allow-leave d-inline-flex align-items-center justify-content-center gap-2 fs-3 py-3 px-9 shadow-sm">
-                <i class="ti ti-arrow-back-up fs-4"></i>
-                {{ __("app.back_to_my_trainings") }}
+@php
+    // Détermination de l'état global de la formation pour le bouton principal
+    $tv_has_records = count($user_training->track_records) > 0;
+    if ($completed_training) {
+        $tv_state = 'complete';
+        $tv_primary_label = __('app.completed');
+    } elseif ($tv_has_records && $track_record_id_here) {
+        $tv_state = 'in-progress';
+        $tv_primary_label = __('app.continue_the_training');
+    } else {
+        $tv_state = 'not-started';
+        $tv_primary_label = __('app.start_the_training');
+    }
+    // Lien de l'action principale : reprendre à la tâche courante (si disponible)
+    $tv_primary_url = $track_record_id_here ? route('track-record.exam', [$locale, $track_record_id_here]) : null;
+    $tv_docs_count = count($documents_training) + count($documents_user_training);
+@endphp
+
+<div class="main-content container-fluid paelo-tv">
+    <section class="section">
+
+    @if ($user_training->training->category->id == 2)
+        {{-- ===================== MISE EN PAGE PROCÉDURE (maquette PAELO-procedure-*) ===================== --}}
+        <div class="tv-intro">
+            <div>
+                <p class="tv-eyebrow">{{ __('app.reading_a_procedure') }}</p>
+                <h1>{{ $user_training->training->name }}</h1>
+                <div class="tv-subtitle"><b>{{ __('app.trainee') }} :</b> {{ $user->fname }} {{ $user->lname }}</div>
+            </div>
+            <a href="{{ route('train-user.index', [$locale, $user_training->training->category->id]) }}" class="tv-back btn-allow-leave">
+                <i class="ti ti-arrow-back-up"></i> {{ __('app.back_to_my_trainings') }}
             </a>
         </div>
-        <div class="card">
-            <div class="card-body">
-                @if ($user_training->training->category->id == 2)
-                @include('train.view-list-two')
-                @else
-                @include('train.view-list-one')
-                @endif
-                <div class="row mt-3">
-                    <div class="col-md-4"></div>
-                    <div class="col-md-8 text-end fs-5">
-                        <b>{{ __('app.estimated_time') }} : </b>{{ $user_training->estimated_time }}
-                        &nbsp;&nbsp;&nbsp;&nbsp;
-                        <b>{{ __('app.time_taken') }} : </b><span class="text-success">{{ $user_training->track_record_duration }}</span>
-                    </div>
+
+        {{-- Carte procédure (version actuelle + historique) --}}
+        @include('train.view-list-two')
+
+        {{-- Strip ressources : Documents | Ajouter | Temps pris --}}
+        <div class="tv-resource-strip">
+            <a href="#tv-documents" class="tv-resource-btn" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="tv-documents">
+                <span class="tv-tool-icon"><i class="ti ti-download"></i>@if ($tv_docs_count)<span class="tv-badge">{{ $tv_docs_count }}</span>@endif</span>
+                <span class="tv-tool-copy"><strong>{{ __('app.training_documents') }}</strong><small>{{ __('app.download') }}</small></span>
+            </a>
+            <a href="#tv-upload" class="tv-resource-btn upload" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="tv-upload">
+                <span class="tv-tool-icon"><i class="ti ti-plus"></i></span>
+                <span class="tv-tool-copy"><strong>{{ __('app.uploaded_documents') }}</strong><small>{{ __('app.select_files') }}</small></span>
+            </a>
+            <div class="tv-quick-times" aria-label="{{ __('app.time_taken') }}">
+                <div class="tv-quick-time taken">
+                    <span>{{ __('app.time_taken') }}</span>
+                    <strong>{{ $user_training->track_record_duration }}</strong>
                 </div>
             </div>
         </div>
-        <div class="card">
-            <div class="card-body">
-                <div class="row">
-                    <div class="col-md-6">
-                        <h4 class="card-title">
-                            {{ __("app.training_documents") }} ({{ count($documents_training) }})
-                        </h4>
-                    </div>
-                    <div class="col-md-6">
-                        <h4 class="card-title">
-                            {{ __("app.uploaded_documents") }} ({{ count($documents_user_training) }})
-                        </h4>
-                    </div>
+
+        {{-- Documents (repliables) --}}
+        <div class="collapse mb-3" id="tv-documents">
+            <div class="card"><div class="card-body">
+                <h4 class="card-title mb-3">{{ __('app.training_documents') }} ({{ count($documents_training) }})</h4>
+                <div class="table-responsive {{ $setting->table_div_class }}">
+                    <table class="{{ $setting->table_class }} paelo-doc-table">
+                        <tbody class="{{ $setting->table_tbody_class }}">
+                            @foreach ($documents_training as $document_name => $document_path)
+                            @php $link_path = route('other.download', [$locale, $document_name]); @endphp
+                            <tr>
+                                <td class="text-break"><a href="{{ $link_path }}" class="text-break text-decoration-none"><h5 class="text-break">{{ $document_name }}</h5></a></td>
+                                <td class="table-actions text-end"><a href="{{ $link_path }}" class="paelo-doc-dl" data-bs-toggle-tooltip="{{ __('app.download') }}"><i class="ti ti-download fs-5"></i></a></td>
+                            </tr>
+                            @endforeach
+                            @if (!count($documents_training))<tr><td class="text-center text-muted py-4">{{ __('app.no_results_found') }}</td></tr>@endif
+                        </tbody>
+                    </table>
                 </div>
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="{{ $setting->table_div_class }}">
-                            <table class="{{ $setting->table_class }}">
-                                <tbody class="{{ $setting->table_tbody_class }}">
-                                    @foreach ($documents_training as $document_name => $document_path)
-                                    @php
-                                    $link_path = route('other.download', [$locale, $document_name]);
-                                    @endphp
-                                    <tr>
-                                        <td>
-                                            <a href="{{ $link_path }}">
-                                                <h5>{{ $document_name }}</h5>
-                                            </a>
-                                        </td>
-                                        <td class="table-actions">
-                                            <a href="{{ $link_path }}" class="text-primary edit" data-bs-toggle-tooltip="{{ __('app.download') }}">
-                                                <i class="ti ti-download fs-5"></i>
-                                            </a>
-                                        </td>
-                                    </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="{{ $setting->table_div_class }}">
-                            <table class="{{ $setting->table_class }}">
-                                <tbody class="{{ $setting->table_tbody_class }}">
-                                    @foreach ($documents_user_training as $document_name => $document_path)
-                                    @php
-                                    $link_path = route('other.download', [$locale, $document_name]);
-                                    @endphp
-                                    <tr>
-                                        <td>
-                                            <a href="{{ $link_path }}">
-                                                <h5>{{ $document_name }}</h5>
-                                            </a>
-                                        </td>
-                                        <td class="table-actions">
-                                            <a href="{{ $link_path }}" class="text-primary edit" data-bs-toggle-tooltip="{{ __('app.download') }}">
-                                                <i class="ti ti-download fs-5"></i>
-                                            </a>
-                                        </td>
-                                    </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                        <form action="{{ route('track-record.store.documents', $locale) }}" method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
-                            @csrf
-                            <input type="hidden" name="user_training_id" value="{{ $user_training->id }}" />
-                            <!--
-                                <div class="dropzone" id="dropzone-documents">
-                                    <div class="dz-button" type="button">{{ __('app.drag_drop_files_here') }}</div>
-                                </div>
-                            -->
-                            <input class="form-control" id="documents" name="documents[]" type="file" placeholder="{{ __('app.select_files') }}" multiple onchange="this.form.submit()" />
-                        </form>
-                    </div>
+            </div></div>
+        </div>
+        <div class="collapse mb-3" id="tv-upload">
+            <div class="card"><div class="card-body">
+                <h4 class="card-title mb-3">{{ __('app.uploaded_documents') }} ({{ count($documents_user_training) }})</h4>
+                <div class="table-responsive {{ $setting->table_div_class }}">
+                    <table class="{{ $setting->table_class }} paelo-doc-table">
+                        <tbody class="{{ $setting->table_tbody_class }}">
+                            @foreach ($documents_user_training as $document_name => $document_path)
+                            @php $link_path = route('other.download', [$locale, $document_name]); @endphp
+                            <tr>
+                                <td class="text-break"><a href="{{ $link_path }}" class="text-break text-decoration-none"><h5 class="text-break">{{ $document_name }}</h5></a></td>
+                                <td class="table-actions text-end"><a href="{{ $link_path }}" class="paelo-doc-dl" data-bs-toggle-tooltip="{{ __('app.download') }}"><i class="ti ti-download fs-5"></i></a></td>
+                            </tr>
+                            @endforeach
+                            @if (!count($documents_user_training))<tr><td class="text-center text-muted py-4">{{ __('app.no_results_found') }}</td></tr>@endif
+                        </tbody>
+                    </table>
+                </div>
+                <form action="{{ route('track-record.store.documents', $locale) }}" method="POST" enctype="multipart/form-data" class="needs-validation paelo-upload" novalidate>
+                    @csrf
+                    <input type="hidden" name="user_training_id" value="{{ $user_training->id }}" />
+                    <span class="paelo-upload-hint"><i class="ti ti-cloud-upload"></i> {{ __('app.select_files') }}</span>
+                    <input class="form-control w-100" id="documents" name="documents[]" type="file" placeholder="{{ __('app.select_files') }}" multiple onchange="this.form.submit()" />
+                </form>
+            </div></div>
+        </div>
+
+    @else
+        {{-- ===================== MISE EN PAGE STANDARD (LMS / autres) ===================== --}}
+        {{-- Intro : titre + bouton Retour --}}
+        <div class="tv-intro">
+            <div>
+                <h1>{{ $user_training->training->name }}</h1>
+                <div class="tv-subtitle"><b>{{ __('app.trainee') }} :</b> {{ $user->fname }} {{ $user->lname }}</div>
+            </div>
+            <a href="{{ route('train-user.index', [$locale, $user_training->training->category->id]) }}" class="tv-back btn-allow-leave">
+                <i class="ti ti-arrow-back-up"></i> {{ __('app.back_to_my_trainings') }}
+            </a>
+        </div>
+
+        {{-- Carte d'action : bouton principal + actions de complétion --}}
+        <div class="tv-action-card">
+            @if ($tv_state === 'complete')
+                <span class="tv-primary-action complete"><i class="ti ti-checks"></i> {{ $tv_primary_label }}</span>
+            @elseif ($tv_primary_url)
+                <a href="{{ $tv_primary_url }}" class="tv-primary-action {{ $tv_state }}">{{ $tv_primary_label }} <span>→</span></a>
+            @else
+                <span class="tv-primary-action {{ $tv_state }}">{{ $tv_primary_label }}</span>
+            @endif
+
+            @if ($completed_training)
+            <div class="tv-completion">
+                <div class="tv-completion-grid">
+                    @if ($user_training->training->signature_required)
+                    <a href="javascript:void(0)" class="tv-completion-btn signature" onclick="open_signature();"><i class="ti ti-writing-sign"></i> {{ __('app.signature') }}</a>
+                    @endif
+                    @if ($user_training->training->prefix == 'APSM-FI-25')
+                    <a href="{{ route('user-training.view-attestation-apsm', [$locale, $user_training->id]) }}" target="_blank" class="tv-completion-btn certificate"><i class="ti ti-certificate"></i> {{ __('app.attestation') }}</a>
+                    @else
+                    <a href="{{ route('user-training.view-attestation', [$locale, $user_training->id]) }}" target="_blank" class="tv-completion-btn certificate"><i class="ti ti-certificate"></i> {{ __('app.attestation') }}</a>
+                    @endif
+                </div>
+            </div>
+            @endif
+        </div>
+
+        {{-- Strip de ressources : Documents | Ajouter | Temps --}}
+        <div class="tv-resource-strip">
+            <a href="#tv-documents" class="tv-resource-btn" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="tv-documents">
+                <span class="tv-tool-icon"><i class="ti ti-download"></i>@if ($tv_docs_count)<span class="tv-badge">{{ $tv_docs_count }}</span>@endif</span>
+                <span class="tv-tool-copy"><strong>{{ __('app.training_documents') }}</strong><small>{{ __('app.download') }}</small></span>
+            </a>
+            <a href="#tv-upload" class="tv-resource-btn upload" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="tv-upload">
+                <span class="tv-tool-icon"><i class="ti ti-plus"></i></span>
+                <span class="tv-tool-copy"><strong>{{ __('app.uploaded_documents') }}</strong><small>{{ __('app.select_files') }}</small></span>
+            </a>
+            <div class="tv-quick-times" aria-label="{{ __('app.time_taken') }}">
+                <div class="tv-quick-time">
+                    <span>{{ __('app.estimated_time') }}</span>
+                    <strong>{{ $user_training->estimated_time }}</strong>
+                </div>
+                <div class="tv-quick-time taken">
+                    <span>{{ __('app.time_taken') }}</span>
+                    <strong>{{ $user_training->track_record_duration }}</strong>
                 </div>
             </div>
         </div>
-        @if ($user_training->training->category->id == 2)
-        <div class="card">
-            <div class="card-body">
-                <div class="row">
-                    <div class="col-md-6 text-start">
-                        <h4 class="card-title">
-                            {{ __('app.status') }} : {{ $completed_training ? __('app.completed') : __('app.in_progress') }}
-                        </h4>
-                    </div>
-                    <div class="col-md-6 text-end">
-                        <h4 class="card-title">
-                            {{ $tasks_status[2] }} / {{ $tasks_status[0] }} {{ __('app.completed') }}
-                        </h4>
-                    </div>
+
+        {{-- Documents (repliables) --}}
+        <div class="collapse mb-3" id="tv-documents">
+            <div class="card"><div class="card-body">
+                <h4 class="card-title mb-3">{{ __('app.training_documents') }} ({{ count($documents_training) }})</h4>
+                <div class="table-responsive {{ $setting->table_div_class }}">
+                    <table class="{{ $setting->table_class }} paelo-doc-table">
+                        <tbody class="{{ $setting->table_tbody_class }}">
+                            @foreach ($documents_training as $document_name => $document_path)
+                            @php $link_path = route('other.download', [$locale, $document_name]); @endphp
+                            <tr>
+                                <td class="text-break"><a href="{{ $link_path }}" class="text-break text-decoration-none"><h5 class="text-break">{{ $document_name }}</h5></a></td>
+                                <td class="table-actions text-end"><a href="{{ $link_path }}" class="paelo-doc-dl" data-bs-toggle-tooltip="{{ __('app.download') }}"><i class="ti ti-download fs-5"></i></a></td>
+                            </tr>
+                            @endforeach
+                            @if (!count($documents_training))<tr><td class="text-center text-muted py-4">{{ __('app.no_results_found') }}</td></tr>@endif
+                        </tbody>
+                    </table>
                 </div>
-                <div id="chart-status-two"></div>
-            </div>
+            </div></div>
         </div>
-        @endif
+
+        {{-- Ajout de documents (repliable) --}}
+        <div class="collapse mb-3" id="tv-upload">
+            <div class="card"><div class="card-body">
+                <h4 class="card-title mb-3">{{ __('app.uploaded_documents') }} ({{ count($documents_user_training) }})</h4>
+                <div class="table-responsive {{ $setting->table_div_class }}">
+                    <table class="{{ $setting->table_class }} paelo-doc-table">
+                        <tbody class="{{ $setting->table_tbody_class }}">
+                            @foreach ($documents_user_training as $document_name => $document_path)
+                            @php $link_path = route('other.download', [$locale, $document_name]); @endphp
+                            <tr>
+                                <td class="text-break"><a href="{{ $link_path }}" class="text-break text-decoration-none"><h5 class="text-break">{{ $document_name }}</h5></a></td>
+                                <td class="table-actions text-end"><a href="{{ $link_path }}" class="paelo-doc-dl" data-bs-toggle-tooltip="{{ __('app.download') }}"><i class="ti ti-download fs-5"></i></a></td>
+                            </tr>
+                            @endforeach
+                            @if (!count($documents_user_training))<tr><td class="text-center text-muted py-4">{{ __('app.no_results_found') }}</td></tr>@endif
+                        </tbody>
+                    </table>
+                </div>
+                <form action="{{ route('track-record.store.documents', $locale) }}" method="POST" enctype="multipart/form-data" class="needs-validation paelo-upload" novalidate>
+                    @csrf
+                    <input type="hidden" name="user_training_id" value="{{ $user_training->id }}" />
+                    <span class="paelo-upload-hint"><i class="ti ti-cloud-upload"></i> {{ __('app.select_files') }}</span>
+                    <input class="form-control w-100" id="documents" name="documents[]" type="file" placeholder="{{ __('app.select_files') }}" multiple onchange="this.form.submit()" />
+                </form>
+            </div></div>
+        </div>
+
+        {{-- Modules : rendu accordéon façon maquette (LMS / autres catégories) --}}
+        @include('train.view-list-one')
+
+    @endif
     </section>
 </div>
 
@@ -181,8 +230,8 @@
 <div id="modal-dialog-signature" class="modal fade" tabindex="-1" aria-labelledby="modal-dialog-signature-label" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable modal-lg">
         <div class="modal-content">
-            <div class="modal-header modal-colored-header bg-info text-white">
-                <h4 class="modal-title text-white" id="modal-dialog-signature-label">
+            <div class="modal-header modal-colored-header bg-primary text-white">
+                <h4 class="modal-title text-white text-break" id="modal-dialog-signature-label">
                     {{ __('app.signature') }}  : {{ $user_training->training->name }}
                 </h4>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -193,24 +242,24 @@
                         <i class="ti ti-checks fs-6"></i>
                         <b>{{ __('app.successfully_completed_training') }}</b>
                     </h4>
-                    <canvas id="signature" width="600px" height="250px" style="border: solid 1px #dddddd; touch-action: auto;"></canvas>
+                    <canvas id="signature" width="600" height="250" class="paelo-signature-pad"></canvas>
                 </div>
             </div>
             <hr />
-            <div class="modal-footer text-center mb-3" style="display: block!important;">
-                <button type="button" class="btn btn-success" onclick="download_signature();" style="margin-right:15px;">
+            <div class="modal-footer d-flex flex-wrap justify-content-center gap-2 mb-3">
+                <button type="button" class="btn btn-success flex-fill flex-sm-grow-0" onclick="download_signature();">
                     <i class="ti ti-download fs-4"></i>
                     {{ __('app.download_signature') }}
                 </button>
-                <button type="button" class="btn btn-secondary" onclick="save_signature();" style="margin-right:15px;">
+                <button type="button" class="btn btn-secondary flex-fill flex-sm-grow-0" onclick="save_signature();">
                     <i class="ti ti-device-floppy fs-4"></i>
                     {{ __('app.save_signature') }}
                 </button>
-                <button type="button" class="btn btn-danger" onclick="clear_signature();" style="margin-right:15px;">
+                <button type="button" class="btn btn-danger flex-fill flex-sm-grow-0" onclick="clear_signature();">
                     <i class="ti ti-wash-dryclean-off fs-4"></i>
                     {{ __('app.clear_signature') }}
                 </button>
-                <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                <button type="button" class="btn btn-light flex-fill flex-sm-grow-0" data-bs-dismiss="modal">
                     <i class="ti ti-circle-x fs-4"></i>
                     {{ __('app.close') }}
                 </button>
@@ -276,70 +325,19 @@
 @endif
 @endif
 
-@if ($user_training->training->category->id == 2)
+{{-- Accordéon des modules : ouvrir/fermer au clic sur l'en-tête --}}
 <script type="text/javascript">
-    $(function() {
-        var options_basic = {
-            series: [{
-                name: "{{ __('app.count') }}",
-                data: <?php echo json_encode($tasks_status) ?>
-            }],
-            chart: {
-                fontFamily: "inherit",
-                type: "bar",
-                height: 350,
-                toolbar: {
-                    show: true,
-                },
-            },
-            grid: {
-                borderColor: "transparent",
-            },
-            colors: ["var(--bs-primary)", "var(--bs-success)", "var(--bs-warning)"],
-            plotOptions: {
-                bar: {
-                    horizontal: false,
-                    distributed: true
-                },
-            },
-            dataLabels: {
-                enabled: false,
-            },
-            xaxis: {
-                categories: [
-                    "{{ __('app.total') }}",
-                    "{{ __('app.completed') }}",
-                    "{{ __('app.not_completed') }}"
-                ],
-                labels: {
-                    style: {
-                        colors: "#a1aab2",
-                    },
-                },
-            },
-            yaxis: {
-                title: {
-                    text: "{{ __('app.count') }}",
-                },
-                labels: {
-                    style: {
-                        colors: "#a1aab2",
-                    },
-                    formatter: function(value) {
-                        return Math.floor(value);
-                    }
-                },
-            },
-            tooltip: {
-                theme: "dark",
-            },
-        };
-
-        var chart_status_two = new ApexCharts(document.querySelector("#chart-status-two"), options_basic);
-        chart_status_two.render();
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.paelo-tv .tv-module-toggle').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var module = btn.closest('[data-tv-module]');
+                var opening = !module.classList.contains('open');
+                module.classList.toggle('open', opening);
+                btn.setAttribute('aria-expanded', String(opening));
+            });
+        });
     });
 </script>
-@endif
 
 @if ($completed_training && request()->get('ct') && ($user_training->attest_date || $user_training->cert_date))
     @include('components.confetti-celebration')

@@ -3,6 +3,7 @@
 return [
     'Administrator' => 'Administrador',
     'COMPANY' => 'EMPRESA',
+    'matricule_already_used' => 'A matrícula :matricule já está a ser utilizada por outro utilizador.',
     'Date_of_issue' => 'Data de emissão',
     'Validity_in_years' => 'Validade (Anos)',
     'validity_lifetime' => 'O cartão de competência é válido para sempre',
@@ -516,6 +517,7 @@ return [
     'create_equipment' => 'Criar um equipamento',
     'creation_failed' => 'Falha na criação do utilizador.',
     'email_or_email2_required' => 'É necessário pelo menos um e-mail ou e-mail pessoal.',
+    'matricule_already_used' => 'A matrícula :matricule já está a ser utilizada por outro utilizador desta empresa.',
     'equipment' => 'Equipamento',
     'import' => 'Importar',
     'nomadis_import' => 'Importar utilizadores do Nomadis',

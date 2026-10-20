@@ -47,6 +47,20 @@ class TrackRecordController extends Controller
         {
             $this->check_company($user_training);
 
+            // Historique des versions d'une procédure (catégorie 2) :
+            // on conserve TOUTES les tâches/versions pour l'affichage (version actuelle + historique),
+            // avant la réduction appliquée au reste de la logique.
+            $data['procedure_versions'] = collect();
+            if ($user_training->training->category_id == 2)
+            {
+                $all_proc_records = collect($user_training->track_records)->map(function ($tr) {
+                    $tr->time_taken_full = $this->sec_to_time_full($tr->duration);
+                    $tr->read_date = $tr->last_stop ? date('Y-m-d', $tr->last_stop) : '';
+                    return $tr;
+                })->sortBy('id')->values();
+                $data['procedure_versions'] = $all_proc_records;
+            }
+
             if ($user_training->training->category_id == 2 && count($user_training->track_records) > 1)
             {
                 $user_training->track_records = collect([$user_training->track_records->last()]);

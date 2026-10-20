@@ -668,6 +668,20 @@ class UserController extends Controller
             ])->withInput();
         }
 
+        // ✅ 1bis. Unicité du matricule (uid) par compagnie : un matricule ne peut pas
+        // être réutilisé pour plusieurs utilisateurs de la même compagnie.
+        if (!empty($validatedData['uid'])) {
+            $uidExists = User::where('company_id', $this->company->id)
+                ->where('uid', $validatedData['uid'])
+                ->where('is_deleted', 0)
+                ->exists();
+            if ($uidExists) {
+                return redirect()->back()
+                    ->withErrors(['uid' => __('users.matricule_already_used', ['matricule' => $validatedData['uid']])])
+                    ->withInput();
+            }
+        }
+
         // ✅ 2. Vérification d’unicité des e-mails → selon la config Azure de la compagnie
         $companyId = $validatedData['company_id'] ?? null;
         $azureConnection = $companyId
@@ -940,6 +954,21 @@ class UserController extends Controller
                 'email' => __('users.email_or_email2_required'),
                 'email2' => __('users.email_or_email2_required'),
             ])->withInput();
+        }
+
+        // ✅ 2bis. Unicité du matricule (uid) par compagnie, en excluant l'utilisateur courant.
+        // Un matricule ne peut pas être réutilisé par un AUTRE utilisateur de la même compagnie.
+        if (!empty($validatedData['uid'])) {
+            $uidExists = User::where('company_id', $user->company_id)
+                ->where('uid', $validatedData['uid'])
+                ->where('is_deleted', 0)
+                ->where('id', '!=', $user->id)
+                ->exists();
+            if ($uidExists) {
+                return redirect()->back()
+                    ->withErrors(['uid' => __('users.matricule_already_used', ['matricule' => $validatedData['uid']])])
+                    ->withInput();
+            }
         }
 
         // ✅ 3. Vérifier que le job_status existe (si fourni)

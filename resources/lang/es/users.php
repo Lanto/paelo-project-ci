@@ -3,6 +3,7 @@
 return [
     'Administrator' => 'Administrador',
     'COMPANY' => 'EMPRESA',
+    'matricule_already_used' => 'La matrícula :matricule ya está siendo utilizada por otro usuario.',
     'Date_of_issue' => 'Fecha de emisión',
     'Validity_in_years' => 'Validez (Años)',
     'validity_lifetime' => 'La tarjeta de competencia es válida de por vida',
@@ -516,6 +517,7 @@ return [
     'create_equipment' => 'Crear un equipo',
     'creation_failed' => 'Error al crear el usuario.',
     'email_or_email2_required' => 'Se requiere al menos un correo o correo personal.',
+    'matricule_already_used' => 'La matrícula :matricule ya está en uso por otro usuario de esta empresa.',
     'equipment' => 'Equipo',
     'import' => 'Importar',
     'nomadis_import' => 'Importar usuarios de Nomadis',

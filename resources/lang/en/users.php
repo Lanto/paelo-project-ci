@@ -144,6 +144,8 @@ return [
     'email2' => 'Corporate Email',
     'email_or_email2_required' => 'At least one of email or personal email is required.',
     'email_already_used' => 'The email address :email is already in use.',
+    'matricule_already_used' => 'The matricule :matricule is already used by another user in this company.',
+    'matricule_already_used' => 'The ID number :matricule is already used by another user.',
     'creation_failed' => 'User creation failed.',
     'user_created_successfully' => 'User created successfully.',
     'user_updated_successfully' => 'User updated successfully.',

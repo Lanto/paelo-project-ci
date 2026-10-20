@@ -149,6 +149,8 @@ return [
     'email2' => 'Couriel d\'entreprise',
     'email_or_email2_required' => 'Au moins un des champs courriel ou courriel personnel est requis.',
     'email_already_used' => 'L\'adresse e-mail :email est déjà utilisée.',
+    'matricule_already_used' => 'Le matricule :matricule est déjà utilisé par un autre utilisateur de cette compagnie.',
+    'matricule_already_used' => 'Le matricule :matricule est déjà utilisé par un autre utilisateur.',
     'creation_failed' => 'Échec de la création de l’utilisateur.',
     'user_created_successfully' => 'Utilisateur créé avec succès.',
     'user_updated_successfully' => 'Utilisateur mis à jour avec succès.',
