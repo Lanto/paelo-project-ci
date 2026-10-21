@@ -92,20 +92,26 @@ class TableView
     public static function is_visible_training($visible_name, $column_name=false)
     {
         $user = Auth::user();
-        $admin_view_trainings = AdminViewTraining::where('company_id', $user->company->id)->get()->keyBy('column_name')->toArray();
+        $companyId = $user->company->id;
+        $admin_view_trainings = AdminViewTraining::where('company_id', $companyId)->get()->keyBy('column_name');
 
-        if (!count($admin_view_trainings))
-        {
-            $default_admin_view_trainings = AdminViewTraining::whereNull('company_id')->get();
-            foreach ($default_admin_view_trainings as $default_admin_view_training)
-            {
-                $admin_view_training = $default_admin_view_training->replicate();
-                $admin_view_training->company_id = $user->company->id;
-                $admin_view_training->save();
+        $missing = false;
+        foreach (AdminViewTraining::whereNull('company_id')->get() as $default_admin_view_training) {
+            if ($admin_view_trainings->has($default_admin_view_training->column_name)) {
+                continue;
             }
 
-            $admin_view_trainings = AdminViewTraining::where('company_id', $user->company->id)->get()->keyBy('column_name')->toArray();
+            $admin_view_training = $default_admin_view_training->replicate();
+            $admin_view_training->company_id = $companyId;
+            $admin_view_training->save();
+            $missing = true;
         }
+
+        if ($missing) {
+            $admin_view_trainings = AdminViewTraining::where('company_id', $companyId)->get()->keyBy('column_name');
+        }
+
+        $admin_view_trainings = $admin_view_trainings->toArray();
 
         if ($column_name)
         {

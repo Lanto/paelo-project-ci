@@ -158,4 +158,5 @@ return [
     'job_family' => 'Job family',
     'libraryVideos' => 'Video library',
     'libraryvideos' => 'Video library',
+    'entrix' => 'Vorio',
 ];

@@ -1386,6 +1386,11 @@ class UserController extends Controller
             $statusFilter = 'active';
         }
 
+        $dossierFilter = $request->input('dossier', 'all');
+        if (!in_array($dossierFilter, ['all', 'completed', 'in_progress', 'none', 'unassigned'], true)) {
+            $dossierFilter = 'all';
+        }
+
         // Récupérer tous les apprentis pour le select
         if (!$seesAllCompanyTrainees && ($hasSupervisorAssignments || $hasInstructorAssignments)) {
             $assignedTraineeIds = $this->getAssignedTraineeIds($this->user->id);
@@ -1480,6 +1485,21 @@ class UserController extends Controller
             $trainees = $this->applyTraineeListSort($query, $sortBy, $sortDir)->get();
         }
 
+        $dossiers = $this->buildTraineeDossierProgress($trainees->pluck('id')->all());
+        $dossierSummary = ['completed' => 0, 'in_progress' => 0, 'none' => 0, 'unassigned' => 0];
+        foreach ($trainees as $trainee) {
+            $state = $dossiers[$trainee->id]['state'] ?? 'unassigned';
+            if (!isset($dossierSummary[$state])) {
+                $state = 'unassigned';
+            }
+            $dossierSummary[$state]++;
+        }
+
+        if ($dossierFilter !== 'all') {
+            $trainees = $trainees->filter(function ($trainee) use ($dossiers, $dossierFilter) {
+                return ($dossiers[$trainee->id]['state'] ?? 'unassigned') === $dossierFilter;
+            })->values();
+        }
 
         return view('management.users.mytrainees', [
             'trainees' => $trainees,
@@ -1488,7 +1508,168 @@ class UserController extends Controller
             'isInstructor' => $isInstructor,
             'search' => $search,
             'statusFilter' => $statusFilter,
+            'dossierFilter' => $dossierFilter,
+            'dossiers' => $dossiers,
+            'dossierSummary' => $dossierSummary,
         ]);
+    }
+
+    /**
+     * Progression du dossier par apprenti : moyenne des 4 catégories
+     * (formation en ligne, lecture de procédure, carnet, environnement 3D).
+     *
+     * @param  array<int>  $userIds
+     * @return array<int, array{overall: int, state: string, categories: array<int, array{percent: int, assigned: bool, state: string}>}>
+     */
+    private function buildTraineeDossierProgress(array $userIds): array
+    {
+        $userIds = array_values(array_unique(array_filter(array_map('intval', $userIds))));
+        $dossiers = [];
+        foreach ($userIds as $userId) {
+            $dossiers[$userId] = $this->emptyTraineeDossier();
+        }
+
+        if ($userIds === []) {
+            return $dossiers;
+        }
+
+        $buckets = [];
+        foreach (array_chunk($userIds, 400) as $chunk) {
+            $rows = DB::table('user_training as ut')
+                ->leftJoin('track_record as tr', 'tr.user_training_id', '=', 'ut.id')
+                ->whereIn('ut.user_id', $chunk)
+                ->whereIn('ut.category_id', [1, 2, 3, 6])
+                ->where(function ($query) {
+                    $query->whereNull('ut.name')
+                        ->orWhere('ut.name', 'not like', '[PREVIEW]%');
+                })
+                ->where(function ($query) {
+                    $query->whereNull('ut.expired')
+                        ->orWhere('ut.expired', 0);
+                })
+                ->groupBy('ut.id', 'ut.user_id', 'ut.category_id', 'ut.attestation', 'ut.attest_date', 'ut.certification', 'ut.cert_date')
+                ->select([
+                    'ut.id',
+                    'ut.user_id',
+                    'ut.category_id',
+                    'ut.attestation',
+                    'ut.attest_date',
+                    'ut.certification',
+                    'ut.cert_date',
+                    DB::raw('COUNT(tr.id) as total_tasks'),
+                    DB::raw('SUM(CASE WHEN tr.id IS NOT NULL AND (tr.answer_points IS NULL OR tr.answer_points <> -1) THEN 1 ELSE 0 END) as answered_tasks'),
+                    DB::raw('SUM(CASE WHEN tr.id IS NOT NULL AND tr.trainee = 3 THEN 1 ELSE 0 END) as mastered_tasks'),
+                    DB::raw('SUM(CASE WHEN tr.id IS NOT NULL AND CAST(tr.trainee AS SIGNED) <> 0 THEN 1 ELSE 0 END) as trainee_checked'),
+                ])
+                ->get();
+
+            foreach ($rows as $row) {
+                $buckets[(int) $row->user_id][(int) $row->category_id][] = $this->traineeTrainingProgressPercent($row);
+            }
+        }
+
+        foreach ($buckets as $userId => $byCategory) {
+            $dossiers[$userId] = $this->summarizeTraineeDossier($byCategory);
+        }
+
+        return $dossiers;
+    }
+
+    private function emptyTraineeDossier(): array
+    {
+        $categories = [];
+        foreach ([1, 2, 3, 6] as $categoryId) {
+            $categories[$categoryId] = $this->emptyTraineeCategory();
+        }
+
+        return [
+            'overall' => 0,
+            'state' => 'unassigned',
+            'categories' => $categories,
+        ];
+    }
+
+    private function emptyTraineeCategory(): array
+    {
+        return [
+            'percent' => 0,
+            'assigned' => false,
+            'state' => 'unassigned',
+        ];
+    }
+
+    private function summarizeTraineeDossier(array $byCategory): array
+    {
+        $categories = [];
+        $assignedPercents = [];
+
+        foreach ([1, 2, 3, 6] as $categoryId) {
+            $percents = $byCategory[$categoryId] ?? [];
+            $assigned = $percents !== [];
+            $percent = $assigned ? (int) round(array_sum($percents) / count($percents)) : 0;
+            $categories[$categoryId] = [
+                'percent' => $percent,
+                'assigned' => $assigned,
+                'state' => $this->traineeDossierState($assigned, $percent),
+            ];
+            if ($assigned) {
+                $assignedPercents[] = $percent;
+            }
+        }
+
+        if ($assignedPercents === []) {
+            $overall = 0;
+            $state = 'unassigned';
+        } else {
+            $overall = (int) round(array_sum($assignedPercents) / count($assignedPercents));
+            $state = $this->traineeDossierState(true, $overall);
+        }
+
+        return [
+            'overall' => $overall,
+            'state' => $state,
+            'categories' => $categories,
+        ];
+    }
+
+    private function traineeDossierState(bool $assigned, int $percent): string
+    {
+        if (!$assigned) {
+            return 'unassigned';
+        }
+        if ($percent >= 100) {
+            return 'completed';
+        }
+        if ($percent <= 0) {
+            return 'none';
+        }
+
+        return 'in_progress';
+    }
+
+    private function traineeTrainingProgressPercent(object $row): int
+    {
+        $completed = ($row->attestation && $row->attest_date)
+            || ($row->certification && $row->cert_date);
+        if ($completed) {
+            return 100;
+        }
+
+        $total = (int) $row->total_tasks;
+        if ($total === 0) {
+            return 0;
+        }
+
+        $categoryId = (int) $row->category_id;
+        if ($categoryId === 1) {
+            $done = (int) $row->answered_tasks;
+        } elseif ($categoryId === 2) {
+            $done = (int) $row->trainee_checked;
+        } else {
+            $done = (int) $row->mastered_tasks;
+        }
+
+        return (int) round(($done / $total) * 100);
     }
 
     private function getAssignedTraineeIds(int $userId)

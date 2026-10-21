@@ -66,14 +66,22 @@ class NewPasswordController extends Controller
                 ->withErrors(['username' => __('auth.invalid_credentials')]);
         }
 
-        $user->update([
+        $attributes = [
             'password' => Hash::make($request->password),
             'remember_token' => Str::random(60),
             'password_plain' => $request->password,
             'password_reset_token' => null,
             'security_question_id' => $request->security_question,
             'security_answer' => $request->security_answer,
-        ]);
+        ];
+
+        // Le formulaire de réinitialisation a déjà recueilli le mot de passe
+        // et la question de sécurité. Un statut 3 renverrait sinon vers ce formulaire.
+        if ((int) $user->status === User::STATUS_PASSWORDCHANGE) {
+            $attributes['status'] = User::STATUS_ACTIVE;
+        }
+
+        $user->update($attributes);
 
         if ($user->first_login == 1) {
             $user->first_login = 0;

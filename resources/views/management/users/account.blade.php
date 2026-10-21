@@ -1,4 +1,4 @@
-<div class="tab-pane fade show active" id="pills-account" role="tabpanel" aria-labelledby="pills-account-tab" tabindex="0">
+<div class="tab-pane fade {{ request('tab') === 'competency' ? '' : 'show active' }}" id="pills-account" role="tabpanel" aria-labelledby="pills-account-tab" tabindex="0">
     <div class="card">
         <div class="tab-pane fade show active" id="pills-account" role="tabpanel" aria-labelledby="pills-account-tab" tabindex="0">
             <div class="row">

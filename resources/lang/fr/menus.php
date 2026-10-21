@@ -14,7 +14,7 @@ return [
     'change_password' => 'Modifier le mot de passe',
     'change_security_question' => 'Modifier la question de sécurité',
     'my_qr_code' => 'Mon code QR',
-    'entrix' => 'Entrix',
+    'entrix' => 'Vorio',
     'info' => 'Info',
     'paelo_upd' => 'MAJ PAÉLO',
     'training_catalogue' => 'Catalogue de formation',
