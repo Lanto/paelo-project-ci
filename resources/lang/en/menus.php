@@ -182,6 +182,7 @@ return [
     "notification" => "Notifications",
     "gestion_lockouts" => "Lockout Sheet Management",
     "create_competency" => "Create Competency",
+    "add_competency" => "Add a competency",
     "competency_name" => "Competency Name",
     "competency_update" => "Update Competency",
     "formation_assignier" => "Assign Trainings",

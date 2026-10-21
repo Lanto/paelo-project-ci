@@ -1,19 +1,34 @@
-<div class="tab-pane fade" id="pills-bills" role="tabpanel" aria-labelledby="pills-bills-tab" tabindex="0">
+<div class="tab-pane fade {{ request('tab') === 'competency' ? 'show active' : '' }}" id="pills-bills" role="tabpanel" aria-labelledby="pills-bills-tab" tabindex="0">
     <div class="row justify-content-center">
-        <div class="col-lg-9">
-            <div class="card border shadow-none">
-                <div class="col-12 col-md-6 order-md-1 order-last">
-                    <h3>{{ __('users.competency') }} {{ __('users.users')}}</h3>
-                </div>
-            </div>
-        </div>
+
 
         <section class="section">
             <div class="card">
-                <div class="card-header">
-                    <a class="btn btn-outline-success" href="{{ route('competencyuser.create', ['locale' => app()->getLocale()]) }}">
-                        {{ __('other.create') }} {{ __('users.competency') }} {{ __('users.users')}}
+                @php
+                    $competencyTarget = $user ?? ($user_line ?? null);
+                    $isContractorResponsible = (int) optional(Auth::user()->role_user)->role_id === \App\Models\Role::CONTRACTOR_RESPONSIBLE_ROLE_ID;
+                    $contractorWithoutEmployer = $isContractorResponsible && empty(Auth::user()->employer_id);
+                @endphp
+                <div class="card-header d-flex align-items-center gap-2">
+                    @if($competencyTarget)
+                    <a class="btn btn-success btn-sm d-flex align-items-center" href="{{ route('competencyuser.create', ['locale' => app()->getLocale(), 'userID' => $competencyTarget->id]) }}">
+                        <i class="ti ti-plus me-2"></i>
+                        <span>{{ __('menus.add_competency') }}</span>
                     </a>
+                    @endif
+                    @if($isContractorResponsible)
+                        @if($contractorWithoutEmployer)
+                        <a href="#" class="btn btn-primary btn-sm d-flex align-items-center" id="employee-list-back-link">
+                            <i class="ti ti-arrow-left me-2"></i>
+                            <span>{{ __('app.employee_list') }}</span>
+                        </a>
+                        @else
+                        <a href="{{ route('users.employee-list', app()->getLocale()) }}" class="btn btn-primary btn-sm d-flex align-items-center">
+                            <i class="ti ti-arrow-left me-2"></i>
+                            <span>{{ __('app.employee_list') }}</span>
+                        </a>
+                        @endif
+                    @endif
                 </div>
                 <div class="card-body table-responsive">
                     <table id="default_order" class="table table-striped table-bordered display text-nowrap">
@@ -199,3 +214,20 @@
     @endforeach
     @endforeach
 </div>
+@if(!empty($contractorWithoutEmployer))
+@include('lib.profile-misconfiguration-modal')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var blockedLink = document.getElementById('employee-list-back-link');
+    if (!blockedLink) {
+        return;
+    }
+    blockedLink.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (typeof window.showProfileMisconfigurationModal === 'function') {
+            window.showProfileMisconfigurationModal();
+        }
+    });
+});
+</script>
+@endif

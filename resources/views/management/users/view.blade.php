@@ -6,18 +6,14 @@
     <div class="card">
         <div class="card-body">
             <div class="d-md-flex align-items-center justify-content-between">
+                @php
+                    $openCompetencyTab = request('tab') === 'competency';
+                @endphp
                 <div class="mb-4 mb-md-0">
                     <h4 class="card-title">
                         {{ $user->fname }} {{ $user->lname }}
                     </h4>
                     <div class="mb-3 card-subtitle"><b> {{ __('users.id_matricule_num') }} : </b> {{ $user->uid }}</div>
-                </div>
-                <div class="d-flex align-items-center justify-content-between gap-6">
-                    <!-- Bouton Retour -->
-                    <a href="{{ url()->previous() }}" class="btn btn-primary btn-sm d-flex align-items-center">
-                        <i class="ti ti-arrow-left me-2"></i>
-                        <span>{{ __('app.back') }}</span>
-                    </a>
                 </div>
             </div>
         </div>
@@ -26,7 +22,7 @@
         <ul class="nav nav-pills user-profile-tab" id="pills-tab" role="tablist">
             @if (!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link position-relative rounded-0 active d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" id="pills-account-tab" data-bs-toggle="pill" data-bs-target="#pills-account" type="button" role="tab" aria-controls="pills-account" aria-selected="true">
+                    <button class="nav-link position-relative rounded-0 {{ $openCompetencyTab ? '' : 'active' }} d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" id="pills-account-tab" data-bs-toggle="pill" data-bs-target="#pills-account" type="button" role="tab" aria-controls="pills-account" aria-selected="{{ $openCompetencyTab ? 'false' : 'true' }}">
                         <i class="ti ti-user-circle me-2 fs-6"></i>
                         <span class="d-none d-md-block">{{ __('users.account') }} </span>
                     </button>
@@ -40,7 +36,7 @@
             </li>
             @if (!in_array(Auth::user()->role_user->role_id, [2,3, 5]))
             <li class="nav-item" role="presentation">
-                <button class="nav-link position-relative rounded-0 d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" id="pills-bills-tab" data-bs-toggle="pill" data-bs-target="#pills-bills" type="button" role="tab" aria-controls="pills-bills" aria-selected="false">
+                <button class="nav-link position-relative rounded-0 {{ $openCompetencyTab ? 'active' : '' }} d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" id="pills-bills-tab" data-bs-toggle="pill" data-bs-target="#pills-bills" type="button" role="tab" aria-controls="pills-bills" aria-selected="{{ $openCompetencyTab ? 'true' : 'false' }}">
                     <i class="ti ti-article me-2 fs-6"></i>
                     <span class="d-none d-md-block">{{ __('users.competency_card') }} </span>
                 </button>

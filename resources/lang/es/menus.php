@@ -22,6 +22,7 @@ return [
     'contractor_inventory_consultation' => 'Consulta de inventario de contratistas',
     'contractors' => 'Contratistas',
     'create_competency' => 'Crear una competencia',
+    'add_competency' => 'Agregar una competencia',
     'custom_theme' => 'Personalizar su tema aquí',
     'daily_goals' => 'Objetivos diarios',
     'dark' => 'Modo oscuro',

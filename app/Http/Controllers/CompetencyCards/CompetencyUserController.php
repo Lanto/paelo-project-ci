@@ -162,11 +162,20 @@ class CompetencyUserController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function create()
+    public function create(Request $request)
     {
+        $selectedUserId = $request->input('userID', $request->input('user_id'));
+
         $usersQuery = User::where('company_id', auth()->user()->company_id)
-            ->whereIn('status', User::STATUSES_ACTIVE)
             ->where('is_deleted', 0)
+            ->where(function ($query) use ($selectedUserId) {
+                $query->whereIn('status', User::STATUSES_ACTIVE);
+                // L'employé créé par un contracteur responsable est souvent temporaire
+                // ou en attente d'approbation : il doit quand même être présélectionné.
+                if ($selectedUserId) {
+                    $query->orWhere('id', $selectedUserId);
+                }
+            })
             ->orderBy('fname')
             ->orderBy('lname');
 
@@ -177,7 +186,7 @@ class CompetencyUserController extends Controller
         $users = $usersQuery->get();
         $competencies = Competency::where('company_id', auth()->user()->company_id)->get(); // assuming you have a Competency model
         $services = TrainingService::where('company_id', auth()->user()->company_id)->orderBy('name')->get();
-        return view('management.competency_cards.competency_users', compact('users', 'competencies', 'services'));
+        return view('management.competency_cards.competency_users', compact('users', 'competencies', 'services', 'selectedUserId'));
     }
 
     /**
@@ -237,6 +246,14 @@ class CompetencyUserController extends Controller
             // Réponse Ajax ou redirection
             if ($request->ajax()) {
                 return response()->json($competencyUser);
+            }
+
+            if ($this->shouldReturnToUserFolder($request)) {
+                return redirect()->route('users.view', [
+                    'locale' => $locale,
+                    'id' => $request->input('user_id'),
+                    'tab' => 'competency',
+                ])->with('success', 'Service créé avec succès!');
             }
 
             return redirect()->route('competencyuser.list', $locale)->with('success', 'Service créé avec succès!');
@@ -486,6 +503,12 @@ class CompetencyUserController extends Controller
         }
 
         return $query->exists();
+    }
+
+    private function shouldReturnToUserFolder(Request $request): bool
+    {
+        return $request->filled('user_id')
+            && (int) optional(auth()->user()->role_user)->role_id === 6;
     }
 
     private function duplicateCompetencyResponse(Request $request)

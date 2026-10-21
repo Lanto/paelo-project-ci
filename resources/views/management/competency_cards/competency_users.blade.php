@@ -27,6 +27,9 @@
                     </ul>
                 </div>
                 @endif
+                @php
+                    $preselectedUserId = old('user_id', $selectedUserId ?? request()->input('userID', request()->input('user_id')));
+                @endphp
                 <form id="w0" action="{{ route('competencyuser.store', ['locale' => app()->getLocale()]) }}" method="post" enctype="multipart/form-data">
                     @csrf
                     <div class="row mb-3">
@@ -36,7 +39,7 @@
                                 <select id="user_id" class="form-control select2" name="user_id" required>
                                     <option value="">{{ __('users.username') }}</option>
                                     @foreach($users as $user)
-                                    <option value="{{ $user->id }}" {{ (string) old('user_id', request()->userID) === (string) $user->id ? 'selected' : '' }}>{{ $user->fname }} {{ $user->lname }} [{{ $user->uid }}]</option>
+                                    <option value="{{ $user->id }}" {{ (string) $preselectedUserId === (string) $user->id ? 'selected' : '' }}>{{ $user->fname }} {{ $user->lname }} [{{ $user->uid }}]</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -122,6 +125,17 @@
 @section('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    const preselectedUserId = @json($preselectedUserId ? (string) $preselectedUserId : '');
+    if (preselectedUserId && window.jQuery && jQuery.fn.select2) {
+        const userSelect = jQuery('#user_id');
+        const hasOption = userSelect.find('option').filter(function () {
+            return this.value === preselectedUserId;
+        }).length > 0;
+        if (hasOption) {
+            userSelect.val(preselectedUserId).trigger('change');
+        }
+    }
+
     const competencySelect = document.getElementById('competency_id');
     const serviceSelect = document.getElementById('service_id');
     if (!competencySelect || !serviceSelect) {

@@ -146,6 +146,7 @@ return [
     "notification"=>"Notifications",
 	"gestion_lockouts"=>"Gestion des fiches de consignation",
 	"create_competency"=>"Créer une compétence",
+	"add_competency"=>"Ajouter une compétence",
 	"competency_name"=>"Nom de la compétence",
 	"competency_update"=>"Mise à jour de la compétence",
     "formation_assignier" => "Assigner des formations",
