@@ -96,11 +96,17 @@
                                     }
                                 } else {
                                     if ($exam_attempt && $user_training->training->exam_locked == 0) {
-                                        // Examen rejouable (pas bloqué après 1er essai)
+                                        // Examen entièrement complété et rejouable (pas bloqué après 1er essai)
                                         $action_url = route('track-record.exam', [$locale, $track_record->id]);
-                                    } elseif ($track_record->answer_points == -1) {
-                                        // Jamais répondu : accessible si formation non désactivée ou non complétée
-                                        if (!$user_training->training->disable || !$is_completed) {
+                                    } else {
+                                        // Déblocage SÉQUENTIEL des questions d'examen : on n'ouvre QUE
+                                        // la question courante, ou une question déjà tentée / entamée.
+                                        // Les questions suivantes restent verrouillées tant que la
+                                        // précédente n'est pas faite (même logique que théorie/exercice).
+                                        $can_access_exam = $is_task_current
+                                            || ($track_record->answer_points != -1)
+                                            || $track_record->duration;
+                                        if ($can_access_exam && (!$user_training->training->disable || !$is_completed)) {
                                             $action_url = route('track-record.exam', [$locale, $track_record->id]);
                                         }
                                     }
