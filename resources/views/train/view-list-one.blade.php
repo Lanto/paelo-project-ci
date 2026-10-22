@@ -1,7 +1,25 @@
 {{-- Liste des modules (catégorie LMS) — rendu "accordéon" façon maquette PAELO.
      Toute la logique métier (états, liens démarrer/examen/randomize, déblocage
      séquentiel des tâches, options disable/exam_locked) est conservée. --}}
-@php $tv_j = 0; @endphp
+@php
+    $tv_j = 0;
+
+    // -------------------------------------------------------------------
+    // VERROUILLAGE GLOBAL "Désactiver la formation après son achèvement"
+    // (option training->disable). Quand cette option est cochée ET que
+    // TOUS les modules de la formation sont complétés, AUCUN bouton ne doit
+    // être cliquable (ni théorie/exercice, ni examen). On calcule donc ici
+    // si l'ENSEMBLE de la formation est achevée.
+    // -------------------------------------------------------------------
+    $all_modules_completed = count($status_modules) > 0;
+    foreach ($status_modules as $st_module) {
+        if (empty($st_module['completed'])) {
+            $all_modules_completed = false;
+            break;
+        }
+    }
+    $disable_lock = $user_training->training && $user_training->training->disable && $all_modules_completed;
+@endphp
 @foreach ($type_modules as $type => $modules)
     <div class="tv-section-title {{ $type == 'exam' ? 'exam' : '' }}">
         <h2>{{ __("app.$type") }}</h2>
@@ -76,6 +94,7 @@
                         // $action_type : 'start' | 'continue' | 'review' | null (verrouillé)
                         // ----------------------------------------------------------------
                         $action_url = null; $action_label = __('app.start'); $action_class = 'start';
+                        $exam_lock_applied = false; // vrai si bloqué par l'option "Bloquer l'examen après 1er essai"
 
                         if ($is_task_done) {
                             // Tâche déjà complétée -> "Revoir" : ré-ouvre la tâche elle-même
@@ -83,12 +102,21 @@
                             $action_label = __('app.review'); $action_class = 'done';
                         }
                         elseif ($is_exam) {
+                            // Une question d'examen est considérée "déjà faite" quand elle a été
+                            // répondue (answer_points != -1) ou qu'elle a une durée enregistrée.
+                            $exam_question_done = ($track_record->answer_points != -1) || $track_record->duration;
                             // Examen : accessible seulement si la théorie est complétée
                             if ($theory_completed) {
                                 if ($user_training->training->randomize) {
                                     // Mode aléatoire
                                     if ($exam_attempt && $user_training->training->exam_locked == 0) {
                                         $action_url = route('track-record.randomize', [$locale, $track_record->id]);
+                                    } elseif ($exam_attempt && $user_training->training->exam_locked == 1) {
+                                        // VERROUILLAGE EXAMEN (aléatoire) : examen entièrement tenté
+                                        // et option "Bloquer l'examen après 1er essai" cochée ->
+                                        // aucune ré-ouverture possible.
+                                        $action_url = null;
+                                        $exam_lock_applied = true;
                                     } elseif (!$is_completed || ($is_validated && !$user_training->training->disable)) {
                                         if (!$user_training_module || !$user_training_module->completion_date) {
                                             $action_url = route('track-record.randomize', [$locale, $track_record->id]);
@@ -98,6 +126,13 @@
                                     if ($exam_attempt && $user_training->training->exam_locked == 0) {
                                         // Examen entièrement complété et rejouable (pas bloqué après 1er essai)
                                         $action_url = route('track-record.exam', [$locale, $track_record->id]);
+                                    } elseif ($exam_attempt && $user_training->training->exam_locked == 1) {
+                                        // VERROUILLAGE EXAMEN (option "Bloquer l'examen après 1er essai") :
+                                        // l'examen a été entièrement tenté -> AUCUNE question d'examen
+                                        // n'est ré-ouvrable (pas de bouton "Revoir" cliquable).
+                                        // Seul l'examen est concerné ; la théorie/exercice reste accessible.
+                                        $action_url = null;
+                                        $exam_lock_applied = true;
                                     } else {
                                         // Déblocage SÉQUENTIEL des questions d'examen : on n'ouvre QUE
                                         // la question courante, ou une question déjà tentée / entamée.
@@ -112,7 +147,16 @@
                                     }
                                 }
                             }
-                            if ($is_task_current) { $action_label = __('app.continue'); $action_class = 'current'; }
+                            // Libellé du bouton pour une question d'examen :
+                            //  - "Continuer" si c'est la question courante,
+                            //  - "Revoir" si la question a déjà été faite ET que l'accès est autorisé
+                            //    (mode rejouable ou option disable non active),
+                            //  - "Démarrer" sinon.
+                            if ($is_task_current) {
+                                $action_label = __('app.continue'); $action_class = 'current';
+                            } elseif ($exam_question_done && $action_url) {
+                                $action_label = __('app.review'); $action_class = 'done';
+                            }
                         }
                         else {
                             // Théorie / Exercice : déblocage SÉQUENTIEL par ordre de tâche.
@@ -126,6 +170,14 @@
                                 $action_url = route('track-record.exam', [$locale, $track_record->id]);
                             }
                             if ($is_task_current) { $action_label = __('app.continue'); $action_class = 'current'; }
+                        }
+
+                        // VERROUILLAGE GLOBAL (Exigence 2) : si l'option "Désactiver la
+                        // formation après son achèvement" est cochée ET que toute la
+                        // formation est achevée, on neutralise TOUT lien d'action :
+                        // aucun bouton (théorie/exercice ou examen) n'est cliquable.
+                        if ($disable_lock) {
+                            $action_url = null;
                         }
                         $tv_j++;
                     @endphp
@@ -145,8 +197,16 @@
                         @if ($action_url)
                             <a href="{{ $action_url }}" class="tv-task-action {{ $action_class }}">{{ $action_label }}</a>
                         @else
-                            {{-- Tâche verrouillée (déblocage séquentiel) ou option désactivée --}}
-                            <span class="tv-task-action {{ $action_class }}" style="opacity:.5;cursor:not-allowed;" title="{{ __('message.you_have_not_answered_all_questions') }}">{{ $action_label }}</span>
+                            {{-- Tâche verrouillée. L'infobulle s'adapte au motif :
+                                 - $disable_lock : option "Désactiver la formation après achèvement"
+                                 - $exam_lock_applied : option "Bloquer l'examen après 1er essai"
+                                 - sinon : déblocage séquentiel (questions non répondues) --}}
+                            @php
+                                if ($disable_lock) { $lock_title = __('app.disable_training_after_completion'); }
+                                elseif ($exam_lock_applied) { $lock_title = __('app.exam_locked_after_the_first_attempt'); }
+                                else { $lock_title = __('message.you_have_not_answered_all_questions'); }
+                            @endphp
+                            <span class="tv-task-action {{ $action_class }}" style="opacity:.5;cursor:not-allowed;" title="{{ $lock_title }}">{{ $action_label }}</span>
                         @endif
                     </article>
                 @endforeach
