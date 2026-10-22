@@ -362,6 +362,7 @@ return [
     'employee_exists_with_employer' => 'Este trabalhador já existe no sistema com o empregador :employer.',
     'employee_information' => 'Informação dos empregados',
     'employee_list' => 'Lista de funcionários',
+    'pending_temporary_profiles' => 'Perfis temporários pendentes de aprovação',
     'employer' => 'Empregador',
     'employer_category' => 'Categoria do empregador',
     'employer_description' => 'Escolha um empregador para atribuir formações',
