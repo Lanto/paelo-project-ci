@@ -1147,7 +1147,10 @@
 
     $(function() {
         $(".down-timer").hide();
-        $("a#timed_btn").click(function() {
+        $("a#timed_btn").click(function(e) {
+            // Empêcher la navigation vers "#" qui ajoute une entrée d'historique
+            // (ce qui déclenchait ensuite à tort la modale "Quitter le site").
+            e.preventDefault();
             $(this).hide();
             $(".down-timer").show();
             $("div#data-path-col").css("opacity", "100%");
@@ -1404,8 +1407,20 @@
         // Empiler un état factice pour capturer le retour arrière.
         history.pushState({ paeloExam: true }, document.title, window.location.href);
 
+        // Fenêtre de grâce après chargement : certains navigateurs émettent un
+        // "popstate" parasite juste après le chargement/rechargement de la page
+        // (restauration d'historique). On ignore donc les popstate trop précoces
+        // pour ne pas afficher la modale "Quitter le site" sans action utilisateur.
+        var pageReadyAt = Date.now();
+
         window.addEventListener('popstate', function () {
             if (isLeavingAllowed()) return; // sortie confirmée/légitime : on laisse partir
+            if (Date.now() - pageReadyAt < 600) {
+                // popstate parasite (rechargement auto du timer, restauration historique).
+                // On ré-empile sans afficher la modale.
+                history.pushState({ paeloExam: true }, document.title, window.location.href);
+                return;
+            }
             // Ré-empiler pour rester sur la page, puis afficher la modale.
             history.pushState({ paeloExam: true }, document.title, window.location.href);
             openLeaveModal();
