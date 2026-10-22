@@ -27,6 +27,8 @@
     }
 </style>
 @php
+    $isContractorResponsible = (int) optional(auth()->user()->role_user)->role_id === \App\Models\Role::CONTRACTOR_RESPONSIBLE_ROLE_ID;
+    $canAddCompetencyCard = !in_array((int) optional(auth()->user()->role_user)->role_id, [2, 3, 4, 5], true);
     $sortUrl = function (string $column): string {
         return request()->fullUrlWithQuery([
             'sort_by' => $column,
@@ -54,7 +56,7 @@
                         </h4>
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
-                        <a href="{{ route('users.index', ['locale' => $locale, 'is_temporary' => 0]) }}" class="btn btn-secondary" title="{{ __('app.back') }}">
+                        <a href="{{ $isContractorResponsible ? route('users.employee-list', $locale) : route('users.index', ['locale' => $locale, 'is_temporary' => 0]) }}" class="btn btn-secondary" title="{{ __('app.back') }}">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" class="me-1">
                                 <path fill="currentColor" d="M20 11H7.83l5.59-5.59L12 4l-8 8l8 8l1.41-1.41L7.83 13H20v-2z"/>
                             </svg>
@@ -280,7 +282,14 @@
                                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
                                                 <path d="M12 4c-4.9 0-8.8 5.1-8.8 6s3.9 6 8.8 6 8.8-5.1 8.8-6-3.9-6-8.8-6zm0 10c-2.2 0-4-1.8-4-4s1.8-4 4-4 4 1.8 4 4-1.8 4-4 4z" />
                                             </svg>
-                                        </a>                                
+                                        </a>
+                                        @if($canAddCompetencyCard)
+                                        <a href="{{ route('competencyuser.create', ['locale' => $locale, 'userID' => $user->id]) }}" class="btn icon btn-warning" title="{{ __('users.add_competency_card') }}">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">
+                                                <path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/>
+                                            </svg>
+                                        </a>
+                                        @endif                                
                                         <a href="{{ route('users.destroy', [$locale, $user->id]) }}" 
                                             class="btn icon btn-danger" 
                                             title="{{ __('app.delete') }}"
