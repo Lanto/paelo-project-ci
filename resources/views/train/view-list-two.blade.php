@@ -67,7 +67,7 @@
             </div>
         @endif
     @else
-        <article class="tv-proc-row"><div class="tv-proc-copy"><h3>{{ __('app.no_results_found') }}</h3></div></article>
+        <div class="tv-proc-empty">{{ __('app.no_results_found') }}</div>
     @endif
 </div>
 

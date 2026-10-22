@@ -27,6 +27,26 @@
     .scorm-overlay.active {
         display: block;
     }
+    /* Quand le pop-up de soumission SCORM est ouvert, l'overlay ne doit pas
+       intercepter les clics (le modal est au-dessus, z-index 20000). */
+    body.scorm-popup-open .scorm-overlay { pointer-events: none; }
+    #scorm-submit-reminder-modal { z-index: 20000 !important; }
+    /* Pop-up SCORM : contenu scrollable pour que le bouton reste toujours visible */
+    #scorm-submit-reminder-dialog .modal-content { max-height: 90vh; }
+    #scorm-submit-reminder-dialog .modal-body { overflow-y: auto; }
+    #scorm-submit-reminder-dialog .modal-footer { flex: 0 0 auto; }
+    /* Responsive mobile : dialog en largeur quasi pleine, repositionné dans l'écran */
+    @media (max-width: 575.98px) {
+        #scorm-submit-reminder-dialog {
+            width: calc(100vw - 20px) !important;
+            max-width: calc(100vw - 20px) !important;
+            left: 10px !important;
+            top: 10px !important;
+            max-height: calc(100vh - 20px);
+        }
+        #scorm-submit-reminder-dialog .modal-content { max-height: calc(100vh - 20px); }
+        #scorm-submit-reminder-handle { cursor: default; }
+    }
     .scorm-active-zone {
         position: relative;
         z-index: 1050;
@@ -557,6 +577,160 @@
                                     }
                                 });
                             </script>
+
+                            {{-- Pop-up SCORM : s'affiche quand la formation est validée (complétion reçue).
+                                 Il contient le vrai bouton de soumission "Soumettre car j'ai fini". --}}
+                            {{-- Pas de backdrop : l'apprenant voit son score derrière. Le pop-up est déplaçable. --}}
+                            <div class="modal fade" id="scorm-submit-reminder-modal" tabindex="-1" aria-hidden="true" data-bs-backdrop="false" data-bs-keyboard="false">
+                                <div class="modal-dialog modal-dialog-centered" id="scorm-submit-reminder-dialog">
+                                    <div class="modal-content shadow-lg">
+                                        <div class="modal-header modal-colored-header bg-primary text-white" id="scorm-submit-reminder-handle" style="cursor:move;">
+                                            <h4 class="modal-title text-white">
+                                                <i class="ti ti-checklist fs-5"></i> {{ __('app.last_step_to_finish') }}
+                                            </h4>
+                                            <span class="text-white-50 small ms-2" title="{{ __('app.drag_to_move') }}"><i class="ti ti-arrows-move fs-5"></i></span>
+                                        </div>
+                                        <div class="modal-body text-center fs-5">
+                                            {{ __('app.scorm_submit_reminder') }}
+                                        </div>
+                                        <div class="modal-footer justify-content-center">
+                                            {{-- Ce bouton déclenche la vraie soumission du formulaire de la tâche --}}
+                                            <button type="button" class="btn btn-danger btn-lg w-100" id="scorm-popup-submit-btn">
+                                                <i class="ti ti-checklist fs-4"></i>
+                                                {{ __('app.submit_because_finished') }}
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <script>
+                                document.addEventListener("DOMContentLoaded", function () {
+                                    var submitBtn = document.getElementById("submit_store");
+                                    if (!submitBtn) return;
+
+                                    var reminderShown = false;
+
+                                    // Même critère que la validation SCORM : le bouton (caché) passe de
+                                    // désactivé à activé lorsque la complétion est reçue par PAELO.
+                                    function isValidated() {
+                                        return !submitBtn.disabled;
+                                    }
+
+                                    function showPopupOnce() {
+                                        if (reminderShown || !isValidated()) return;
+                                        reminderShown = true;
+                                        try {
+                                            var modalEl = document.getElementById("scorm-submit-reminder-modal");
+                                            if (modalEl && window.bootstrap && bootstrap.Modal) {
+                                                // Déplacer le modal au niveau du <body> pour éviter que le
+                                                // contexte d'empilement de la zone SCORM (.scorm-active-zone)
+                                                // et l'overlay SCORM ne bloquent les clics.
+                                                if (modalEl.parentElement !== document.body) {
+                                                    document.body.appendChild(modalEl);
+                                                }
+                                                // Forcer un z-index au-dessus de l'overlay SCORM (1040/1050).
+                                                modalEl.style.zIndex = '20000';
+                                                var instance = bootstrap.Modal.getOrCreateInstance(modalEl);
+                                                document.body.classList.add('scorm-popup-open');
+                                                instance.show();
+                                                // Remonter le backdrop au-dessus de l'overlay SCORM également.
+                                                setTimeout(function () {
+                                                    document.querySelectorAll('.modal-backdrop').forEach(function (bd) {
+                                                        bd.style.zIndex = '19990';
+                                                    });
+                                                    enablePopupDrag();
+                                                }, 10);
+                                            }
+                                        } catch (e) { /* no-op */ }
+                                    }
+
+                                    // Rend le pop-up déplaçable (souris + tactile) via son en-tête.
+                                    function enablePopupDrag() {
+                                        var dialog = document.getElementById("scorm-submit-reminder-dialog");
+                                        var handle = document.getElementById("scorm-submit-reminder-handle");
+                                        if (!dialog || !handle || dialog.dataset.dragReady === "1") return;
+                                        dialog.dataset.dragReady = "1";
+
+                                        // Permettre les clics "à travers" le modal quand on ne l'utilise pas :
+                                        // le conteneur .modal laisse passer les événements, seul le dialog les capte.
+                                        var modalContainer = document.getElementById("scorm-submit-reminder-modal");
+                                        if (modalContainer) modalContainer.style.pointerEvents = "none";
+                                        dialog.style.pointerEvents = "auto";
+                                        dialog.style.margin = "0";
+                                        dialog.style.position = "fixed";
+
+                                        var isMobile = window.matchMedia("(max-width: 575.98px)").matches;
+
+                                        // Position initiale : centrée, en veillant à rester entièrement visible
+                                        var rect = dialog.getBoundingClientRect();
+                                        if (isMobile) {
+                                            // Sur mobile : collé en haut, largeur gérée par le CSS (pas de drag).
+                                            dialog.style.left = "10px";
+                                            dialog.style.top = "10px";
+                                            return; // pas de drag sur mobile
+                                        }
+                                        var left = (window.innerWidth - rect.width) / 2;
+                                        var top = (window.innerHeight - rect.height) / 2;
+                                        // Clamp pour que le dialog (et son bouton) reste entièrement dans l'écran
+                                        left = Math.min(Math.max(10, left), Math.max(10, window.innerWidth - rect.width - 10));
+                                        top = Math.min(Math.max(10, top), Math.max(10, window.innerHeight - rect.height - 10));
+                                        dialog.style.left = left + "px";
+                                        dialog.style.top = top + "px";
+
+                                        var dragging = false, offsetX = 0, offsetY = 0;
+                                        function startDrag(clientX, clientY) {
+                                            dragging = true;
+                                            var r = dialog.getBoundingClientRect();
+                                            offsetX = clientX - r.left;
+                                            offsetY = clientY - r.top;
+                                            document.body.style.userSelect = "none";
+                                        }
+                                        function moveDrag(clientX, clientY) {
+                                            if (!dragging) return;
+                                            var nx = clientX - offsetX;
+                                            var ny = clientY - offsetY;
+                                            var r = dialog.getBoundingClientRect();
+                                            nx = Math.min(Math.max(0, nx), window.innerWidth - r.width);
+                                            ny = Math.min(Math.max(0, ny), window.innerHeight - r.height);
+                                            dialog.style.left = nx + "px";
+                                            dialog.style.top = ny + "px";
+                                        }
+                                        function endDrag() { dragging = false; document.body.style.userSelect = ""; }
+
+                                        handle.addEventListener("mousedown", function (e) { startDrag(e.clientX, e.clientY); e.preventDefault(); });
+                                        document.addEventListener("mousemove", function (e) { moveDrag(e.clientX, e.clientY); });
+                                        document.addEventListener("mouseup", endDrag);
+                                        handle.addEventListener("touchstart", function (e) { var t = e.touches[0]; startDrag(t.clientX, t.clientY); }, { passive: true });
+                                        document.addEventListener("touchmove", function (e) { if (dragging) { var t = e.touches[0]; moveDrag(t.clientX, t.clientY); e.preventDefault(); } }, { passive: false });
+                                        document.addEventListener("touchend", endDrag);
+                                    }
+
+                                    // Le bouton du pop-up soumet réellement le formulaire (via le bouton caché).
+                                    var popupBtn = document.getElementById("scorm-popup-submit-btn");
+                                    if (popupBtn) {
+                                        popupBtn.addEventListener("click", function () {
+                                            popupBtn.disabled = true;
+                                            popupBtn.style.pointerEvents = "none";
+                                            // Réactiver puis cliquer le bouton submit natif pour soumettre le form.
+                                            submitBtn.disabled = false;
+                                            submitBtn.click();
+                                        });
+                                    }
+
+                                    // Afficher le pop-up dès que la complétion est validée.
+                                    var observer = new MutationObserver(function () {
+                                        showPopupOnce();
+                                    });
+                                    observer.observe(submitBtn, {
+                                        attributes: true,
+                                        attributeFilter: ['disabled']
+                                    });
+
+                                    // Cas où la formation serait déjà validée au chargement.
+                                    showPopupOnce();
+                                });
+                            </script>
                             @endif
                         </div>
                     </div>
@@ -786,7 +960,9 @@
                                 </a>
                                 @endif
                             @else
-                            <button type="submit" class="btn btn-primary" id="submit_store" {{ $task->data_type == 'scorm' ? 'disabled' : '' }}>
+                            {{-- Pour SCORM : le bouton de soumission n'est PAS affiché dans la page.
+                                 Il apparaît uniquement dans le pop-up, une fois la formation validée. --}}
+                            <button type="submit" class="btn btn-primary {{ $task->data_type == 'scorm' ? 'd-none' : '' }}" id="submit_store" {{ $task->data_type == 'scorm' ? 'disabled' : '' }}>
                                 <i class="ti ti-checklist fs-4"></i>
                                 {{ __('app.submit') }}
                             </button>
@@ -1125,5 +1301,126 @@
     });
 </script>
 @endif
+
+{{-- Avertissement de sortie : fermeture d'onglet / bouton Précédent du navigateur.
+     Le compteur de temps s'arrête uniquement lors d'une soumission légitime
+     (boutons du formulaire, dont le pop-up SCORM "Soumettre car j'ai fini"),
+     qui désactive ce garde pour ne pas afficher l'avertissement. --}}
+{{-- Modale personnalisée "Quitter le site Web ?" affichée sur le bouton Précédent du navigateur. --}}
+<div class="modal fade" id="leave-exam-modal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">{{ __('app.leave_the_website') }}</h4>
+            </div>
+            <div class="modal-body fs-5 text-center">
+                {{ __('app.training_progress_not_saved_warning') }}
+            </div>
+            <div class="modal-footer justify-content-end gap-2">
+                <button type="button" class="btn btn-success" id="leave-exam-confirm">
+                    <i class="ti ti-logout fs-4"></i> {{ __('app.leave') }}
+                </button>
+                <button type="button" class="btn btn-light" id="leave-exam-cancel" data-bs-dismiss="modal">
+                    <i class="ti ti-circle-x fs-4"></i> {{ __('app.cancel') }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    #leave-exam-modal{z-index:20001 !important;}
+    #leave-exam-confirm{min-width:120px;}
+</style>
+
+<script type="text/javascript">
+    document.addEventListener('DOMContentLoaded', function () {
+        var leavingAllowed = false;
+
+        // Toute soumission du formulaire de la tâche = sortie légitime (le temps est
+        // enregistré côté serveur). On ne bloque donc pas la navigation.
+        var taskForm = document.getElementById('form-track-record');
+        if (taskForm) taskForm.addEventListener('submit', function () { leavingAllowed = true; });
+        var modalForm = document.getElementById('form-modal-dialog-track-record');
+        if (modalForm) modalForm.addEventListener('submit', function () { leavingAllowed = true; });
+
+        // Les boutons de soumission connus (dont le pop-up SCORM) autorisent la sortie.
+        ['submit_store', 'submit_next', 'stop_training', 'scorm-popup-submit-btn'].forEach(function (id) {
+            var btn = document.getElementById(id);
+            if (btn) btn.addEventListener('click', function () { leavingAllowed = true; });
+        });
+
+        // Lien "Revenir / Retour" éventuel dans la page = sortie légitime aussi
+        document.querySelectorAll('a[href]:not([href^="#"]):not([target="_blank"])').forEach(function (a) {
+            a.addEventListener('click', function () { leavingAllowed = true; });
+        });
+
+        // -----------------------------------------------------------------
+        // BOUTON PRÉCÉDENT du navigateur -> modale personnalisée Blade.
+        // On empile 2 états factices : à chaque "popstate" (retour), on ré-empile
+        // pour rester sur la page et on affiche la modale. "Quitter" sort réellement.
+        // -----------------------------------------------------------------
+        var modalEl = document.getElementById('leave-exam-modal');
+        // Déplacer la modale au niveau du body pour éviter les conflits de z-index (SCORM).
+        if (modalEl && modalEl.parentElement !== document.body) {
+            document.body.appendChild(modalEl);
+        }
+
+        function openLeaveModal() {
+            if (window.jQuery && jQuery.fn && jQuery.fn.modal) {
+                jQuery('#leave-exam-modal').modal('show');
+            } else if (window.bootstrap && bootstrap.Modal && modalEl) {
+                bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            }
+        }
+        function closeLeaveModal() {
+            if (window.jQuery && jQuery.fn && jQuery.fn.modal) {
+                jQuery('#leave-exam-modal').modal('hide');
+            } else if (window.bootstrap && bootstrap.Modal && modalEl) {
+                var inst = bootstrap.Modal.getInstance(modalEl);
+                if (inst) inst.hide();
+            }
+        }
+
+        // Empiler un état factice pour capturer le retour arrière.
+        history.pushState({ paeloExam: true }, document.title, window.location.href);
+
+        window.addEventListener('popstate', function () {
+            if (leavingAllowed) return; // sortie confirmée/légitime : on laisse partir
+            // Ré-empiler pour rester sur la page, puis afficher la modale.
+            history.pushState({ paeloExam: true }, document.title, window.location.href);
+            openLeaveModal();
+        });
+
+        // "Quitter" : autoriser la sortie et revenir réellement à la page précédente.
+        var confirmBtn = document.getElementById('leave-exam-confirm');
+        if (confirmBtn) {
+            confirmBtn.addEventListener('click', function () {
+                leavingAllowed = true;
+                closeLeaveModal();
+                // -1 pour défaire l'état factice courant, puis le navigateur
+                // poursuit naturellement vers la page précédente réelle.
+                history.go(-1);
+                setTimeout(function () {
+                    if (!leavingAllowed) return;
+                    // Filet de sécurité : si on est toujours là, forcer le retour.
+                    history.go(-1);
+                }, 50);
+            });
+        }
+
+        // -----------------------------------------------------------------
+        // FERMETURE RÉELLE DE L'ONGLET / RECHARGEMENT -> pop-up NATIF du navigateur.
+        // C'est le seul mécanisme possible dans ce cas (le texte et l'apparence sont
+        // imposés par le navigateur et ne sont pas personnalisables).
+        // -----------------------------------------------------------------
+        window.addEventListener('beforeunload', function (e) {
+            if (leavingAllowed) return undefined; // sortie légitime : pas d'avertissement
+            e.preventDefault();
+            e.returnValue = '{{ __('app.training_progress_not_saved_warning') }}';
+            return e.returnValue;
+        });
+    });
+</script>
 
 @endsection

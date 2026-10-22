@@ -1,5 +1,7 @@
 {{-- Liste des modules (catégorie LMS) — rendu "accordéon" façon maquette PAELO.
-     Toute la logique métier (états, liens démarrer/examen/randomize) est conservée. --}}
+     Toute la logique métier (états, liens démarrer/examen/randomize, déblocage
+     séquentiel des tâches, options disable/exam_locked) est conservée. --}}
+@php $tv_j = 0; @endphp
 @foreach ($type_modules as $type => $modules)
     <div class="tv-section-title {{ $type == 'exam' ? 'exam' : '' }}">
         <h2>{{ __("app.$type") }}</h2>
@@ -35,11 +37,23 @@
                 <span class="tv-module-number">{{ $module->type == 'Exam' ? 'E' : $loop->iteration }}</span>
                 <span class="tv-module-name">
                     <strong>{{ $module->name }}</strong>
+                    {{-- Date de complétion + score (examen) affichés sous le nom du module --}}
+                    @if ($is_completed)
+                        @if ($module->type != 'Exam' || $score >= $passing_threshold)
+                            <small class="tv-module-meta done">
+                                @if ($module->type == 'Exam')({{ $score }}%) @endif{{ $completed_date }}
+                            </small>
+                        @else
+                            <small class="tv-module-meta failed">
+                                @if ($module->type == 'Exam')({{ $score }}%) @endif{{ $completed_date }}
+                            </small>
+                        @endif
+                    @endif
                 </span>
                 <span class="tv-module-state">
                     <span class="tv-status {{ $mod_status_class }}">{{ $mod_status_label }}</span>
-                    @if ($module->type == 'Exam' && $module_passed)
-                        <span class="tv-status done">{{ $score }}%</span>
+                    @if ($module->type == 'Exam' && $is_completed)
+                        <span class="tv-status {{ $score >= $passing_threshold ? 'done' : '' }}">{{ $score }}%</span>
                     @endif
                     <span class="tv-chevron">⌄</span>
                 </span>
@@ -49,45 +63,65 @@
                 @foreach ($tasks[$module->id] as $i => $task)
                     @php
                         $track_record = $track_records[$module->id][$task->id];
-                        $is_task_done = $track_record->answer_points > 0 && $track_record->module->type != 'Exam';
+                        $is_exam = $track_record->module->type == 'Exam';
+                        $is_task_done = $track_record->answer_points > 0 && !$is_exam;
                         $is_task_current = $track_record->id == $track_record_id_here;
                         if ($is_task_done) { $task_state = 'done'; }
                         elseif ($is_task_current) { $task_state = 'current'; }
                         else { $task_state = 'todo'; }
 
-                        // Déterminer le lien d'action réel (démarrer / examen / randomize / revoir)
+                        // ----------------------------------------------------------------
+                        // Déterminer le lien d'action réel en reproduisant la logique
+                        // d'origine (déblocage séquentiel par tâche + options training).
+                        // $action_type : 'start' | 'continue' | 'review' | null (verrouillé)
+                        // ----------------------------------------------------------------
                         $action_url = null; $action_label = __('app.start'); $action_class = 'start';
+
                         if ($is_task_done) {
-                            // Tâche terminée -> bouton "Revoir" vers la revue du module
-                            $action_url = route('track-record.review', [$locale, $user_training->id, $module->id]);
+                            // Tâche déjà complétée -> "Revoir" : ré-ouvre la tâche elle-même
+                            $action_url = route('track-record.exam', [$locale, $track_record->id]);
                             $action_label = __('app.review'); $action_class = 'done';
-                        } elseif ($track_record->module->type == 'Exam') {
+                        }
+                        elseif ($is_exam) {
+                            // Examen : accessible seulement si la théorie est complétée
                             if ($theory_completed) {
-                                if ($user_training->training->randomize && $user_training->training->exam_locked) {
-                                    if (!$is_completed || ($is_validated && !$user_training->training->disable)) {
+                                if ($user_training->training->randomize) {
+                                    // Mode aléatoire
+                                    if ($exam_attempt && $user_training->training->exam_locked == 0) {
+                                        $action_url = route('track-record.randomize', [$locale, $track_record->id]);
+                                    } elseif (!$is_completed || ($is_validated && !$user_training->training->disable)) {
                                         if (!$user_training_module || !$user_training_module->completion_date) {
                                             $action_url = route('track-record.randomize', [$locale, $track_record->id]);
                                         }
                                     }
-                                    if ($exam_attempt && $user_training->training->exam_locked == 0) {
-                                        $action_url = route('track-record.randomize', [$locale, $track_record->id]);
-                                    }
                                 } else {
                                     if ($exam_attempt && $user_training->training->exam_locked == 0) {
+                                        // Examen rejouable (pas bloqué après 1er essai)
                                         $action_url = route('track-record.exam', [$locale, $track_record->id]);
                                     } elseif ($track_record->answer_points == -1) {
+                                        // Jamais répondu : accessible si formation non désactivée ou non complétée
                                         if (!$user_training->training->disable || !$is_completed) {
                                             $action_url = route('track-record.exam', [$locale, $track_record->id]);
                                         }
                                     }
                                 }
                             }
-                        } else {
-                            if (!$user_training->training->disable || !$is_completed) {
+                            if ($is_task_current) { $action_label = __('app.continue'); $action_class = 'current'; }
+                        }
+                        else {
+                            // Théorie / Exercice : déblocage SÉQUENTIEL par ordre de tâche.
+                            // On n'ouvre que la 1re tâche ($tv_j == 0), la tâche courante,
+                            // les tâches déjà tentées (answer_points != -1) ou déjà entamées (duration).
+                            $can_access = ($tv_j == 0)
+                                || ($track_record->answer_points != -1)
+                                || $is_task_current
+                                || $track_record->duration;
+                            if ($can_access && (!$user_training->training->disable || !$is_completed)) {
                                 $action_url = route('track-record.exam', [$locale, $track_record->id]);
                             }
                             if ($is_task_current) { $action_label = __('app.continue'); $action_class = 'current'; }
                         }
+                        $tv_j++;
                     @endphp
                     <article class="tv-task {{ $is_task_current ? 'is-active' : '' }}">
                         <div class="tv-task-copy">
@@ -105,7 +139,8 @@
                         @if ($action_url)
                             <a href="{{ $action_url }}" class="tv-task-action {{ $action_class }}">{{ $action_label }}</a>
                         @else
-                            <span class="tv-task-action {{ $action_class }}" style="opacity:.6;cursor:default;">{{ $action_label }}</span>
+                            {{-- Tâche verrouillée (déblocage séquentiel) ou option désactivée --}}
+                            <span class="tv-task-action {{ $action_class }}" style="opacity:.5;cursor:not-allowed;" title="{{ __('message.you_have_not_answered_all_questions') }}">{{ $action_label }}</span>
                         @endif
                     </article>
                 @endforeach

@@ -24,9 +24,9 @@
             </ul>
             <strong>{{ __('app.create_instant_report') }} →</strong>
         </a>
-        <a href="{{ route('reporting-v2.builder', [$locale, 'mode' => 'scheduled', 'fresh' => 1]) }}" class="rv2-choice scheduled">
+        <a  href="{{ route('reporting-v2.builder', [$locale, 'mode' => 'scheduled', 'fresh' => 1]) }}" class="rv2-choice scheduled" style='pointer-events:none'>
             <span class="rv2-choice-icon">◷</span>
-            <small>{{ strtoupper(__('app.scheduled_report')) }}</small>
+            <small>{{ strtoupper(__('app.scheduled_report')) }} <span style='color:red'>(En cours de développement / Under development)</span></small>
             <h2>{{ __('app.schedule_results_from_start') }}</h2>
             <p class="rv2-muted">{{ __('app.scheduled_report_description') }}</p>
             <ul>
