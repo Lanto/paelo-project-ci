@@ -75,6 +75,7 @@ return [
     "company_website_required" => "Company website is required",
     "competency" => "Competency",
     "competency_card" => "Competency Card",
+    "add_competency_card" => "Add a competency card",
     "competency_card_request" => "Competency request",
     "competency_card_deleted_successfully" => "Competency card deleted successfully",
     "competency_card_delete_error" => "Error deleting competency card",

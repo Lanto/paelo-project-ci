@@ -1209,6 +1209,7 @@ return [
     // Table actions
     "send_email" => "Envoyer un courriel",
     "employee_list" => "Liste des employés",
+    "pending_temporary_profiles" => "Profils temporaires en attente d'approbation",
     "create_contractor" => "Créer un utilisateur pour ma compagnie",
     "disable_selected_users" => "Désactiver les utilisateurs sélectionnés",
     "confirm_disable_multiple_users" => "Êtes-vous sûr de vouloir désactiver les utilisateurs sélectionnés ?",

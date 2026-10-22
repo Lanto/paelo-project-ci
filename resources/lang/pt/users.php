@@ -78,6 +78,7 @@ return [
     'company_website_required' => 'O website da empresa é obrigatório',
     'competency' => 'Competência',
     'competency_card' => 'Cartão de competência',
+    'add_competency_card' => 'Adicionar um cartão de competência',
     'competency_card_request' => 'Fazer um pedido de cartão de competência',
     'competency_card_deleted_successfully' => 'Cartão de competência eliminado com sucesso',
     'competency_card_delete_error' => 'Erro ao eliminar o cartão de competência',

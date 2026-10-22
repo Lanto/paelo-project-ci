@@ -77,6 +77,7 @@ return [
     "company_website_required" => "Le site web de l'entreprise est requis",
     "competency" => "Compétence",
     "competency_card" => "Carte de compétence",
+    "add_competency_card" => "Ajouter une carte de compétence",
     "competency_card_request" => "Faire une demande de carte de compétence",
     "competency_card_deleted_successfully" => "Carte de compétence supprimée avec succès",
     "competency_card_delete_error" => "Erreur lors de la suppression de la carte de compétence",

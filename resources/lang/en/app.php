@@ -1225,6 +1225,7 @@ return [
     // Table actions
     "send_email" => "Send Email",
     "employee_list" => "Employee List",
+    "pending_temporary_profiles" => "Temporary profiles pending approval",
     "create_contractor" => "Create a user for my company",
     "disable_selected_users" => "Disable Selected Users",
     "confirm_disable_multiple_users" => "Are you sure you want to disable the selected users?",

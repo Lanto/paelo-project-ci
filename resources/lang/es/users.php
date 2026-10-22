@@ -77,6 +77,7 @@ return [
     'company_website_required' => 'El sitio web de la empresa es requerido',
     'competency' => 'Competencia',
     'competency_card' => 'Tarjeta de competencia',
+    'add_competency_card' => 'Agregar una tarjeta de competencia',
     'competency_card_request' => 'Hacer una solicitud de tarjeta de competencia',
     'competency_card_deleted_successfully' => 'Tarjeta de competencia eliminada con éxito',
     'competency_card_delete_error' => 'Error al eliminar la tarjeta de competencia',
