@@ -1161,6 +1161,10 @@
                 seconds--;
                 progress = Math.round(100 / totalSeconds * seconds);
                 if (seconds < 0) {
+                    // Rechargement AUTOMATIQUE (fin du compte à rebours) : on autorise
+                    // la sortie pour NE PAS déclencher les avertissements de sortie
+                    // (modale "Quitter le site" + pop-up natif "Recharger le site ?").
+                    window.__paeloLeavingAllowed = true;
                     location.reload();
                 } else {
                     $('#seconds').text(seconds);
@@ -1247,6 +1251,8 @@
                 if (stopTraining) {
                     stopTraining.click();
                 } else {
+                    // Sortie légitime (bouton Arrêter en plein écran) : pas d'avertissement.
+                    window.__paeloLeavingAllowed = true;
                     window.location.href = "{{ route('training.index', [$locale]) }}";
                 }
             }, 200);
@@ -1337,6 +1343,18 @@
     document.addEventListener('DOMContentLoaded', function () {
         var leavingAllowed = false;
 
+        // Flag global partagé : certains scripts (ex. compte à rebours de tâche
+        // chronométrée) déclenchent un rechargement AUTOMATIQUE via location.reload().
+        // Ce n'est PAS l'utilisateur qui tente de quitter -> on ne doit afficher
+        // ni la modale "Quitter le site", ni le pop-up natif "Recharger le site ?".
+        // Le timer positionne window.__paeloLeavingAllowed = true juste avant le reload.
+        if (typeof window.__paeloLeavingAllowed === 'undefined') {
+            window.__paeloLeavingAllowed = false;
+        }
+        function isLeavingAllowed() {
+            return leavingAllowed || window.__paeloLeavingAllowed === true;
+        }
+
         // Toute soumission du formulaire de la tâche = sortie légitime (le temps est
         // enregistré côté serveur). On ne bloque donc pas la navigation.
         var taskForm = document.getElementById('form-track-record');
@@ -1344,8 +1362,9 @@
         var modalForm = document.getElementById('form-modal-dialog-track-record');
         if (modalForm) modalForm.addEventListener('submit', function () { leavingAllowed = true; });
 
-        // Les boutons de soumission connus (dont le pop-up SCORM) autorisent la sortie.
-        ['submit_store', 'submit_next', 'stop_training', 'scorm-popup-submit-btn'].forEach(function (id) {
+        // Les boutons de soumission/arrêt connus (dont le pop-up SCORM et les boutons
+        // flottants plein écran) autorisent la sortie.
+        ['submit_store', 'submit_next', 'stop_training', 'scorm-popup-submit-btn', 'fs-submit-btn', 'fs-stop-btn'].forEach(function (id) {
             var btn = document.getElementById(id);
             if (btn) btn.addEventListener('click', function () { leavingAllowed = true; });
         });
@@ -1386,7 +1405,7 @@
         history.pushState({ paeloExam: true }, document.title, window.location.href);
 
         window.addEventListener('popstate', function () {
-            if (leavingAllowed) return; // sortie confirmée/légitime : on laisse partir
+            if (isLeavingAllowed()) return; // sortie confirmée/légitime : on laisse partir
             // Ré-empiler pour rester sur la page, puis afficher la modale.
             history.pushState({ paeloExam: true }, document.title, window.location.href);
             openLeaveModal();
@@ -1415,7 +1434,7 @@
         // imposés par le navigateur et ne sont pas personnalisables).
         // -----------------------------------------------------------------
         window.addEventListener('beforeunload', function (e) {
-            if (leavingAllowed) return undefined; // sortie légitime : pas d'avertissement
+            if (isLeavingAllowed()) return undefined; // sortie légitime : pas d'avertissement
             e.preventDefault();
             e.returnValue = '{{ __('app.training_progress_not_saved_warning') }}';
             return e.returnValue;
