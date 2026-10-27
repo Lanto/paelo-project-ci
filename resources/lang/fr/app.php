@@ -1065,6 +1065,7 @@ return [
     'more' => 'plus',
     'invalid_group_or_category' => 'Groupe ou catégorie invalide',
     'unauthorized_access' => 'Accès non autorisé',
+    'pending_profile_cannot_be_assigned' => "Un profil qui n'est pas encore actif ne peut pas être assigné à une formation.",
     'no_users_in_group' => 'Aucun utilisateur dans ce groupe',
     'no_valid_trainings_selected' => 'Aucune formation valide sélectionnée',
     'trainings_assigned_to_group' => ':assigned formations assignées à :skipped utilisateurs du groupe ":group" (assignations ignorées: :skipped)',

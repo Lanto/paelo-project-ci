@@ -973,6 +973,7 @@ return [
     'type_of_answer_Fill_in_warning' => '¡Atención! Por favor inserte tres guiones bajos (___) en el texto de la pregunta para indicar el campo vacío.',
     'type_of_answer_Reorder_warning' => '¡Atención! En el siguiente paso, ingrese las respuestas en el orden correcto. Las respuestas serán aleatorias antes del examen.',
     'unauthorized_access' => 'Acceso no autorizado',
+    'pending_profile_cannot_be_assigned' => 'Un perfil que aún no está activo no puede ser asignado a una formación.',
     'under_construction' => '<h6><i>En construcción...</i></h6>',
     'unlock_account' => 'Desbloquear cuenta',
     'update_answer' => 'Actualizar respuesta',

@@ -62,12 +62,14 @@
                             </svg>
                             {{ __('app.back') }}
                         </a>
+                        @if(!$isContractorResponsible)
                         <a href="{{ route('users.temporary-log', $locale) }}" class="btn btn-info" title="{{ __('app.view_temporary_logs') }}">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" class="me-1">
                                 <path fill="currentColor" d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1s-1-.45-1-1s.45-1 1-1zm-2 14l-4-4l1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/>
                             </svg>
                             {{ __('users.view_temporary_logs') }}
                         </a>
+                        @endif
                     </div>
                 </div>
                 <form action="{{ route('users.index_temporary', [$locale]) }}" method="GET" id="form-search">
@@ -273,6 +275,7 @@
                                 @foreach ($users as $user)
                                 <tr>
                                     <td class="sticky-search-button">
+                                        @if(!$isContractorResponsible)
                                         <a href="{{ route('users.approve', [$locale, $user->id]) }}" class="btn icon btn-success" title="{{ __('app.approved') }}">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">
                                                 <path fill="currentColor" d="M9 16.17L4.83 12l-1.42 1.41L9 19L21 7l-1.41-1.41L9 16.17z"/>
@@ -283,8 +286,9 @@
                                                 <path d="M12 4c-4.9 0-8.8 5.1-8.8 6s3.9 6 8.8 6 8.8-5.1 8.8-6-3.9-6-8.8-6zm0 10c-2.2 0-4-1.8-4-4s1.8-4 4-4 4 1.8 4 4-1.8 4-4 4z" />
                                             </svg>
                                         </a>
+                                        @endif
                                         @if($canAddCompetencyCard)
-                                        <a href="{{ route('competencyuser.create', ['locale' => $locale, 'userID' => $user->id]) }}" class="btn icon btn-warning" title="{{ __('users.add_competency_card') }}">
+                                        <a href="{{ route('competencyuser.create', ['locale' => $locale, 'userID' => $user->id, 'return_to' => 'temporary']) }}" class="btn icon btn-warning" title="{{ __('users.add_competency_card') }}">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">
                                                 <path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/>
                                             </svg>
@@ -306,10 +310,22 @@
                                         <span class="badge bg-authorized w-100">{{ __('app.authorized') }}</span>
                                         @endif
                                     </td>
-                                    <td class="sticky-search-button"><a href="{{ route('users.view', [$locale, $user->id]) }}">{{ $user->uid }}</a></td>
+                                    <td class="sticky-search-button">
+                                        @if($isContractorResponsible)
+                                            {{ $user->uid }}
+                                        @else
+                                            <a href="{{ route('users.view', [$locale, $user->id]) }}">{{ $user->uid }}</a>
+                                        @endif
+                                    </td>
                                     <td class="sticky-search-button">{{ $user->fname }}</td>
                                     <td class="sticky-search-button">{{ $user->lname }}</td>
-                                    <td><a href="{{ route('users.view', [$locale, $user->id]) }}">{{ $user->username }}</a></td>
+                                    <td>
+                                        @if($isContractorResponsible)
+                                            {{ $user->username }}
+                                        @else
+                                            <a href="{{ route('users.view', [$locale, $user->id]) }}">{{ $user->username }}</a>
+                                        @endif
+                                    </td>
                                      @if(auth()->user()->role_user->role_id != 5)
                                     <td>{{ $user->dateofbirth }}</td>
                                     @endif

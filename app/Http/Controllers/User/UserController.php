@@ -360,7 +360,6 @@ class UserController extends Controller
         $user = User::with(['user_forms.form'])->findOrFail($id);
         $this->check_company($user); //null
 
-        
         $companies = Company::all();
         $placeofbirths = PlaceOfBirth::where('company_id', $this->company->id)->get();
         $subdepartments = Subdepartment::where('company_id', $this->company->id)->get();
@@ -3816,6 +3815,10 @@ class UserController extends Controller
      */
     public function approve($locale, $id)
     {
+        if ((int) optional($this->user->role_user)->role_id === Role::CONTRACTOR_RESPONSIBLE_ROLE_ID) {
+            return redirect()->route('users.index_temporary', $locale);
+        }
+
         $user = User::findOrFail($id);
 
         $this->check_company($user);
@@ -4091,6 +4094,10 @@ class UserController extends Controller
 
     public function temporary_log($locale)
     {
+        if ((int) optional($this->user->role_user)->role_id === Role::CONTRACTOR_RESPONSIBLE_ROLE_ID) {
+            return redirect()->route('users.index_temporary', $locale);
+        }
+
         $query = User::select('users.*')
             ->leftJoin('users_roles', 'users.id', '=', 'users_roles.user_id')
             ->where('users_roles.role_id', '!=', 'Administrator')

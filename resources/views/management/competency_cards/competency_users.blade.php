@@ -29,9 +29,13 @@
                 @endif
                 @php
                     $preselectedUserId = old('user_id', $selectedUserId ?? request()->input('userID', request()->input('user_id')));
+                    $returnTo = old('return_to', request('return_to'));
                 @endphp
                 <form id="w0" action="{{ route('competencyuser.store', ['locale' => app()->getLocale()]) }}" method="post" enctype="multipart/form-data">
                     @csrf
+                    @if($returnTo === 'temporary')
+                        <input type="hidden" name="return_to" value="temporary">
+                    @endif
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <div class="form-group">
@@ -106,7 +110,7 @@
                     </div>
 
                     <div class="form-group d-flex justify-content-between">
-                        <a href="{{ route('competencyuser.list',['locale' => app()->getLocale()]) }}" class="btn btn-info">
+                        <a href="{{ $returnTo === 'temporary' ? route('users.index_temporary', app()->getLocale()) : route('competencyuser.list', ['locale' => app()->getLocale()]) }}" class="btn btn-info">
                             <i class="bi bi-arrow-left-circle"></i> {{ __('users.back') }}
                         </a>
                         <button type="submit" class="btn btn-success">{{ __('other.save') }}</button>

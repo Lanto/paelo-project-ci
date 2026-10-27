@@ -973,6 +973,7 @@ return [
     'type_of_answer_Fill_in_warning' => 'Atenção! Por favor insira três sublinhados (___) no texto da questão para indicar o campo vazio.',
     'type_of_answer_Reorder_warning' => 'Atenção! No próximo passo, insira as respostas na ordem correta. As respostas serão aleatórias antes do exame.',
     'unauthorized_access' => 'Acesso não autorizado',
+    'pending_profile_cannot_be_assigned' => 'Um perfil que ainda não está ativo não pode ser atribuído a uma formação.',
     'under_construction' => '<h6><i>Em construção...</i></h6>',
     'unlock_account' => 'Desbloquear conta',
     'update_answer' => 'Atualizar resposta',

@@ -7,7 +7,7 @@
                         <div class="row align-items-center mb-4">
                             <div class="col-md-4">
                                 <div class="d-flex gap-3">
-                                    @if(auth()->user()->role_user->role_id != 2)
+                                    @if(auth()->user()->role_user->role_id != 2 && !$user->isInactive())
                                         <a href="{{ route('assign-users.view', [$locale, $user->id]) }}" class="btn btn-primary d-flex align-items-center gap-2 px-4 py-2 shadow-sm">
                                             <i class="ti ti-edit fs-4"></i>
                                             <span>{{ __('users.edit_user_trainings') }}</span>

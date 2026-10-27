@@ -1129,6 +1129,7 @@ return [
     'more' => 'more',
     'invalid_group_or_category' => 'Invalid group or category',
     'unauthorized_access' => 'Unauthorized access',
+    'pending_profile_cannot_be_assigned' => 'A profile that is not yet active cannot be assigned to a training.',
     'no_users_in_group' => 'No users in this group',
     'no_valid_trainings_selected' => 'No valid trainings selected',
     'trainings_assigned_to_group' => ':assigned trainings assigned to :skipped users in group ":group" (assignments skipped: :skipped)',

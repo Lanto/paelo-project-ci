@@ -248,6 +248,14 @@ class CompetencyUserController extends Controller
                 return response()->json($competencyUser);
             }
 
+            if ($request->input('return_to') === 'temporary' && $request->filled('user_id')) {
+                return redirect()->route('users.view', [
+                    'locale' => $locale,
+                    'id' => $request->input('user_id'),
+                    'tab' => 'competency',
+                ])->with('success', 'Service créé avec succès!');
+            }
+
             if ($this->shouldReturnToUserFolder($request)) {
                 return redirect()->route('users.view', [
                     'locale' => $locale,
