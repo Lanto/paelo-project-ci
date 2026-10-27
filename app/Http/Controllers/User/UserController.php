@@ -1530,12 +1530,14 @@ class UserController extends Controller
                     DB::raw('COUNT(tr.id) as total_tasks'),
                     DB::raw('SUM(CASE WHEN tr.id IS NOT NULL AND (tr.answer_points IS NULL OR tr.answer_points <> -1) THEN 1 ELSE 0 END) as answered_tasks'),
                     DB::raw('SUM(CASE WHEN tr.id IS NOT NULL AND tr.trainee = 3 THEN 1 ELSE 0 END) as mastered_tasks'),
+                    DB::raw('SUM(CASE WHEN tr.id IS NOT NULL AND tr.instructor = 1 THEN 1 ELSE 0 END) as instructor_tasks'),
+                    DB::raw('SUM(CASE WHEN tr.id IS NOT NULL AND tr.supervisor = 1 THEN 1 ELSE 0 END) as supervisor_tasks'),
                     DB::raw('SUM(CASE WHEN tr.id IS NOT NULL AND CAST(tr.trainee AS SIGNED) <> 0 THEN 1 ELSE 0 END) as trainee_checked'),
                 ])
                 ->get();
 
             foreach ($rows as $row) {
-                $buckets[(int) $row->user_id][(int) $row->category_id][] = $this->traineeTrainingProgressPercent($row);
+                $buckets[(int) $row->user_id][(int) $row->category_id][] = $this->traineeTrainingProgress($row);
             }
         }
 
@@ -1566,6 +1568,7 @@ class UserController extends Controller
             'percent' => 0,
             'assigned' => false,
             'state' => 'unassigned',
+            'roles' => null,
         ];
     }
 
@@ -1575,16 +1578,38 @@ class UserController extends Controller
         $assignedPercents = [];
 
         foreach ([1, 2, 3, 6] as $categoryId) {
-            $percents = $byCategory[$categoryId] ?? [];
-            $assigned = $percents !== [];
-            $percent = $assigned ? (int) round(array_sum($percents) / count($percents)) : 0;
-            $categories[$categoryId] = [
+            $items = $byCategory[$categoryId] ?? [];
+            $assigned = $items !== [];
+            $percent = $assigned
+                ? (int) round(array_sum(array_column($items, 'percent')) / count($items))
+                : 0;
+            $category = [
                 'percent' => $percent,
                 'assigned' => $assigned,
                 'state' => $this->traineeDossierState($assigned, $percent),
+                'roles' => null,
             ];
+
+            if ($categoryId === 3 && $assigned) {
+                $roles = [];
+                foreach (['trainee', 'instructor', 'supervisor'] as $role) {
+                    $rolePercent = (int) round(array_sum(array_map(
+                        fn (array $item) => $item['roles'][$role] ?? 0,
+                        $items
+                    )) / count($items));
+                    $roles[$role] = [
+                        'percent' => $rolePercent,
+                        'state' => $this->traineeDossierState(true, $rolePercent),
+                    ];
+                }
+                $category['roles'] = $roles;
+                $category['percent'] = $roles['trainee']['percent'];
+                $category['state'] = $roles['trainee']['state'];
+            }
+
+            $categories[$categoryId] = $category;
             if ($assigned) {
-                $assignedPercents[] = $percent;
+                $assignedPercents[] = $category['percent'];
             }
         }
 
@@ -1618,29 +1643,52 @@ class UserController extends Controller
         return 'in_progress';
     }
 
-    private function traineeTrainingProgressPercent(object $row): int
+    /**
+     * @return array{percent: int, roles: array{trainee: int, instructor: int, supervisor: int}|null}
+     */
+    private function traineeTrainingProgress(object $row): array
     {
+        $categoryId = (int) $row->category_id;
+        $isBooklet = $categoryId === 3;
         $completed = ($row->attestation && $row->attest_date)
             || ($row->certification && $row->cert_date);
+
         if ($completed) {
-            return 100;
+            return [
+                'percent' => 100,
+                'roles' => $isBooklet ? ['trainee' => 100, 'instructor' => 100, 'supervisor' => 100] : null,
+            ];
         }
 
         $total = (int) $row->total_tasks;
         if ($total === 0) {
-            return 0;
+            return [
+                'percent' => 0,
+                'roles' => $isBooklet ? ['trainee' => 0, 'instructor' => 0, 'supervisor' => 0] : null,
+            ];
         }
 
-        $categoryId = (int) $row->category_id;
-        if ($categoryId === 1) {
-            $done = (int) $row->answered_tasks;
-        } elseif ($categoryId === 2) {
-            $done = (int) $row->trainee_checked;
-        } else {
-            $done = (int) $row->mastered_tasks;
+        if ($isBooklet) {
+            $roles = [
+                'trainee' => (int) round(((int) $row->mastered_tasks / $total) * 100),
+                'instructor' => (int) round(((int) $row->instructor_tasks / $total) * 100),
+                'supervisor' => (int) round(((int) $row->supervisor_tasks / $total) * 100),
+            ];
+
+            return [
+                'percent' => $roles['trainee'],
+                'roles' => $roles,
+            ];
         }
 
-        return (int) round(($done / $total) * 100);
+        $done = $categoryId === 1
+            ? (int) $row->answered_tasks
+            : ($categoryId === 2 ? (int) $row->trainee_checked : (int) $row->mastered_tasks);
+
+        return [
+            'percent' => (int) round(($done / $total) * 100),
+            'roles' => null,
+        ];
     }
 
     private function getAssignedTraineeIds(int $userId)

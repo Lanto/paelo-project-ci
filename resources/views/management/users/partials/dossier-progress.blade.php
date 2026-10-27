@@ -19,13 +19,19 @@
         $value = '0 %';
     }
 @endphp
-<div class="dossier-metric dossier-metric--{{ $state }}">
+<div class="dossier-metric dossier-metric--{{ $state }} {{ !empty($caption) ? 'dossier-metric--compact' : '' }}">
     <div class="dossier-metric__head">
-        <i class="ti {{ $icon }}"></i>
+        @if(!empty($caption))
+            <span class="dossier-metric__role">{{ $caption }}</span>
+        @else
+            <i class="ti {{ $icon }}"></i>
+        @endif
         <span>{{ $value }}</span>
     </div>
-    <div class="dossier-bar" role="progressbar" aria-valuenow="{{ $state === 'unassigned' ? 0 : $percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="{{ $label }}">
+    <div class="dossier-bar" role="progressbar" aria-valuenow="{{ $state === 'unassigned' ? 0 : $percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="{{ $caption ?? $label }}">
         <div class="dossier-bar__fill" style="width: {{ $state === 'unassigned' ? 0 : $percent }}%;"></div>
     </div>
-    <div class="dossier-metric__label">{{ $label }}</div>
+    @if(empty($caption))
+        <div class="dossier-metric__label">{{ $label }}</div>
+    @endif
 </div>

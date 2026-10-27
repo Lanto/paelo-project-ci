@@ -1393,4 +1393,7 @@ return [
     "procedure_reading_short" => "Lectura de procedimiento",
     "booklet_short" => "Cuaderno",
     "environment_3d_short" => "Entorno 3D",
+    "trainee" => "Aprendiz",
+    "instructor" => "Instructor",
+    "supervisor" => "Supervisor",
 ];

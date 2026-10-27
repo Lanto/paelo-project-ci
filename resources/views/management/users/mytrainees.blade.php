@@ -22,7 +22,7 @@
             ? '<i class="ti ti-chevron-up"></i>'
             : '<i class="ti ti-chevron-down"></i>';
     };
-    $emptyCategory = ['percent' => 0, 'assigned' => false, 'state' => 'unassigned'];
+    $emptyCategory = ['percent' => 0, 'assigned' => false, 'state' => 'unassigned', 'roles' => null];
     $emptyDossier = [
         'overall' => 0,
         'state' => 'unassigned',
@@ -131,6 +131,21 @@
     .dossier-metric {
         min-width: 132px;
     }
+    .dossier-metric--compact {
+        min-width: 150px;
+        margin-bottom: 8px;
+    }
+    .dossier-metric--compact:last-child {
+        margin-bottom: 0;
+    }
+    .dossier-metric__role {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+    }
+    .dossier-metric--compact .dossier-metric__head {
+        justify-content: space-between;
+    }
     .dossier-metric__head {
         display: flex;
         align-items: center;
@@ -178,6 +193,96 @@
         padding: 4px 12px;
         font-size: 12px;
         font-weight: 700;
+    }
+
+    [data-bs-theme="dark"] .my-trainees .card-header {
+        background: transparent;
+        border-bottom-color: rgba(255, 255, 255, 0.08);
+    }
+    [data-bs-theme="dark"] .my-trainees .dossier-pill--completed {
+        color: #8ee7b0;
+        background: rgba(47, 190, 99, 0.18);
+    }
+    [data-bs-theme="dark"] .my-trainees .dossier-pill--in_progress {
+        color: #ffc56a;
+        background: rgba(240, 162, 2, 0.18);
+    }
+    [data-bs-theme="dark"] .my-trainees .dossier-pill--none {
+        color: #ff9b9b;
+        background: rgba(239, 91, 91, 0.18);
+    }
+    [data-bs-theme="dark"] .my-trainees .dossier-pill--unassigned {
+        color: #c5ced8;
+        background: rgba(255, 255, 255, 0.08);
+    }
+    [data-bs-theme="dark"] .my-trainees .table thead th {
+        color: #e7edf3;
+        background: rgba(255, 255, 255, 0.04);
+    }
+    [data-bs-theme="dark"] .my-trainees .table td.trainee-name {
+        color: #f3f6f9;
+    }
+    [data-bs-theme="dark"] .my-trainees tr.dossier-row--completed td {
+        background: rgba(47, 190, 99, 0.16);
+        color: #e7f8ee;
+    }
+    [data-bs-theme="dark"] .my-trainees tr.dossier-row--in_progress td {
+        background: rgba(240, 162, 2, 0.14);
+        color: #fff1d2;
+    }
+    [data-bs-theme="dark"] .my-trainees tr.dossier-row--none td {
+        background: rgba(239, 91, 91, 0.16);
+        color: #ffe4e4;
+    }
+    [data-bs-theme="dark"] .my-trainees tr.dossier-row--unassigned td {
+        background: rgba(255, 255, 255, 0.04);
+        color: #d5dce4;
+    }
+    [data-bs-theme="dark"] .my-trainees tr.dossier-row--completed:hover td {
+        background: rgba(47, 190, 99, 0.26);
+    }
+    [data-bs-theme="dark"] .my-trainees tr.dossier-row--in_progress:hover td {
+        background: rgba(240, 162, 2, 0.24);
+    }
+    [data-bs-theme="dark"] .my-trainees tr.dossier-row--none:hover td {
+        background: rgba(239, 91, 91, 0.26);
+    }
+    [data-bs-theme="dark"] .my-trainees tr.dossier-row--unassigned:hover td {
+        background: rgba(255, 255, 255, 0.08);
+    }
+    [data-bs-theme="dark"] .dossier-bar {
+        background: rgba(255, 255, 255, 0.12);
+    }
+    [data-bs-theme="dark"] .dossier-metric--completed { color: #8ee7b0; }
+    [data-bs-theme="dark"] .dossier-metric--in_progress { color: #ffc56a; }
+    [data-bs-theme="dark"] .dossier-metric--none { color: #ff9b9b; }
+    [data-bs-theme="dark"] .dossier-metric--unassigned { color: #c5ced8; }
+    [data-bs-theme="dark"] .my-trainees .select2-container--default .select2-selection--single {
+        background-color: var(--bs-body-bg);
+        border-color: var(--bs-border-color);
+    }
+    [data-bs-theme="dark"] .my-trainees .select2-container--default .select2-selection--single .select2-selection__rendered {
+        color: var(--bs-body-color);
+    }
+    [data-bs-theme="dark"] .my-trainees .select2-container--default .select2-selection--single .select2-selection__placeholder {
+        color: var(--bs-secondary-color);
+    }
+    [data-bs-theme="dark"] .select2-dropdown.my-trainees-select2 {
+        background-color: var(--bs-body-bg);
+        border-color: var(--bs-border-color);
+        color: var(--bs-body-color);
+    }
+    [data-bs-theme="dark"] .select2-dropdown.my-trainees-select2 .select2-search__field {
+        background-color: transparent;
+        color: var(--bs-body-color);
+        border-color: var(--bs-border-color);
+    }
+    [data-bs-theme="dark"] .select2-dropdown.my-trainees-select2 .select2-results__option {
+        color: var(--bs-body-color);
+    }
+    [data-bs-theme="dark"] .select2-dropdown.my-trainees-select2 .select2-results__option--highlighted.select2-results__option--selectable {
+        background-color: rgba(13, 110, 253, 0.45);
+        color: #fff;
     }
 </style>
     <div class="main-content container-fluid my-trainees">
@@ -287,7 +392,22 @@
                                     </td>
                                     <td>@include('management.users.partials.dossier-progress', ['percent' => $dossier['overall'], 'state' => $dossier['state']])</td>
                                     @foreach([1, 2, 3, 6] as $categoryId)
-                                        <td>@include('management.users.partials.dossier-progress', ['percent' => $dossier['categories'][$categoryId]['percent'], 'state' => $dossier['categories'][$categoryId]['state']])</td>
+                                        <td>
+                                            @if($categoryId === 3 && !empty($dossier['categories'][$categoryId]['roles']))
+                                                @foreach(['trainee' => __('app.trainee'), 'instructor' => __('app.instructor'), 'supervisor' => __('app.supervisor')] as $role => $roleLabel)
+                                                    @include('management.users.partials.dossier-progress', [
+                                                        'percent' => $dossier['categories'][$categoryId]['roles'][$role]['percent'],
+                                                        'state' => $dossier['categories'][$categoryId]['roles'][$role]['state'],
+                                                        'caption' => $roleLabel,
+                                                    ])
+                                                @endforeach
+                                            @else
+                                                @include('management.users.partials.dossier-progress', [
+                                                    'percent' => $dossier['categories'][$categoryId]['percent'],
+                                                    'state' => $dossier['categories'][$categoryId]['state'],
+                                                ])
+                                            @endif
+                                        </td>
                                     @endforeach
                                     <td class="trainee-actions">
                                         <a href="{{ route('users.traineedetails', [$locale, 'trainee_id' => $trainee->id]) }}" class="btn btn-sm btn-primary">
@@ -318,6 +438,7 @@
             placeholder: '{{ __('app.search_by_name_or_family_name_or_matricule_id') }}',
             allowClear: true,
             width: '100%',
+            dropdownCssClass: 'my-trainees-select2',
             language: {
                 noResults: function() {
                     return '{{ __('app.no_results_found') }}';
