@@ -28,6 +28,7 @@ return [
     'users' => 'Utilisateurs',
     'my_trainees' => 'Mes apprentis',
     'competency_cards' => 'Cartes de compétences',
+    'add_competency' => 'Ajouter une compétence',
     'requisitions' => 'Réquisitions',
     'non_conform_h_s_inspection_report' => 'Rapport d\'inspection SST non conforme',
     'job_statements' => 'Déclarations d\'emploi',
