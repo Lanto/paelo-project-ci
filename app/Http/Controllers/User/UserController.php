@@ -793,8 +793,15 @@ class UserController extends Controller
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('User creation failed: ' . $e->getMessage());
-            return redirect()->back()->withErrors(['error' => __('users.creation_failed')]);
+            Log::error('User creation failed: ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString(),
+            ]);
+            // Conserver les saisies de l'utilisateur (withInput) pour ne pas vider
+            // le formulaire, et exposer le détail de l'erreur pour faciliter le
+            // diagnostic côté utilisateur/support.
+            return redirect()->back()
+                ->withErrors(['error' => __('users.creation_failed') . ' : ' . $e->getMessage()])
+                ->withInput();
         }
 
         // ✅ 8. Envoi d’e-mail (si statut actif) — email pro + CC personnel si les 2 existent
@@ -3380,91 +3387,98 @@ class UserController extends Controller
         $this->check_company($user);
 
         // Get all trainings for the user with their categories
-        $trainings = UserTraining::with(['training', 'training.category'])
+        $trainings = UserTraining::with(['training', 'training.category', 'category'])
             ->where('user_id', $id)
             ->get();
 
         // Format trainings data
         $formattedTrainings = [];
         foreach ($trainings as $training) {
-            // Get category name
-            $categoryName = $training->training->category ? $training->training->category->cat_name : 'N/A';
+            // Nom de la formation : la colonne user_training.name est la source fiable
+            // (copiée à l'assignation). On retombe sur la relation seulement si vide.
+            $trainingName = $training->name
+                ?: ($training->training && $training->training->name ? $training->training->name : 'N/A');
 
-            // Format status
-            $status = '';
-            switch ($training->status) {
-                case 0:
-                    $status = __('app.not_started');
-                    break;
-                case 1:
-                    $status = __('app.in_progress');
-                    break;
-                case 2:
-                    $status = __('app.completed');
-                    break;
-                default:
-                    $status = 'N/A';
+            // Catégorie : relation training.category, sinon la relation category directe de user_training.
+            $categoryName = 'N/A';
+            if ($training->training && $training->training->category && $training->training->category->cat_name) {
+                $categoryName = $training->training->category->cat_name;
+            } elseif ($training->category && $training->category->cat_name) {
+                $categoryName = $training->category->cat_name;
+            } elseif ($training->cat_name) {
+                $categoryName = $training->cat_name;
+            }
+
+            // Statut : la table user_training n'a PAS de colonne "status". On le déduit :
+            //  - Terminé  : attestation/certification obtenue.
+            //  - En cours : progression > 0 (au moins une tâche entamée).
+            //  - Non commencé : sinon.
+            $isCompleted = ($training->attestation && $training->attest_date)
+                || ($training->certification && $training->cert_date);
+            $progressValue = (int) $training->progress;
+
+            if ($isCompleted) {
+                $status = __('app.completed');
+            } elseif ($progressValue > 0) {
+                $status = __('app.in_progress');
+            } else {
+                $status = __('app.not_started');
+            }
+
+            // Date de complétion : la colonne completion_date n'existe pas sur user_training.
+            // On utilise la date d'attestation ou de certification.
+            $completionDate = 'N/A';
+            if ($training->attestation && $training->attest_date) {
+                $completionDate = date('Y-m-d', strtotime((string) $training->attest_date));
+            } elseif ($training->certification && $training->cert_date) {
+                $completionDate = date('Y-m-d', strtotime((string) $training->cert_date));
             }
 
             $formattedTrainings[] = [
-                'name' => $training->training->name,
+                'name' => $trainingName,
                 'category' => $categoryName,
                 'status' => $status,
-                'progress' => $training->progress . '%',
-                'completion_date' => $training->completion_date ? date('Y-m-d', strtotime($training->completion_date)) : 'N/A'
+                'progress' => $progressValue . '%',
+                'completion_date' => $completionDate,
             ];
         }
 
-        // Generate PDF
-        $pdf = new \Mpdf\Mpdf([
-            'mode' => 'utf-8',
-            'format' => 'A4-L',
-            'margin_left' => 10,
-            'margin_right' => 10,
-            'margin_top' => 10,
-            'margin_bottom' => 10,
-            'margin_header' => 5,
-            'margin_footer' => 5
-        ]);
-
-        // Set document properties
-        $pdf->SetTitle($user->fname . ' ' . $user->lname . ' - ' . __('app.trainings'));
-        $pdf->SetAuthor($user->company->name);
-        $pdf->SetCreator('Paelo System');
-
-        // Set header and footer
-        $pdf->SetHTMLHeader('
-            <div style="text-align: right; font-size: 10px;">
-                ' . $user->fname . ' ' . $user->lname . ' - ' . $user->company->name . ' ' . __('app.trainings') . '
-            </div>
-        ');
-        $pdf->SetHTMLFooter('
-            <div style="text-align: center; font-size: 10px;">
-                ' . date('M d, Y') . ' | {PAGENO}
-            </div>
-        ');
+        // En-tête de document (le projet utilise DomPDF, pas mpdf).
+        $companyName = $user->company && $user->company->name ? $user->company->name : '';
+        $titleHeader = e($user->fname . ' ' . $user->lname)
+            . ($companyName ? ' - ' . e($companyName) : '')
+            . ' - ' . __('app.trainings');
 
         // Generate HTML content
         $html = '
+        <html>
+        <head>
+        <meta charset="utf-8">
         <style>
+            body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #222; }
+            h3 { font-size: 14px; margin: 0 0 12px 0; }
             table {
                 width: 100%;
                 border-collapse: collapse;
-                margin-top: 20px;
+                margin-top: 10px;
             }
             th, td {
                 border: 1px solid #ddd;
-                padding: 8px;
+                padding: 6px 8px;
                 text-align: left;
             }
             th {
                 background-color: #f5f5f5;
                 font-weight: bold;
             }
-            tr:nth-child(even) {
+            tr:nth-child(even) td {
                 background-color: #f9f9f9;
             }
+            .empty { text-align: center; color: #888; padding: 16px; }
         </style>
+        </head>
+        <body>
+        <h3>' . $titleHeader . '</h3>
         <table>
             <thead>
                 <tr>
@@ -3477,26 +3491,32 @@ class UserController extends Controller
             </thead>
             <tbody>';
 
-        foreach ($formattedTrainings as $training) {
-            $html .= '
-                <tr>
-                    <td>' . $training['name'] . '</td>
-                    <td>' . $training['category'] . '</td>
-                    <td>' . $training['status'] . '</td>
-                    <td>' . $training['progress'] . '</td>
-                    <td>' . $training['completion_date'] . '</td>
-                </tr>';
+        if (count($formattedTrainings)) {
+            foreach ($formattedTrainings as $training) {
+                $html .= '
+                    <tr>
+                        <td>' . e($training['name']) . '</td>
+                        <td>' . e($training['category']) . '</td>
+                        <td>' . e($training['status']) . '</td>
+                        <td>' . e($training['progress']) . '</td>
+                        <td>' . e($training['completion_date']) . '</td>
+                    </tr>';
+            }
+        } else {
+            $html .= '<tr><td colspan="5" class="empty">' . __('app.no_results_found') . '</td></tr>';
         }
 
         $html .= '
             </tbody>
-        </table>';
+        </table>
+        </body>
+        </html>';
 
-        // Write HTML to PDF
-        $pdf->WriteHTML($html);
+        // Génération et téléchargement via DomPDF (convention du projet).
+        $filename = $user->fname . '_' . $user->lname . '_trainings.pdf';
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadHTML($html)->setPaper('A4', 'landscape');
 
-        // Output PDF
-        return $pdf->Output($user->fname . '_' . $user->lname . '_trainings.pdf', 'D');
+        return $pdf->download($filename);
     }
 
     public function employeeList($locale)

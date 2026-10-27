@@ -1358,6 +1358,38 @@
             return leavingAllowed || window.__paeloLeavingAllowed === true;
         }
 
+        // ------------------------------------------------------------------
+        // ENREGISTREMENT DU TEMPS À LA SORTIE (bouton Précédent / fermeture
+        // d'onglet). On envoie un beacon fiable au serveur pour sauvegarder la
+        // durée passée, même pendant le déchargement de la page. Le serveur ne
+        // touche qu'à la durée (pas à la réponse/avancement).
+        // ------------------------------------------------------------------
+        var __recordTimeUrl = "{{ route('track-record.record-time', [$locale]) }}";
+        var __trackRecordId = "{{ $track_record->id }}";
+        var __csrfToken = "{{ csrf_token() }}";
+        var __timeRecorded = false;
+
+        function recordTimeOnLeave() {
+            // Une seule fois, et seulement pour une vraie tâche (id > 0).
+            if (__timeRecorded) return;
+            if (!__trackRecordId || parseInt(__trackRecordId, 10) < 0) return;
+            __timeRecorded = true;
+            try {
+                var fd = new FormData();
+                fd.append('track_record_id', __trackRecordId);
+                fd.append('_token', __csrfToken);
+                if (navigator.sendBeacon) {
+                    navigator.sendBeacon(__recordTimeUrl, fd);
+                } else {
+                    // Repli synchrone si sendBeacon indisponible.
+                    var xhr = new XMLHttpRequest();
+                    xhr.open('POST', __recordTimeUrl, false);
+                    xhr.setRequestHeader('X-CSRF-TOKEN', __csrfToken);
+                    xhr.send(fd);
+                }
+            } catch (e) { /* no-op */ }
+        }
+
         // Toute soumission du formulaire de la tâche = sortie légitime (le temps est
         // enregistré côté serveur). On ne bloque donc pas la navigation.
         var taskForm = document.getElementById('form-track-record');
@@ -1430,6 +1462,8 @@
         var confirmBtn = document.getElementById('leave-exam-confirm');
         if (confirmBtn) {
             confirmBtn.addEventListener('click', function () {
+                // Sortie volontaire via "Quitter" : on enregistre d'abord le temps passé.
+                recordTimeOnLeave();
                 leavingAllowed = true;
                 closeLeaveModal();
                 // -1 pour défaire l'état factice courant, puis le navigateur
@@ -1449,10 +1483,18 @@
         // imposés par le navigateur et ne sont pas personnalisables).
         // -----------------------------------------------------------------
         window.addEventListener('beforeunload', function (e) {
+            // Toujours tenter d'enregistrer le temps passé avant le déchargement.
+            // (L'endpoint ne réduit jamais la durée : inoffensif si déjà soumis.)
+            recordTimeOnLeave();
             if (isLeavingAllowed()) return undefined; // sortie légitime : pas d'avertissement
             e.preventDefault();
             e.returnValue = '{{ __('app.training_progress_not_saved_warning') }}';
             return e.returnValue;
+        });
+
+        // pagehide : plus fiable que beforeunload pour sendBeacon (mobile/onglet fermé).
+        window.addEventListener('pagehide', function () {
+            recordTimeOnLeave();
         });
     });
 </script>

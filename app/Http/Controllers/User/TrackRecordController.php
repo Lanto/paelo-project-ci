@@ -1006,6 +1006,49 @@ class TrackRecordController extends Controller
     }
 
     /**
+     * recordTime
+     *
+     * Enregistre le temps passé sur la tâche courante SANS redirection.
+     * Destiné à être appelé via navigator.sendBeacon() lorsque l'utilisateur
+     * quitte la page (bouton Précédent du navigateur, fermeture d'onglet) sans
+     * soumettre le formulaire. On ne touche qu'à la durée/last_stop pour ne pas
+     * écraser la réponse (answer_points) ni l'état d'avancement.
+     */
+    public function recordTime(Request $request, $locale)
+    {
+        $last_start = Session::get('last_start');
+        $last_stop = strtotime('now');
+
+        $track_record_id = $request->input('track_record_id');
+        $track_record = TrackRecord::find($track_record_id);
+
+        if (!$track_record || !$last_start) {
+            return response()->json(['success' => false], 200);
+        }
+
+        // Sécurité multi-tenant : la tâche doit appartenir à la compagnie courante.
+        try {
+            $this->check_company($track_record->user_training);
+        } catch (\Throwable $e) {
+            return response()->json(['success' => false], 200);
+        }
+
+        $duration = max(0, $last_stop - $last_start);
+
+        // On ne met à jour le temps que si la tâche n'est pas déjà figée par une
+        // soumission (duration déjà enregistrée via store/stop). On garde la plus
+        // grande durée pour ne pas perdre du temps déjà comptabilisé.
+        if ($duration > (int) $track_record->duration) {
+            $track_record->last_start = $last_start;
+            $track_record->last_stop = $last_stop;
+            $track_record->duration = $duration;
+            $track_record->save();
+        }
+
+        return response()->json(['success' => true], 200);
+    }
+
+    /**
      * next
      */
     public function next(Request $request, $locale)

@@ -11,18 +11,64 @@
 @php
     // Détermination de l'état global de la formation pour le bouton principal
     $tv_has_records = count($user_training->track_records) > 0;
+
+    // La formation est "commencée" dès qu'AU MOINS une tâche a une progression
+    // réelle : réponse enregistrée (answer_points != -1), durée passée (duration),
+    // ou action de lecture (trainee) pour les procédures. $track_record_id_here
+    // existe toujours (= 1re tâche non répondue), il ne suffit donc PAS à dire
+    // que la formation a commencé.
+    $tv_started = false;
+    foreach ($user_training->track_records as $tv_tr) {
+        if ($tv_tr->answer_points != -1 || $tv_tr->duration || $tv_tr->trainee) {
+            $tv_started = true;
+            break;
+        }
+    }
+
     if ($completed_training) {
         $tv_state = 'complete';
         $tv_primary_label = __('app.completed');
-    } elseif ($tv_has_records && $track_record_id_here) {
+    } elseif ($tv_has_records && $track_record_id_here && $tv_started) {
         $tv_state = 'in-progress';
         $tv_primary_label = __('app.continue_the_training');
     } else {
         $tv_state = 'not-started';
         $tv_primary_label = __('app.start_the_training');
     }
-    // Lien de l'action principale : reprendre à la tâche courante (si disponible)
-    $tv_primary_url = $track_record_id_here ? route('track-record.exam', [$locale, $track_record_id_here]) : null;
+
+    // ------------------------------------------------------------------
+    // VERROUILLAGE DU BOUTON PRINCIPAL (cohérent avec view-list-one) :
+    // le grand bouton ne doit pas contourner les restrictions des options.
+    //   - "Désactiver la formation après son achèvement" (disable) :
+    //     si TOUTE la formation est achevée -> bouton verrouillé.
+    //   - "Bloquer l'examen après 1er essai" (exam_locked) :
+    //     si l'examen a été entièrement tenté -> plus rien à reprendre côté
+    //     examen -> bouton verrouillé.
+    // ------------------------------------------------------------------
+    $tv_training = $user_training->training;
+    $tv_all_completed = count($status_modules ?? []) > 0;
+    foreach (($status_modules ?? []) as $tv_stm) {
+        if (empty($tv_stm['completed'])) { $tv_all_completed = false; break; }
+    }
+    $tv_disable_lock = $tv_training && $tv_training->disable && $tv_all_completed;
+    $tv_exam_lock = $tv_training && $tv_training->exam_locked
+        && isset($exam_attempt) && $exam_attempt
+        && isset($theory_completed) && $theory_completed;
+    $tv_locked = $tv_disable_lock || $tv_exam_lock;
+
+    // Libellé adapté quand le bouton est verrouillé par une option (sauf si la
+    // formation est déjà marquée "terminée", qui garde son propre libellé).
+    if ($tv_locked && !$completed_training) {
+        $tv_primary_label = $tv_disable_lock
+            ? __('app.disable_training_after_completion')
+            : __('app.exam_locked_after_the_first_attempt');
+    }
+
+    // Lien de l'action principale : reprendre à la tâche courante (si disponible
+    // ET si aucune option ne verrouille l'accès). Sinon, pas de lien cliquable.
+    $tv_primary_url = ($track_record_id_here && !$tv_locked)
+        ? route('track-record.exam', [$locale, $track_record_id_here])
+        : null;
     $tv_docs_count = count($documents_training) + count($documents_user_training);
 @endphp
 
@@ -129,7 +175,11 @@
             @elseif ($tv_primary_url)
                 <a href="{{ $tv_primary_url }}" class="tv-primary-action {{ $tv_state }}">{{ $tv_primary_label }} <span>→</span></a>
             @else
-                <span class="tv-primary-action {{ $tv_state }}">{{ $tv_primary_label }}</span>
+                {{-- Bouton verrouillé (option disable / exam_locked) : non cliquable. --}}
+                <span class="tv-primary-action {{ $tv_state }} {{ $tv_locked ? 'locked' : '' }}"
+                    @if ($tv_locked) style="opacity:.55;cursor:not-allowed;" title="{{ $tv_disable_lock ? __('app.disable_training_after_completion') : __('app.exam_locked_after_the_first_attempt') }}" @endif>
+                    {{ $tv_primary_label }}
+                </span>
             @endif
 
             @if ($completed_training)
