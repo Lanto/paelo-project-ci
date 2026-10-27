@@ -23,4 +23,6 @@ return [
     'name_required' => 'Le nom est requis',
     'save' => 'Enregistrer',
     'updated_success' => 'Document mis à jour avec succès',
+    'confirm_delete' => 'Êtes-vous sûr de vouloir supprimer ce document ?',
+    'edit_document' => 'Modifier le document',
 ];

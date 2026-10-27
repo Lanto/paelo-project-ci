@@ -596,6 +596,29 @@
             var form = $("form#form-user-training-" + category_id);
             form.submit();
         });
+
+        // Anti double-soumission : empêcher les clics multiples sur "Soumettre"
+        // (attestation / certification / assignation / réassignation).
+        // Une seule requête est envoyée même si l'utilisateur clique plusieurs fois.
+        var modalForms = "#modal-dialog-add-result-form, #modal-dialog-assignenment-date-form, #modal-dialog-remove-result-form";
+        $(document).on("submit", modalForms, function() {
+            var $form = $(this);
+            if ($form.data("submitting")) {
+                return false; // déjà en cours de soumission -> on bloque
+            }
+            $form.data("submitting", true);
+            // Désactiver tous les boutons submit du formulaire
+            $form.find("button[type='submit']").prop("disabled", true)
+                 .css("pointer-events", "none")
+                 .html('<span class="spinner-border spinner-border-sm me-1"></span>{{ __("app.saving") }}');
+        });
+
+        // Si un modal est rouvert (ex: erreur serveur sans rechargement), on réarme le bouton.
+        $("#modal-dialog-add-result, #modal-dialog-assignenment-date, #modal-dialog-remove-result").on("show.bs.modal", function() {
+            var $form = $(this).closest("form");
+            $form.removeData("submitting");
+            $form.find("button[type='submit']").prop("disabled", false).css("pointer-events", "");
+        });
     });
 </script>
 @endsection

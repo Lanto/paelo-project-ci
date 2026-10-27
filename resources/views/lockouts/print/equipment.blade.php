@@ -12,7 +12,7 @@
         </td>
         <td style="width:50%">
             <h4>
-                <span class="text-center border rounded p-2 d-inline-block">{{ $lockout->devicesWithMechanism()->count() }}</span>&nbsp;Mécanismes | mechanisms
+                <span class="text-center border rounded p-2 d-inline-block">{{ $lockout->mechanismGroups()->sum('count') }}</span>&nbsp;Mécanismes | mechanisms
             </h4>
         </td>
     </tr>
@@ -28,23 +28,19 @@
         </tr>
     </thead>
     <tbody>
-        @foreach ($lockout->devicesWithMechanism()->unique('itemable.mechanism_id') as $item)
+        @foreach ($lockout->mechanismGroups() as $group)
             <tr>
-                <td class="text-center align-middle">{{ $loop->index + 1 }}</td>
+                <td class="text-center align-middle">{{ $loop->iteration }}</td>
                 <td class="text-center align-middle">
                     @include('lockouts.print._image', [
-                        'src' => $item->itemable->mechanism->icon,
-                        'alt' => $item->itemable->mechanism->type,
-                        'title' => $item->itemable->mechanism->title,
+                        'src' => $group['mechanism']->icon,
+                        'alt' => $group['mechanism']->type,
+                        'title' => $group['mechanism']->title,
                         'style' => 'max-width:50px',
                     ])
                 </td>
-                <td class="align-middle">{{ $item->itemable->mechanism->type }}</td>
-                <td class="text-center align-middle">
-                    {{ $lockout->devicesWithMechanism()->filter(function($_item) use ($item) {
-                        return $item->itemable->mechanism_id === $_item->itemable->mechanism_id;
-                    })->count() }}
-                </td>
+                <td class="align-middle">{{ $group['mechanism']->type }}</td>
+                <td class="text-center align-middle">{{ $group['count'] }}</td>
             </tr>
         @endforeach
     </tbody>

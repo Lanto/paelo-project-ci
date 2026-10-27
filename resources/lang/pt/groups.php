@@ -44,4 +44,5 @@ return [
     'user_management' => 'Gestão do grupo',
     'users_required' => 'Por favor, selecione pelo menos um usuário.',
     'clear' => 'Limpar',
+    'matricule_ids' => 'Introduza uma lista de identificadores separados por vírgulas para adicionar esses utilizadores ao grupo',
 ];

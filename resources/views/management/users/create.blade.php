@@ -87,6 +87,45 @@
 
 @section('scripts')
 <script>
+    // Valeur par défaut du matricule en mode automatique (vide à la création :
+    // il est généré via le bouton "Générer ..." / la fonction generate()).
+    var companyInitial = "";
+
+    // Active/désactive le champ matricule selon l'état de la case.
+    // (Appelée par l'attribut onchange="matriculeExists(this)" du HTML de _form.blade.php.)
+    function matriculeExists(checkbox) {
+        var idField = document.getElementById('id_field');
+        if (!idField) return;
+        if (checkbox.checked) {
+            idField.readOnly = false;
+            idField.classList.remove('readonly');
+            // Ne vider le champ que s'il contient encore la valeur auto, pour ne
+            // pas effacer une saisie conservée par old() après une erreur serveur.
+            if (idField.value === companyInitial) {
+                idField.value = '';
+            }
+            idField.focus();
+        } else {
+            idField.readOnly = true;
+            idField.classList.add('readonly');
+            idField.value = companyInitial;
+        }
+    }
+
+    // Synchronise l'état du champ avec l'état RÉEL de la case au chargement.
+    function syncMatriculeField() {
+        var checkbox = document.getElementById('already-has-matricule');
+        var idField = document.getElementById('id_field');
+        if (!checkbox || !idField) return;
+        if (checkbox.checked) {
+            idField.readOnly = false;
+            idField.classList.remove('readonly');
+        } else {
+            idField.readOnly = true;
+            idField.classList.add('readonly');
+        }
+    }
+
     function generate() {    
         if($('#lname_field').val() === "" || $('#fname_field').val() === ""){
             alert("{{ __('Please fill both first and last name.') }}");
@@ -144,19 +183,11 @@
             }
         });
 
-        $('#id_field').addClass('readonly');
-        $('#already-has-matricule').change(function() {
-            if ($(this).is(':checked')) {
-                $('#id_field').val(''); 
-                document.getElementById('id_field').readOnly = false; 
-                $('#id_field').removeClass('readonly');
-            }
-            else {
-                document.getElementById('id_field').readOnly = true;
-                $('#id_field').addClass('readonly');
-                $('#id_field').val(companyInitial);
-            }
-        });
+        // Applique l'état correct du champ matricule dès le chargement
+        // (utile après une erreur serveur : la page revient avec la case cochée
+        // et l'ancienne valeur ; le champ doit rester éditable sans avoir à
+        // décocher/recocher la case "Saisir manuellement").
+        syncMatriculeField();
 
         $("[id^=txtPhoneNo]").keydown(function(e) {
             if (e.key === "Backspace" || e.key === "Delete") return;

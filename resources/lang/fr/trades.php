@@ -31,4 +31,8 @@ return [
     'trades_management' => 'Gestion des métiers',
     'alert_trade' => 'Alerte de modification de métier',
     'alert_trade_description' => 'Vous vous apprêtez à modifier le métier. Cette modification sera appliquée à <b>toutes les fiches de consignation</b> associées à ce métier.',
+    'create_success' => 'Métier créé avec succès',
+    'delete_success' => 'Métier supprimé avec succès',
+    'trade_management' => 'Gestion des métiers',
+    'update_success' => 'Métier mis à jour avec succès',
 ];

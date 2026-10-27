@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'animator' => 'Animador',
+    'archive_title' => 'Arquivo de relatórios',
+    'archived' => 'Relatório de reunião arquivado com sucesso',
+    'attachment' => 'Anexo',
+    'attachment_hint' => 'Formatos aceites: PDF, DOC, DOCX, XLS, XLSX, JPG, JPEG, PNG (máx 10MB)',
+    'confirm_archive' => 'Tem certeza de que deseja arquivar este relatório?',
+    'create_meeting_report' => 'Criar relatório de reunião',
+    'created' => 'Relatório de reunião criado com sucesso',
+    'duration_minutes' => 'Duração (em minutos)',
+    'history_empty' => 'Ainda não há relatórios de reunião.',
+    'history_title' => 'Histórico de relatórios',
+    'meeting_activity' => 'Atividade da reunião',
+    'meeting_date' => 'Data da reunião',
+    'meeting_information' => 'Informações da reunião',
+    'meeting_name' => 'Nome da reunião',
+    'no_themes_found' => 'Nenhum tema encontrado',
+    'participants' => 'Participantes',
+    'select_participants' => 'Selecionar participantes',
+    'select_themes' => 'Selecione um ou mais temas...',
+    'session_expired' => 'A sua sessão expirou. Por favor, comece de novo.',
+    'themes' => 'Temas',
+];

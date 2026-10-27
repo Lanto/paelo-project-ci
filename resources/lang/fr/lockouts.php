@@ -108,7 +108,16 @@ return [
         'confirm_delete' => 'Êtes-vous sûr de vouloir supprimer cette fiche de cadenassage ?',
         'confirm' => [
             'unlink' => 'Êtes-vous sûr de vouloir retirer le lien entre ces fiches de cadenassage ?',
+            'delete' => 'Êtes-vous sûr de vouloir supprimer cet élément ?',
+            'delete_device' => 'Êtes-vous sûr de vouloir supprimer ce dispositif ?',
+            'delete_note' => 'Êtes-vous sûr de vouloir supprimer cette note ?',
+            'delete_trade' => 'Êtes-vous sûr de vouloir supprimer ce métier ?',
         ],
+        'delete_item_success' => 'Élément supprimé avec succès',
+        'move_item_success' => 'Élément déplacé avec succès',
+        'move_note_success' => 'Note déplacée avec succès',
+        'move_trade_success' => 'Métier déplacé avec succès',
+        'store_note_verification_success' => 'Note de vérification enregistrée avec succès',
     ],
     'sections' => [
         'business' => 'Métiers',
@@ -144,7 +153,7 @@ return [
     ],
     'table' => [
         'code' => 'Code',
-        'created_at' => 'Créée',
+        'created_at' => 'Créé le',
         'created_by' => 'Créé par',
         'department' => 'Département',
         'equipment_description' => 'Description de l\'équipement',
@@ -167,7 +176,6 @@ return [
         'last_name' => 'Nom',
         'lockout_role' => 'Rôle cadenassage',
         'email' => 'Email',
-        'created_at' => 'Créé le',
         'last_login' => 'Dernière connexion',
         'is_lockout_resp' => 'Responsable cadenassage',
     ],
@@ -208,10 +216,6 @@ return [
     'view_trades' => 'Voir les métiers',
     'view_positions' => 'Voir les positions',
     'view_instructions' => 'Voir les instructions',
-    'view_trades' => 'Voir les métiers',
-    'view_positions' => 'Voir les positions',
-    'view_instructions' => 'Voir les instructions',
-    'view_trades' => 'Voir les métiers',
     'never' => 'Jamais',
     'no_role' => 'Aucun rôle',
     'view_details' => 'Voir les détails',
@@ -224,16 +228,6 @@ return [
     'is_lockout_resp_description' => 'Est-il responsable cadenassage ?',
     'lockout_role_description' => 'Rôle cadenassage',
     'history' => [
-        'object' => 'Objet',
-    ],
-    'role' => [
-        'checker' => 'Vérificateur',
-        'approver' => 'Approbateur',
-    ],
-    'title' => [
-        'delete_verification' => 'Supprimer la vérification',
-    ],
-    'history' => [
         'action' => [
             'CREATE' => 'Créer',
             'UPDATE' => 'Modifier',
@@ -242,9 +236,9 @@ return [
             'PRINT' => 'Imprimer',
             'DOWNLOAD BLANK LOCKOUT' => 'Télécharger la fiche de cadenassage vierge',
             'REMISE EN REDACTION' => 'Remise en rédaction',
-            "AJOUT D'UN APPROBATEUR" => 'Ajouter un approbateur',
-            "AJOUT D'UN VERIFICATEUR" => 'Ajouter un vérificateur',
-            "SUPPRESSION D'UN VERIFICATEUR" => 'Suppression d\'un vérificateur',
+            'AJOUT D\'UN APPROBATEUR' => 'Ajouter un approbateur',
+            'AJOUT D\'UN VERIFICATEUR' => 'Ajouter un vérificateur',
+            'SUPPRESSION D\'UN VERIFICATEUR' => 'Suppression d\'un vérificateur',
             'SUPPRESSION METIER' => 'Suppression d\'un métier',
             'AJOUT NOTE DE PREPARATION' => 'Ajout d\'une note de préparation',
             'AJOUT NOTE DE DECADENASSAGE' => 'Ajout d\'une note de décadenassage',
@@ -268,5 +262,23 @@ return [
         'empty_hint' => 'L\'historique des actions apparaîtra ici au fur et à mesure des modifications.',
         'unknown_user' => 'Utilisateur inconnu',
     ],
+    'role' => [
+        'checker' => 'Vérificateur',
+        'approver' => 'Approbateur',
+    ],
+    'title' => [
+        'delete_verification' => 'Supprimer la vérification',
+    ],
     'no_data_available' => 'Aucune donnée de fiche disponible',
+    'validation' => [
+        'comment_delete_max' => 'Le commentaire ne doit pas dépasser le nombre maximal de caractères',
+        'comment_delete_required' => 'Un commentaire est requis pour la suppression',
+    ],
+    'device_override' => [
+        'title' => 'Modifier le dispositif de cette fiche',
+        'position_operation' => 'Position d\'opération',
+        'use_device' => 'Valeur du dispositif : :value',
+        'empty' => 'aucune',
+        'updated' => 'Dispositif de la fiche mis à jour.',
+    ],
 ];

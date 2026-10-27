@@ -74,13 +74,11 @@ return [
     'verify_code' => 'Verify Code',
     'welcome_paelo' => 'Welcome to PAELO!',
     'login_code' => 'Login code',
-    'invalid_credentials' => "Invalid login credentials",
+    'invalid_credentials' => 'Invalid login credentials',
     'other_issue' => 'Other issue',
     'account_is_blocked' => 'My account is locked',
     'no_password' => 'I don\'t have a password',
     'company_temporarily_stopped_connection' => 'Attention: Your company has temporarily stopped your connection to PAELO, please contact your supervisor for more information. Thank you !',
-    
-    // New translations for modified unblock process
     'set_personal_password' => 'Set Your Personal Password',
     'set_personal_password_instructions' => 'Your account has been successfully unblocked. Please now set your personal password and security question.',
     'account_unblocked_set_password' => 'Your account has been successfully unblocked. Please now set your personal password.',
@@ -90,15 +88,10 @@ return [
     'password_min_8_chars' => 'Password must contain at least 8 characters.',
     'password_must_contain_digit' => 'Password must contain at least 1 digit.',
     'invalid_request' => 'Invalid request.',
-    
-    // CAPTCHA translations
     'captcha_required' => 'The verification code is required.',
     'captcha_invalid' => 'The verification code is incorrect.',
     'enter_captcha' => 'Enter the verification code',
     'click_to_refresh' => 'Click on the image to refresh the code',
-
-    //login migration
-
     'welcome_title' => '🔄 Welcome to the new version of PAELO!',
     'auto_redirect' => 'You have been automatically redirected to our new PAELO application, following the official launch of the new platform. 🎉',
     'action_required_title' => '⚠️ Action required to access your account:',
@@ -113,17 +106,35 @@ return [
     'reassurance_title' => '🗂️ Rest assured:',
     'reassurance_text' => 'All other data (training, progress, groups, etc.) have been successfully migrated. You should find all your content and history just as in the previous application.',
     'thanks' => 'Thank you for your trust and welcome to your new PAELO experience!',
-    'migration_alert' => "🔄 Welcome to the new version of PAELO!\n\nYou have been automatically redirected to our new PAELO application, following the official launch of the new platform. 🎉\n\n⚠️ Action required to access your account:\nPlease log in using the same credentials you had previously.\n\n👉 To log in:\n1. Please enter your company code. If you do not have the code, please contact us at support@paelo.ca\n2. Please use the same credentials you already used in the old version of PAELO (username and password)\n3. If you have forgotten your password, please click on 'Forgot Password'.\n4. If you are completely stuck in the login process, please contact us at support@paelo.ca\n\n🗂️ Rest assured:\nAll other data (training, progress, groups, etc.) have been successfully migrated. You should find all your content and history just as in the previous application.\n\nThank you for your trust and welcome to your new PAELO experience!",
-    'licence_expired_message' => "Your company's licence has expired. Please contact support@paelo.ca to request a renewal.",
-    'temporary_shutdown_message' => "The application is currently unavailable due to a temporary shutdown. Please try again later or contact support@paelo.ca for more details.",
-    'technical_problem_message' => "The application is currently unavailable due to technical maintenance. Please try again later or contact support@paelo.ca for more details.",
-    'use_username_instead' => "This email address is linked to multiple accounts. Please use your username instead of email to log in.",
-    'confirm_reset_password' => "Do you really want to reset this user's password? Please note that this action will generate a new temporary password that will be sent to the email linked to their profile.",
-    'temporary_password_sent' => "The password has been successfully reset and the user has been notified.",
-    'reset_password_button' => "Reset Password",
-    'password_changed_successfully' => "The password has been changed successfully.",
-    'tried_reset_password' => "Have you tried resetting your password?",
-    'reset_link_check_inbox' => "Please check your inbox for the password reset link. If you have already done so but still cannot log in, please contact us",
-    'contact_form_link' => "Click here for the form",
-    'please_click_here' => "Please click here",
+    'migration_alert' => '🔄 Welcome to the new version of PAELO!
+
+You have been automatically redirected to our new PAELO application, following the official launch of the new platform. 🎉
+
+⚠️ Action required to access your account:
+Please log in using the same credentials you had previously.
+
+👉 To log in:
+1. Please enter your company code. If you do not have the code, please contact us at support@paelo.ca
+2. Please use the same credentials you already used in the old version of PAELO (username and password)
+3. If you have forgotten your password, please click on \'Forgot Password\'.
+4. If you are completely stuck in the login process, please contact us at support@paelo.ca
+
+🗂️ Rest assured:
+All other data (training, progress, groups, etc.) have been successfully migrated. You should find all your content and history just as in the previous application.
+
+Thank you for your trust and welcome to your new PAELO experience!',
+    'licence_expired_message' => 'Your company\'s licence has expired. Please contact support@paelo.ca to request a renewal.',
+    'temporary_shutdown_message' => 'The application is currently unavailable due to a temporary shutdown. Please try again later or contact support@paelo.ca for more details.',
+    'technical_problem_message' => 'The application is currently unavailable due to technical maintenance. Please try again later or contact support@paelo.ca for more details.',
+    'use_username_instead' => 'This email address is linked to multiple accounts. Please use your username instead of email to log in.',
+    'confirm_reset_password' => 'Do you really want to reset this user\'s password? Please note that this action will generate a new temporary password that will be sent to the email linked to their profile.',
+    'temporary_password_sent' => 'The password has been successfully reset and the user has been notified.',
+    'reset_password_button' => 'Reset Password',
+    'password_changed_successfully' => 'The password has been changed successfully.',
+    'tried_reset_password' => 'Have you tried resetting your password?',
+    'reset_link_check_inbox' => 'Please check your inbox for the password reset link. If you have already done so but still cannot log in, please contact us',
+    'contact_form_link' => 'Click here for the form',
+    'please_click_here' => 'Please click here',
+    'password_incorrect' => 'The password is incorrect',
+    'verify_email' => 'Verify email',
 ];

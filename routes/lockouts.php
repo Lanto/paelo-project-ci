@@ -72,6 +72,8 @@ Route::middleware('auth', 'access')->group(function () {
                 Route::post('/configure/notes_deconsignation/move/down/{lockout}/{note}', [LockoutsController::class, 'moveDownNotesDeconsignation'])->name('lockouts.configure.notes_deconsignation.move.down');
 
                 Route::post('/configure/items/store/{lockout}', [LockoutsController::class, 'storeItems'])->name('lockouts.configure.items.store');
+                Route::get('/configure/items/edit/{lockout}/{item}', [LockoutsController::class, 'editItem'])->name('lockouts.configure.items.edit');
+                Route::put('/configure/items/update/{lockout}/{item}', [LockoutsController::class, 'updateItem'])->name('lockouts.configure.items.update');
                 Route::delete('/configure/items/destroy/{lockout}/{item}', [LockoutsController::class, 'destroyItems'])->name('lockouts.configure.items.destroy');
                 Route::post('/configure/items/move/up/{lockout}/{item}', [LockoutsController::class, 'moveUpItems'])->name('lockouts.configure.items.move.up');
                 Route::post('/configure/items/move/down/{lockout}/{item}', [LockoutsController::class, 'moveDownItems'])->name('lockouts.configure.items.move.down');
@@ -181,6 +183,7 @@ Route::middleware('auth', 'access')->group(function () {
                 Route::get('/edit/{device}', [DevicesController::class, 'edit'])->name('devices.edit');
                 Route::put('/update/{device}', [DevicesController::class, 'update'])->name('devices.update');
                 Route::post('/store', [DevicesController::class, 'store'])->name('devices.store');
+                Route::post('/store-from-configuration', [DevicesController::class, 'storeFromConfiguration'])->name('devices.store-from-configuration');
                 Route::delete('/destroy/{device}', [DevicesController::class, 'destroy'])->name('devices.destroy');
             });
         });

@@ -108,7 +108,16 @@ return [
         'confirm_delete' => '¿Está seguro que desea eliminar esta hoja de consignación?',
         'confirm' => [
             'unlink' => '¿Está seguro que desea eliminar el vínculo entre estas hojas de consignación?',
+            'delete' => '¿Está seguro de que desea eliminar este elemento?',
+            'delete_device' => '¿Está seguro de que desea eliminar este dispositivo?',
+            'delete_note' => '¿Está seguro de que desea eliminar esta nota?',
+            'delete_trade' => '¿Está seguro de que desea eliminar este oficio?',
         ],
+        'delete_item_success' => 'Elemento eliminado con éxito',
+        'move_item_success' => 'Elemento movido con éxito',
+        'move_note_success' => 'Nota movida con éxito',
+        'move_trade_success' => 'Oficio movido con éxito',
+        'store_note_verification_success' => 'Nota de verificación guardada con éxito',
     ],
     'sections' => [
         'business' => 'Ocupaciones',
@@ -144,7 +153,7 @@ return [
     ],
     'table' => [
         'code' => 'Código',
-        'created_at' => 'Creada',
+        'created_at' => 'Creado el',
         'created_by' => 'Creado por',
         'department' => 'Departamento',
         'equipment_description' => 'Descripción del equipo',
@@ -167,7 +176,6 @@ return [
         'last_name' => 'Apellido',
         'lockout_role' => 'Rol de consignación',
         'email' => 'Correo electrónico',
-        'created_at' => 'Creado el',
         'last_login' => 'Último acceso',
         'is_lockout_resp' => 'Responsable de consignación',
     ],
@@ -208,10 +216,6 @@ return [
     'view_trades' => 'Ver ocupaciones',
     'view_positions' => 'Ver puestos',
     'view_instructions' => 'Ver instrucciones',
-    'view_trades' => 'Ver ocupaciones',
-    'view_positions' => 'Ver puestos',
-    'view_instructions' => 'Ver instrucciones',
-    'view_trades' => 'Ver ocupaciones',
     'never' => 'Nunca',
     'no_role' => 'Sin rol',
     'view_details' => 'Ver detalles',
@@ -224,16 +228,6 @@ return [
     'is_lockout_resp_description' => '¿Es responsable de consignación?',
     'lockout_role_description' => 'Rol de consignación',
     'history' => [
-        'object' => 'Objeto',
-    ],
-    'role' => [
-        'checker' => 'Verificador',
-        'approver' => 'Aprobador',
-    ],
-    'title' => [
-        'delete_verification' => 'Eliminar verificación',
-    ],
-    'history' => [
         'action' => [
             'CREATE' => 'Crear',
             'UPDATE' => 'Modificar',
@@ -242,9 +236,9 @@ return [
             'PRINT' => 'Imprimir',
             'DOWNLOAD BLANK LOCKOUT' => 'Descargar hoja de consignación en blanco',
             'REMISE EN REDACTION' => 'Volver a redacción',
-            "AJOUT D'UN APPROBATEUR" => 'Añadir un aprobador',
-            "AJOUT D'UN VERIFICATEUR" => 'Añadir un verificador',
-            "SUPPRESSION D'UN VERIFICATEUR" => 'Eliminar un verificador',
+            'AJOUT D\'UN APPROBATEUR' => 'Añadir un aprobador',
+            'AJOUT D\'UN VERIFICATEUR' => 'Añadir un verificador',
+            'SUPPRESSION D\'UN VERIFICATEUR' => 'Eliminar un verificador',
             'SUPPRESSION METIER' => 'Eliminar una ocupación',
             'AJOUT NOTE DE PREPARATION' => 'Añadir una nota de preparación',
             'AJOUT NOTE DE DECADENASSAGE' => 'Añadir una nota de desconsignación',
@@ -268,5 +262,23 @@ return [
         'empty_hint' => 'Las acciones aparecerán aquí a medida que se realicen cambios.',
         'unknown_user' => 'Usuario desconocido',
     ],
+    'role' => [
+        'checker' => 'Verificador',
+        'approver' => 'Aprobador',
+    ],
+    'title' => [
+        'delete_verification' => 'Eliminar verificación',
+    ],
     'no_data_available' => 'No hay datos disponibles',
+    'validation' => [
+        'comment_delete_max' => 'El comentario no debe superar el número máximo de caracteres',
+        'comment_delete_required' => 'Se requiere un comentario para la eliminación',
+    ],
+    'device_override' => [
+        'title' => 'Modificar el dispositivo de esta ficha',
+        'position_operation' => 'Posición de operación',
+        'use_device' => 'Valor del dispositivo: :value',
+        'empty' => 'ninguno',
+        'updated' => 'Dispositivo de la ficha actualizado.',
+    ],
 ];

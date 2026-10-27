@@ -1,3 +1,34 @@
+@once
+<style>
+/* Compactage du tableau du dossier de formation (assign-users/view) */
+.compact-training-table { font-size: 0.8125rem; width: 100%; }
+.compact-training-table thead th {
+    padding: 4px 6px;
+    white-space: normal;      /* en-têtes longs sur plusieurs lignes au lieu d'élargir la colonne */
+    vertical-align: middle;
+    line-height: 1.1;
+    font-size: 0.75rem;
+}
+.compact-training-table tbody td { padding: 3px 6px; vertical-align: middle; }
+.compact-training-table td.ct-nowrap,
+.compact-training-table th.ct-nowrap { white-space: nowrap; }
+.compact-training-table td.table-actions { white-space: nowrap; padding: 2px 4px; }
+.compact-training-table td.table-actions a { margin: 0 1px; }
+.compact-training-table td.table-actions .fs-5 { font-size: 0.95rem !important; }
+.compact-training-table td.ct-name {
+    max-width: 220px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.compact-training-table .thead-search-row th { padding: 2px 4px; }
+.compact-training-table .thead-search-row .form-control-sm {
+    min-width: 70px;
+    padding: 1px 6px;
+    font-size: 0.75rem;
+}
+</style>
+@endonce
 @php
 $is_visible_training_list = App\Helper\TableView::is_visible_training('visible_folder');
 $col_training_visible = 0;
@@ -50,7 +81,7 @@ $is_visible_equipement_id = $is_visible_equipement_id ?? 0;
                 </div>
             </div>
             <div class="{{ $setting->table_div_class }}">
-                <table class="{{ $setting->table_class }}">
+                <table class="{{ $setting->table_class }} compact-training-table">
                     <thead class="{{ $setting->table_thead_class }}">
                         <tr>
                             @if ($is_assign)
@@ -58,10 +89,16 @@ $is_visible_equipement_id = $is_visible_equipement_id ?? 0;
                                 <input type="checkbox" id="select-all-{{ $category_id }}" class="form-check-input" data-bs-toggle-tooltip="{{ __('app.select_all') }}">
                             </th>
                             @endif
-                            <th class="table-actions text-center" style="white-space:nowrap;width:1%;padding:4px 8px;">{{ __("app.actions") }}</th>
-                            <th>{{ __("app.attestation") }}</th>
-                            <th>{{ __("app.certification") }}</th>
-                            <th class="text-center">{{ __("app.score") }}</th>
+                            <th class="table-actions text-center ct-nowrap" style="width:1%;padding:4px 8px;">{{ __("app.actions") }}</th>
+                            <th class="ct-nowrap">{{ __("app.attestation") }}</th>
+                            <th class="ct-nowrap">{{ __("app.certification") }}</th>
+                            <th class="text-center ct-nowrap">{{ __("app.score") }}</th>
+                            <th class="ct-nowrap">{{ __("app.prefix") }}</th>
+                            <th class="ct-nowrap">{{ __("app.revision") }}</th>
+                            <th class="sortable-col ct-name">{{ __("app.name") }}</th>
+                            <th class="text-center ct-nowrap">{{ __("app.time_taken") }}</th>
+                            <th class="sortable-col ct-nowrap">{{ __("app.expiry_date") }}</th>
+                            {{-- Colonnes conditionnelles (préférences + filtres) placées APRÈS la date d'expiration --}}
                             @if ($is_visible_training_department_id)
                             <th>{{ __("app.department") }}</th>
                             @endif
@@ -77,14 +114,9 @@ $is_visible_equipement_id = $is_visible_equipement_id ?? 0;
                             @if ($is_visible_training_location_id)
                             <th>{{ __("app.location_division") }}</th>
                             @endif
-                            <th>{{ __("app.prefix") }}</th>
-                            <th>{{ __("app.revision") }}</th>
-                            <th class="sortable-col">{{ __("app.name") }}</th>
                             @if ($is_visible_equipement_id)
                             <th>{{ __("app.equipement") }}</th>
                             @endif
-                            <th class="sortable-col">{{ __("app.expiry_date") }}</th>
-                            <th class="text-center">{{ __("app.time_taken") }}</th>
                             @if ($category_id == 1)
                             <th class="text-center">{{ __("app.completed") }}</th>
                             <th class="text-center">{{ __("app.modules") }}</th>
@@ -104,10 +136,16 @@ $is_visible_equipement_id = $is_visible_equipement_id ?? 0;
                             @if ($is_assign)
                             <th></th>
                             @endif
-                            <th></th>
-                            <th></th>
-                            <th></th>
-                            <th></th>
+                            <th></th>{{-- Actions --}}
+                            <th></th>{{-- Attestation --}}
+                            <th></th>{{-- Certification --}}
+                            <th></th>{{-- Score --}}
+                            <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>{{-- Préfixe --}}
+                            <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>{{-- Révision --}}
+                            <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>{{-- Nom --}}
+                            <th></th>{{-- Temps pris --}}
+                            <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>{{-- Date d'expiration --}}
+                            {{-- Colonnes conditionnelles (préférences + filtres) --}}
                             @if ($is_visible_training_department_id)
                             <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
                             @endif
@@ -123,14 +161,9 @@ $is_visible_equipement_id = $is_visible_equipement_id ?? 0;
                             @if ($is_visible_training_location_id)
                             <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
                             @endif
-                            <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
-                            <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
-                            <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
                             @if ($is_visible_equipement_id)
                             <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
                             @endif
-                            <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
-                            <th></th>
                             @if ($category_id == 1)
                             <th></th>
                             <th></th>
@@ -203,7 +236,7 @@ $is_visible_equipement_id = $is_visible_equipement_id ?? 0;
                                     <input type="checkbox" name="user_training_id[]" value="{{ $user_training->id }}" class="row-checkbox-{{ $category_id }} form-check-input" data-bs-toggle-tooltip="{{ __('app.select') }}">
                                 </td>
                                 @endif
-                                <td class="table-actions" style="white-space:nowrap;padding:4px 8px;">
+                                <td class="table-actions">
                                     <a href="{{ route('user-training.view', [$locale, $user_training->id]) }}" class="text-primary view" data-bs-toggle="tooltip" title="{{ __('app.view') }}">
                                         <i class="ti ti-eye fs-5"></i>
                                     </a>
@@ -307,6 +340,12 @@ $is_visible_equipement_id = $is_visible_equipement_id ?? 0;
                                     {{ $user_training->score() }}
                                     @endif
                                 </td>
+                                <td class="ct-nowrap">{{ $user_training->training->prefix }}</td>
+                                <td class="ct-nowrap">{{ $user_training->training->rev }}</td>
+                                <td class="ct-name" title="{{ $user_training->training->name }}">{{ $user_training->training->name }}</td>
+                                <td class="text-center ct-nowrap">{{ App\Helper\Times::sec_to_time_full($user_training->duration()) }}</td>
+                                <td class="text-center ct-nowrap">{{ $user_training->refresh_date ? $user_training->refresh_date : '' }}</td>
+                                {{-- Colonnes conditionnelles (préférences + filtres) placées APRÈS la date d'expiration --}}
                                 @if ($is_visible_training_department_id)
                                 <td>{{ $user_training->training->department->name }}</td>
                                 @endif
@@ -322,16 +361,9 @@ $is_visible_equipement_id = $is_visible_equipement_id ?? 0;
                                 @if ($is_visible_training_location_id)
                                 <td>{{ $user_training->training->location->name }}</td>
                                 @endif
-                                <td>{{ $user_training->training->prefix }}</td>
-                                <td>{{ $user_training->training->rev }}</td>
-                                <td>{{ $user_training->training->name }}</td>
-                                {{-- @if (!$is_assign) --}}
                                 @if ($is_visible_equipement_id)
                                 <td class="text-center">{{ $user_training->training->equipement->name }}</td>
                                 @endif
-                                {{-- @endif --}}
-                                <td class="text-center">{{ $user_training->refresh_date ? $user_training->refresh_date : '' }}</td>
-                                <td class="text-center">{{ App\Helper\Times::sec_to_time_full($user_training->duration()) }}</td>
                                 @if ($category_id == 1)
                                 <td class="text-center">{{ $count_completed_module }}</td>
                                 <td class="text-center">{{ $count_modules }}</td>

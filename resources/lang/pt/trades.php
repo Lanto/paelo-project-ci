@@ -31,4 +31,8 @@ return [
     'trades_management' => 'Gestão de ofícios',
     'alert_trade' => 'Alerta de modificação de ofício',
     'alert_trade_description' => 'Você está prestes a modificar o ofício. Esta modificação será aplicada a <b>todas as fichas de consignação</b> associadas a este ofício.',
+    'create_success' => 'Profissão criada com sucesso',
+    'delete_success' => 'Profissão eliminada com sucesso',
+    'trade_management' => 'Gestão de profissões',
+    'update_success' => 'Profissão atualizada com sucesso',
 ];

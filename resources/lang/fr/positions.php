@@ -22,6 +22,9 @@ return [
     'items' => 'éléments',
     'message' => [
         'empty_list' => 'Aucune position trouvée.',
+        'confirm' => [
+            'delete' => 'Êtes-vous sûr de vouloir supprimer cette position ?',
+        ],
     ],
     'position_management' => 'Gestion des positions',
     'show_title' => 'Détails de la position',

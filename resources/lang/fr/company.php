@@ -29,4 +29,5 @@ return [
     'disable_selection_title' => 'Désactiver les compagnies (mode maintenance)',
     'disable_selection_description' => 'Sélectionnez les compagnies à mettre en mode maintenance. Décochez celles que vous souhaitez garder actives.',
     'confirm_disable_selected' => 'Désactiver les compagnies sélectionnées',
+    'company_parent' => 'Entreprise parente',
 ];

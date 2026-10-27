@@ -38,6 +38,10 @@ return [
             'delete' => 'Device Deleted Successfully',
         ],
         'confirm_delete' => 'Are you sure you want to delete this device?',
+        'confirm' => [
+            'delete' => 'Are you sure you want to delete this device?',
+        ],
+        'network_error' => 'Unable to save the device. Try again.',
     ],
     'table' => [
         'cadenas' => 'Padlock',
@@ -59,4 +63,9 @@ return [
     ],
     'alert_device' => 'Alert of device modification',
     'alert_device_instruction' => 'You are about to modify the device. This modification will be applied to <b>all lockouts</b> associated with this device.',
+    'information_device' => 'Information on the device',
+    'information_device_instruction' => 'The device is associated with lockouts. You cannot modify the device without modifying the lockouts associated with it.',
+    'modal' => [
+        'create_title' => 'Create a device',
+    ],
 ];
