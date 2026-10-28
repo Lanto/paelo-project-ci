@@ -1,85 +1,84 @@
-<table class="table table-bordered" style="width:100%">
+@php
+    $author = $lockout->createdBy;
+    $authorName = '';
+    if ($author) {
+        $authorName = trim((string) ($author->full_name ?? ''));
+        if ($authorName === '') {
+            $authorName = (string) ($author->name ?? $author->username ?? '');
+        }
+    }
+
+    $statusLabels = [
+        'draft' => 'Brouillon / Draft',
+        'writed' => 'En rédaction / In write',
+        'in_verification' => 'En cours de vérification / In verification',
+        'verified' => 'Vérifié / Verified',
+        'approved' => 'Approuvé / Approved',
+    ];
+    $statusLabel = $statusLabels[$lockout->status] ?? (string) $lockout->status;
+@endphp
+
+<table class="box">
     <tr>
-        <td style="width:20%; text-align:center; padding:1rem">
-            @if($lockout->company->logo)
+        <td class="center" style="width:22%;">
+            @if ($lockout->company?->logo)
                 @include('lockouts.print._image', [
-                    'src' => 'storage/' . $lockout->company->logo,
-                    'alt' => 'Main Logo',
-                    'style' => 'height:100px; width:auto; margin:auto',
+                    'src' => 'storage/'.$lockout->company->logo,
+                    'alt' => $lockout->company->name,
+                    'style' => 'max-height:64px; width:auto;',
                 ])
             @endif
-            <div style="margin-top:0.5rem">{{ $lockout->company->name }}</div>
+            <div style="margin-top:4px;">{{ $lockout->company?->name }}</div>
         </td>
-        <td style="width:50%; text-align:center; padding:1rem">
-            <h3>Systeme de management QSE</h3>
-            <h2>FICHE DE CONSIGNATION</h2>
+        <td class="center" style="width:46%;">
+            <div class="doc-kicker">Système de Management QSE</div>
+            <div class="doc-title">FICHE DE CONSIGNATION</div>
         </td>
-        <td style="width:30%; padding:1rem">
-            <div style="display:flex; gap:0.5rem; margin-bottom:0.5rem">
-                <label class="form-label" style="margin:0">{{ __('lockouts.table.code') }} :</label>
-                <span>{{ $lockout->code }}</span>
-            </div>
-            <div style="display:flex; gap:0.5rem; margin-bottom:0.5rem">
-                <label class="form-label" style="margin:0">{{ __('lockouts.table.version') }} :</label>
-                <span>{{ $lockout->version }}</span>
-            </div>
-            <div style="display:flex; gap:0.5rem">
-                <label class="form-label" style="margin:0">{{ __('lockouts.table.created_at') }} :</label>
-                <span>{{ $lockout->created_at }}</span>
-            </div>
+        <td style="width:32%;">
+            <div class="meta-line">Codification : {{ $lockout->code }}</div>
+            <div class="meta-line">Version : {{ $lockout->version }}</div>
+            <div class="meta-line">Date de création :<br>{{ $lockout->created_at }}</div>
         </td>
     </tr>
 </table>
 
-<table class="table table-bordered" style="width:100%">
+<table class="box">
     <tr>
-        <td style="width:33.33%; text-align:center; padding:1rem">
-            <h3>{{ $lockout->equipment_id }}</h3>
-            <span>{{ $lockout->equipment_description }}</span>
+        <td class="center" style="width:34%;">
+            <div class="equip-id">{{ $lockout->equipment_id }}</div>
+            <div>{{ $lockout->equipment_description }}</div>
         </td>
-        <td style="width:33.33%; text-align:center; padding:1rem">
-            @if($lockout->equipment_image)
+        <td class="center" style="width:32%;">
+            @if ($lockout->equipment_image)
                 @include('lockouts.print._image', [
                     'src' => $lockout->equipment_image_filepath,
-                    'alt' => 'Equipment Image',
-                    'style' => 'max-height:150px',
+                    'alt' => $lockout->equipment_id,
+                    'style' => 'max-height:90px; max-width:140px;',
                 ])
             @endif
         </td>
-        <td style="width:33.33%; text-align:center; padding:1rem">
-            <h3>{{ $lockout->title }}</h3>
+        <td class="center" style="width:34%;">
+            <div class="proc-label">Titre de la procédure /<br>Procedure Title</div>
+            <div class="proc-title">{{ $lockout->title }}</div>
         </td>
     </tr>
 </table>
 
-<table class="table table-bordered" style="width:100%">
+<table class="box">
     <tr>
-        <td style="padding:1rem">
-            <div style="display:flex; gap:0.5rem">
-                <label class="form-label" style="margin:0">{{ __('lockouts.table.equipment_localisation') }} :</label>
-                <div>{{ $lockout->equipment_location }}</div>
-            </div>
-        </td>
+        <td>Emplacement / Location: {{ $lockout->equipment_location }}</td>
     </tr>
 </table>
 
-<table class="table table-bordered bg-color-{{$lockout->status}}" style="width:100%">
+<table class="box">
     <tr>
-        <td style="text-align:center; padding:0.5rem">
-            <h3 style="margin:0">{{ __('lockouts.status.'.$lockout->status) }}</h3>
-        </td>
+        <td class="status-cell bg-color-{{ $lockout->status }}">{{ $statusLabel }}</td>
     </tr>
 </table>
 
-<table class="table table-bordered" style="width:100%">
+<table class="box">
     <tr>
-        <td style="width:50%; padding:1rem">
-            <label class="form-label" style="margin:0">{{ __('lockouts.label.redacted_by') }} :</label>
-            <div>John Doe</div>
-        </td>
-        <td style="width:50%; padding:1rem">
-            <label class="form-label" style="margin:0">{{ __('lockouts.label.redacted_at') }} :</label>
-            <div>12/12/2024</div>
-        </td>
+        <td style="width:62%;">Rédigé par / Writed by: {{ $authorName }}</td>
+        <td>{{ $lockout->created_at }}</td>
     </tr>
 </table>
