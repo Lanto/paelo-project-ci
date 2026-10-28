@@ -93,15 +93,23 @@
     }
 </style>
 
+@php
+    $inspectionActive = request('step') === 'inspection'
+        || $errors->hasAny(['task_observed', 'task_analyzed', 'safe_zone', 'safe_zone_comment'])
+        || collect($errors->keys())->contains(
+            fn ($key) => str_starts_with((string) $key, 'answers.') || str_starts_with((string) $key, 'places.')
+        );
+@endphp
+
 <ul class="nav nav-tabs flex-nowrap" id="bs-steps-tab" role="tablist">
     <li class="nav-item" role="presentation">
-        <button class="nav-link active" id="bs-steps-start-tab" data-bs-toggle="tab" data-bs-target="#bs-steps-start-pane" type="button" role="tab" aria-controls="bs-steps-start-pane" aria-selected="true" aria-label="{{ __('work_card.steps.start') }}" title="{{ __('work_card.steps.start') }}">
+        <button class="nav-link {{ $inspectionActive ? '' : 'active' }}" id="bs-steps-start-tab" data-bs-toggle="tab" data-bs-target="#bs-steps-start-pane" type="button" role="tab" aria-controls="bs-steps-start-pane" aria-selected="{{ $inspectionActive ? 'false' : 'true' }}" aria-label="{{ __('work_card.steps.start') }}" title="{{ __('work_card.steps.start') }}">
             <iconify-icon icon="tabler:clipboard-text" class="fs-5"></iconify-icon>
             <span class="d-none d-md-inline">{{ __('work_card.steps.start') }}</span>
         </button>
     </li>
     <li class="nav-item" role="presentation">
-        <button class="nav-link" id="bs-steps-inspection-tab" data-bs-toggle="tab" data-bs-target="#bs-steps-inspection-pane" type="button" role="tab" aria-controls="bs-steps-inspection-pane" aria-selected="false" aria-label="{{ __('work_card.steps.inspection') }}" title="{{ __('work_card.steps.inspection') }}">
+        <button class="nav-link {{ $inspectionActive ? 'active' : '' }}" id="bs-steps-inspection-tab" data-bs-toggle="tab" data-bs-target="#bs-steps-inspection-pane" type="button" role="tab" aria-controls="bs-steps-inspection-pane" aria-selected="{{ $inspectionActive ? 'true' : 'false' }}" aria-label="{{ __('work_card.steps.inspection') }}" title="{{ __('work_card.steps.inspection') }}">
             <iconify-icon icon="tabler:search" class="fs-5"></iconify-icon>
             <span class="d-none d-md-inline">{{ __('work_card.steps.inspection') }}</span>
         </button>
@@ -132,10 +140,10 @@
     </li>
 </ul>
 <div class="tab-content p-3 p-md-4 pb-5" id="bs-steps-content">
-    <div class="tab-pane fade show active" id="bs-steps-start-pane" role="tabpanel" aria-labelledby="bs-steps-start-tab" tabindex="0">
+    <div class="tab-pane fade {{ $inspectionActive ? '' : 'show active' }}" id="bs-steps-start-pane" role="tabpanel" aria-labelledby="bs-steps-start-tab" tabindex="0">
         @include('work-card.partials.step-start', ['workCard' => $workCard ?? null])
     </div>
-    <div class="tab-pane fade" id="bs-steps-inspection-pane" role="tabpanel" aria-labelledby="bs-steps-inspection-tab" tabindex="0">
+    <div class="tab-pane fade {{ $inspectionActive ? 'show active' : '' }}" id="bs-steps-inspection-pane" role="tabpanel" aria-labelledby="bs-steps-inspection-tab" tabindex="0">
         @include('work-card.partials.step-inspection', ['workCard' => $workCard ?? null])
     </div>
     <div class="tab-pane fade" id="bs-steps-planning-pane" role="tabpanel" aria-labelledby="bs-steps-planning-tab" tabindex="0">

@@ -11,49 +11,24 @@ use App\Models\Rules;
 use App\Models\Tools;
 use App\Models\User;
 use App\Models\Vehicles;
+use App\Models\WorkCardQuestion;
+use App\Support\StrainerAudit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class LogService
 {
     /**
      * Logger une action utilisateur
      */
-    public static function log($activityType, $comment = null, $user)
+    public static function log($activityType, $comment, $user)
     {
 
         try {
             $currentUser = Auth::user();
 
-            if (!$user && !$currentUser) {
-                return false;
-            }
-
-            Logs::create([
-                'company_id' => $currentUser->company_id ?? $user->company_id,
-                'user_id' => $currentUser->id ?? $user->id,
-                'activity_type' => $activityType,
-                'time' => now()->timestamp,
-                'comment' => self::withStrainerOperator($comment, $activityType)
-            ]);
-
-            return true;
-        } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::error('Erreur lors du logging d\'action: ' . $e->getMessage());
-            return false;
-        }
-    }
-
-    /**
-     * Logger une action utilisateur avec id
-     */
-    public static function logWithId($activityType, $comment = null, $user, $object_id = null)
-    {
-
-        try {
-            $currentUser = Auth::user();
-
-            if (!$user && !$currentUser) {
+            if (! $user && ! $currentUser) {
                 return false;
             }
 
@@ -63,12 +38,42 @@ class LogService
                 'activity_type' => $activityType,
                 'time' => now()->timestamp,
                 'comment' => self::withStrainerOperator($comment, $activityType),
-                'object_id' => $object_id
             ]);
 
             return true;
         } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::error('Erreur lors du logging d\'action: ' . $e->getMessage());
+            Log::error('Erreur lors du logging d\'action: '.$e->getMessage());
+
+            return false;
+        }
+    }
+
+    /**
+     * Logger une action utilisateur avec id
+     */
+    public static function logWithId($activityType, $comment, $user, $object_id = null)
+    {
+
+        try {
+            $currentUser = Auth::user();
+
+            if (! $user && ! $currentUser) {
+                return false;
+            }
+
+            Logs::create([
+                'company_id' => $currentUser->company_id ?? $user->company_id,
+                'user_id' => $currentUser->id ?? $user->id,
+                'activity_type' => $activityType,
+                'time' => now()->timestamp,
+                'comment' => self::withStrainerOperator($comment, $activityType),
+                'object_id' => $object_id,
+            ]);
+
+            return true;
+        } catch (\Exception $e) {
+            Log::error('Erreur lors du logging d\'action: '.$e->getMessage());
+
             return false;
         }
     }
@@ -93,7 +98,7 @@ class LogService
             return $comment;
         }
 
-        return \App\Support\StrainerAudit::appendOperator($comment);
+        return StrainerAudit::appendOperator($comment);
     }
 
     /**
@@ -103,7 +108,7 @@ class LogService
     {
         $currentUser = Auth::user();
 
-        if (!$currentUser) {
+        if (! $currentUser) {
             return false;
         }
 
@@ -122,7 +127,7 @@ class LogService
     {
         $comment = null;
 
-        if (!empty($data)) {
+        if (! empty($data)) {
             $comment = json_encode($data, JSON_UNESCAPED_UNICODE);
         }
 
@@ -144,6 +149,7 @@ class LogService
     public static function logUserActivation(User $user, $activatedBy = null)
     {
         $email = $user->email ?? $user->email2;
+
         return self::log(
             Logs::ACTIVITY_TYPES['USER_ACTIVATION'] ?? Logs::ACTION_USER_ACTIVATION,
             "Activation de l'utilisateur: {$user->fname} {$user->lname} ({$email}) [{$user->id}]",
@@ -154,6 +160,7 @@ class LogService
     public static function logUserDeactivation(User $user, $deactivatedBy = null)
     {
         $email = $user->email ?? $user->email2;
+
         return self::log(
             Logs::ACTIVITY_TYPES['USER_DEACTIVATION'] ?? Logs::ACTION_USER_DEACTIVATION,
             "Désactivation de l'utilisateur: {$user->fname} {$user->lname} ({$email}) [{$user->id}]",
@@ -207,7 +214,7 @@ class LogService
     {
         return self::log(
             Logs::ACTIVITY_TYPES['LOGIN'] ?? Logs::ACTION_LOGIN,
-            "Connexion réussie - IP: " . request()->ip(),
+            'Connexion réussie - IP: '.request()->ip(),
             $user->id
         );
     }
@@ -218,11 +225,11 @@ class LogService
     public static function logLoginAs(User $targetUser, $loggedBy = null)
     {
         $uid = $targetUser->uid ?? '';
-        $name = trim(($targetUser->fname ?? '') . ' ' . ($targetUser->lname ?? ''));
+        $name = trim(($targetUser->fname ?? '').' '.($targetUser->lname ?? ''));
 
         return self::log(
             Logs::ACTION_LOGIN_AS,
-            "Se connecter comme: {$name} ({$uid}) [{$targetUser->id}] - IP: " . request()->ip(),
+            "Se connecter comme: {$name} ({$uid}) [{$targetUser->id}] - IP: ".request()->ip(),
             $loggedBy ?? Auth::user()
         );
     }
@@ -234,7 +241,7 @@ class LogService
     {
         return self::log(
             Logs::ACTIVITY_TYPES['LOGIN_FAILURE'] ?? Logs::ACTION_LOGIN_FAILURE,
-            "Échec de connexion pour: {$email}" . ($reason ? " - Raison: {$reason}" : ""),
+            "Échec de connexion pour: {$email}".($reason ? " - Raison: {$reason}" : ''),
             Auth::user()
         );
     }
@@ -276,6 +283,7 @@ class LogService
     {
         $user = $user_training->user;
         $training_name = $user_training->training;
+
         return self::log(
             Logs::ACTIVITY_TYPES['ASSIGNMENT_DATE_MODIFICATION'] ?? Logs::ACTION_ASSIGNMENT_DATE_MODIFICATION,
             "Modification de la date d'assignation de la formation '{$training_name->name} ({$training_name->prefix}) [{$training_name->id}]' à {$start_date} pour {$user->fname} {$user->lname} ({$user->uid})",
@@ -287,6 +295,7 @@ class LogService
     {
         $user = $user_training->user;
         $training_name = $user_training->training;
+
         return self::log(
             Logs::ACTIVITY_TYPES['DUE_DATE_MODIFICATION'] ?? Logs::ACTION_DUE_DATE_MODIFICATION,
             "Modification de la date d'échéance de la formation '{$training_name->name} ({$training_name->prefix}) [{$training_name->id}]' à {$due_date} pour {$user->fname} {$user->lname} ({$user->uid})",
@@ -342,6 +351,7 @@ class LogService
     public static function logUserTrainingDeletion($user_training, $deletedBy = null)
     {
         $user = $user_training->user;
+
         return self::log(
             Logs::ACTIVITY_TYPES['USER_TRAINING_DELETION'] ?? Logs::ACTION_USER_TRAINING_DELETION,
             "Suppression de la formation utilisateur '{$user_training->training->name} ({$user_training->training->prefix}) [{$user_training->training->id}]' à {$user_training->user->fname} {$user_training->user->lname} ({$user_training->user->uid})",
@@ -353,7 +363,7 @@ class LogService
     {
         return self::log(
             Logs::ACTIVITY_TYPES['LOGOUT'] ?? Logs::ACTION_LOGOUT,
-            "Déconnexion de l'utilisateur: {$user->fname} {$user->lname} - IP: " . request()->ip(),
+            "Déconnexion de l'utilisateur: {$user->fname} {$user->lname} - IP: ".request()->ip(),
             $user
         );
     }
@@ -371,7 +381,7 @@ class LogService
     {
         return self::log(
             Logs::ACTIVITY_TYPES['ACCOUNT_BLOCKED'] ?? Logs::ACTION_ACCOUNT_BLOCKED,
-            "Compte bloqué pour: {$user->fname} {$user->lname} - IP: " . request()->ip(),
+            "Compte bloqué pour: {$user->fname} {$user->lname} - IP: ".request()->ip(),
             $user
         );
     }
@@ -406,6 +416,7 @@ class LogService
     public static function logUserTrainingAttestationDeletion($user_training, $deletedBy = null)
     {
         $user = $user_training->user;
+
         return self::log(
             Logs::ACTIVITY_TYPES['ACTION_ATTESTATION_DELETION'] ?? Logs::ACTION_ATTESTATION_DELETION,
             "Suppression de l'attestation de la formation utilisateur '{$user_training->training->name}' à {$user->fname} {$user->lname} ({$user->uid})",
@@ -416,6 +427,7 @@ class LogService
     public static function logUserTrainingCertificationDeletion($user_training, $deletedBy = null)
     {
         $user = $user_training->user;
+
         return self::log(
             Logs::ACTIVITY_TYPES['ACTION_CERTIFICATION_DELETION'] ?? Logs::ACTION_CERTIFICATION_DELETION,
             "Suppression de la certification de la formation utilisateur '{$user_training->training->name}' à {$user->fname} {$user->lname} ({$user->uid})",
@@ -426,6 +438,7 @@ class LogService
     public static function logUserTrainingAttestation($user_training, $attestedBy = null)
     {
         $user = $user_training->user;
+
         return self::log(
             Logs::ACTIVITY_TYPES['ACTION_ATTESTATION_GRANTED'] ?? Logs::ACTION_ATTESTATION_GRANTED,
             "Attestation de la formation utilisateur '{$user_training->training->name}' à {$user->fname} {$user->lname} ({$user->uid})",
@@ -436,6 +449,7 @@ class LogService
     public static function logUserTrainingCertification($user_training, $certifiedBy = null)
     {
         $user = $user_training->user;
+
         return self::log(
             Logs::ACTIVITY_TYPES['ACTION_CERTIFICATION_GRANTED'] ?? Logs::ACTION_CERTIFICATION_GRANTED,
             "Certification de la formation utilisateur '{$user_training->training->name}' à {$user->fname} {$user->lname} ({$user->uid})",
@@ -459,9 +473,10 @@ class LogService
             case 1:
                 return self::log(
                     Logs::ACTIVITY_TYPES['BULK_USER_STATUS_UPDATE_ACTIVATION'] ?? Logs::ACTION_BULK_USER_STATUS_UPDATE_ACTIVATION,
-                    "Utilisateurs: " . $users->map(function ($user) {
+                    'Utilisateurs: '.$users->map(function ($user) {
                         $uid = $user->uid ?? '';
-                        $name = trim(($user->fname ?? '') . ' ' . ($user->lname ?? ''));
+                        $name = trim(($user->fname ?? '').' '.($user->lname ?? ''));
+
                         return "{$name} ({$uid})";
                     })->implode(', '),
 
@@ -471,9 +486,10 @@ class LogService
             case 0:
                 return self::log(
                     Logs::ACTIVITY_TYPES['BULK_USER_STATUS_UPDATE_DEACTIVATION'] ?? Logs::ACTION_BULK_USER_STATUS_UPDATE_DEACTIVATION,
-                    "Utilisateurs: " . $users->map(function ($user) {
+                    'Utilisateurs: '.$users->map(function ($user) {
                         $uid = $user->uid ?? '';
-                        $name = trim(($user->fname ?? '') . ' ' . ($user->lname ?? ''));
+                        $name = trim(($user->fname ?? '').' '.($user->lname ?? ''));
+
                         return "{$name} ({$uid})";
                     })->implode(', '),
 
@@ -531,7 +547,7 @@ class LogService
     public static function logCompetencyDeletion($competency, $deletedBy = null)
     {
         $competencyLabel = $competency->name
-            . (!empty($competency->prefix) ? " ({$competency->prefix})" : '');
+            .(! empty($competency->prefix) ? " ({$competency->prefix})" : '');
 
         return self::log(
             Logs::ACTIVITY_TYPES['COMPETENCY_CARD_DELETION'] ?? Logs::ACTION_COMPETENCY_CARD_DELETION,
@@ -545,10 +561,10 @@ class LogService
         $user = $competencyUser->user;
         $competency = $competencyUser->competency;
         $userLabel = $user
-            ? trim(($user->fname ?? '') . ' ' . ($user->lname ?? '')) . (!empty($user->uid) ? " ({$user->uid})" : '')
+            ? trim(($user->fname ?? '').' '.($user->lname ?? '')).(! empty($user->uid) ? " ({$user->uid})" : '')
             : (string) $competencyUser->user_id;
         $competencyLabel = $competency
-            ? "{$competency->name}" . (!empty($competency->prefix) ? " ({$competency->prefix})" : '')
+            ? "{$competency->name}".(! empty($competency->prefix) ? " ({$competency->prefix})" : '')
             : (string) $competencyUser->competency_id;
 
         return self::log(
@@ -566,8 +582,8 @@ class LogService
             'move_competency' => 'transfert des compétences',
         ];
         $actionLabel = $actionLabels[$action] ?? $action;
-        $srcLabel = trim(($srcUser->fname ?? '') . ' ' . ($srcUser->lname ?? '')) . " ({$srcUser->uid}) [{$srcUser->id}]";
-        $dstLabel = trim(($dstUser->fname ?? '') . ' ' . ($dstUser->lname ?? '')) . " ({$dstUser->uid}) [{$dstUser->id}]";
+        $srcLabel = trim(($srcUser->fname ?? '').' '.($srcUser->lname ?? ''))." ({$srcUser->uid}) [{$srcUser->id}]";
+        $dstLabel = trim(($dstUser->fname ?? '').' '.($dstUser->lname ?? ''))." ({$dstUser->uid}) [{$dstUser->id}]";
 
         return self::log(
             Logs::ACTIVITY_TYPES['DUPLICATE_USER_MERGE'] ?? Logs::ACTION_DUPLICATE_USER_MERGE,
@@ -587,7 +603,7 @@ class LogService
 
     public static function logUserFieldPreference($adminView, $fieldName, $isChecked, $modifiedBy = null)
     {
-        $fieldLabel = __('admin.' . $adminView->column_name);
+        $fieldLabel = __('admin.'.$adminView->column_name);
         $visibilityLabels = [
             'visible' => __('admin.visible_in_supervisor_dashboard'),
             'visible_total' => __('admin.visible_in_total_information_grid'),
@@ -598,7 +614,7 @@ class LogService
         $status = $isChecked ? __('app.yes') : __('app.no');
 
         return self::logPreferenceModification(
-            __('admin.user_field_management') . " - {$fieldLabel} / {$visibilityLabel}: {$status}",
+            __('admin.user_field_management')." - {$fieldLabel} / {$visibilityLabel}: {$status}",
             $modifiedBy
         );
     }
@@ -606,7 +622,7 @@ class LogService
     public static function logTrainingFieldPreference($adminViewTraining, $fieldName, $isChecked, $modifiedBy = null)
     {
         $columnName = str_replace('training_', '', $adminViewTraining->column_name);
-        $fieldLabel = __('admin.' . $columnName);
+        $fieldLabel = __('admin.'.$columnName);
         $visibilityLabels = [
             'visible_trainings' => __('admin.visible_in_view_edit_trainings'),
             'visible_results' => __('admin.visible_in_results_page'),
@@ -617,7 +633,7 @@ class LogService
         $status = $isChecked ? __('app.yes') : __('app.no');
 
         return self::logPreferenceModification(
-            __('admin.training_field_management') . " - {$fieldLabel} / {$visibilityLabel}: {$status}",
+            __('admin.training_field_management')." - {$fieldLabel} / {$visibilityLabel}: {$status}",
             $modifiedBy
         );
     }
@@ -636,7 +652,7 @@ class LogService
         $prefix = $sectionLabel ?: __('menus.preferences');
 
         return self::logPreferenceModification(
-            $prefix . ' - ' . implode('; ', $parts),
+            $prefix.' - '.implode('; ', $parts),
             $modifiedBy
         );
     }
@@ -686,6 +702,12 @@ class LogService
                 'deleted' => Logs::ACTION_RULE_DELETION,
                 'label' => 'de la règle d\'or',
             ],
+            WorkCardQuestion::class => [
+                'created' => Logs::ACTION_WORK_CARD_QUESTION_CREATION,
+                'updated' => Logs::ACTION_WORK_CARD_QUESTION_MODIFICATION,
+                'deleted' => Logs::ACTION_WORK_CARD_QUESTION_DELETION,
+                'label' => 'de la question d\'inspection',
+            ],
         ];
 
         $config = $map[$item::class] ?? null;
@@ -699,7 +721,7 @@ class LogService
             'deleted' => 'Suppression',
         ];
 
-        $name = $item->name ?? '';
+        $name = $item->name ?? $item->label ?? '';
 
         return self::logWithId(
             $config[$action],
