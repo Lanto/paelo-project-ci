@@ -37,6 +37,9 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function () {
             ->name('track-record.read');
         Route::post('/stop', [TrackRecordController::class, 'stop'])
             ->name('track-record.stop');
+        // Enregistrement du temps à la sortie (sendBeacon) sans redirection.
+        Route::post('/record-time', [TrackRecordController::class, 'recordTime'])
+            ->name('track-record.record-time');
         Route::post('/next', [TrackRecordController::class, 'next'])
             ->name('track-record.next');
         Route::get('/next/{track_record_id}', [TrackRecordController::class, 'next'])

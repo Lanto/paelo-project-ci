@@ -10,7 +10,7 @@
     .entrix-hero-bg {
         position: absolute;
         inset: 0;
-        background-image: url('{{ asset('images/Image_tuile_entrix.png') }}');
+        background-image: url('{{ asset('images/Image_tuile_vorio.png') }}');
         background-size: cover;
         background-position: center;
         background-repeat: no-repeat;

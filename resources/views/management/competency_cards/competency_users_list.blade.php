@@ -433,7 +433,7 @@
                                 <select id="edit_service_id" class="form-control" name="service_id" required>
                                     <option value="">{{ __('users.section') }} {{ __('users.service') }}</option>
                                     @foreach($services as $service)
-                                    <option value="{{ $service->id }}">{{ $service->name }}</option>
+                                    <option value="{{ $service->id }}" data-competency-id="{{ $service->competency_id }}">{{ $service->name }}</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -540,14 +540,51 @@ $(document).ready(function () {
         const modal = document.getElementById('edit-competency-user-modal');
         const form = document.getElementById('edit-competency-user-form');
         const updateUrlBase = @json($competencyUserUpdateUrlBase);
+        const editCompetencySelect = document.getElementById('edit_competency_id');
+        const editServiceSelect = document.getElementById('edit_service_id');
+        const editServicePlaceholder = editServiceSelect.querySelector('option[value=""]');
+        const editServices = Array.from(editServiceSelect.querySelectorAll('option[data-competency-id]')).map(function (option) {
+            return {
+                value: option.value,
+                label: option.textContent,
+                competencyId: String(option.dataset.competencyId || '')
+            };
+        });
+
+        function renderEditServices(selectedId) {
+            const competencyId = String(editCompetencySelect.value || '');
+            editServiceSelect.innerHTML = '';
+            if (editServicePlaceholder) {
+                editServiceSelect.appendChild(editServicePlaceholder.cloneNode(true));
+            }
+
+            editServices.forEach(function (service) {
+                if (competencyId === '' || service.competencyId !== competencyId) {
+                    return;
+                }
+                const option = document.createElement('option');
+                option.value = service.value;
+                option.textContent = service.label;
+                option.dataset.competencyId = service.competencyId;
+                if (selectedId && String(selectedId) === service.value) {
+                    option.selected = true;
+                }
+                editServiceSelect.appendChild(option);
+            });
+        }
+
+        renderEditServices('');
+        editCompetencySelect.addEventListener('change', function () {
+            renderEditServices('');
+        });
 
         document.querySelectorAll('.btn-edit-competency-user').forEach(function (button) {
             button.addEventListener('click', function () {
                 const id = button.dataset.id;
                 form.action = updateUrlBase + id;
                 document.getElementById('edit_user_id').value = button.dataset.userId || '';
-                document.getElementById('edit_competency_id').value = button.dataset.competencyId || '';
-                document.getElementById('edit_service_id').value = button.dataset.serviceId || '';
+                editCompetencySelect.value = button.dataset.competencyId || '';
+                renderEditServices(button.dataset.serviceId || '');
                 document.getElementById('edit_date').value = button.dataset.date || '';
                 document.getElementById('edit_validity').value = button.dataset.validity !== undefined && button.dataset.validity !== ''
                     ? button.dataset.validity

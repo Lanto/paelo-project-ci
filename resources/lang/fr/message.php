@@ -104,7 +104,7 @@ return [
     'view_training_level' => 'Voir le niveau de formation',
     'warning' => 'Avertissement',
     'you_have_failed_this_exam' => 'Vous avez échoué à cet examen.',
-    'you_have_not_answered_all_questions' => 'Vous n\'avez pas répondu à toutes les questions.',
+    'you_have_not_answered_all_questions' => 'Terminez la tâche précédente pour débloquer celle-ci.',
     'you_have_scored_in_this_exam' => 'Vous avez obtenu :score_module à cet examen.',
     'you_must_set_1_answer_correct' => 'Vous devez indiquer une réponse correcte.',
     'your_browser_does_not_support_the_video_tag' => 'Votre navigateur ne prend pas en charge la balise vidéo.',

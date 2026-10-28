@@ -48,14 +48,24 @@ class LoginRequest extends FormRequest
 
         return [
             'company_id' => ['required', 'exists:companies,id'],
+            // L'identifiant courriel peut correspondre au courriel professionnel (email)
+            // OU au courriel personnel (email2). On valide donc l'existence dans l'une des deux colonnes.
             'email' => [
                 'required_without:username',
                 'string',
                 'email',
-                Rule::exists('users', 'email')->where(function ($query) {
-                    return $query->where('company_id', $this->input('company_id'))
-                                 ->where('is_deleted', 0);
-                }),
+                function ($attribute, $value, $fail) {
+                    $exists = User::where('company_id', $this->input('company_id'))
+                        ->where('is_deleted', 0)
+                        ->where(function ($query) use ($value) {
+                            $query->where('email', $value)
+                                  ->orWhere('email2', $value);
+                        })
+                        ->exists();
+                    if (!$exists) {
+                        $fail(__('validation.exists', ['attribute' => $attribute]));
+                    }
+                },
             ],
             'username' => [
                 'required_without:email',
@@ -79,11 +89,16 @@ class LoginRequest extends FormRequest
 
         $this->setCompanyByCode();
 
-        // Vérifier si l'email est utilisé par plusieurs utilisateurs dans la même compagnie
+        // Vérifier si le courriel (professionnel OU personnel) est utilisé par plusieurs
+        // utilisateurs dans la même compagnie. Dans ce cas, on demande d'utiliser le nom d'utilisateur.
         if ($this->inputType === 'email') {
-            $duplicateCount = User::where('email', $this->input('email'))
-                ->where('company_id', $this->input('company_id'))
+            $emailValue = $this->input('email');
+            $duplicateCount = User::where('company_id', $this->input('company_id'))
                 ->where('is_deleted', 0)
+                ->where(function ($query) use ($emailValue) {
+                    $query->where('email', $emailValue)
+                          ->orWhere('email2', $emailValue);
+                })
                 ->count();
 
             if ($duplicateCount > 1) {
@@ -120,11 +135,20 @@ class LoginRequest extends FormRequest
             }
         }
 
-        // Vérifier si l'utilisateur existe avec le bon company_id (exclure les supprimés)
-        $user = User::where($this->inputType, $this->input($this->inputType))
-            ->where('company_id', $this->input('company_id'))
-            ->where('is_deleted', 0)
-            ->first();
+        // Vérifier si l'utilisateur existe avec le bon company_id (exclure les supprimés).
+        // Pour un courriel, on accepte le courriel professionnel (email) OU personnel (email2).
+        $userQuery = User::where('company_id', $this->input('company_id'))
+            ->where('is_deleted', 0);
+        if ($this->inputType === 'email') {
+            $emailValue = $this->input('email');
+            $userQuery->where(function ($query) use ($emailValue) {
+                $query->where('email', $emailValue)
+                      ->orWhere('email2', $emailValue);
+            });
+        } else {
+            $userQuery->where('username', $this->input('username'));
+        }
+        $user = $userQuery->first();
 
         // Vérifier si l'utilisateur est inactif (status = 0)
         if ($user && $user->status == 0) {
@@ -140,13 +164,21 @@ class LoginRequest extends FormRequest
             ]);
         }
 
-        // Tentative d'authentification avec username/password + company_id (exclure les supprimés)
-        if (!Auth::attempt([
-            $this->inputType => $this->input($this->inputType),
+        // Tentative d'authentification. On s'appuie sur le nom d'utilisateur résolu
+        // (colonne fiable), ce qui permet de supporter la connexion via email OU email2.
+        $attemptCredentials = [
             'password' => $this->input('password'),
             'company_id' => $this->input('company_id'),
             'is_deleted' => 0,
-        ], $this->boolean('remember'))) {
+        ];
+        if ($this->inputType === 'email' && $user) {
+            // L'identifiant saisi est un courriel (pro ou perso) : on authentifie via le username résolu
+            $attemptCredentials['username'] = $user->username;
+        } else {
+            $attemptCredentials[$this->inputType] = $this->input($this->inputType);
+        }
+
+        if (!Auth::attempt($attemptCredentials, $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
             // Ajouter une tentative échouée et bloquer le compte après 3 échecs

@@ -29,6 +29,7 @@ return [
     'users' => 'Users',
     'my_trainees' => 'My Trainees',
     'competency_cards' => 'Competency Cards',
+    'add_competency' => 'Add a competency',
     'requisitions' => 'Requisitions',
     'non_conform_h_s_inspection_report' => 'Non-Conform H&S Inspection Report',
     'job_statements' => 'Job Statements',
@@ -158,4 +159,5 @@ return [
     'job_family' => 'Job family',
     'libraryVideos' => 'Video library',
     'libraryvideos' => 'Video library',
+    'entrix' => 'Vorio',
 ];

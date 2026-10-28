@@ -104,7 +104,7 @@ return [
     'view_training_level' => 'View Training Level',
     'warning' => 'Warning',
     'you_have_failed_this_exam' => 'You have failed this exam.',
-    'you_have_not_answered_all_questions' => 'You have not answered all questions.',
+    'you_have_not_answered_all_questions' => 'Complete the previous task to unlock this one.',
     'you_have_scored_in_this_exam' => 'You have scored :score_module in this exam.',
     'you_must_set_1_answer_correct' => 'You must set 1 answer correct.',
     'your_browser_does_not_support_the_video_tag' => 'Your browser does not support the video tag.',

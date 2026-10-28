@@ -209,9 +209,82 @@
                 margin-top: 15px;
             }
         }
+
+        .trainee-details .table tbody tr.trainee-status--completed td {
+            background-color: rgb(66, 245, 102);
+            color: #1a1a1a;
+        }
+        .trainee-details .table tbody tr.trainee-status--in_progress td {
+            background-color: rgb(230, 245, 66);
+            color: #1a1a1a;
+        }
+        .trainee-details .table tbody tr.trainee-status--not_started td {
+            background-color: rgb(245, 87, 66);
+            color: #1a1a1a;
+        }
+
+        [data-bs-theme="dark"] .trainee-details.main-content {
+            background-color: transparent;
+        }
+        [data-bs-theme="dark"] .trainee-details .card {
+            background-color: var(--bs-card-bg, #1b2430);
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.35);
+        }
+        [data-bs-theme="dark"] .trainee-details .nav-tabs {
+            background: rgba(255, 255, 255, 0.04);
+            box-shadow: none;
+        }
+        [data-bs-theme="dark"] .trainee-details .nav-tabs .nav-link {
+            color: #c5ced8;
+        }
+        [data-bs-theme="dark"] .trainee-details .nav-tabs .nav-link:hover {
+            color: #7ec8f8;
+            background-color: rgba(16, 152, 237, 0.16);
+        }
+        [data-bs-theme="dark"] .trainee-details .table tbody td {
+            border-color: rgba(255, 255, 255, 0.08);
+            color: #e7edf3;
+        }
+        [data-bs-theme="dark"] .trainee-details .table tbody tr:hover {
+            background-color: rgba(16, 152, 237, 0.12);
+        }
+        [data-bs-theme="dark"] .trainee-details .list-group-item {
+            background: transparent;
+            border-color: rgba(255, 255, 255, 0.08);
+            color: #e7edf3;
+        }
+        [data-bs-theme="dark"] .trainee-details .list-group-item:hover {
+            background-color: rgba(16, 152, 237, 0.12);
+            color: #7ec8f8;
+        }
+        [data-bs-theme="dark"] .trainee-details .competency-card,
+        [data-bs-theme="dark"] .trainee-details .time-display {
+            background: rgba(255, 255, 255, 0.04);
+            color: #7ec8f8;
+            box-shadow: none;
+        }
+        [data-bs-theme="dark"] .trainee-details .progress {
+            background-color: rgba(255, 255, 255, 0.12);
+        }
+        [data-bs-theme="dark"] .trainee-details hr.border-dark {
+            border-color: rgba(255, 255, 255, 0.16) !important;
+            opacity: 1;
+        }
+        [data-bs-theme="dark"] .trainee-details .table tbody tr.trainee-status--completed td {
+            background: rgba(47, 190, 99, 0.22);
+            color: #e7f8ee;
+        }
+        [data-bs-theme="dark"] .trainee-details .table tbody tr.trainee-status--in_progress td {
+            background: rgba(240, 162, 2, 0.2);
+            color: #fff1d2;
+        }
+        [data-bs-theme="dark"] .trainee-details .table tbody tr.trainee-status--not_started td {
+            background: rgba(239, 91, 91, 0.22);
+            color: #ffe4e4;
+        }
     </style>
 
-    <div class="main-content container-fluid">
+    <div class="main-content container-fluid trainee-details">
         <section>
             <div class="card mb-4">
                 @php
@@ -496,10 +569,10 @@
                                                     }
                                                     
                                                     $status = $progress > 0 ? ($group->status ?? 'In Progress') : 'Not started yet';
-                                                    $bgColor = $status === 'Completed' ? 'rgb(66, 245, 102)' : 
-                                                             (($status === 'In Progress' && $progress > 0) ? 'rgb(230, 245, 66)' : 'rgb(245, 87, 66)');
+                                                    $statusClass = $status === 'Completed' ? 'trainee-status--completed' :
+                                                             (($status === 'In Progress' && $progress > 0) ? 'trainee-status--in_progress' : 'trainee-status--not_started');
                                                 @endphp
-                                                <tr style="background-color: {{ $bgColor }}">
+                                                <tr class="{{ $statusClass }}">
                                                     <td>{{ optional($group->training_group)->name ?? '-' }}</td>
                                                     <td>{{ optional($group->training_group)->description ?? '-' }}</td>
                                                     <td>{{ optional($group->category)->cat_name ?? '-' }}</td>
@@ -556,10 +629,10 @@
                                                     }
 
                                                     $status = $progress > 0 ? ($itinerary->status ?? 'In Progress') : 'Not started yet';
-                                                    $bgColor = $status === 'Completed' ? 'rgb(66, 245, 102)' :
-                                                             (($status === 'In Progress' && $progress > 0) ? 'rgb(230, 245, 66)' : 'rgb(245, 87, 66)');
+                                                    $statusClass = $status === 'Completed' ? 'trainee-status--completed' :
+                                                             (($status === 'In Progress' && $progress > 0) ? 'trainee-status--in_progress' : 'trainee-status--not_started');
                                                 @endphp
-                                                <tr style="background-color: {{ $bgColor }}">
+                                                <tr class="{{ $statusClass }}">
                                                     <td>{{ optional($itinerary->job_training_group)->name ?? '-' }}</td>
                                                     <td>{{ optional($itinerary->job_training_group)->description ?? '-' }}</td>
                                                     <td>{{ optional($itinerary->category)->cat_name ?? '-' }}</td>

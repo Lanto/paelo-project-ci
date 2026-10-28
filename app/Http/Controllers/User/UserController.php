@@ -360,7 +360,6 @@ class UserController extends Controller
         $user = User::with(['user_forms.form'])->findOrFail($id);
         $this->check_company($user); //null
 
-        
         $companies = Company::all();
         $placeofbirths = PlaceOfBirth::where('company_id', $this->company->id)->get();
         $subdepartments = Subdepartment::where('company_id', $this->company->id)->get();
@@ -668,6 +667,20 @@ class UserController extends Controller
             ])->withInput();
         }
 
+        // ✅ 1bis. Unicité du matricule (uid) par compagnie : un matricule ne peut pas
+        // être réutilisé pour plusieurs utilisateurs de la même compagnie.
+        if (!empty($validatedData['uid'])) {
+            $uidExists = User::where('company_id', $this->company->id)
+                ->where('uid', $validatedData['uid'])
+                ->where('is_deleted', 0)
+                ->exists();
+            if ($uidExists) {
+                return redirect()->back()
+                    ->withErrors(['uid' => __('users.matricule_already_used', ['matricule' => $validatedData['uid']])])
+                    ->withInput();
+            }
+        }
+
         // ✅ 2. Vérification d’unicité des e-mails → selon la config Azure de la compagnie
         $companyId = $validatedData['company_id'] ?? null;
         $azureConnection = $companyId
@@ -779,8 +792,15 @@ class UserController extends Controller
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('User creation failed: ' . $e->getMessage());
-            return redirect()->back()->withErrors(['error' => __('users.creation_failed')]);
+            Log::error('User creation failed: ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString(),
+            ]);
+            // Conserver les saisies de l'utilisateur (withInput) pour ne pas vider
+            // le formulaire, et exposer le détail de l'erreur pour faciliter le
+            // diagnostic côté utilisateur/support.
+            return redirect()->back()
+                ->withErrors(['error' => __('users.creation_failed') . ' : ' . $e->getMessage()])
+                ->withInput();
         }
 
         // ✅ 8. Envoi d’e-mail (si statut actif) — email pro + CC personnel si les 2 existent
@@ -940,6 +960,21 @@ class UserController extends Controller
                 'email' => __('users.email_or_email2_required'),
                 'email2' => __('users.email_or_email2_required'),
             ])->withInput();
+        }
+
+        // ✅ 2bis. Unicité du matricule (uid) par compagnie, en excluant l'utilisateur courant.
+        // Un matricule ne peut pas être réutilisé par un AUTRE utilisateur de la même compagnie.
+        if (!empty($validatedData['uid'])) {
+            $uidExists = User::where('company_id', $user->company_id)
+                ->where('uid', $validatedData['uid'])
+                ->where('is_deleted', 0)
+                ->where('id', '!=', $user->id)
+                ->exists();
+            if ($uidExists) {
+                return redirect()->back()
+                    ->withErrors(['uid' => __('users.matricule_already_used', ['matricule' => $validatedData['uid']])])
+                    ->withInput();
+            }
         }
 
         // ✅ 3. Vérifier que le job_status existe (si fourni)
@@ -1357,6 +1392,11 @@ class UserController extends Controller
             $statusFilter = 'active';
         }
 
+        $dossierFilter = $request->input('dossier', 'all');
+        if (!in_array($dossierFilter, ['all', 'completed', 'in_progress', 'none', 'unassigned'], true)) {
+            $dossierFilter = 'all';
+        }
+
         // Récupérer tous les apprentis pour le select
         if (!$seesAllCompanyTrainees && ($hasSupervisorAssignments || $hasInstructorAssignments)) {
             $assignedTraineeIds = $this->getAssignedTraineeIds($this->user->id);
@@ -1451,6 +1491,21 @@ class UserController extends Controller
             $trainees = $this->applyTraineeListSort($query, $sortBy, $sortDir)->get();
         }
 
+        $dossiers = $this->buildTraineeDossierProgress($trainees->pluck('id')->all());
+        $dossierSummary = ['completed' => 0, 'in_progress' => 0, 'none' => 0, 'unassigned' => 0];
+        foreach ($trainees as $trainee) {
+            $state = $dossiers[$trainee->id]['state'] ?? 'unassigned';
+            if (!isset($dossierSummary[$state])) {
+                $state = 'unassigned';
+            }
+            $dossierSummary[$state]++;
+        }
+
+        if ($dossierFilter !== 'all') {
+            $trainees = $trainees->filter(function ($trainee) use ($dossiers, $dossierFilter) {
+                return ($dossiers[$trainee->id]['state'] ?? 'unassigned') === $dossierFilter;
+            })->values();
+        }
 
         return view('management.users.mytrainees', [
             'trainees' => $trainees,
@@ -1459,7 +1514,216 @@ class UserController extends Controller
             'isInstructor' => $isInstructor,
             'search' => $search,
             'statusFilter' => $statusFilter,
+            'dossierFilter' => $dossierFilter,
+            'dossiers' => $dossiers,
+            'dossierSummary' => $dossierSummary,
         ]);
+    }
+
+    /**
+     * Progression du dossier par apprenti : moyenne des 4 catégories
+     * (formation en ligne, lecture de procédure, carnet, environnement 3D).
+     *
+     * @param  array<int>  $userIds
+     * @return array<int, array{overall: int, state: string, categories: array<int, array{percent: int, assigned: bool, state: string}>}>
+     */
+    private function buildTraineeDossierProgress(array $userIds): array
+    {
+        $userIds = array_values(array_unique(array_filter(array_map('intval', $userIds))));
+        $dossiers = [];
+        foreach ($userIds as $userId) {
+            $dossiers[$userId] = $this->emptyTraineeDossier();
+        }
+
+        if ($userIds === []) {
+            return $dossiers;
+        }
+
+        $buckets = [];
+        foreach (array_chunk($userIds, 400) as $chunk) {
+            $rows = DB::table('user_training as ut')
+                ->leftJoin('track_record as tr', 'tr.user_training_id', '=', 'ut.id')
+                ->whereIn('ut.user_id', $chunk)
+                ->whereIn('ut.category_id', [1, 2, 3, 6])
+                ->where(function ($query) {
+                    $query->whereNull('ut.name')
+                        ->orWhere('ut.name', 'not like', '[PREVIEW]%');
+                })
+                ->where(function ($query) {
+                    $query->whereNull('ut.expired')
+                        ->orWhere('ut.expired', 0);
+                })
+                ->groupBy('ut.id', 'ut.user_id', 'ut.category_id', 'ut.attestation', 'ut.attest_date', 'ut.certification', 'ut.cert_date')
+                ->select([
+                    'ut.id',
+                    'ut.user_id',
+                    'ut.category_id',
+                    'ut.attestation',
+                    'ut.attest_date',
+                    'ut.certification',
+                    'ut.cert_date',
+                    DB::raw('COUNT(tr.id) as total_tasks'),
+                    DB::raw('SUM(CASE WHEN tr.id IS NOT NULL AND (tr.answer_points IS NULL OR tr.answer_points <> -1) THEN 1 ELSE 0 END) as answered_tasks'),
+                    DB::raw('SUM(CASE WHEN tr.id IS NOT NULL AND tr.trainee = 3 THEN 1 ELSE 0 END) as mastered_tasks'),
+                    DB::raw('SUM(CASE WHEN tr.id IS NOT NULL AND tr.instructor = 1 THEN 1 ELSE 0 END) as instructor_tasks'),
+                    DB::raw('SUM(CASE WHEN tr.id IS NOT NULL AND tr.supervisor = 1 THEN 1 ELSE 0 END) as supervisor_tasks'),
+                    DB::raw('SUM(CASE WHEN tr.id IS NOT NULL AND CAST(tr.trainee AS SIGNED) <> 0 THEN 1 ELSE 0 END) as trainee_checked'),
+                ])
+                ->get();
+
+            foreach ($rows as $row) {
+                $buckets[(int) $row->user_id][(int) $row->category_id][] = $this->traineeTrainingProgress($row);
+            }
+        }
+
+        foreach ($buckets as $userId => $byCategory) {
+            $dossiers[$userId] = $this->summarizeTraineeDossier($byCategory);
+        }
+
+        return $dossiers;
+    }
+
+    private function emptyTraineeDossier(): array
+    {
+        $categories = [];
+        foreach ([1, 2, 3, 6] as $categoryId) {
+            $categories[$categoryId] = $this->emptyTraineeCategory();
+        }
+
+        return [
+            'overall' => 0,
+            'state' => 'unassigned',
+            'categories' => $categories,
+        ];
+    }
+
+    private function emptyTraineeCategory(): array
+    {
+        return [
+            'percent' => 0,
+            'assigned' => false,
+            'state' => 'unassigned',
+            'roles' => null,
+        ];
+    }
+
+    private function summarizeTraineeDossier(array $byCategory): array
+    {
+        $categories = [];
+        $assignedPercents = [];
+
+        foreach ([1, 2, 3, 6] as $categoryId) {
+            $items = $byCategory[$categoryId] ?? [];
+            $assigned = $items !== [];
+            $percent = $assigned
+                ? (int) round(array_sum(array_column($items, 'percent')) / count($items))
+                : 0;
+            $category = [
+                'percent' => $percent,
+                'assigned' => $assigned,
+                'state' => $this->traineeDossierState($assigned, $percent),
+                'roles' => null,
+            ];
+
+            if ($categoryId === 3 && $assigned) {
+                $roles = [];
+                foreach (['trainee', 'instructor', 'supervisor'] as $role) {
+                    $rolePercent = (int) round(array_sum(array_map(
+                        fn (array $item) => $item['roles'][$role] ?? 0,
+                        $items
+                    )) / count($items));
+                    $roles[$role] = [
+                        'percent' => $rolePercent,
+                        'state' => $this->traineeDossierState(true, $rolePercent),
+                    ];
+                }
+                $category['roles'] = $roles;
+                $category['percent'] = $roles['trainee']['percent'];
+                $category['state'] = $roles['trainee']['state'];
+            }
+
+            $categories[$categoryId] = $category;
+            if ($assigned) {
+                $assignedPercents[] = $category['percent'];
+            }
+        }
+
+        if ($assignedPercents === []) {
+            $overall = 0;
+            $state = 'unassigned';
+        } else {
+            $overall = (int) round(array_sum($assignedPercents) / count($assignedPercents));
+            $state = $this->traineeDossierState(true, $overall);
+        }
+
+        return [
+            'overall' => $overall,
+            'state' => $state,
+            'categories' => $categories,
+        ];
+    }
+
+    private function traineeDossierState(bool $assigned, int $percent): string
+    {
+        if (!$assigned) {
+            return 'unassigned';
+        }
+        if ($percent >= 100) {
+            return 'completed';
+        }
+        if ($percent <= 0) {
+            return 'none';
+        }
+
+        return 'in_progress';
+    }
+
+    /**
+     * @return array{percent: int, roles: array{trainee: int, instructor: int, supervisor: int}|null}
+     */
+    private function traineeTrainingProgress(object $row): array
+    {
+        $categoryId = (int) $row->category_id;
+        $isBooklet = $categoryId === 3;
+        $completed = ($row->attestation && $row->attest_date)
+            || ($row->certification && $row->cert_date);
+
+        if ($completed) {
+            return [
+                'percent' => 100,
+                'roles' => $isBooklet ? ['trainee' => 100, 'instructor' => 100, 'supervisor' => 100] : null,
+            ];
+        }
+
+        $total = (int) $row->total_tasks;
+        if ($total === 0) {
+            return [
+                'percent' => 0,
+                'roles' => $isBooklet ? ['trainee' => 0, 'instructor' => 0, 'supervisor' => 0] : null,
+            ];
+        }
+
+        if ($isBooklet) {
+            $roles = [
+                'trainee' => (int) round(((int) $row->mastered_tasks / $total) * 100),
+                'instructor' => (int) round(((int) $row->instructor_tasks / $total) * 100),
+                'supervisor' => (int) round(((int) $row->supervisor_tasks / $total) * 100),
+            ];
+
+            return [
+                'percent' => $roles['trainee'],
+                'roles' => $roles,
+            ];
+        }
+
+        $done = $categoryId === 1
+            ? (int) $row->answered_tasks
+            : ($categoryId === 2 ? (int) $row->trainee_checked : (int) $row->mastered_tasks);
+
+        return [
+            'percent' => (int) round(($done / $total) * 100),
+            'roles' => null,
+        ];
     }
 
     private function getAssignedTraineeIds(int $userId)
@@ -3170,91 +3434,98 @@ class UserController extends Controller
         $this->check_company($user);
 
         // Get all trainings for the user with their categories
-        $trainings = UserTraining::with(['training', 'training.category'])
+        $trainings = UserTraining::with(['training', 'training.category', 'category'])
             ->where('user_id', $id)
             ->get();
 
         // Format trainings data
         $formattedTrainings = [];
         foreach ($trainings as $training) {
-            // Get category name
-            $categoryName = $training->training->category ? $training->training->category->cat_name : 'N/A';
+            // Nom de la formation : la colonne user_training.name est la source fiable
+            // (copiée à l'assignation). On retombe sur la relation seulement si vide.
+            $trainingName = $training->name
+                ?: ($training->training && $training->training->name ? $training->training->name : 'N/A');
 
-            // Format status
-            $status = '';
-            switch ($training->status) {
-                case 0:
-                    $status = __('app.not_started');
-                    break;
-                case 1:
-                    $status = __('app.in_progress');
-                    break;
-                case 2:
-                    $status = __('app.completed');
-                    break;
-                default:
-                    $status = 'N/A';
+            // Catégorie : relation training.category, sinon la relation category directe de user_training.
+            $categoryName = 'N/A';
+            if ($training->training && $training->training->category && $training->training->category->cat_name) {
+                $categoryName = $training->training->category->cat_name;
+            } elseif ($training->category && $training->category->cat_name) {
+                $categoryName = $training->category->cat_name;
+            } elseif ($training->cat_name) {
+                $categoryName = $training->cat_name;
+            }
+
+            // Statut : la table user_training n'a PAS de colonne "status". On le déduit :
+            //  - Terminé  : attestation/certification obtenue.
+            //  - En cours : progression > 0 (au moins une tâche entamée).
+            //  - Non commencé : sinon.
+            $isCompleted = ($training->attestation && $training->attest_date)
+                || ($training->certification && $training->cert_date);
+            $progressValue = (int) $training->progress;
+
+            if ($isCompleted) {
+                $status = __('app.completed');
+            } elseif ($progressValue > 0) {
+                $status = __('app.in_progress');
+            } else {
+                $status = __('app.not_started');
+            }
+
+            // Date de complétion : la colonne completion_date n'existe pas sur user_training.
+            // On utilise la date d'attestation ou de certification.
+            $completionDate = 'N/A';
+            if ($training->attestation && $training->attest_date) {
+                $completionDate = date('Y-m-d', strtotime((string) $training->attest_date));
+            } elseif ($training->certification && $training->cert_date) {
+                $completionDate = date('Y-m-d', strtotime((string) $training->cert_date));
             }
 
             $formattedTrainings[] = [
-                'name' => $training->training->name,
+                'name' => $trainingName,
                 'category' => $categoryName,
                 'status' => $status,
-                'progress' => $training->progress . '%',
-                'completion_date' => $training->completion_date ? date('Y-m-d', strtotime($training->completion_date)) : 'N/A'
+                'progress' => $progressValue . '%',
+                'completion_date' => $completionDate,
             ];
         }
 
-        // Generate PDF
-        $pdf = new \Mpdf\Mpdf([
-            'mode' => 'utf-8',
-            'format' => 'A4-L',
-            'margin_left' => 10,
-            'margin_right' => 10,
-            'margin_top' => 10,
-            'margin_bottom' => 10,
-            'margin_header' => 5,
-            'margin_footer' => 5
-        ]);
-
-        // Set document properties
-        $pdf->SetTitle($user->fname . ' ' . $user->lname . ' - ' . __('app.trainings'));
-        $pdf->SetAuthor($user->company->name);
-        $pdf->SetCreator('Paelo System');
-
-        // Set header and footer
-        $pdf->SetHTMLHeader('
-            <div style="text-align: right; font-size: 10px;">
-                ' . $user->fname . ' ' . $user->lname . ' - ' . $user->company->name . ' ' . __('app.trainings') . '
-            </div>
-        ');
-        $pdf->SetHTMLFooter('
-            <div style="text-align: center; font-size: 10px;">
-                ' . date('M d, Y') . ' | {PAGENO}
-            </div>
-        ');
+        // En-tête de document (le projet utilise DomPDF, pas mpdf).
+        $companyName = $user->company && $user->company->name ? $user->company->name : '';
+        $titleHeader = e($user->fname . ' ' . $user->lname)
+            . ($companyName ? ' - ' . e($companyName) : '')
+            . ' - ' . __('app.trainings');
 
         // Generate HTML content
         $html = '
+        <html>
+        <head>
+        <meta charset="utf-8">
         <style>
+            body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #222; }
+            h3 { font-size: 14px; margin: 0 0 12px 0; }
             table {
                 width: 100%;
                 border-collapse: collapse;
-                margin-top: 20px;
+                margin-top: 10px;
             }
             th, td {
                 border: 1px solid #ddd;
-                padding: 8px;
+                padding: 6px 8px;
                 text-align: left;
             }
             th {
                 background-color: #f5f5f5;
                 font-weight: bold;
             }
-            tr:nth-child(even) {
+            tr:nth-child(even) td {
                 background-color: #f9f9f9;
             }
+            .empty { text-align: center; color: #888; padding: 16px; }
         </style>
+        </head>
+        <body>
+        <h3>' . $titleHeader . '</h3>
         <table>
             <thead>
                 <tr>
@@ -3267,26 +3538,32 @@ class UserController extends Controller
             </thead>
             <tbody>';
 
-        foreach ($formattedTrainings as $training) {
-            $html .= '
-                <tr>
-                    <td>' . $training['name'] . '</td>
-                    <td>' . $training['category'] . '</td>
-                    <td>' . $training['status'] . '</td>
-                    <td>' . $training['progress'] . '</td>
-                    <td>' . $training['completion_date'] . '</td>
-                </tr>';
+        if (count($formattedTrainings)) {
+            foreach ($formattedTrainings as $training) {
+                $html .= '
+                    <tr>
+                        <td>' . e($training['name']) . '</td>
+                        <td>' . e($training['category']) . '</td>
+                        <td>' . e($training['status']) . '</td>
+                        <td>' . e($training['progress']) . '</td>
+                        <td>' . e($training['completion_date']) . '</td>
+                    </tr>';
+            }
+        } else {
+            $html .= '<tr><td colspan="5" class="empty">' . __('app.no_results_found') . '</td></tr>';
         }
 
         $html .= '
             </tbody>
-        </table>';
+        </table>
+        </body>
+        </html>';
 
-        // Write HTML to PDF
-        $pdf->WriteHTML($html);
+        // Génération et téléchargement via DomPDF (convention du projet).
+        $filename = $user->fname . '_' . $user->lname . '_trainings.pdf';
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadHTML($html)->setPaper('A4', 'landscape');
 
-        // Output PDF
-        return $pdf->Output($user->fname . '_' . $user->lname . '_trainings.pdf', 'D');
+        return $pdf->download($filename);
     }
 
     public function employeeList($locale)
@@ -3587,6 +3864,10 @@ class UserController extends Controller
      */
     public function approve($locale, $id)
     {
+        if ((int) optional($this->user->role_user)->role_id === Role::CONTRACTOR_RESPONSIBLE_ROLE_ID) {
+            return redirect()->route('users.index_temporary', $locale);
+        }
+
         $user = User::findOrFail($id);
 
         $this->check_company($user);
@@ -3862,6 +4143,10 @@ class UserController extends Controller
 
     public function temporary_log($locale)
     {
+        if ((int) optional($this->user->role_user)->role_id === Role::CONTRACTOR_RESPONSIBLE_ROLE_ID) {
+            return redirect()->route('users.index_temporary', $locale);
+        }
+
         $query = User::select('users.*')
             ->leftJoin('users_roles', 'users.id', '=', 'users_roles.user_id')
             ->where('users_roles.role_id', '!=', 'Administrator')

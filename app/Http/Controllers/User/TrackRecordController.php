@@ -47,6 +47,20 @@ class TrackRecordController extends Controller
         {
             $this->check_company($user_training);
 
+            // Historique des versions d'une procédure (catégorie 2) :
+            // on conserve TOUTES les tâches/versions pour l'affichage (version actuelle + historique),
+            // avant la réduction appliquée au reste de la logique.
+            $data['procedure_versions'] = collect();
+            if ($user_training->training->category_id == 2)
+            {
+                $all_proc_records = collect($user_training->track_records)->map(function ($tr) {
+                    $tr->time_taken_full = $this->sec_to_time_full($tr->duration);
+                    $tr->read_date = $tr->last_stop ? date('Y-m-d', $tr->last_stop) : '';
+                    return $tr;
+                })->sortBy('id')->values();
+                $data['procedure_versions'] = $all_proc_records;
+            }
+
             if ($user_training->training->category_id == 2 && count($user_training->track_records) > 1)
             {
                 $user_training->track_records = collect([$user_training->track_records->last()]);
@@ -989,6 +1003,49 @@ class TrackRecordController extends Controller
         {
             $this->not_found();
         }
+    }
+
+    /**
+     * recordTime
+     *
+     * Enregistre le temps passé sur la tâche courante SANS redirection.
+     * Destiné à être appelé via navigator.sendBeacon() lorsque l'utilisateur
+     * quitte la page (bouton Précédent du navigateur, fermeture d'onglet) sans
+     * soumettre le formulaire. On ne touche qu'à la durée/last_stop pour ne pas
+     * écraser la réponse (answer_points) ni l'état d'avancement.
+     */
+    public function recordTime(Request $request, $locale)
+    {
+        $last_start = Session::get('last_start');
+        $last_stop = strtotime('now');
+
+        $track_record_id = $request->input('track_record_id');
+        $track_record = TrackRecord::find($track_record_id);
+
+        if (!$track_record || !$last_start) {
+            return response()->json(['success' => false], 200);
+        }
+
+        // Sécurité multi-tenant : la tâche doit appartenir à la compagnie courante.
+        try {
+            $this->check_company($track_record->user_training);
+        } catch (\Throwable $e) {
+            return response()->json(['success' => false], 200);
+        }
+
+        $duration = max(0, $last_stop - $last_start);
+
+        // On ne met à jour le temps que si la tâche n'est pas déjà figée par une
+        // soumission (duration déjà enregistrée via store/stop). On garde la plus
+        // grande durée pour ne pas perdre du temps déjà comptabilisé.
+        if ($duration > (int) $track_record->duration) {
+            $track_record->last_start = $last_start;
+            $track_record->last_stop = $last_stop;
+            $track_record->duration = $duration;
+            $track_record->save();
+        }
+
+        return response()->json(['success' => true], 200);
     }
 
     /**

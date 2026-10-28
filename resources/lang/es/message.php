@@ -102,7 +102,7 @@ return [
     'view_training_level' => 'Ver nivel de formación',
     'warning' => 'Advertencia',
     'you_have_failed_this_exam' => 'Ha reprobado este examen.',
-    'you_have_not_answered_all_questions' => 'No ha respondido todas las preguntas.',
+    'you_have_not_answered_all_questions' => 'Complete la tarea anterior para desbloquear esta.',
     'you_have_scored_in_this_exam' => 'Ha obtenido :score_module en este examen.',
     'you_must_set_1_answer_correct' => 'Debe establecer una respuesta correcta.',
     'your_browser_does_not_support_the_video_tag' => 'Su navegador no soporta la etiqueta de video.',
