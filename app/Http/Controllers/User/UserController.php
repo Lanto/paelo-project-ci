@@ -1145,6 +1145,8 @@ class UserController extends Controller
 
         $this->check_company($user);
 
+        $wasTemporary = in_array((int) $user->status, [-1, -2], true);
+
         // Suffixer le username et uid pour libérer ces valeurs pour un futur utilisateur
         // Format: valeur_originale__deleted_ID_TIMESTAMP
         $deletionSuffix = '__deleted_' . $user->id . '_' . time();
@@ -1186,6 +1188,11 @@ class UserController extends Controller
             $assigned_training->delete();
         }
 */
+        if ($wasTemporary) {
+            return redirect()->route('users.index_temporary', $locale)
+                ->with('success', __('message.successfully_deleted'));
+        }
+
         return redirect()->route('users.index', [$locale, 0])
             ->with('success', __('message.successfully_deleted'));
     }
