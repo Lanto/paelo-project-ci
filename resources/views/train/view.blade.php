@@ -183,7 +183,25 @@
             @endif
 
             @if ($completed_training)
+            {{-- Bandeau d'achèvement : statut terminé (vert), 100% et date d'attestation. --}}
+            @php
+                $tv_completion_date = '';
+                if ($user_training->attestation && $user_training->attest_date) {
+                    $tv_completion_date = date('Y-m-d', strtotime((string) $user_training->attest_date));
+                } elseif ($user_training->certification && $user_training->cert_date) {
+                    $tv_completion_date = date('Y-m-d', strtotime((string) $user_training->cert_date));
+                }
+            @endphp
             <div class="tv-completion">
+                <div class="tv-completion-summary" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px;">
+                    <span class="tv-status done" style="background:#16a34a;color:#fff;padding:4px 12px;border-radius:999px;font-weight:700;">
+                        <i class="ti ti-checks"></i> {{ __('app.completed') }}
+                    </span>
+                    <span style="font-weight:700;color:#16a34a;">100%</span>
+                    @if ($tv_completion_date)
+                    <span style="color:var(--tv-text,#333);"><i class="ti ti-calendar-check"></i> {{ __('app.attestation_date') }} : {{ $tv_completion_date }}</span>
+                    @endif
+                </div>
                 <div class="tv-completion-grid">
                     @if ($user_training->training->signature_required)
                     <a href="javascript:void(0)" class="tv-completion-btn signature" onclick="open_signature();"><i class="ti ti-writing-sign"></i> {{ __('app.signature') }}</a>

@@ -691,7 +691,10 @@ if (in_array(auth()->user()->role_user->role->id, [2, 3, 5])) {
                                     <td>{{ $assigned_training->comments }}</td>
                                     <td>{{ $assigned_training->result }}</td>
                                     <td>{{ $assigned_training->status }}</td>
-                                    <td>{{ $assigned_training->refresh_date }}</td>
+                                    {{-- Date de renouvellement : la valeur peut n'être renseignée que
+                                         sur le user_training associé (désynchronisation avec assigned_training).
+                                         On affiche donc celle de assigned_training, sinon celle du user_training. --}}
+                                    <td>{{ $assigned_training->refresh_date ?: optional($assigned_training->user_training)->refresh_date }}</td>
                                     <td class="text-center">{!! $assigned_training->completed ? '<i class="ti ti-circle-check text-success fs-4"></i>' : '' !!}</td>
                                     {{-- ✅ CORRECTION : typo clss -> class --}}
                                     <td class="table-reference" style="display: none;">{{ $assigned_training->id }}</td>

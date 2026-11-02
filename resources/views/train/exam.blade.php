@@ -1483,18 +1483,23 @@
         // imposés par le navigateur et ne sont pas personnalisables).
         // -----------------------------------------------------------------
         window.addEventListener('beforeunload', function (e) {
-            // Toujours tenter d'enregistrer le temps passé avant le déchargement.
-            // (L'endpoint ne réduit jamais la durée : inoffensif si déjà soumis.)
-            recordTimeOnLeave();
-            if (isLeavingAllowed()) return undefined; // sortie légitime : pas d'avertissement
-            e.preventDefault();
-            e.returnValue = '{{ __('app.training_progress_not_saved_warning') }}';
-            return e.returnValue;
+            // On n'enregistre le temps via beacon QUE si la sortie n'est PAS une
+            // soumission légitime (sinon store/stop le fait déjà -> double comptage).
+            if (!isLeavingAllowed()) {
+                recordTimeOnLeave();
+                e.preventDefault();
+                e.returnValue = '{{ __('app.training_progress_not_saved_warning') }}';
+                return e.returnValue;
+            }
+            return undefined; // sortie légitime : pas d'avertissement, pas de beacon
         });
 
         // pagehide : plus fiable que beforeunload pour sendBeacon (mobile/onglet fermé).
+        // Même règle : pas de beacon si une soumission légitime est en cours.
         window.addEventListener('pagehide', function () {
-            recordTimeOnLeave();
+            if (!isLeavingAllowed()) {
+                recordTimeOnLeave();
+            }
         });
     });
 </script>
