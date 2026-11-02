@@ -1,46 +1,39 @@
-<div class="row">
-    <div class="col-12">
-        <h4 class="text-center">Materiel requis / Material required</h4>
-    </div>
-</div>
-<table class="table no-border" style="width:100%">
+<div class="section-banner">Materiel requis / Material required</div>
+
+<table class="plain">
     <tr>
-        <td style="width:50%">
-            <h4>
-                <span class="text-center border rounded p-2 d-inline-block">{{ $lockout->devicesWithLockpad()->count() }}</span>&nbsp;Cadenas | Padlock
-            </h4>
+        <td style="width:50%;">
+            <span class="count-box">{{ $lockout->devicesWithLockpad()->count() }}</span>Cadenas | Padlock
         </td>
-        <td style="width:50%">
-            <h4>
-                <span class="text-center border rounded p-2 d-inline-block">{{ $lockout->mechanismGroups()->sum('count') }}</span>&nbsp;Mécanismes | mechanisms
-            </h4>
+        <td style="width:50%;">
+            <span class="count-box">{{ $lockout->mechanismGroups()->sum('count') }}</span>Mécanismes | mechanisms
         </td>
     </tr>
 </table>
 
-<table class="table table-bordered" style="width:100%">
+<table class="sheet">
     <thead>
         <tr>
-            <th class="text-center" style="width:10%">#</th>
-            <th class="text-center" style="width:20%">Icon</th>
-            <th class="text-center" style="width:45%">Type</th>
-            <th class="text-center" style="width:25%">Number</th>
+            <th class="center" style="width:8%;">#</th>
+            <th class="center" style="width:22%;">Icône</th>
+            <th style="width:48%;">Type de mécanisme</th>
+            <th class="center" style="width:22%;">Number</th>
         </tr>
     </thead>
     <tbody>
         @foreach ($lockout->mechanismGroups() as $group)
             <tr>
-                <td class="text-center align-middle">{{ $loop->iteration }}</td>
-                <td class="text-center align-middle">
+                <td class="center">{{ $loop->iteration }}</td>
+                <td class="center">
                     @include('lockouts.print._image', [
                         'src' => $group['mechanism']->icon,
                         'alt' => $group['mechanism']->type,
                         'title' => $group['mechanism']->title,
-                        'style' => 'max-width:50px',
+                        'style' => 'max-width:48px; max-height:40px;',
                     ])
                 </td>
-                <td class="align-middle">{{ $group['mechanism']->type }}</td>
-                <td class="text-center align-middle">{{ $group['count'] }}</td>
+                <td>{{ $group['mechanism']->type }}</td>
+                <td class="center">{{ $group['count'] }}</td>
             </tr>
         @endforeach
     </tbody>

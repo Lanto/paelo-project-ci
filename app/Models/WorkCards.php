@@ -72,6 +72,26 @@ class WorkCards extends Model
         'fitness_worker',
     ];
 
+    /**
+     * Colonnes d'inspection écrites par le superviseur.
+     *
+     * @var list<string>
+     */
+    public const SUPERVISOR_INSPECTION_ATTRIBUTES = [
+        'task_observed',
+        'safe_zone',
+        'safe_zone_comment',
+    ];
+
+    /**
+     * Colonnes d'inspection écrites par le travailleur.
+     *
+     * @var list<string>
+     */
+    public const WORKER_INSPECTION_ATTRIBUTES = [
+        'task_analyzed',
+    ];
+
     protected $fillable = [
         'created_by',
         'quart',
@@ -89,6 +109,10 @@ class WorkCards extends Model
         'usage_state',
         'fitness_worker',
         'fitness_supervisor',
+        'task_analyzed',
+        'task_observed',
+        'safe_zone',
+        'safe_zone_comment',
     ];
 
     protected $attributes = [
@@ -151,5 +175,15 @@ class WorkCards extends Model
     public function tasks(): HasMany
     {
         return $this->hasMany(WorkCardTask::class, 'work_card_id')->orderBy('position');
+    }
+
+    public function inspectionAnswers(): HasMany
+    {
+        return $this->hasMany(WorkCardInspectionAnswer::class, 'work_card_id')->orderBy('position');
+    }
+
+    public function places(): HasMany
+    {
+        return $this->hasMany(WorkCardPlace::class, 'work_card_id')->orderBy('position');
     }
 }
