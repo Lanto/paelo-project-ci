@@ -393,6 +393,7 @@
                                     <td>@include('management.users.partials.dossier-progress', ['percent' => $dossier['overall'], 'state' => $dossier['state']])</td>
                                     @foreach([1, 2, 3, 6] as $categoryId)
                                         <td>
+                                            {{-- Carnet : apprenti, instructeur et superviseur --}}
                                             @if($categoryId === 3 && !empty($dossier['categories'][$categoryId]['roles']))
                                                 @foreach(['trainee' => __('app.trainee'), 'instructor' => __('app.instructor'), 'supervisor' => __('app.supervisor')] as $role => $roleLabel)
                                                     @include('management.users.partials.dossier-progress', [

@@ -1710,6 +1710,7 @@ class UserController extends Controller
             ];
         }
 
+        // Carnet : progression distincte de l'apprenti, de l'instructeur et du superviseur.
         if ($isBooklet) {
             $roles = [
                 'trainee' => (int) round(((int) $row->mastered_tasks / $total) * 100),
