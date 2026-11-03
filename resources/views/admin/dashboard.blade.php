@@ -408,7 +408,8 @@ $randomBackground = session('background_image');
                 @continue
             @endif
             <div class="col-sm-6 col-xxl-4">
-                <div class="card overflow-hidden rounded-2 border">
+                <div class="card overflow-hidden rounded-2 border{{ in_array($category->id, [12, 13], true) ? ' notAllowed' : '' }}"
+                    @if (in_array($category->id, [12, 13], true)) title="{{ __('app.feature_under_development') }}" @endif>
                     <div class="position-relative">
                         @if ($category->id == 11)
                         <a href="{{ route('training-library_video.index', [$locale, $category->id]) }}" class="hover-img d-block overflow-hidden">
@@ -419,16 +420,10 @@ $randomBackground = session('background_image');
                         <a href="{{ route('content.qr-codes', [$locale]) }}" class="hover-img d-block overflow-hidden">
                             <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ $category->name }}">
                         </a>
-                        @elseif ($category->id == 12)
-
-                            <a href="{{ route('lockouts.index', [$locale]) }}" class="hover-img d-block overflow-hidden">
+                        @elseif (in_array($category->id, [12, 13], true))
+                            <div class="hover-img d-block overflow-hidden">
                                 <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ $category->name }}">
-                            </a>
-                        @elseif ($category->id == 13)
-
-                            <a href="{{ route('work-card.index', [$locale]) }}" class="hover-img d-block overflow-hidden">
-                                <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ $category->name }}">
-                            </a>
+                            </div>
                         @elseif ($category->id == 10000000)
                         <a href="{{ route('meeting-reports.create', [$locale, 'category_id' => $category->id]) }}" class="hover-img d-block overflow-hidden">
                             <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ $category->name }}">
@@ -494,28 +489,10 @@ $randomBackground = session('background_image');
                                 @endif
                             </div>
                         </a>
-                        @elseif ($category->id == 12)
-                            <a href="{{ route('lockouts.index', [$locale]) }}" class="hover-img d-block overflow-hidden">
-                                <div class="d-flex align-items-center justify-content-between">
-                                    <h6 class="fw-semibold fs-4 mb-0">{{ __('other.click_here') }}</h6>
-                                    @if ($category_pending)
-                                        <span class="text-warning">
-                                    {{ __('app.pending') }} : {{ $category_pending }}
-                                </span>
-                                    @endif
-                                </div>
-                            </a>
-                        @elseif ($category->id == 13)
-                            <a href="{{ route('work-card.index', [$locale]) }}" class="hover-img d-block overflow-hidden">
-                                <div class="d-flex align-items-center justify-content-between">
-                                    <h6 class="fw-semibold fs-4 mb-0">{{ __('other.click_here') }}</h6>
-                                    @if ($category_pending)
-                                        <span class="text-warning">
-                                    {{ __('app.pending') }} : {{ $category_pending }}
-                                </span>
-                                    @endif
-                                </div>
-                            </a>
+                        @elseif (in_array($category->id, [12, 13], true))
+                            <div class="d-flex align-items-center justify-content-between">
+                                <h6 class="fw-semibold fs-4 mb-0 text-muted">{{ __('app.feature_under_development') }}</h6>
+                            </div>
                         @elseif ($category->id == 10000000)
                         <a href="{{ route('meeting-reports.create', [$locale, 'category_id' => $category->id]) }}" class="hover-img d-block overflow-hidden">
                             <div class="d-flex align-items-center justify-content-between">
