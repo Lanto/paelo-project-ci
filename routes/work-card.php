@@ -3,6 +3,7 @@
 use App\Http\Controllers\WorkCard\ControlWaysController;
 use App\Http\Controllers\WorkCard\ParkingsController;
 use App\Http\Controllers\WorkCard\PermitsController;
+use App\Http\Controllers\WorkCard\QuestionsController;
 use App\Http\Controllers\WorkCard\RisksController;
 use App\Http\Controllers\WorkCard\RulesController;
 use App\Http\Controllers\WorkCard\ToolsController;
@@ -22,6 +23,8 @@ Route::middleware(['auth', 'access'])->group(function () {
             Route::get('/complete/{workCard?}', [WorkCardsController::class, 'complete'])->name('work-card.complete');
             Route::post('/', [WorkCardsController::class, 'store'])->name('work-card.store');
             Route::put('/complete/{workCard}/worker', [WorkCardsController::class, 'updateByWorker'])->name('work-card.update-worker');
+            Route::put('/complete/{workCard}/inspection/worker', [WorkCardsController::class, 'updateInspectionByWorker'])->name('work-card.update-inspection-worker');
+            Route::put('/complete/{workCard}/inspection', [WorkCardsController::class, 'updateInspection'])->name('work-card.update-inspection');
             Route::put('/complete/{workCard}', [WorkCardsController::class, 'update'])->name('work-card.update');
 
             Route::prefix('tools')
@@ -94,6 +97,18 @@ Route::middleware(['auth', 'access'])->group(function () {
                     Route::get('/{controlWay}/edit', [ControlWaysController::class, 'edit'])->name('work-card.control-ways.edit');
                     Route::post('/{controlWay}', [ControlWaysController::class, 'update'])->name('work-card.control-ways.update');
                     Route::delete('/{controlWay}', [ControlWaysController::class, 'destroy'])->name('work-card.control-ways.destroy');
+                });
+
+            Route::prefix('questions')
+                ->middleware(CAN_ACCESS_WORK_CARD_ADMINISTRATION)
+                ->group(function () {
+                    Route::get('/', [QuestionsController::class, 'index'])->name('work-card.questions.index');
+                    Route::get('/create', [QuestionsController::class, 'create'])->name('work-card.questions.create');
+                    Route::post('/', [QuestionsController::class, 'store'])->name('work-card.questions.store');
+                    Route::post('/{question}/move', [QuestionsController::class, 'move'])->name('work-card.questions.move');
+                    Route::get('/{question}/edit', [QuestionsController::class, 'edit'])->name('work-card.questions.edit');
+                    Route::post('/{question}', [QuestionsController::class, 'update'])->name('work-card.questions.update');
+                    Route::delete('/{question}', [QuestionsController::class, 'destroy'])->name('work-card.questions.destroy');
                 });
 
             Route::prefix('rules')

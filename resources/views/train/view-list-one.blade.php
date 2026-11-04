@@ -19,6 +19,31 @@
         }
     }
     $disable_lock = $user_training->training && $user_training->training->disable && $all_modules_completed;
+
+    // -------------------------------------------------------------------
+    // FORMATION COMMENCÉE ? Une formation est "commencée" dès qu'AU MOINS une
+    // tâche a une progression réelle (réponse enregistrée, durée, ou lecture).
+    // $track_record_id_here pointe toujours sur la 1re tâche non répondue, donc
+    // il ne suffit PAS à conclure que la formation a commencé. Tant qu'elle n'a
+    // pas commencé, le module/la 1re tâche doivent afficher "À faire"/"Démarrer"
+    // (et non "En cours"/"Continuer").
+    // -------------------------------------------------------------------
+    $tv_started = false;
+    foreach ($user_training->track_records as $tv_tr) {
+        if ($tv_tr->answer_points != -1 || $tv_tr->duration || $tv_tr->trainee) {
+            $tv_started = true;
+            break;
+        }
+    }
+
+    // -------------------------------------------------------------------
+    // DÉBLOCAGE SÉQUENTIEL PAR MODULE : un module n'est accessible que si
+    // TOUS les modules précédents (dans l'ordre d'affichage) sont terminés.
+    // $tv_prev_modules_done reste vrai tant qu'aucun module précédent n'est
+    // incomplet ; dès qu'un module n'est pas terminé, les suivants sont
+    // verrouillés (leurs boutons "Démarrer" deviennent non cliquables).
+    // -------------------------------------------------------------------
+    $tv_prev_modules_done = true;
 @endphp
 @foreach ($type_modules as $type => $modules)
     <div class="tv-section-title {{ $type == 'exam' ? 'exam' : '' }}">
@@ -34,15 +59,22 @@
             $score = $user_training_module ? ($user_training_module->score < 0 ? 0 : $user_training_module->score) : 0;
             $passing_threshold = ($user_training->training && $user_training->training->threshold > 0) ? (int) $user_training->training->threshold : 80;
 
+            // Verrou séquentiel du MODULE : ce module est verrouillé si un module
+            // précédent n'est pas terminé. On capture l'état AVANT de traiter ce module.
+            $tv_module_locked = !$tv_prev_modules_done;
+
             // Déterminer l'état du module pour le style (done / current / todo)
             $module_passed = $is_completed && ($module->type != 'Exam' || $score >= $passing_threshold);
-            // Le module est "en cours" si l'une de ses tâches est la tâche active courante
+            // Le module est "en cours" si l'une de ses tâches est la tâche active
+            // courante ET que la formation a réellement commencé. Sinon (formation
+            // jamais commencée), le module reste "À faire".
             $module_is_current = false;
             foreach ($tasks[$module->id] as $t) {
                 if ($track_records[$module->id][$t->id]->id == $track_record_id_here) {
                     $module_is_current = true;
                 }
             }
+            $module_is_current = $module_is_current && $tv_started;
             if ($module_passed) { $mod_class = 'done'; $mod_status_class = 'done'; $mod_status_label = __('app.completed'); }
             elseif ($module_is_current || ($is_completed && !$module_passed)) { $mod_class = 'current'; $mod_status_class = 'current'; $mod_status_label = __('app.in_progress'); }
             else { $mod_class = ''; $mod_status_class = ''; $mod_status_label = __('app.to_do'); }
@@ -84,8 +116,12 @@
                         $is_exam = $track_record->module->type == 'Exam';
                         $is_task_done = $track_record->answer_points > 0 && !$is_exam;
                         $is_task_current = $track_record->id == $track_record_id_here;
+                        // Affichage "en cours/ici" seulement si la formation a commencé.
+                        // Sinon la 1re tâche reste "À faire"/"Démarrer" (elle reste
+                        // néanmoins accessible via $is_task_current pour l'action).
+                        $is_task_current_display = $is_task_current && $tv_started;
                         if ($is_task_done) { $task_state = 'done'; }
-                        elseif ($is_task_current) { $task_state = 'current'; }
+                        elseif ($is_task_current_display) { $task_state = 'current'; }
                         else { $task_state = 'todo'; }
 
                         // ----------------------------------------------------------------
@@ -95,6 +131,7 @@
                         // ----------------------------------------------------------------
                         $action_url = null; $action_label = __('app.start'); $action_class = 'start';
                         $exam_lock_applied = false; // vrai si bloqué par l'option "Bloquer l'examen après 1er essai"
+                        $module_sequential_locked = false; // vrai si bloqué car module précédent non terminé
 
                         if ($is_task_done) {
                             // Tâche déjà complétée -> "Revoir" : ré-ouvre la tâche elle-même
@@ -152,7 +189,7 @@
                             //  - "Revoir" si la question a déjà été faite ET que l'accès est autorisé
                             //    (mode rejouable ou option disable non active),
                             //  - "Démarrer" sinon.
-                            if ($is_task_current) {
+                            if ($is_task_current_display) {
                                 $action_label = __('app.continue'); $action_class = 'current';
                             } elseif ($exam_question_done && $action_url) {
                                 $action_label = __('app.review'); $action_class = 'done';
@@ -169,7 +206,7 @@
                             if ($can_access && (!$user_training->training->disable || !$is_completed)) {
                                 $action_url = route('track-record.exam', [$locale, $track_record->id]);
                             }
-                            if ($is_task_current) { $action_label = __('app.continue'); $action_class = 'current'; }
+                            if ($is_task_current_display) { $action_label = __('app.continue'); $action_class = 'current'; }
                         }
 
                         // VERROUILLAGE GLOBAL (Exigence 2) : si l'option "Désactiver la
@@ -179,9 +216,18 @@
                         if ($disable_lock) {
                             $action_url = null;
                         }
+
+                        // VERROUILLAGE SÉQUENTIEL PAR MODULE : tant qu'un module
+                        // précédent n'est pas terminé, aucune tâche de ce module
+                        // n'est accessible (bouton "Démarrer" non cliquable), comme
+                        // pour l'ordre séquentiel de l'examen.
+                        if ($tv_module_locked) {
+                            $action_url = null;
+                            $module_sequential_locked = true;
+                        }
                         $tv_j++;
                     @endphp
-                    <article class="tv-task {{ $is_task_current ? 'is-active' : '' }}">
+                    <article class="tv-task {{ $is_task_current_display ? 'is-active' : '' }}">
                         <div class="tv-task-copy">
                             <div class="tv-task-kicker">
                                 <span class="tv-state-icon {{ $task_state }}">{{ $task_state == 'done' ? '✓' : ($task_state == 'current' ? '→' : 'i') }}</span>
@@ -204,6 +250,7 @@
                             @php
                                 if ($disable_lock) { $lock_title = __('app.disable_training_after_completion'); }
                                 elseif ($exam_lock_applied) { $lock_title = __('app.exam_locked_after_the_first_attempt'); }
+                                elseif ($module_sequential_locked) { $lock_title = __('message.you_have_not_answered_all_questions'); }
                                 else { $lock_title = __('message.you_have_not_answered_all_questions'); }
                             @endphp
                             <span class="tv-task-action {{ $action_class }}" style="opacity:.5;cursor:not-allowed;" title="{{ $lock_title }}">{{ $action_label }}</span>
@@ -215,6 +262,11 @@
                 @endif
             </div>
         </section>
+        @php
+            // Mise à jour du verrou séquentiel : les modules SUIVANTS ne seront
+            // accessibles que si CE module (et tous les précédents) est terminé.
+            $tv_prev_modules_done = $tv_prev_modules_done && $is_completed;
+        @endphp
     @endforeach
 @endforeach
 

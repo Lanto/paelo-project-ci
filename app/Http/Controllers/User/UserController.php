@@ -360,6 +360,7 @@ class UserController extends Controller
         $user = User::with(['user_forms.form'])->findOrFail($id);
         $this->check_company($user); //null
 
+
         $companies = Company::all();
         $placeofbirths = PlaceOfBirth::where('company_id', $this->company->id)->get();
         $subdepartments = Subdepartment::where('company_id', $this->company->id)->get();
@@ -772,7 +773,14 @@ class UserController extends Controller
             if (!empty($validatedData['password'])) {
                 $user->password_plain = $validatedData['password'];
             }
-
+            // Ensure password is set (Laravel will auto-hash if using 'hashed' cast)
+            if (!empty($validatedData['password'])) {
+                $user->password = $validatedData['password'];
+                $user->password_plain = $validatedData['password'];
+            } else {
+                // Either require it or generate one
+                throw new \Exception(__('auth.password_min_8_chars'));
+            }
             $user->save();
 
             $role_id = $request->input('role_id');
@@ -1499,6 +1507,7 @@ class UserController extends Controller
         }
 
         $dossiers = $this->buildTraineeDossierProgress($trainees->pluck('id')->all());
+
         $dossierSummary = ['completed' => 0, 'in_progress' => 0, 'none' => 0, 'unassigned' => 0];
         foreach ($trainees as $trainee) {
             $state = $dossiers[$trainee->id]['state'] ?? 'unassigned';
@@ -3435,144 +3444,252 @@ class UserController extends Controller
     /**
      * Download all trainings for a user
      */
-    public function downloadTrainings($locale, $id)
-    {
-        $user = User::findOrFail($id);
+public function downloadTrainings($locale, $id)
+{
+    app()->setLocale($locale);
 
-        $this->check_company($user);
+    $user = User::findOrFail($id);
+    $this->check_company($user);
 
-        // Get all trainings for the user with their categories
-        $trainings = UserTraining::with(['training', 'training.category', 'category'])
-            ->where('user_id', $id)
-            ->get();
+    // Récupérer TOUTES les formations de l'utilisateur (comme dans view())
+    $allUserTrainings = $user->user_trainings()
+        ->with(['training', 'training.category', 'category', 'assigned_trainings'])
+        ->get();
 
-        // Format trainings data
-        $formattedTrainings = [];
-        foreach ($trainings as $training) {
-            // Nom de la formation : la colonne user_training.name est la source fiable
-            // (copiée à l'assignation). On retombe sur la relation seulement si vide.
-            $trainingName = $training->name
-                ?: ($training->training && $training->training->name ? $training->training->name : 'N/A');
+    // ✅ Séparer présentiel et en ligne EXACTEMENT comme dans view()
+    // Présentiel : platform_id = 2 sur user_training
+    $presentielTrainings = $allUserTrainings->filter(function($ut) {
+        return (int) ($ut->platform_id ?? 0) === 2;
+    });
 
-            // Catégorie : relation training.category, sinon la relation category directe de user_training.
-            $categoryName = 'N/A';
-            if ($training->training && $training->training->category && $training->training->category->cat_name) {
-                $categoryName = $training->training->category->cat_name;
-            } elseif ($training->category && $training->category->cat_name) {
-                $categoryName = $training->category->cat_name;
-            } elseif ($training->cat_name) {
-                $categoryName = $training->cat_name;
+    // En ligne : platform_id != 2
+    $onlineTrainings = $allUserTrainings->filter(function($ut) {
+        return (int) ($ut->platform_id ?? 0) !== 2;
+    });
+
+    // ✅ Grouper les formations en ligne par category_id du training (comme dans view())
+    $groupedByCategoryId = [];
+    foreach ($onlineTrainings as $ut) {
+        $catId = $ut->training ? (int) $ut->training->category_id : 0;
+        if ($catId > 0) {
+            if (!isset($groupedByCategoryId[$catId])) {
+                $groupedByCategoryId[$catId] = [];
             }
-
-            // Statut : la table user_training n'a PAS de colonne "status". On le déduit :
-            //  - Terminé  : attestation/certification obtenue.
-            //  - En cours : progression > 0 (au moins une tâche entamée).
-            //  - Non commencé : sinon.
-            $isCompleted = ($training->attestation && $training->attest_date)
-                || ($training->certification && $training->cert_date);
-            $progressValue = (int) $training->progress;
-
-            if ($isCompleted) {
-                $status = __('app.completed');
-            } elseif ($progressValue > 0) {
-                $status = __('app.in_progress');
-            } else {
-                $status = __('app.not_started');
-            }
-
-            // Date de complétion : la colonne completion_date n'existe pas sur user_training.
-            // On utilise la date d'attestation ou de certification.
-            $completionDate = 'N/A';
-            if ($training->attestation && $training->attest_date) {
-                $completionDate = date('Y-m-d', strtotime((string) $training->attest_date));
-            } elseif ($training->certification && $training->cert_date) {
-                $completionDate = date('Y-m-d', strtotime((string) $training->cert_date));
-            }
-
-            $formattedTrainings[] = [
-                'name' => $trainingName,
-                'category' => $categoryName,
-                'status' => $status,
-                'progress' => $progressValue . '%',
-                'completion_date' => $completionDate,
-            ];
+            $groupedByCategoryId[$catId][] = $ut;
         }
-
-        // En-tête de document (le projet utilise DomPDF, pas mpdf).
-        $companyName = $user->company && $user->company->name ? $user->company->name : '';
-        $titleHeader = e($user->fname . ' ' . $user->lname)
-            . ($companyName ? ' - ' . e($companyName) : '')
-            . ' - ' . __('app.trainings');
-
-        // Generate HTML content
-        $html = '
-        <html>
-        <head>
-        <meta charset="utf-8">
-        <style>
-            body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #222; }
-            h3 { font-size: 14px; margin: 0 0 12px 0; }
-            table {
-                width: 100%;
-                border-collapse: collapse;
-                margin-top: 10px;
-            }
-            th, td {
-                border: 1px solid #ddd;
-                padding: 6px 8px;
-                text-align: left;
-            }
-            th {
-                background-color: #f5f5f5;
-                font-weight: bold;
-            }
-            tr:nth-child(even) td {
-                background-color: #f9f9f9;
-            }
-            .empty { text-align: center; color: #888; padding: 16px; }
-        </style>
-        </head>
-        <body>
-        <h3>' . $titleHeader . '</h3>
-        <table>
-            <thead>
-                <tr>
-                    <th>' . __('app.training_name') . '</th>
-                    <th>' . __('app.category') . '</th>
-                    <th>' . __('app.status') . '</th>
-                    <th>' . __('app.progress') . '</th>
-                    <th>' . __('app.completion_date') . '</th>
-                </tr>
-            </thead>
-            <tbody>';
-
-        if (count($formattedTrainings)) {
-            foreach ($formattedTrainings as $training) {
-                $html .= '
-                    <tr>
-                        <td>' . e($training['name']) . '</td>
-                        <td>' . e($training['category']) . '</td>
-                        <td>' . e($training['status']) . '</td>
-                        <td>' . e($training['progress']) . '</td>
-                        <td>' . e($training['completion_date']) . '</td>
-                    </tr>';
-            }
-        } else {
-            $html .= '<tr><td colspan="5" class="empty">' . __('app.no_results_found') . '</td></tr>';
-        }
-
-        $html .= '
-            </tbody>
-        </table>
-        </body>
-        </html>';
-
-        // Génération et téléchargement via DomPDF (convention du projet).
-        $filename = $user->fname . '_' . $user->lname . '_trainings.pdf';
-        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadHTML($html)->setPaper('A4', 'landscape');
-
-        return $pdf->download($filename);
     }
+
+    // Traductions des catégories
+    $categoryTranslations = [
+        1 => 'Formation et évaluation en ligne',
+        2 => 'Lecture de procédure en ligne',
+        3 => 'Carnet de compagnonnage interactif',
+        4 => 'Sondage interactif',
+        5 => 'Sondage personnel',
+        6 => 'Environnement 3D',
+    ];
+
+    $sections = [];
+
+    // 1. Formation et évaluation en ligne (category_id = 1)
+    if (isset($groupedByCategoryId[1]) && count($groupedByCategoryId[1]) > 0) {
+        $sections[] = [
+            'title' => $categoryTranslations[1],
+            'count' => count($groupedByCategoryId[1]),
+            'trainings' => $this->formatTrainingsForPDF($groupedByCategoryId[1])
+        ];
+    }
+
+    // 2. Formations en présentiel
+    if ($presentielTrainings->count() > 0) {
+        $sections[] = [
+            'title' => 'Formations en présentiel',
+            'count' => $presentielTrainings->count(),
+            'trainings' => $this->formatTrainingsForPDF($presentielTrainings->values(), true)
+        ];
+    }
+
+    // 3. Lecture de procédure en ligne (category_id = 2)
+    if (isset($groupedByCategoryId[2]) && count($groupedByCategoryId[2]) > 0) {
+        $sections[] = [
+            'title' => $categoryTranslations[2],
+            'count' => count($groupedByCategoryId[2]),
+            'trainings' => $this->formatTrainingsForPDF($groupedByCategoryId[2])
+        ];
+    }
+
+    // 4. Carnet de compagnonnage interactif (category_id = 3)
+    if (isset($groupedByCategoryId[3]) && count($groupedByCategoryId[3]) > 0) {
+        $sections[] = [
+            'title' => $categoryTranslations[3],
+            'count' => count($groupedByCategoryId[3]),
+            'trainings' => $this->formatTrainingsForPDF($groupedByCategoryId[3])
+        ];
+    }
+
+    // 5. Sondage interactif (category_id = 4)
+    if (isset($groupedByCategoryId[4]) && count($groupedByCategoryId[4]) > 0) {
+        $sections[] = [
+            'title' => $categoryTranslations[4],
+            'count' => count($groupedByCategoryId[4]),
+            'trainings' => $this->formatTrainingsForPDF($groupedByCategoryId[4])
+        ];
+    }
+
+    // 6. Sondage personnel (category_id = 5)
+    if (isset($groupedByCategoryId[5]) && count($groupedByCategoryId[5]) > 0) {
+        $sections[] = [
+            'title' => $categoryTranslations[5],
+            'count' => count($groupedByCategoryId[5]),
+            'trainings' => $this->formatTrainingsForPDF($groupedByCategoryId[5])
+        ];
+    }
+
+    // 7. Environnement 3D (category_id = 6)
+    if (isset($groupedByCategoryId[6]) && count($groupedByCategoryId[6]) > 0) {
+        $sections[] = [
+            'title' => $categoryTranslations[6],
+            'count' => count($groupedByCategoryId[6]),
+            'trainings' => $this->formatTrainingsForPDF($groupedByCategoryId[6])
+        ];
+    }
+
+    // Générer le HTML
+    $companyName = $user->company && $user->company->name ? $user->company->name : '';
+    $titleHeader = e($user->fname . ' ' . $user->lname)
+        . ($companyName ? ' - ' . e($companyName) : '')
+        . ' - ' . __('app.trainings');
+
+    $html = '<html><head><meta charset="utf-8"><style>
+        body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #222; }
+        h3 { font-size: 14px; margin: 0 0 12px 0; }
+        h4 { 
+            font-size: 12px; 
+            margin: 16px 0 6px 0; 
+            padding: 5px 8px; 
+            background-color: #e8e8e8; 
+            border-left: 4px solid #4a90e2;
+            color: #333;
+        }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+        th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; }
+        th { background-color: #f5f5f5; font-weight: bold; }
+        tr:nth-child(even) td { background-color: #f9f9f9; }
+        .empty { text-align: center; color: #888; padding: 16px; }
+        </style></head><body><h3>' . $titleHeader . '</h3>';
+
+    if (count($sections) > 0) {
+        foreach ($sections as $section) {
+            $html .= '<h4>' . e($section['title']) . ' (' . $section['count'] . ')</h4>';
+            $html .= '<table><thead><tr>
+                <th>' . __('app.training_name') . '</th>
+                <th>' . __('app.status') . '</th>
+                <th>' . __('app.progress') . '</th>
+                <th>' . __('app.completion_date') . '</th>
+                </tr></thead><tbody>';
+
+            foreach ($section['trainings'] as $training) {
+                $html .= '<tr>
+                    <td>' . e($training['name']) . '</td>
+                    <td>' . e($training['status']) . '</td>
+                    <td>' . e($training['progress']) . '</td>
+                    <td>' . e($training['completion_date']) . '</td>
+                </tr>';
+            }
+            $html .= '</tbody></table>';
+        }
+    } else {
+        $html .= '<p class="empty">' . __('app.no_results_found') . '</p>';
+    }
+
+    $html .= '</body></html>';
+
+    $filename = $user->fname . '_' . $user->lname . '_trainings.pdf';
+    return \Barryvdh\DomPDF\Facade\Pdf::loadHTML($html)
+        ->setPaper('A4', 'landscape')
+        ->download($filename);
+}
+
+/**
+ * Formater les formations pour le PDF
+ */
+private function formatTrainingsForPDF($trainings, $isPresentiel = false)
+{
+    $formatted = [];
+    $seen = [];
+
+    foreach ($trainings as $training) {
+        // Éviter les doublons
+        if (isset($seen[$training->id])) continue;
+        $seen[$training->id] = true;
+
+        // Nom de la formation
+        $trainingName = $training->name
+            ?: ($training->training && $training->training->name ? $training->training->name : 'N/A');
+
+        // Pour le présentiel, récupérer le nom via presentiel si nécessaire
+        if ($isPresentiel && (!$training->training || !$training->training->id) && $training->presentiel_id) {
+            $presentiel = \App\Models\Presentiel::find($training->presentiel_id);
+            if ($presentiel && $presentiel->training_id) {
+                $originalTraining = \App\Models\Training::find($presentiel->training_id);
+                if ($originalTraining) {
+                    $trainingName = $originalTraining->name;
+                }
+            }
+        }
+
+        // Progression
+        $progressValue = (int) $training->progress;
+        if ($isPresentiel) {
+            $total = \App\Models\Activity::where('assigned_training_id', $training->id)->count();
+            $done = \App\Models\Activity::where('assigned_training_id', $training->id)
+                ->where('status', 'Completed')->count();
+            if ($total > 0) {
+                $progressValue = (int) round(100 * $done / $total);
+            }
+        }
+
+        // Statut
+        $isCompleted = ($training->attestation && $training->attest_date)
+            || ($training->certification && $training->cert_date)
+            || ($isPresentiel && $progressValue >= 100);
+
+        if ($isCompleted) {
+            $status = __('app.completed');
+        } elseif ($progressValue > 0) {
+            $status = __('app.in_progress');
+        } else {
+            $status = __('app.not_started');
+        }
+
+        // Date de complétion
+        $completionDate = 'N/A';
+        if ($training->attestation && $training->attest_date) {
+            $completionDate = date('Y-m-d', strtotime((string) $training->attest_date));
+        } elseif ($training->certification && $training->cert_date) {
+            $completionDate = date('Y-m-d', strtotime((string) $training->cert_date));
+        }
+
+        $formatted[] = [
+            'name' => $trainingName,
+            'status' => $status,
+            'progress' => $progressValue . '%',
+            'completion_date' => $completionDate,
+            'is_completed' => $isCompleted,
+            'progress_value' => $progressValue,
+        ];
+    }
+
+    // Trier : terminés d'abord, puis par date décroissante
+    usort($formatted, function ($a, $b) {
+        if ($a['is_completed'] !== $b['is_completed']) {
+            return $a['is_completed'] ? -1 : 1;
+        }
+        return 0;
+    });
+
+    return $formatted;
+}
 
     public function employeeList($locale)
     {
@@ -3872,10 +3989,6 @@ class UserController extends Controller
      */
     public function approve($locale, $id)
     {
-        if ((int) optional($this->user->role_user)->role_id === Role::CONTRACTOR_RESPONSIBLE_ROLE_ID) {
-            return redirect()->route('users.index_temporary', $locale);
-        }
-
         $user = User::findOrFail($id);
 
         $this->check_company($user);
@@ -4151,10 +4264,6 @@ class UserController extends Controller
 
     public function temporary_log($locale)
     {
-        if ((int) optional($this->user->role_user)->role_id === Role::CONTRACTOR_RESPONSIBLE_ROLE_ID) {
-            return redirect()->route('users.index_temporary', $locale);
-        }
-
         $query = User::select('users.*')
             ->leftJoin('users_roles', 'users.id', '=', 'users_roles.user_id')
             ->where('users_roles.role_id', '!=', 'Administrator')
@@ -5778,6 +5887,55 @@ class UserController extends Controller
         return [
             'employer_id.required' => __('users.employer_required_for_contractor_responsible'),
             'employer_id.exists' => __('users.employer_required_for_contractor_responsible'),
+        ];
+    }
+
+    /**
+     * @return array{percent: int, roles: array{trainee: int, instructor: int, supervisor: int}|null}
+     */
+    private function traineeTrainingProgress(object $row): array
+    {
+        $categoryId = (int) $row->category_id;
+        $isBooklet = $categoryId === 3;
+        $completed = ($row->attestation && $row->attest_date)
+            || ($row->certification && $row->cert_date);
+
+        if ($completed) {
+            return [
+                'percent' => 100,
+                'roles' => $isBooklet ? ['trainee' => 100, 'instructor' => 100, 'supervisor' => 100] : null,
+            ];
+        }
+
+        $total = (int) $row->total_tasks;
+        if ($total === 0) {
+            return [
+                'percent' => 0,
+                'roles' => $isBooklet ? ['trainee' => 0, 'instructor' => 0, 'supervisor' => 0] : null,
+            ];
+        }
+
+        // Carnet : progression distincte de l'apprenti, de l'instructeur et du superviseur.
+        if ($isBooklet) {
+            $roles = [
+                'trainee' => (int) round(((int) $row->mastered_tasks / $total) * 100),
+                'instructor' => (int) round(((int) $row->instructor_tasks / $total) * 100),
+                'supervisor' => (int) round(((int) $row->supervisor_tasks / $total) * 100),
+            ];
+
+            return [
+                'percent' => $roles['trainee'],
+                'roles' => $roles,
+            ];
+        }
+
+        $done = $categoryId === 1
+            ? (int) $row->answered_tasks
+            : ($categoryId === 2 ? (int) $row->trainee_checked : (int) $row->mastered_tasks);
+
+        return [
+            'percent' => (int) round(($done / $total) * 100),
+            'roles' => null,
         ];
     }
 }

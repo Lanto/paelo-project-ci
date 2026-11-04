@@ -5,7 +5,9 @@ namespace App\Http\Controllers\WorkCard;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\WorkCard\Concerns\EnsuresCurrentCompany;
 use App\Http\Requests\WorkCard\StoreWorkCardRequest;
+use App\Http\Requests\WorkCard\UpdateSupervisorInspectionRequest;
 use App\Http\Requests\WorkCard\UpdateWorkCardRequest;
+use App\Http\Requests\WorkCard\UpdateWorkerInspectionRequest;
 use App\Http\Requests\WorkCard\UpdateWorkerWorkCardRequest;
 use App\Models\Department;
 use App\Models\Parkings;
@@ -15,6 +17,7 @@ use App\Models\Subdepartment;
 use App\Models\Tools;
 use App\Models\User;
 use App\Models\Vehicles;
+use App\Models\WorkCardQuestion;
 use App\Models\WorkCards;
 use App\Services\WorkCardService;
 use DateTimeImmutable;
@@ -98,6 +101,8 @@ class WorkCardsController extends Controller
                 'permit',
                 'vehicle',
                 'parking',
+                'inspectionAnswers',
+                'places',
             ]);
         }
 
@@ -108,6 +113,14 @@ class WorkCardsController extends Controller
         $viewData = [
             'workCard' => $workCard,
             'canEditSupervisorFields' => $canEditSupervisorFields,
+            'questions' => $workCard === null
+                ? collect()
+                : WorkCardQuestion::query()
+                ->forCurrentCompany()
+                ->where('department_id', $workCard->department_id)
+                ->orderBy('position')
+                ->orderBy('id')
+                ->get(),
         ];
 
         if ($canEditSupervisorFields) {
@@ -196,6 +209,34 @@ class WorkCardsController extends Controller
                 'workCard' => $workCard,
             ])
             ->with('success', __('work_card.updated'));
+    }
+
+    public function updateInspection(string $locale, UpdateSupervisorInspectionRequest $request, WorkCards $workCard): RedirectResponse
+    {
+        $this->ensureCurrentCompany($workCard);
+        $this->workCardService->updateInspectionBySupervisor($workCard, $request->validated());
+
+        return redirect()
+            ->route('work-card.complete', [
+                'locale' => app()->getLocale(),
+                'workCard' => $workCard,
+                'step' => 'inspection',
+            ])
+            ->with('success', __('work_card.inspection.updated'));
+    }
+
+    public function updateInspectionByWorker(string $locale, UpdateWorkerInspectionRequest $request, WorkCards $workCard): RedirectResponse
+    {
+        $this->ensureCurrentCompany($workCard);
+        $this->workCardService->updateInspectionByWorker($workCard, $request->validated());
+
+        return redirect()
+            ->route('work-card.complete', [
+                'locale' => app()->getLocale(),
+                'workCard' => $workCard,
+                'step' => 'inspection',
+            ])
+            ->with('success', __('work_card.inspection.updated'));
     }
 
     /**

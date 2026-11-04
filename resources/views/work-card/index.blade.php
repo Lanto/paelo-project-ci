@@ -40,6 +40,9 @@
                     <li><a class="dropdown-item"
                             href="{{ route('work-card.rules.index', app()->getLocale()) }}">{{ __('work_card.rules.title') }}</a>
                     </li>
+                    <li><a class="dropdown-item"
+                            href="{{ route('work-card.questions.index', app()->getLocale()) }}">{{ __('work_card.questions.title') }}</a>
+                    </li>
                 </ul>
             </div>
         </div>

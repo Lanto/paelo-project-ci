@@ -226,12 +226,19 @@ class TrackRecordController extends Controller
                 ? (int) $user_training->training->threshold
                 : 80;
 
+            // Attestation / certification MANUELLE : si une attestation ou une
+            // certification a été attribuée (même sans aucune progression), la
+            // formation doit être considérée comme TERMINÉE (vert, 100%, date).
+            $manually_attested = ($user_training->attestation && $user_training->attest_date)
+                || ($user_training->certification && $user_training->cert_date);
+
             $data['type_modules'] = $type_modules;
             $data['tasks'] = $tasks;
             $data['track_records'] = $track_records;
             $data['status_modules'] = $status_modules;
             $data['status_tasks'] = $status_tasks;
-            $data['completed_training'] = $score >= $passing_threshold && $completed;
+            $data['manually_attested'] = $manually_attested;
+            $data['completed_training'] = $manually_attested || ($score >= $passing_threshold && $completed);
             $data['theory_completed'] = $theory_completed;
             $data['exam_attempt'] = $exam_attempt;
             $data['blink_exam_module_id'] = $blink_exam_module_id;
@@ -752,11 +759,14 @@ class TrackRecordController extends Controller
                 $track_record->answer_points = $track_record->task->id;
             }
 
-            $duration = $last_stop - $last_start;
+            // CUMUL du temps : on additionne le temps de la session courante à la
+            // durée déjà accumulée (notamment via recordTime lors de sorties
+            // précédentes), pour que le "Temps pris" reflète le temps total réel.
+            $session_duration = max(0, $last_stop - $last_start);
 
             $track_record->last_start = $last_start;
             $track_record->last_stop = $last_stop;
-            $track_record->duration = $duration;
+            $track_record->duration = (int) $track_record->duration + $session_duration;
             $track_record->save();
 
             $user_training_module = UserTrainingModule::where('user_training_id', $track_record->user_training_id)
@@ -894,12 +904,13 @@ class TrackRecordController extends Controller
         $track_record = TrackRecord::find($track_record_id);
         if ($track_record) 
         {
-            $duration = $last_stop - $last_start;
+            // CUMUL du temps (cohérent avec store/stop/recordTime).
+            $session_duration = max(0, $last_stop - $last_start);
 
             $track_record->trainee = $trainee;
             $track_record->last_start = $last_start;
             $track_record->last_stop = $last_stop;
-            $track_record->duration = $duration;
+            $track_record->duration = (int) $track_record->duration + $session_duration;
             $track_record->save();
 
             $user_training = $track_record->user_training;
@@ -983,11 +994,13 @@ class TrackRecordController extends Controller
         $track_record = TrackRecord::find($track_record_id);
         if ($track_record) 
         {
-            $duration = $last_stop - $last_start;
+            // CUMUL du temps : additionner le temps de la session courante à la
+            // durée déjà accumulée (cohérent avec store/recordTime).
+            $session_duration = max(0, $last_stop - $last_start);
 
             $track_record->last_start = $last_start;
             $track_record->last_stop = $last_stop;
-            $track_record->duration = $duration;
+            $track_record->duration = (int) $track_record->duration + $session_duration;
             $track_record->save();
 
             $user_training_id = $track_record->user_training->id;
@@ -1033,16 +1046,21 @@ class TrackRecordController extends Controller
             return response()->json(['success' => false], 200);
         }
 
-        $duration = max(0, $last_stop - $last_start);
+        // Temps réellement passé sur cette tâche durant la session courante.
+        $session_duration = max(0, $last_stop - $last_start);
 
-        // On ne met à jour le temps que si la tâche n'est pas déjà figée par une
-        // soumission (duration déjà enregistrée via store/stop). On garde la plus
-        // grande durée pour ne pas perdre du temps déjà comptabilisé.
-        if ($duration > (int) $track_record->duration) {
+        if ($session_duration > 0) {
+            // CUMUL : on AJOUTE le temps de la session courante à la durée déjà
+            // accumulée sur la tâche (au lieu de l'écraser), pour que le "Temps pris"
+            // reflète bien tâche1 + tâche2 + ... et le temps cumulé par tâche.
             $track_record->last_start = $last_start;
             $track_record->last_stop = $last_stop;
-            $track_record->duration = $duration;
+            $track_record->duration = (int) $track_record->duration + $session_duration;
             $track_record->save();
+
+            // Réinitialiser le point de départ pour éviter de recompter ce segment
+            // lors d'un éventuel second appel (ex. pagehide puis beforeunload).
+            Session::put('last_start', $last_stop);
         }
 
         return response()->json(['success' => true], 200);

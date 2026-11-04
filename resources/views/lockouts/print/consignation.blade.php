@@ -1,68 +1,111 @@
-<div class="row">
-    <div class="col-12">
-        <h4 class="text-center">Consignation</h4>
-    </div>
-</div>
+<div class="section-banner">Consignation, contrôle et vérification / Lockout, control and verification</div>
 
-<table class="table table-bordered" style="width:100%">
+<table class="sheet consignation-table">
     <thead>
         <tr>
-            <th>{{ __("devices.table.order") }}</th>
-            <th>{{ __("devices.table.device_id") }}</th>
-            <th>{{ __("devices.table.icon") }}</th>
-            <th>{{ __("devices.table.energy") }}</th>
-            <th>{{ __("devices.table.emplacement") }}</th>
-            <th style="width:20%">{{ __("devices.table.instruction") }}</th>
-            <th>{{ __("devices.table.image") }}</th>
-            <th>{{ __("devices.table.position_cad") }}</th>
-            <th>{{ __("lockouts.device_override.position_operation") }}</th>
-            <th>{{ __("devices.table.cadenas") }}</th>
-            <th>{{ __("devices.table.mechanism") }}</th>
+            <th rowspan="2" style="width:4%;">N°</th>
+            <th rowspan="2" style="width:12%;">Identifiant</th>
+            <th style="width:11%;">Icons</th>
+            <th rowspan="2" style="width:11%;">Emplacements</th>
+            <th rowspan="2" style="width:14%;">Instructions</th>
+            <th rowspan="2" style="width:9%;">Image</th>
+            <th style="width:13%;">Position<br>Consignation</th>
+            <th rowspan="2" style="width:7%;">Cadenas<br>Padlock</th>
+            <th rowspan="2" style="width:8%;">Mechanism</th>
+            <th colspan="2" style="width:11%;">Initial</th>
+        </tr>
+        <tr>
+            <th>Energies</th>
+            <th>Position<br>Operation</th>
+            <th class="nowrap">Test</th>
+            <th class="nowrap">Déc</th>
         </tr>
     </thead>
     <tbody>
         @foreach ($lockout->allItems as $item)
-        @if ($lockout->isDevice($item))
-            <tr>
-                <td>{{ $item->order }}</td>
-                <td>{{ $item->itemable->device_id }}</td>
-                <td>@include('lockouts.print._image', ['src' => $item->itemable->icon?->icon, 'alt' => $item->itemable->icon?->description ?? '', 'style' => 'max-width:50px'])</td>
-                <td>{{ $item->itemable->energy->label }}</td>
-                <td>{{ $item->itemable->emplacement }}</td>
-                <td>{{ $item->resolvedInstruction()?->label }}</td>
-                <td>@include('lockouts.print._image', ['src' => $item->itemable->image, 'alt' => $item->itemable->device_id ?? '', 'style' => 'max-width:50px'])</td>
-                <td>{{ $item->resolvedPositionCad()?->label }}</td>
-                <td>{{ $item->resolvedPositionOperation()?->label }}</td>
-                <td>{{ $item->itemable->need_lockpad ? __('app.yes') : __('app.no') }}</td>
-                <td>
-                    @if ($item->resolvedMechanism())
+            @if ($lockout->isDevice($item))
+                @php
+                    $device = $item->itemable;
+                    $instruction = $item->resolvedInstruction();
+                    $positionCad = $item->resolvedPositionCad();
+                    $positionOperation = $item->resolvedPositionOperation();
+                    $mechanism = $item->resolvedMechanism();
+                    $deviceImage = $device->getRawOriginal('image');
+                @endphp
+                <tr>
+                    <td class="center">{{ $item->order }}</td>
+                    <td>{{ $device->device_id }}</td>
+                    <td class="center">
                         @include('lockouts.print._image', [
-                            'src' => $item->resolvedMechanism()->icon,
-                            'alt' => $item->resolvedMechanism()->type,
-                            'title' => $item->resolvedMechanism()->title,
-                            'style' => 'max-width:50px',
+                            'src' => $device->icon?->icon,
+                            'alt' => $device->icon?->description ?? '',
+                            'style' => 'max-width:28px; max-height:28px;',
                         ])
-                    @endif
-                </td>
-            </tr>
-        @elseif ($lockout->isNote($item))
-            <tr>
-                <td>{{ $item->order }}</td>
-                <td colspan="10" class="note-label-full">
-                    {!! $item->itemable->labelFull !!}
-                    @if ($item->itemable->image)
-                        <div style="width:100%; text-align:center">
+                        @include('lockouts.print._bilingual', [
+                            'fr' => $device->icon?->description_fr,
+                            'en' => $device->icon?->description_en,
+                        ])
+                        @include('lockouts.print._bilingual', [
+                            'fr' => $device->energy?->label_fr,
+                            'en' => $device->energy?->label_en,
+                        ])
+                    </td>
+                    <td>{{ $device->emplacement }}</td>
+                    <td>
+                        @include('lockouts.print._bilingual', [
+                            'fr' => $instruction?->label_fr,
+                            'en' => $instruction?->label_en,
+                        ])
+                    </td>
+                    <td class="center">
+                        @if ($deviceImage)
                             @include('lockouts.print._image', [
-                                'src' => $item->itemable->image,
-                                'alt' => $item->itemable->title,
-                                'title' => $item->itemable->title,
-                                'style' => 'max-width:100px',
+                                'src' => \App\Models\Devices::PUBLIC_STORAGE.$deviceImage,
+                                'alt' => $device->device_id,
+                                'style' => 'max-width:42px; max-height:42px;',
                             ])
-                        </div>
-                    @endif
-                </td>
-            </tr>
-        @endif
+                        @endif
+                    </td>
+                    <td>
+                        @include('lockouts.print._bilingual', [
+                            'fr' => $positionCad?->label_fr,
+                            'en' => $positionCad?->label_en,
+                        ])
+                        @if ($positionOperation)
+                            <div style="margin-top:3px;">
+                                @include('lockouts.print._bilingual', [
+                                    'fr' => $positionOperation->label_fr,
+                                    'en' => $positionOperation->label_en,
+                                ])
+                            </div>
+                        @endif
+                    </td>
+                    <td class="center">
+                        @if (! $device->need_lockpad)
+                            <span class="padlock-no">&#10005;</span>
+                        @endif
+                    </td>
+                    <td class="center">
+                        @if ($mechanism)
+                            @include('lockouts.print._image', [
+                                'src' => $mechanism->icon,
+                                'alt' => $mechanism->type,
+                                'title' => $mechanism->title,
+                                'style' => 'max-width:32px; max-height:32px;',
+                            ])
+                        @endif
+                    </td>
+                    <td class="initial">&nbsp;</td>
+                    <td class="initial">&nbsp;</td>
+                </tr>
+            @elseif ($lockout->isNote($item))
+                <tr>
+                    <td class="center">{{ $item->order }}</td>
+                    <td colspan="10">
+                        @include('lockouts.print._note', ['note' => $item->itemable])
+                    </td>
+                </tr>
+            @endif
         @endforeach
     </tbody>
 </table>

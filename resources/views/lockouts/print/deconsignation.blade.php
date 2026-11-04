@@ -1,23 +1,18 @@
-<div class="col-12">
-    <h4 class="text-center">Déconsignation / Deconsignation</h4>
-</div>
-<div class="row py-3">
-    <div class="col-12">
-        <table class="table table-bordered">
-            <thead>
+<div class="section-banner">Déconsignation et remise en service / Lock removal and return to service</div>
+
+<table class="sheet">
+    <thead>
+        <tr>
+            <th style="width:12%;">Order</th>
+            <th>Note</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach ($lockout->notesDeconsignation as $note)
             <tr>
-                <th>{{ __("notes.table.order") }}</th>
-                <th>{{ __("notes.table.label") }}</th>
+                <td>{{ $note->pivot->order }}</td>
+                <td>@include('lockouts.print._note', ['note' => $note])</td>
             </tr>
-            </thead>
-            <tbody>
-                @foreach ($lockout->notesDeconsignation as $note)
-                    <tr>
-                        <td>{{ $note->pivot->order }}</td>
-                        <td class="note-label-full">{!! $note->labelFull !!}</td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
-</div>
+        @endforeach
+    </tbody>
+</table>
