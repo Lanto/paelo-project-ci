@@ -17,6 +17,8 @@ use App\Models\TrackRecord;
 use App\Models\Trainer;
 use App\Models\Training;
 use App\Models\User;
+use App\Services\SpreadsheetExportService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -108,33 +110,10 @@ class LiveReadingController extends Controller
         $data['category_id'] = $category_id;
         $data['training_id'] = $training_id;
 
-        // 🔒 Filtrer l'historique (live_readings) par company_id
-        $qb_live_reading = LiveReading::select('live_readings.*')
-            ->leftJoin('training', 'training.id', '=', 'live_readings.training_id')
-            ->where('training.company_id', $this->company->id); // ✅ FILTRE PAR COMPANY
-
         $search = $request_data['search'] ?? [];
-
-        if (count($search)) {
-            $category_id = $search['category_id'] ?? false;
-            $training_id = $search['training_id'] ?? false;
-            $trainer_id = $search['trainer_id'] ?? false;
-            $date = $search['date'] ?? false;
-            $completed = $search['completed'] ?? false;
-            $completed = $completed == '-' ? false : $completed;
-
-            $qb_live_reading = $category_id ? $qb_live_reading->where('training.category_id', $category_id) : $qb_live_reading;
-            $qb_live_reading = $training_id ? $qb_live_reading->where('live_readings.training_id', $training_id) : $qb_live_reading;
-            $qb_live_reading = $trainer_id ? $qb_live_reading->where('live_readings.trainer_id', $trainer_id) : $qb_live_reading;
-            $qb_live_reading = $date ? $qb_live_reading->where('live_readings.date', $date) : $qb_live_reading;
-            $qb_live_reading = $completed !== false ? $qb_live_reading->where('live_readings.completed', $completed) : $qb_live_reading;
-        }
-        if (!in_array($this->user->role_user->role_id, [1]))
-        {
-            $qb_live_reading = $qb_live_reading->where('trainer_id', $this->user->id);
-        }
-
-        $live_readings = $qb_live_reading->orderBy('id', 'desc')->paginate($this->setting->paginate);
+        $live_readings = $this->buildHistoryQuery($request)
+            ->orderBy('live_readings.id', 'desc')
+            ->paginate($this->setting->paginate);
 
         $track_records = [];
         foreach ($live_readings as $live_reading) {
@@ -170,6 +149,79 @@ class LiveReadingController extends Controller
         $data['count_total'] = $count_total;
         
         return view('training.live-reading.index', $data);
+    }
+
+    /**
+     * Export the live reading history with the active filters.
+     */
+    public function export(Request $request, SpreadsheetExportService $exportService)
+    {
+        $format = (string) $request->route('format');
+        abort_unless(in_array($format, ['csv', 'xlsx'], true), 404);
+
+        $rows = [[
+            __('app.category'),
+            __('app.training'),
+            __('app.trainer'),
+            __('app.date'),
+            __('app.duration').' (h:m:s)',
+            __('app.completed'),
+            __('app.trainees'),
+        ]];
+
+        $liveReadings = $this->buildHistoryQuery($request)
+            ->with(['training.category', 'trainer'])
+            ->orderBy('live_readings.id', 'desc')
+            ->get();
+
+        foreach ($liveReadings as $liveReading) {
+            $trainees = collect($liveReading->getTraineesList())
+                ->map(fn ($trainee) => "[{$trainee->uid}] {$trainee->fname} {$trainee->lname}")
+                ->implode(', ');
+
+            $rows[] = [
+                __('menus.'.$liveReading->training->category->code),
+                "{$liveReading->training->name} [{$liveReading->training->prefix}]",
+                trim(($liveReading->trainer->lname ?? '').' '.($liveReading->trainer->fname ?? '')),
+                (string) $liveReading->date,
+                (string) $liveReading->duration,
+                $liveReading->completed ? __('app.yes') : __('app.no'),
+                $trainees,
+            ];
+        }
+
+        return $exportService->download(
+            $rows,
+            'historique_lectures_en_direct',
+            $format,
+            __('app.live_readings_history')
+        );
+    }
+
+    private function buildHistoryQuery(Request $request): Builder
+    {
+        $search = (array) $request->input('search', []);
+        $completed = $search['completed'] ?? false;
+        $completed = $completed === '-' ? false : $completed;
+
+        $query = LiveReading::query()
+            ->select('live_readings.*')
+            ->leftJoin('training', 'training.id', '=', 'live_readings.training_id')
+            ->where('training.company_id', $this->company->id)
+            ->when($search['category_id'] ?? false, fn ($query, $categoryId) => $query->where('training.category_id', $categoryId))
+            ->when($search['training_id'] ?? false, fn ($query, $trainingId) => $query->where('live_readings.training_id', $trainingId))
+            ->when($search['trainer_id'] ?? false, fn ($query, $trainerId) => $query->where('live_readings.trainer_id', $trainerId))
+            ->when($search['date'] ?? false, fn ($query, $date) => $query->where('live_readings.date', $date));
+
+        if ($completed !== false && $completed !== null && $completed !== '') {
+            $query->where('live_readings.completed', $completed);
+        }
+
+        if (!in_array($this->user->role_user->role_id, [1])) {
+            $query->where('live_readings.trainer_id', $this->user->id);
+        }
+
+        return $query;
     }
 
     /**
