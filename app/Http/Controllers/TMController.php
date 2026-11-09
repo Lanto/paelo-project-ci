@@ -1072,6 +1072,22 @@ public function set_result($type, $request_data, $data, $user_id = false)
     $progress_map = $this->_buildProgressMap(array_keys($user_training_ids));
     unset($user_training_ids);
 
+    // Progression des formations EN PRÉSENTIEL (plateforme != 1) : elle est basée sur
+    // les activités (status "Completed"), pas sur track_record. On construit donc une
+    // carte de progression dédiée, indexée par assigned_training.id.
+    $presentiel_at_ids = [];
+    foreach ($users_trainings as $user_trainings_by_type) {
+        foreach ($user_trainings_by_type as $trainings_by_id) {
+            foreach ($trainings_by_id as $at) {
+                if (($at['platform_id'] ?? null) != 1 && !empty($at['at_id'])) {
+                    $presentiel_at_ids[$at['at_id']] = $at['at_id'];
+                }
+            }
+        }
+    }
+    $presentiel_progress_map = $this->_buildPresentielProgressMap(array_values($presentiel_at_ids));
+    unset($presentiel_at_ids);
+
     $isSupervisor = ($type == 'supervisor');
 
     $result = [];
@@ -1105,7 +1121,13 @@ public function set_result($type, $request_data, $data, $user_id = false)
                 $result_legend['all_assigned']++;
 
                 $ut_id = $at['ut_id'];
-                $value = $progress_map[$ut_id] ?? 0;
+                // Présentiel (plateforme != 1) : progression basée sur les activités.
+                // En ligne (plateforme == 1) : progression basée sur track_record.
+                if (($at['platform_id'] ?? null) != 1 && !empty($at['at_id'])) {
+                    $value = $presentiel_progress_map[$at['at_id']] ?? 0;
+                } else {
+                    $value = $progress_map[$ut_id] ?? 0;
+                }
 
                 // Surcharge attestation/certification (logique identique à l'original)
                 if ($ut_id) {
@@ -1374,6 +1396,8 @@ private function _processAssignedTraining(
         } else {
             $users_trainings[$user->id][$type_id][$training->id] = [
                 'ut_id'         => $assigned_training->user_training_id,
+                'at_id'         => $assigned_training->id, // id d'assigned_training (activités présentiel)
+                'platform_id'   => $platform_id,
                 'jtg_id'        => $current_jtg_id, // conservé pour rétrocompatibilité
                 'jtg_ids'       => $current_jtg_id ? [$current_jtg_id => $current_jtg_id] : [],
                 'attestation'   => $ut->attestation ?? null,
@@ -1639,6 +1663,43 @@ private function _processAssignedTraining(
             }
 
             $map[$ut_id] = (int) round(($row->completed / $row->total) * 100);
+        }
+
+        return $map;
+    }
+
+    /**
+     * _buildPresentielProgressMap
+     *
+     * Calcule la progression des formations EN PRÉSENTIEL à partir des activités
+     * (status "Completed"), indexée par assigned_training.id. Cohérent avec
+     * UserController::calculateTrainingProgress pour les plateformes != 1.
+     */
+    protected function _buildPresentielProgressMap(array $assigned_training_ids): array
+    {
+        if (empty($assigned_training_ids)) {
+            return [];
+        }
+
+        $rows = \DB::table('activities')
+            ->selectRaw('
+                assigned_training_id,
+                COUNT(*) AS total,
+                SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS completed
+            ', ['Completed'])
+            ->whereIn('assigned_training_id', $assigned_training_ids)
+            ->groupBy('assigned_training_id')
+            ->get()
+            ->keyBy('assigned_training_id');
+
+        $map = [];
+        foreach ($assigned_training_ids as $at_id) {
+            $row = $rows->get($at_id);
+            if (!$row || $row->total == 0) {
+                $map[$at_id] = 0;
+                continue;
+            }
+            $map[$at_id] = (int) round(($row->completed / $row->total) * 100);
         }
 
         return $map;

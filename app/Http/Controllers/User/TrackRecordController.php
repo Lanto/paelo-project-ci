@@ -232,6 +232,14 @@ class TrackRecordController extends Controller
             $manually_attested = ($user_training->attestation && $user_training->attest_date)
                 || ($user_training->certification && $user_training->cert_date);
 
+            // Exception : si l'apprenant a commencé la formation (temps enregistré) et que
+            // le score est sous le seuil configuré, la formation reste "en cours" même si
+            // une attestation existe (ex. attestation obtenue avant l'ajout d'un 2e examen).
+            $has_progress = $user_training->track_records->sum('duration') > 0;
+            if ($manually_attested && $has_progress && $score < $passing_threshold) {
+                $manually_attested = false;
+            }
+
             $data['type_modules'] = $type_modules;
             $data['tasks'] = $tasks;
             $data['track_records'] = $track_records;

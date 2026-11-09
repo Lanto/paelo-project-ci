@@ -589,6 +589,9 @@
                                                 <i class="ti ti-checklist fs-5"></i> {{ __('app.last_step_to_finish') }}
                                             </h4>
                                             <span class="text-white-50 small ms-2" title="{{ __('app.drag_to_move') }}"><i class="ti ti-arrows-move fs-5"></i></span>
+                                            {{-- Bouton de fermeture : masque uniquement le pop-up, sans soumettre.
+                                                 L'apprenant pourra soumettre plus tard via le bouton en bas de page. --}}
+                                            <button type="button" class="btn-close btn-close-white ms-auto" id="scorm-popup-close-btn" aria-label="{{ __('app.close') }}" title="{{ __('app.close') }}"></button>
                                         </div>
                                         <div class="modal-body text-center fs-5">
                                             {{ __('app.scorm_submit_reminder') }}
@@ -617,9 +620,61 @@
                                         return !submitBtn.disabled;
                                     }
 
+                                    // Fonction de soumission SCORM commune : réutilisée par le bouton
+                                    // du pop-up ET le bouton en bas de page. Réactive puis clique le
+                                    // bouton natif pour soumettre le formulaire de la tâche.
+                                    function handleScormSubmit() {
+                                        submitBtn.disabled = false;
+                                        submitBtn.click();
+                                    }
+
+                                    // Quitte le mode plein écran si actif, puis exécute le callback une
+                                    // fois la sortie effective (gestion de la promesse d'exitFullscreen).
+                                    function exitFullscreenThen(callback) {
+                                        var fsElement = document.fullscreenElement
+                                            || document.webkitFullscreenElement
+                                            || document.msFullscreenElement;
+                                        if (!fsElement) {
+                                            callback();
+                                            return;
+                                        }
+                                        var exit = document.exitFullscreen
+                                            || document.webkitExitFullscreen
+                                            || document.msExitFullscreen;
+                                        if (!exit) {
+                                            callback();
+                                            return;
+                                        }
+                                        try {
+                                            var result = exit.call(document);
+                                            if (result && typeof result.then === "function") {
+                                                result.then(callback).catch(callback);
+                                            } else {
+                                                // Navigateurs sans promesse : attendre l'événement de sortie.
+                                                var done = false;
+                                                var finish = function () {
+                                                    if (done) return;
+                                                    done = true;
+                                                    document.removeEventListener("fullscreenchange", finish);
+                                                    callback();
+                                                };
+                                                document.addEventListener("fullscreenchange", finish);
+                                                setTimeout(finish, 300);
+                                            }
+                                        } catch (e) {
+                                            callback();
+                                        }
+                                    }
+
                                     function showPopupOnce() {
                                         if (reminderShown || !isValidated()) return;
                                         reminderShown = true;
+                                        // Quitter le plein écran AVANT d'afficher le pop-up (non bloquant :
+                                        // le pop-up reste optionnel, l'apprenant peut le fermer).
+                                        exitFullscreenThen(openReminderModal);
+                                    }
+
+                                    function openReminderModal() {
                                         try {
                                             var modalEl = document.getElementById("scorm-submit-reminder-modal");
                                             if (modalEl && window.bootstrap && bootstrap.Modal) {
@@ -712,9 +767,21 @@
                                         popupBtn.addEventListener("click", function () {
                                             popupBtn.disabled = true;
                                             popupBtn.style.pointerEvents = "none";
-                                            // Réactiver puis cliquer le bouton submit natif pour soumettre le form.
-                                            submitBtn.disabled = false;
-                                            submitBtn.click();
+                                            handleScormSubmit();
+                                        });
+                                    }
+
+                                    // Le "X" du pop-up : ferme uniquement la modale, sans soumettre.
+                                    // L'apprenant pourra soumettre plus tard via le bouton en bas de page.
+                                    var popupCloseBtn = document.getElementById("scorm-popup-close-btn");
+                                    if (popupCloseBtn) {
+                                        popupCloseBtn.addEventListener("click", function () {
+                                            var modalEl = document.getElementById("scorm-submit-reminder-modal");
+                                            if (modalEl && window.bootstrap && bootstrap.Modal) {
+                                                var instance = bootstrap.Modal.getOrCreateInstance(modalEl);
+                                                instance.hide();
+                                            }
+                                            document.body.classList.remove("scorm-popup-open");
                                         });
                                     }
 
@@ -960,9 +1027,10 @@
                                 </a>
                                 @endif
                             @else
-                            {{-- Pour SCORM : le bouton de soumission n'est PAS affiché dans la page.
-                                 Il apparaît uniquement dans le pop-up, une fois la formation validée. --}}
-                            <button type="submit" class="btn btn-primary {{ $task->data_type == 'scorm' ? 'd-none' : '' }}" id="submit_store" {{ $task->data_type == 'scorm' ? 'disabled' : '' }}>
+                            {{-- Pour SCORM : le bouton de soumission est affiché en bas de page
+                                 (désactivé jusqu'à la validation de la formation). L'apprenant peut
+                                 soumettre ici OU via le pop-up : les deux déclenchent la même action. --}}
+                            <button type="submit" class="btn btn-primary" id="submit_store" {{ $task->data_type == 'scorm' ? 'disabled' : '' }}>
                                 <i class="ti ti-checklist fs-4"></i>
                                 {{ __('app.submit') }}
                             </button>
