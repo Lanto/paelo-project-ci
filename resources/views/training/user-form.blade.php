@@ -694,7 +694,7 @@
                                     <i class="ti ti-check fs-5 me-2"></i>
                                     {{ __('app.submit_form') }}
                                 </button>
-                                <button type="button" class="btn btn-lg btn-success m-2 px-5 shadow" style="min-width: 220px;">
+                                <button type="submit" class="btn btn-lg btn-success m-2 px-5 shadow" name="allow_trainee_access" value="1" onclick="if(typeof save_signature === 'function') save_signature(); if(typeof save_signature_i === 'function') save_signature_i(); if(typeof save_signature_s === 'function') save_signature_s();" style="min-width: 220px;">
                                     <i class="ti ti-eye fs-5 me-2"></i>
                                     {{ __('app.submit_form_and_allow_trainee_to_view') }}
                                 </button>
