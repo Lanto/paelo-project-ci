@@ -94,8 +94,25 @@ class UserFormController extends Controller
         $is_view = false;
 
         $data = $this->data($request, $is_view);
+
+        if ($this->isTraineeReadOnlyForm($data['user_form'] ?? null))
+        {
+            $data['is_view'] = true;
+        }
         
         return view('training.user-form', $data);
+    }
+
+    /**
+     * Les formulaires de superviseur partagés avec un apprenant sont en lecture seule
+     * pour cet apprenant.
+     */
+    private function isTraineeReadOnlyForm(?UserForm $user_form): bool
+    {
+        return $user_form
+            && $user_form->form->is_supervisor
+            && $user_form->trainee_can_view
+            && (int) $user_form->user_id === (int) $this->user->id;
     }
 
     /**
@@ -436,6 +453,11 @@ class UserFormController extends Controller
             $user_form = UserForm::find($user_form_id);
             $form = $user_form->form;
             $form_id = $form->id;
+
+            if ($this->isTraineeReadOnlyForm($user_form))
+            {
+                abort(403, __('message.unauthorized_access'));
+            }
         }
         else
         {
