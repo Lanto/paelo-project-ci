@@ -4079,13 +4079,24 @@ private function formatTrainingsForPDF($trainings, $isPresentiel = false)
      */
     public function contractorUpdate(Request $request, $locale, $id)
     {
+        $user = User::findOrFail($id);
+        $this->check_company($user);
+
+        if ($request->input('dateofbirth') === '') {
+            $request->merge(['dateofbirth' => null]);
+        }
+        if ($request->input('datestart') === '') {
+            $request->merge(['datestart' => null]);
+        }
+        if ($request->input('datestop') === '') {
+            $request->merge(['datestop' => null]);
+        }
+
         $validatedData = $request->validate([
-            'fname' => 'required|string|max:60',
-            'lname' => 'required|string|max:60',
             'email' => 'nullable|email|max:64',
             'email2' => 'nullable|email|max:64',
             'lang' => 'nullable|string|max:2',
-            'sex' => 'nullable|string|max:1',
+            'sex' => 'nullable|string|max:2',
             'dateofbirth' => 'nullable|date',
             'adress' => 'nullable|string|max:255',
             'phone_number' => 'nullable|string|max:64',
@@ -4093,56 +4104,47 @@ private function formatTrainingsForPDF($trainings, $isPresentiel = false)
             'emergency_phone_number' => 'nullable|string|max:64',
             'datestart' => 'nullable|date',
             'datestop' => 'nullable|date',
-            'position' => 'nullable|string|max:64',
-            'employer_id' => 'nullable|exists:employers,id',
-            'company_id' => 'nullable|exists:companies,id',
             'supervisor' => 'nullable|string|max:64',
-            'location_id' => 'nullable|exists:locations,id',
-            'section_id' => 'nullable|exists:sections,id',
-            'work_id' => 'nullable|exists:works,id',
-            'role_id' => 'nullable|exists:roles,id',
-            'location_id' => 'nullable|exists:locations,id',
-            'subdepartment_id' => 'nullable|exists:subdepartments,id',
-            'department_id' => 'nullable|exists:departments,id',
-            'employer_id' => 'nullable|exists:employers,id',
-            'section_id' => 'nullable|exists:sections,id',
-            'work_id' => 'nullable|exists:works,id',
+            'location_id' => [
+                'nullable',
+                Rule::exists('locations', 'id')->where(
+                    fn ($query) => $query->where('company_id', $user->company_id)
+                ),
+            ],
+            'section_id' => [
+                'nullable',
+                Rule::exists('sections', 'id')->where(
+                    fn ($query) => $query->where('company_id', $user->company_id)
+                ),
+            ],
+            'work_id' => [
+                'nullable',
+                Rule::exists('works', 'id')->where(
+                    fn ($query) => $query->where('company_id', $user->company_id)
+                ),
+            ],
             'authorizer' => 'nullable|exists:users,id',
-
         ]);
-
-        $user = User::findOrFail($id);
-
-        $this->check_company($user);
 
         DB::beginTransaction();
         try {
-            // Update user data
-            $user->update($validatedData);
+            $user->fill($validatedData);
+            $user->save();
 
-            if ($user->save()) {
-                $company = Company::find($this->user->company_id);
-                if ($company->temporary_profil == 1) {
-                    if ($user->authorizer) {
-                        $approver = User::find($user->authorizer);
-                        if ($approver) {
-                            $approverEmail = $approver->email ?: $approver->email2;
-                            \App\Helper\MailHelper::send($approverEmail, new TemporaryApproval($user), null, 'Temporary approval (update) - ' . $approverEmail);
-                        }
+            $company = Company::find($this->user->company_id);
+            if ($company && (int) $company->temporary_profil === 1 && !empty($validatedData['authorizer'])) {
+                $approver = User::find($validatedData['authorizer']);
+                if ($approver) {
+                    $approverEmail = $approver->email ?: $approver->email2;
+                    if ($approverEmail) {
+                        \App\Helper\MailHelper::send(
+                            $approverEmail,
+                            new TemporaryApproval($user),
+                            null,
+                            'Temporary approval (update) - ' . $approverEmail
+                        );
                     }
                 }
-            }
-
-            // Handle role update if role_id is provided
-            if (isset($validatedData['role_id'])) {
-                // Delete existing role
-                UsersRoles::where('user_id', $user->id)->delete();
-
-                // Create new role
-                UsersRoles::create([
-                    'user_id' => $user->id,
-                    'role_id' => $validatedData['role_id']
-                ]);
             }
 
             DB::commit();
@@ -4152,6 +4154,7 @@ private function formatTrainingsForPDF($trainings, $isPresentiel = false)
             DB::rollBack();
             Log::error('Contractor update failed: ' . $e->getMessage());
             return redirect()->back()
+                ->withInput()
                 ->with('error', __('users.update_error') . ': ' . $e->getMessage());
         }
     }
