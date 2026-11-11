@@ -3729,7 +3729,7 @@ private function formatTrainingsForPDF($trainings, $isPresentiel = false)
         $subdepartments = Subdepartment::where('company_id', $this->user->company_id)->get();
         $departments = Department::where('company_id', $this->user->company_id)->get();
         $employers = Employer::where('company_id', $this->user->company_id)->get();
-        $sections = Section::all();
+        $sections = Section::where('company_id', $this->user->company_id)->get();
         $portofregistrys = PortOfRegistry::all();
         $locations = Location::where('company_id', $this->user->company_id)->get();
         $teams = Team::where('company_id', $this->user->company_id)->get();
@@ -3769,7 +3769,12 @@ private function formatTrainingsForPDF($trainings, $isPresentiel = false)
                 'subdepartment_id' => 'nullable|exists:subdepartments,id',
                 'location_id' => 'nullable|exists:locations,id',
                 'employer_id' => 'nullable|exists:employers,id',
-                'section_id' => 'nullable|exists:sections,id',
+                'section_id' => [
+                    'nullable',
+                    Rule::exists('sections', 'id')->where(
+                        fn ($query) => $query->where('company_id', $this->user->company_id)
+                    ),
+                ],
                 'employe_category_id' => 'nullable|exists:employe_category,id',
                 'work_id' => 'nullable|exists:works,id',
                 'team_id' => 'nullable|exists:teams,id',
