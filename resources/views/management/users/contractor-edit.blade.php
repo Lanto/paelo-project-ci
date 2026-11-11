@@ -57,10 +57,12 @@
 
     /* Style pour les champs en lecture seule */
     .page-users-contractor-edit input[readonly],
-    .page-users-contractor-edit select[readonly] {
+    .page-users-contractor-edit input:disabled,
+    .page-users-contractor-edit select:disabled {
         background-color: #e9ecef !important;
         cursor: not-allowed;
         opacity: 0.8;
+        pointer-events: none;
     }
 </style>
 
@@ -76,13 +78,13 @@
                     <div class="col-lg-4">
                         <div class="form-group">
                             <label for="fname">{{ __('users.first_name') }}</label>
-                            <input type="text" class="form-control" id="fname" name="fname" value="{{ $user->fname }}" readonly>
+                            <input type="text" class="form-control" id="fname" value="{{ $user->fname }}" disabled>
                         </div>
                     </div>
                     <div class="col-lg-4">
                         <div class="form-group">
                             <label for="lname">{{ __('users.last_name') }}</label>
-                            <input type="text" class="form-control" id="lname" name="lname" value="{{ $user->lname }}" readonly>
+                            <input type="text" class="form-control" id="lname" value="{{ $user->lname }}" disabled>
                         </div>
                     </div>
                     <div class="col-lg-4">
@@ -162,8 +164,7 @@
                                 };
                             @endphp
                             
-                            <input type="text" class="form-control" value="{{ $roleName }}" readonly>
-                            <input type="hidden" name="role" value="{{ optional($user->role)->id }}">
+                            <input type="text" class="form-control" value="{{ $roleName }}" disabled>
                         </div>
                     </div>
                     <?php 
@@ -262,32 +263,20 @@
                 <div class="row">
                     <div class="col-lg-4">
                         <div class="form-group">
-                            <label for="employer">{{ __('users.employer') }}</label>
-                            <select class="form-control" id="employer" name="employer" readonly>
-                                <option value="">{{ __('app.select') }}</option>
-                                @foreach($employers as $employer)
-                                    <option value="{{ $employer->id }}" {{ $user->employer_id == $employer->id ? 'selected' : '' }}>{{ $employer->name }}</option>
-                                @endforeach
-                            </select>
-                            <input type="hidden" name="employer" value="{{ $user->employer_id }}">
+                            <label>{{ __('users.employer') }}</label>
+                            <input type="text" class="form-control" value="{{ optional($user->employer)->name }}" disabled>
                         </div>
                     </div>
                     <div class="col-lg-4">
                         <div class="form-group">
-                            <label for="companyID">{{ __('users.company') }}</label>
-                            <select class="form-control" id="companyID" name="companyID" readonly>
-                                <option value="">{{ __('app.select') }}</option>
-                                @foreach($companies as $companyOption)
-                                    <option value="{{ $companyOption->id }}" {{ $user->company_id == $companyOption->id ? 'selected' : '' }}>{{ $companyOption->name }}</option>
-                                @endforeach
-                            </select>
-                            <input type="hidden" name="companyID" value="{{ $user->company_id }}">
+                            <label>{{ __('users.company') }}</label>
+                            <input type="text" class="form-control" value="{{ optional($user->company)->name }}" disabled>
                         </div>
                     </div>
                     <div class="col-lg-4">
                         <div class="form-group">
-                            <label for="creatorID">{{ __('users.contractor_responsible') }}</label>
-                            <input type="text" class="form-control" value="{{ optional($user->creator)->lname .' ' . optional($user->creator)->fname }}" readonly>
+                            <label>{{ __('users.contractor_responsible') }}</label>
+                            <input type="text" class="form-control" value="{{ trim(optional($user->creator)->lname . ' ' . optional($user->creator)->fname) }}" disabled>
                         </div>
                     </div>
                 </div>
@@ -295,13 +284,13 @@
                     <div class="col-lg-4">
                         <div class="form-group">
                             <label>{{ __('users.phone_number') }}</label>
-                            <input type="text" class="form-control" value="{{ optional($user->creator)->phone_number }}" readonly>
+                            <input type="text" class="form-control" value="{{ optional($user->creator)->phone_number }}" disabled>
                         </div>
                     </div>
                     <div class="col-lg-4">
                         <div class="form-group">
                             <label>{{ __('users.email') }}</label>
-                            <input type="text" class="form-control" value="{{ optional($user->creator)->email }}" readonly>
+                            <input type="text" class="form-control" value="{{ optional($user->creator)->email ?: optional($user->creator)->email2 }}" disabled>
                         </div>
                     </div>
                 </div>
