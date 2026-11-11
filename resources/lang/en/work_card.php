@@ -137,6 +137,13 @@ return [
         'risk_number' => '# R',
         'legend' => '#T = Task number / #R = Risk from the inspection section',
         'empty_rows' => 'No planned risks yet.',
+        'choose' => 'Choose',
+        'other' => 'Other',
+        'specify' => 'Specify…',
+        'add_row' => 'Add a row',
+        'rows_required' => 'At least one planning row is required.',
+        'updated' => 'Planning saved.',
+        'save_first' => 'Save the work card before completing the planning.',
     ],
     'decision' => [
         'title' => 'Decision',

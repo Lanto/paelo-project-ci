@@ -137,6 +137,13 @@ return [
         'risk_number' => '# R',
         'legend' => '#T = Numéro de la tâche / #R = Risque de la section inspection',
         'empty_rows' => 'Aucun risque planifié pour le moment.',
+        'choose' => 'Choisir',
+        'other' => 'Autre',
+        'specify' => 'Précisez…',
+        'add_row' => 'Ajouter une ligne',
+        'rows_required' => 'Au moins une ligne de planification est obligatoire.',
+        'updated' => 'Planification enregistrée.',
+        'save_first' => 'Enregistrez la carte de travail avant de compléter la planification.',
     ],
     'decision' => [
         'title' => 'Décision',

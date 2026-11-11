@@ -33,6 +33,8 @@ class WorkCards extends Model
 
     public const FITNESS_NO = 'non';
 
+    public const PLAN_ON_SITE_NA = 'na';
+
     /**
      * Colonnes écrites par le superviseur (étape démarrage).
      *
@@ -92,6 +94,18 @@ class WorkCards extends Model
         'task_analyzed',
     ];
 
+    /**
+     * Colonnes de planification écrites par le superviseur.
+     *
+     * @var list<string>
+     */
+    public const SUPERVISOR_PLANNING_ATTRIBUTES = [
+        'exchanges',
+        'exchanges_comment',
+        'rule_id',
+        'plan_on_site',
+    ];
+
     protected $fillable = [
         'created_by',
         'quart',
@@ -113,6 +127,10 @@ class WorkCards extends Model
         'task_observed',
         'safe_zone',
         'safe_zone_comment',
+        'exchanges',
+        'exchanges_comment',
+        'rule_id',
+        'plan_on_site',
     ];
 
     protected $attributes = [
@@ -185,5 +203,15 @@ class WorkCards extends Model
     public function places(): HasMany
     {
         return $this->hasMany(WorkCardPlace::class, 'work_card_id')->orderBy('position');
+    }
+
+    public function rule(): BelongsTo
+    {
+        return $this->belongsTo(Rules::class, 'rule_id');
+    }
+
+    public function planningLines(): HasMany
+    {
+        return $this->hasMany(WorkCardPlanningLine::class, 'work_card_id')->orderBy('position');
     }
 }

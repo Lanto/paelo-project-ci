@@ -137,6 +137,13 @@ return [
         'risk_number' => '# R',
         'legend' => '#T = Número da tarefa / #R = Risco da secção inspeção',
         'empty_rows' => 'Nenhum risco planeado no momento.',
+        'choose' => 'Escolher',
+        'other' => 'Outro',
+        'specify' => 'Especifique…',
+        'add_row' => 'Adicionar uma linha',
+        'rows_required' => 'Pelo menos uma linha de planeamento é obrigatória.',
+        'updated' => 'Planeamento guardado.',
+        'save_first' => 'Guarde o cartão de trabalho antes de completar o planeamento.',
     ],
     'decision' => [
         'title' => 'Decisão',

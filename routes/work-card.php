@@ -25,6 +25,8 @@ Route::middleware(['auth', 'access'])->group(function () {
             Route::put('/complete/{workCard}/worker', [WorkCardsController::class, 'updateByWorker'])->name('work-card.update-worker');
             Route::put('/complete/{workCard}/inspection/worker', [WorkCardsController::class, 'updateInspectionByWorker'])->name('work-card.update-inspection-worker');
             Route::put('/complete/{workCard}/inspection', [WorkCardsController::class, 'updateInspection'])->name('work-card.update-inspection');
+            Route::put('/complete/{workCard}/planning/worker', [WorkCardsController::class, 'updatePlanningByWorker'])->name('work-card.update-planning-worker');
+            Route::put('/complete/{workCard}/planning', [WorkCardsController::class, 'updatePlanning'])->name('work-card.update-planning');
             Route::put('/complete/{workCard}', [WorkCardsController::class, 'update'])->name('work-card.update');
 
             Route::prefix('tools')

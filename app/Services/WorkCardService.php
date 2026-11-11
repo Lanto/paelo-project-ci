@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Models\ControlWays;
+use App\Models\Risks;
 use App\Models\WorkCardInspectionAnswer;
 use App\Models\WorkCardQuestion;
 use App\Models\WorkCards;
+use App\Models\WorkCardTask;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -97,6 +100,42 @@ class WorkCardService
             $this->syncPlaces($workCard, is_array($data['places'] ?? null) ? $data['places'] : []);
 
             return $workCard->load(['inspectionAnswers', 'places']);
+        });
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function updatePlanningBySupervisor(WorkCards $workCard, array $data): WorkCards
+    {
+        $attributes = [];
+
+        foreach (WorkCards::SUPERVISOR_PLANNING_ATTRIBUTES as $attribute) {
+            $attributes[$attribute] = $data[$attribute] ?? null;
+        }
+
+        if ($attributes['plan_on_site'] === null || $attributes['plan_on_site'] === '') {
+            $attributes['plan_on_site'] = WorkCards::PLAN_ON_SITE_NA;
+        }
+
+        $attributes['exchanges_comment'] = $this->nullableString($attributes['exchanges_comment']);
+        $workCard->update($attributes);
+
+        return $workCard->load(['rule', 'planningLines']);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function updatePlanningByWorker(WorkCards $workCard, array $data): WorkCards
+    {
+        return DB::transaction(function () use ($workCard, $data) {
+            $this->syncPlanningLines(
+                $workCard,
+                is_array($data['lines'] ?? null) ? $data['lines'] : [],
+            );
+
+            return $workCard->load(['planningLines']);
         });
     }
 
@@ -221,6 +260,106 @@ class WorkCardService
                 'position' => $index,
             ]);
         }
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $lines
+     */
+    private function syncPlanningLines(WorkCards $workCard, array $lines): void
+    {
+        $workCard->planningLines()->delete();
+
+        $tasks = WorkCardTask::query()
+            ->where('work_card_id', $workCard->id)
+            ->orderBy('position')
+            ->orderBy('id')
+            ->get()
+            ->values();
+        $questions = WorkCardQuestion::query()
+            ->where('company_id', $workCard->company_id)
+            ->where('department_id', $workCard->department_id)
+            ->orderBy('position')
+            ->orderBy('id')
+            ->get()
+            ->values();
+        $risks = Risks::query()
+            ->where('company_id', $workCard->company_id)
+            ->get()
+            ->keyBy('id');
+
+        $position = 0;
+        foreach (array_values($lines) as $line) {
+            if (! is_array($line)) {
+                continue;
+            }
+
+            $task = $tasks->firstWhere('id', (int) ($line['task_id'] ?? 0));
+            $questionIndex = $questions->search(
+                fn (WorkCardQuestion $question): bool => $question->id === (int) ($line['question_id'] ?? 0)
+            );
+            $question = $questionIndex === false ? null : $questions[$questionIndex];
+            $risk = $risks->get((int) ($line['risk_id'] ?? 0));
+            $controlWay = $this->resolveControlWay(
+                (int) $workCard->company_id,
+                isset($line['control_way_id']) ? (int) $line['control_way_id'] : null,
+                is_string($line['control_way_name'] ?? null) ? $line['control_way_name'] : null,
+            );
+
+            if ($task === null || $question === null || $risk === null || $controlWay === null) {
+                continue;
+            }
+
+            $taskNumber = $tasks->search(fn (WorkCardTask $item): bool => $item->id === $task->id);
+
+            $workCard->planningLines()->create([
+                'company_id' => $workCard->company_id,
+                'work_card_task_id' => $task->id,
+                'task_label' => $task->description,
+                'task_number' => ($taskNumber === false ? 0 : $taskNumber) + 1,
+                'work_card_question_id' => $question->id,
+                'question_label' => $question->label,
+                'question_number' => $questionIndex + 1,
+                'is_highlighted' => $question->is_highlighted,
+                'risk_id' => $risk->id,
+                'risk_name' => $risk->name,
+                'control_way_id' => $controlWay->id,
+                'control_way_name' => $controlWay->name,
+                'position' => $position,
+            ]);
+            $position++;
+        }
+    }
+
+    private function resolveControlWay(int $companyId, ?int $id, ?string $name): ?ControlWays
+    {
+        if ($id) {
+            return ControlWays::query()
+                ->where('company_id', $companyId)
+                ->find($id);
+        }
+
+        $name = $this->nullableString($name);
+        if ($name === null) {
+            return null;
+        }
+
+        $needle = mb_strtolower($name);
+        $existing = ControlWays::query()
+            ->where('company_id', $companyId)
+            ->get()
+            ->first(fn (ControlWays $item): bool => mb_strtolower($item->name) === $needle);
+
+        if ($existing !== null) {
+            return $existing;
+        }
+
+        $created = ControlWays::query()->create([
+            'company_id' => $companyId,
+            'name' => $name,
+        ]);
+        LogService::logWorkCardCatalog('created', $created, Auth::user());
+
+        return $created;
     }
 
     private function currentInitials(): ?string
