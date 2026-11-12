@@ -4148,7 +4148,7 @@ private function formatTrainingsForPDF($trainings, $isPresentiel = false)
             }
 
             DB::commit();
-            return redirect()->route('users.approve', [$locale, $user->id])
+            return redirect()->route('users.index_temporary', $locale)
                 ->with('success', __('users.update_success'));
         } catch (\Exception $e) {
             DB::rollBack();

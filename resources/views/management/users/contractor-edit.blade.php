@@ -328,7 +328,7 @@
                 <button type="submit" class="btn btn-success">
                     <i class="fas fa-save"></i> {{ __('app.save') }}
                 </button>
-                <a href="{{ route('users.approve', [$locale, $user->id]) }}" class="btn btn-secondary">
+                <a href="{{ route('users.index_temporary', $locale) }}" class="btn btn-secondary">
                     <i class="fas fa-arrow-left"></i> {{ __('app.back') }}
                 </a>
         </div>
