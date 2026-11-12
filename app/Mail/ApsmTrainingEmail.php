@@ -267,7 +267,7 @@ class ApsmTrainingEmail extends Mailable
                 \Log::info('Responsable DEMO ajouté en CC');
                 break;
 
-            case 'eldorado gold québec':
+            case 'Eldorado Gold Québec':
                 $ccAddresses[] = new Address('Stephanie.Bouchard@eldoradogold.com', 'Stephanie Bouchard');
                 \Log::info('Responsable Eldorado ajouté en CC');
                 break;

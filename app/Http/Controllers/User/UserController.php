@@ -156,7 +156,7 @@ class UserController extends Controller
         $supervisor_id = $request->input('supervisor_id', 0);
         $data['supervisors'] = User::where('id', $supervisor_id)->get();
 
-        $users = $this->get_qb($is_temporary)->with(['team', 'section', 'subjob'])->paginate($this->setting->paginate);
+        $users = $this->get_qb($is_temporary)->with(['team', 'section', 'subjob', 'work'])->paginate($this->setting->paginate);
         $data['users'] = $users;
 
         $data['parameters'] = $parameters;
@@ -254,7 +254,7 @@ class UserController extends Controller
         $sortBy = request('sort_by', 'uid');
         $sortDir = request('sort_dir', 'asc');
         $allowed = ['uid', 'fname', 'lname', 'username','role_id','work_id','job_family_id','subjobs_id','email','email2','lang','sex','datestart','datestop','department_id','subdepartment_id','employe_category_id','employer_id','team_id','lockout','job_status','status','date_last_login'];
-        $allowed = ['uid', 'fname', 'lname', 'username', 'role_id', 'work_id','job_family_id','subjobs_id','email', 'email2', 'lang', 'sex', 'datestart', 'datestop', 'department_id', 'subdepartment_id', 'employe_category_id', 'lockout', 'job_status', 'status', 'date_last_login'];
+        $allowed = ['uid', 'fname', 'lname', 'username', 'role_id', 'work_id','job_family_id','subjobs_id','email', 'email2', 'lang', 'sex', 'datestart', 'datestop', 'section_id', 'department_id', 'subdepartment_id', 'employe_category_id', 'location_id', 'employer_id', 'lockout', 'job_status', 'status', 'date_last_login', 'dateofbirth'];
 
         if (!in_array($sortBy, $allowed)) $sortBy = 'uid';
         if (!in_array(strtolower($sortDir), ['asc', 'desc'])) $sortDir = 'asc';
