@@ -3649,10 +3649,18 @@ private function formatTrainingsForPDF($trainings, $isPresentiel = false)
             }
         }
 
-        // Statut
+        // Statut : terminé si attestation/certification obtenue (ou présentiel 100%).
         $isCompleted = ($training->attestation && $training->attest_date)
             || ($training->certification && $training->cert_date)
             || ($isPresentiel && $progressValue >= 100);
+
+        // IMPORTANT : pour les procédures en ligne (et autres catégories), la colonne
+        // user_training.progress n'est pas toujours renseignée même quand la
+        // formation est terminée -> on affichait "Terminé" mais "0%". Si la
+        // formation est terminée, la progression est forcément 100%.
+        if ($isCompleted) {
+            $progressValue = 100;
+        }
 
         if ($isCompleted) {
             $status = __('app.completed');

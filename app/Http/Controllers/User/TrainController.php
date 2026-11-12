@@ -168,11 +168,51 @@ class TrainController extends Controller
                     $user_training->track_record_duration = $this->sec_to_time_full($track_record_duration);
                     // $completed_info = $this->completed_info($user_training);
                     $completed_info = AppController::completed_info($user_training, true);
-                    $user_training->is_completed = $completed_info['completed'];
+                    $is_completed = $completed_info['completed'];
+
+                    // RÈGLE : si la formation a un examen (score calculé sur les
+                    // modules de type Exam) et que le score obtenu est INFÉRIEUR
+                    // au seuil de réussite configuré, la formation reste "en cours"
+                    // (carte jaune, bouton "Continuer") même si toutes les questions
+                    // ont été répondues. Un examen échoué n'est pas une réussite.
+                    // Le score vaut 100 quand aucun examen n'existe (voir completed_info),
+                    // donc la comparaison au seuil est sans effet pour ces formations.
+                    $passing_threshold = ($user_training->training && $user_training->training->threshold > 0)
+                        ? (int) $user_training->training->threshold
+                        : 80;
+                    $exam_failed = false;
+                    if ($is_completed && (int) $completed_info['score'] < $passing_threshold) {
+                        $is_completed = false;
+                        $exam_failed = true; // examen tenté mais seuil non atteint
+                    }
+
+                    $user_training->passing_threshold = $passing_threshold;
+                    $user_training->exam_failed = $exam_failed;
+                    $user_training->is_completed = $is_completed;
                     $user_training->score = $completed_info['score'];
                     $user_training->date = $completed_info['date'];
+
+                    // Rang de tri (même logique d'affichage que la vue train.index) :
+                    // 0 = en cours (jaune) : non terminée mais commencée, ou examen échoué
+                    // 1 = à faire (rouge) : non terminée et jamais commencée
+                    // 2 = terminée (vert)
+                    if ($is_completed) {
+                        $sort_rank = 2;
+                    } elseif ($track_record_duration > 0 || $exam_failed) {
+                        $sort_rank = 0;
+                    } else {
+                        $sort_rank = 1;
+                    }
+                    $user_training->sort_rank = $sort_rank;
+
                     $user_trainings[$i] = $user_training;
                 }
+
+                // Toujours afficher : en cours (jaune), puis à faire (rouge), puis terminées (vert).
+                // On conserve l'ordre d'origine (par id) à l'intérieur de chaque groupe.
+                $user_trainings = $user_trainings
+                    ->sortBy('sort_rank', SORT_REGULAR, false)
+                    ->values();
             }
             $data["user_trainings"] = $user_trainings;
             $data["category_id"] = $category_id;

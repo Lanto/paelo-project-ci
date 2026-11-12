@@ -167,7 +167,7 @@
                                 {{ __('app.completed_by_supervisor') }}
                             </div>
                             @endif
-                            <div class="card-header text-bg-{{ $user_training->is_completed ? 'success' : ($user_training->track_record_duration_second ? 'warning' : 'danger') }}">
+                            <div class="card-header text-bg-{{ $user_training->is_completed ? 'success' : (($user_training->track_record_duration_second || !empty($user_training->exam_failed)) ? 'warning' : 'danger') }}">
                                 <h4 class="mb-0 text-white card-title">{{ $user_training->training->name }}</h4>
                             </div>
                             @if (!in_array($user_training->training->category->id, array(0/*2*/)))
@@ -179,8 +179,8 @@
                                 @endif
                             </div>
                             @endif
-                            @if ($user_training->is_completed && $user_training->date)
-                            @if ($user_training->score >= 80)
+                            @if (($user_training->is_completed || !empty($user_training->exam_failed)) && $user_training->date)
+                            @if ($user_training->is_completed && $user_training->score >= ($user_training->passing_threshold ?? 80))
                             <div class="training-card-info-bottom-left certificate-badge">
                                 <div class="d-flex align-items-center">
                                     <span class="star-symbol text-warning me-2">★</span>
@@ -231,7 +231,7 @@
                                         @endif
                                        
                                         <div>
-                                            @if (!$user_training->track_record_duration_second)
+                                            @if (!$user_training->track_record_duration_second && empty($user_training->exam_failed))
                                                 @if ($user_training->is_completed)
                                                 <a href="{{ $category->id == 3 ? route('user-training.trainee', [$locale, 'id' => $user_training->id]) : route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-success align-items-center gap-1 fs-3 mt-1 w-100">
                                                     <i class="ti ti-check fs-4"></i>
