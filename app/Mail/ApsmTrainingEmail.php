@@ -266,6 +266,32 @@ class ApsmTrainingEmail extends Mailable
                 $ccAddresses[] = new Address('mario@paelo.ca', 'Mario Paelo');
                 \Log::info('Responsable DEMO ajouté en CC');
                 break;
+
+            case 'eldorado gold québec':
+                $ccAddresses[] = new Address('Stephanie.Bouchard@eldoradogold.com', 'Stephanie Bouchard');
+                \Log::info('Responsable Eldorado ajouté en CC');
+                break;
+
+            case 'Galaxy Lithium (Canada) Inc. | Rio Tinto':            
+                $ccAddresses[] = new Address('marc.rivest@riotinto.com', 'Marc Rivest');
+                \Log::info('Responsable Galaxy Lithium ajouté en CC');
+                break;
+
+            case 'Nouveau Monde Graphite':
+                $ccAddresses[] = new Address('aboffredo@nmg.com', 'A. Boffredo');
+                \Log::info('Responsable Nouveau Monde Graphite ajouté en CC');
+                break;
+
+            case 'Mine Westwood IAMGOLD':
+                $ccAddresses[] = new Address('marilyn_chartier@iamgold.com', 'Marilyn Chartier');
+                \Log::info('Responsable Mine Westwood IAMGOLD ajouté en CC');
+                break;
+
+            case 'Groupe Minier Windfall':
+                $ccAddresses[] = new Address('Marie-Josee.Tremblay@goldfields.com', 'Marie-Josée Tremblay');
+                $ccAddresses[] = new Address('formation@goldfields.com', 'Formation Goldfields');
+                \Log::info('Responsables Groupe Minier Windfall ajoutés en CC');
+                break;
                 
             default:
                 \Log::info('Aucun responsable CC trouvé pour cette compagnie', [
