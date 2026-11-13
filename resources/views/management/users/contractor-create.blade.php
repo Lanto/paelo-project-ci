@@ -467,6 +467,22 @@
                                             @enderror
                                         </div>
                                     </div>
+                                    <div class="col-lg-4">
+                                        <div class="form-group">
+                                            <label for="section_id">{{ __('users.section') }}</label>
+                                            <select class="form-control @error('section_id') is-invalid @enderror" id="section_id" name="section_id">
+                                                <option value="">{{ __('app.select') }}</option>
+                                                @foreach($sections as $section)
+                                                    <option value="{{ $section->id }}" {{ old('section_id') == $section->id ? 'selected' : '' }}>
+                                                        {{ $section->name }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                            @error('section_id')
+                                                <span class="invalid-feedback">{{ $message }}</span>
+                                            @enderror
+                                        </div>
+                                    </div>
                                 </div>
                             </fieldset>
 

@@ -99,8 +99,41 @@
             </div>
             <div class="card-body">
                 <form action="{{ route('training.live-reading.index', [$locale]) }}" method="GET">
-                    <div class="mt-3">
-                        {{ $live_readings->appends(request()->query())->links() }}
+                    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mt-3 mb-3">
+                        <div class="text-muted">
+                            @if ($live_readings->total())
+                                {{ __('pagination.Showing') }}
+                                {{ $live_readings->firstItem() }}
+                                {{ __('pagination.to') }}
+                                {{ $live_readings->lastItem() }}
+                                {{ __('pagination.of') }}
+                                {{ $live_readings->total() }}
+                                {{ __('pagination.results') }}
+                            @endif
+                        </div>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="btn-group">
+                                <button class="btn btn-secondary dropdown-toggle" type="button" id="liveReadingExportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="ti ti-file-export fs-4"></i>
+                                    {{ __('app.export') }}
+                                </button>
+                                <ul class="dropdown-menu" aria-labelledby="liveReadingExportDropdown">
+                                    <li>
+                                        <a href="{{ route('training.live-reading.export', ['locale' => $locale, 'format' => 'csv', 'search' => $search]) }}" class="dropdown-item">
+                                            <i class="ti ti-file-type-csv fs-5"></i>
+                                            {{ __('app.csv') }}
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="{{ route('training.live-reading.export', ['locale' => $locale, 'format' => 'xlsx', 'search' => $search]) }}" class="dropdown-item">
+                                            <i class="ti ti-file-type-xls fs-5"></i>
+                                            {{ __('app.excel') }}
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                            {{ $live_readings->appends(request()->query())->links('training.live-reading.pagination') }}
+                        </div>
                     </div>
                     <div class="{{ $setting->table_div_class }}">
                         <table class="{{ $setting->table_class }}">

@@ -360,7 +360,7 @@ class UserController extends Controller
         $user = User::with(['user_forms.form'])->findOrFail($id);
         $this->check_company($user); //null
 
-        
+
         $companies = Company::all();
         $placeofbirths = PlaceOfBirth::where('company_id', $this->company->id)->get();
         $subdepartments = Subdepartment::where('company_id', $this->company->id)->get();
@@ -1692,6 +1692,55 @@ class UserController extends Controller
         }
 
         return 'in_progress';
+    }
+
+    /**
+     * @return array{percent: int, roles: array{trainee: int, instructor: int, supervisor: int}|null}
+     */
+    private function traineeTrainingProgress(object $row): array
+    {
+        $categoryId = (int) $row->category_id;
+        $isBooklet = $categoryId === 3;
+        $completed = ($row->attestation && $row->attest_date)
+            || ($row->certification && $row->cert_date);
+
+        if ($completed) {
+            return [
+                'percent' => 100,
+                'roles' => $isBooklet ? ['trainee' => 100, 'instructor' => 100, 'supervisor' => 100] : null,
+            ];
+        }
+
+        $total = (int) $row->total_tasks;
+        if ($total === 0) {
+            return [
+                'percent' => 0,
+                'roles' => $isBooklet ? ['trainee' => 0, 'instructor' => 0, 'supervisor' => 0] : null,
+            ];
+        }
+
+        // Carnet : progression distincte de l'apprenti, de l'instructeur et du superviseur.
+        if ($isBooklet) {
+            $roles = [
+                'trainee' => (int) round(((int) $row->mastered_tasks / $total) * 100),
+                'instructor' => (int) round(((int) $row->instructor_tasks / $total) * 100),
+                'supervisor' => (int) round(((int) $row->supervisor_tasks / $total) * 100),
+            ];
+
+            return [
+                'percent' => $roles['trainee'],
+                'roles' => $roles,
+            ];
+        }
+
+        $done = $categoryId === 1
+            ? (int) $row->answered_tasks
+            : ($categoryId === 2 ? (int) $row->trainee_checked : (int) $row->mastered_tasks);
+
+        return [
+            'percent' => (int) round(($done / $total) * 100),
+            'roles' => null,
+        ];
     }
 
     private function getAssignedTraineeIds(int $userId)
@@ -3688,7 +3737,7 @@ private function formatTrainingsForPDF($trainings, $isPresentiel = false)
         $subdepartments = Subdepartment::where('company_id', $this->user->company_id)->get();
         $departments = Department::where('company_id', $this->user->company_id)->get();
         $employers = Employer::where('company_id', $this->user->company_id)->get();
-        $sections = Section::all();
+        $sections = Section::where('company_id', $this->user->company_id)->get();
         $portofregistrys = PortOfRegistry::all();
         $locations = Location::where('company_id', $this->user->company_id)->get();
         $teams = Team::where('company_id', $this->user->company_id)->get();
@@ -3728,7 +3777,12 @@ private function formatTrainingsForPDF($trainings, $isPresentiel = false)
                 'subdepartment_id' => 'nullable|exists:subdepartments,id',
                 'location_id' => 'nullable|exists:locations,id',
                 'employer_id' => 'nullable|exists:employers,id',
-                'section_id' => 'nullable|exists:sections,id',
+                'section_id' => [
+                    'nullable',
+                    Rule::exists('sections', 'id')->where(
+                        fn ($query) => $query->where('company_id', $this->user->company_id)
+                    ),
+                ],
                 'employe_category_id' => 'nullable|exists:employe_category,id',
                 'work_id' => 'nullable|exists:works,id',
                 'team_id' => 'nullable|exists:teams,id',
@@ -4001,9 +4055,9 @@ private function formatTrainingsForPDF($trainings, $isPresentiel = false)
         $locations = Location::where('company_id', $this->user->company_id)->get();
         $subdepartments = Subdepartment::where('company_id', $this->user->company_id)->get();
         $departments = Department::where('company_id', $this->user->company_id)->get();
-        $employers = Employer::all();
-        $sections = Section::all();
-        $works = Work::all();
+        $employers = Employer::where('company_id', $user->company_id)->get();
+        $sections = Section::where('company_id', $user->company_id)->get();
+        $works = Work::where('company_id', $user->company_id)->get();
         $jobs_family = JobFamily::where('company_id', $this->user->company_id)->get();
         $subjobs = Subjob::where('company_id', $this->user->company_id)->get();
         $roles = Role::all();
@@ -4033,13 +4087,24 @@ private function formatTrainingsForPDF($trainings, $isPresentiel = false)
      */
     public function contractorUpdate(Request $request, $locale, $id)
     {
+        $user = User::findOrFail($id);
+        $this->check_company($user);
+
+        if ($request->input('dateofbirth') === '') {
+            $request->merge(['dateofbirth' => null]);
+        }
+        if ($request->input('datestart') === '') {
+            $request->merge(['datestart' => null]);
+        }
+        if ($request->input('datestop') === '') {
+            $request->merge(['datestop' => null]);
+        }
+
         $validatedData = $request->validate([
-            'fname' => 'required|string|max:60',
-            'lname' => 'required|string|max:60',
             'email' => 'nullable|email|max:64',
             'email2' => 'nullable|email|max:64',
             'lang' => 'nullable|string|max:2',
-            'sex' => 'nullable|string|max:1',
+            'sex' => 'nullable|string|max:2',
             'dateofbirth' => 'nullable|date',
             'adress' => 'nullable|string|max:255',
             'phone_number' => 'nullable|string|max:64',
@@ -4047,65 +4112,57 @@ private function formatTrainingsForPDF($trainings, $isPresentiel = false)
             'emergency_phone_number' => 'nullable|string|max:64',
             'datestart' => 'nullable|date',
             'datestop' => 'nullable|date',
-            'position' => 'nullable|string|max:64',
-            'employer_id' => 'nullable|exists:employers,id',
-            'company_id' => 'nullable|exists:companies,id',
             'supervisor' => 'nullable|string|max:64',
-            'location_id' => 'nullable|exists:locations,id',
-            'section_id' => 'nullable|exists:sections,id',
-            'work_id' => 'nullable|exists:works,id',
-            'role_id' => 'nullable|exists:roles,id',
-            'location_id' => 'nullable|exists:locations,id',
-            'subdepartment_id' => 'nullable|exists:subdepartments,id',
-            'department_id' => 'nullable|exists:departments,id',
-            'employer_id' => 'nullable|exists:employers,id',
-            'section_id' => 'nullable|exists:sections,id',
-            'work_id' => 'nullable|exists:works,id',
+            'location_id' => [
+                'nullable',
+                Rule::exists('locations', 'id')->where(
+                    fn ($query) => $query->where('company_id', $user->company_id)
+                ),
+            ],
+            'section_id' => [
+                'nullable',
+                Rule::exists('sections', 'id')->where(
+                    fn ($query) => $query->where('company_id', $user->company_id)
+                ),
+            ],
+            'work_id' => [
+                'nullable',
+                Rule::exists('works', 'id')->where(
+                    fn ($query) => $query->where('company_id', $user->company_id)
+                ),
+            ],
             'authorizer' => 'nullable|exists:users,id',
-
         ]);
-
-        $user = User::findOrFail($id);
-
-        $this->check_company($user);
 
         DB::beginTransaction();
         try {
-            // Update user data
-            $user->update($validatedData);
+            $user->fill($validatedData);
+            $user->save();
 
-            if ($user->save()) {
-                $company = Company::find($this->user->company_id);
-                if ($company->temporary_profil == 1) {
-                    if ($user->authorizer) {
-                        $approver = User::find($user->authorizer);
-                        if ($approver) {
-                            $approverEmail = $approver->email ?: $approver->email2;
-                            \App\Helper\MailHelper::send($approverEmail, new TemporaryApproval($user), null, 'Temporary approval (update) - ' . $approverEmail);
-                        }
+            $company = Company::find($this->user->company_id);
+            if ($company && (int) $company->temporary_profil === 1 && !empty($validatedData['authorizer'])) {
+                $approver = User::find($validatedData['authorizer']);
+                if ($approver) {
+                    $approverEmail = $approver->email ?: $approver->email2;
+                    if ($approverEmail) {
+                        \App\Helper\MailHelper::send(
+                            $approverEmail,
+                            new TemporaryApproval($user),
+                            null,
+                            'Temporary approval (update) - ' . $approverEmail
+                        );
                     }
                 }
             }
 
-            // Handle role update if role_id is provided
-            if (isset($validatedData['role_id'])) {
-                // Delete existing role
-                UsersRoles::where('user_id', $user->id)->delete();
-
-                // Create new role
-                UsersRoles::create([
-                    'user_id' => $user->id,
-                    'role_id' => $validatedData['role_id']
-                ]);
-            }
-
             DB::commit();
-            return redirect()->route('users.approve', [$locale, $user->id])
+            return redirect()->route('users.index_temporary', $locale)
                 ->with('success', __('users.update_success'));
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Contractor update failed: ' . $e->getMessage());
             return redirect()->back()
+                ->withInput()
                 ->with('error', __('users.update_error') . ': ' . $e->getMessage());
         }
     }
@@ -5846,55 +5903,6 @@ private function formatTrainingsForPDF($trainings, $isPresentiel = false)
         return [
             'employer_id.required' => __('users.employer_required_for_contractor_responsible'),
             'employer_id.exists' => __('users.employer_required_for_contractor_responsible'),
-        ];
-    }
-
-    /**
-     * @return array{percent: int, roles: array{trainee: int, instructor: int, supervisor: int}|null}
-     */
-    private function traineeTrainingProgress(object $row): array
-    {
-        $categoryId = (int) $row->category_id;
-        $isBooklet = $categoryId === 3;
-        $completed = ($row->attestation && $row->attest_date)
-            || ($row->certification && $row->cert_date);
-
-        if ($completed) {
-            return [
-                'percent' => 100,
-                'roles' => $isBooklet ? ['trainee' => 100, 'instructor' => 100, 'supervisor' => 100] : null,
-            ];
-        }
-
-        $total = (int) $row->total_tasks;
-        if ($total === 0) {
-            return [
-                'percent' => 0,
-                'roles' => $isBooklet ? ['trainee' => 0, 'instructor' => 0, 'supervisor' => 0] : null,
-            ];
-        }
-
-        // Carnet : progression distincte de l'apprenti, de l'instructeur et du superviseur.
-        if ($isBooklet) {
-            $roles = [
-                'trainee' => (int) round(((int) $row->mastered_tasks / $total) * 100),
-                'instructor' => (int) round(((int) $row->instructor_tasks / $total) * 100),
-                'supervisor' => (int) round(((int) $row->supervisor_tasks / $total) * 100),
-            ];
-
-            return [
-                'percent' => $roles['trainee'],
-                'roles' => $roles,
-            ];
-        }
-
-        $done = $categoryId === 1
-            ? (int) $row->answered_tasks
-            : ($categoryId === 2 ? (int) $row->trainee_checked : (int) $row->mastered_tasks);
-
-        return [
-            'percent' => (int) round(($done / $total) * 100),
-            'roles' => null,
         ];
     }
 }

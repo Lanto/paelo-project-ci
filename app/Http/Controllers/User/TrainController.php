@@ -35,8 +35,14 @@ class TrainController extends Controller
                                     ->where('user_forms.user_id', $this->user->id)
                                     ->where('user_forms.category_id', $category_id)
                                     ->where('user_forms.active', 1)
-                                    ->where('forms.is_supervisor', 0)
                                     ->where('forms.is_meeting', 0)
+                                    ->where(function ($query) {
+                                        $query->where('forms.is_supervisor', 0)
+                                            ->orWhere(function ($supervisorQuery) {
+                                                $supervisorQuery->where('forms.is_supervisor', 1)
+                                                    ->where('user_forms.trainee_can_view', 1);
+                                            });
+                                    })
                                     ->get();
                 // Formulaires de rencontre originaux (vierges - non complétés)
                 $meeting_user_forms_original = UserForm::select('user_forms.*')
