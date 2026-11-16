@@ -17,7 +17,8 @@ class EtablissementController extends Controller
      */
     public function index(Request $request)
     {
-        $etablissementsQuery = Etablissement::with(['company', 'document']);
+        $etablissementsQuery = Etablissement::with(['company', 'document'])
+            ->where('company_id', auth()->user()->company_id);
 
         if ($request->filled('name')) {
             $etablissementsQuery->where('name', 'like', '%' . $request->input('name') . '%');

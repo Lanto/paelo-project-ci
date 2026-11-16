@@ -152,6 +152,18 @@
                                         </a>
                                     </th>
                                     <th>
+                                        <a href="{{ $sortUrl('section_id') }}" class="sortable-col">
+                                            {{ __('users.section') }}
+                                            {!! $sortIcon('section_id') !!}
+                                        </a>
+                                    </th>
+                                    <th>
+                                        <a href="{{ $sortUrl('work_id') }}" class="sortable-col">
+                                            {{ __('users.job') }}
+                                            {!! $sortIcon('work_id') !!}
+                                        </a>
+                                    </th>
+                                    <th>
                                         <a href="{{ $sortUrl('department_id') }}" class="sortable-col">
                                             {{ __('users.department') }}
                                             {!! $sortIcon('department_id') !!}
@@ -228,6 +240,22 @@
                                     </th>
                                     <th>
                                         <input type="text" class="form-control daterange" id="datestop" name="datestop" />
+                                    </th>
+                                    <th>
+                                        <select class="form-select select2" id="section_id" name="section_id" aria-label="{{ __('users.section') }}">
+                                            <option value="">&nbsp;</option>
+                                            @foreach ($sections as $section)
+                                            <option value="{{ $section->id }}">{{ $section->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </th>
+                                    <th>
+                                        <select class="form-select select2" id="work_id" name="work_id" aria-label="{{ __('users.job') }}">
+                                            <option value="">&nbsp;</option>
+                                            @foreach ($works as $work)
+                                            <option value="{{ $work->id }}">{{ $work->name }}</option>
+                                            @endforeach
+                                        </select>
                                     </th>
                                     <th>
                                         <select class="form-select select2" id="department_id" name="department_id" aria-label="{{ __('app.department') }}">
@@ -342,6 +370,8 @@
                                     </td>
                                     <td>{{ $user->datestart }}</td>
                                     <td>{{ $user->datestop }}</td>
+                                    <td>{{ optional($user->section)->name }}</td>
+                                    <td>{{ optional($user->work)->name }}</td>
                                     <td>{{ optional(($user->department))->name }}</td>
                                     <td>{{ optional(($user->subdepartment))->name }}</td>
                                     <td>{{ optional(($user->location))->name }}</td>
