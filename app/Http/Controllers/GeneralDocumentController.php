@@ -28,6 +28,7 @@ class GeneralDocumentController extends Controller
         }
 
         $documents = GeneralDocument::with('company')
+            ->where('company_id', auth()->user()->company_id)
             ->when($search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
@@ -167,9 +168,12 @@ class GeneralDocumentController extends Controller
         $search = $request->input('search');
         
         $documents = GeneralDocument::with('company')
-            ->where('name', 'like', "%{$search}%")
-            ->orWhereHas('company', function($query) use ($search) {
-                $query->where('name', 'like', "%{$search}%");
+            ->where('company_id', auth()->user()->company_id)
+            ->where(function ($query) use ($search) {
+                $query->where('name', 'like', "%{$search}%")
+                    ->orWhereHas('company', function ($companyQuery) use ($search) {
+                        $companyQuery->where('name', 'like', "%{$search}%");
+                    });
             })
             ->paginate(10);
 

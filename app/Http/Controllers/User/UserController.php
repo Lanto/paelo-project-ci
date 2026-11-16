@@ -1523,6 +1523,35 @@ class UserController extends Controller
             })->values();
         }
 
+        $showAll = $request->input('show_all') === '1';
+        $totalTrainees = $trainees->count();
+        $perPage = 50;
+        $page = max(1, (int) $request->input('page', 1));
+
+        if ($showAll) {
+            $trainees = new \Illuminate\Pagination\LengthAwarePaginator(
+                $trainees->values(),
+                $totalTrainees,
+                max($totalTrainees, 1),
+                1,
+                [
+                    'path' => $request->url(),
+                    'query' => $request->query(),
+                ]
+            );
+        } else {
+            $trainees = new \Illuminate\Pagination\LengthAwarePaginator(
+                $trainees->forPage($page, $perPage)->values(),
+                $totalTrainees,
+                $perPage,
+                $page,
+                [
+                    'path' => $request->url(),
+                    'query' => $request->query(),
+                ]
+            );
+        }
+
         return view('management.users.mytrainees', [
             'trainees' => $trainees,
             'allTrainees' => $allTrainees ?? collect(),
@@ -1533,6 +1562,7 @@ class UserController extends Controller
             'dossierFilter' => $dossierFilter,
             'dossiers' => $dossiers,
             'dossierSummary' => $dossierSummary,
+            'showAll' => $showAll,
         ]);
     }
 
