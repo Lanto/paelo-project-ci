@@ -314,9 +314,15 @@
                                             </td>
                                             <td>{{ $user_form->form->name }}</td>
                                             <td class="table-actions">
+                                                @if ($user_form->form->is_supervisor && $user_form->trainee_can_view)
+                                                <a href="{{ route('user-form.view-form-id', [$locale, $user_form->id]) }}" data-bs-toggle-tooltip="{{ __('app.view') }}">
+                                                    <i class="ti ti-eye fs-6 text-primary"></i>
+                                                </a>
+                                                @else
                                                 <a href="{{ route('user-form.edit-form-id', [$locale, $user_form->id]) }}" data-bs-toggle-tooltip="{{ __('app.start') }}">
                                                     <i class="ti ti-player-play fs-6 text-primary"></i>
                                                 </a>
+                                                @endif
                                             </td>
                                         </tr>
                                         @endforeach

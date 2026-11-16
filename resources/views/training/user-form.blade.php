@@ -528,6 +528,50 @@
         background-color: #f8f9fa;
     }
 
+    .submit-confirm-modal .modal-content {
+        border: 0;
+        border-radius: 18px;
+        overflow: hidden;
+    }
+
+    .submit-confirm-modal .modal-header,
+    .submit-confirm-modal .modal-footer {
+        padding: 22px 28px;
+    }
+
+    .submit-confirm-modal .modal-body {
+        padding: 24px 28px;
+    }
+
+    .submit-confirm-modal .modal-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: #eef2ff;
+    }
+
+    .submit-confirm-modal .selected-user-box,
+    .submit-confirm-modal .trainee-access-warning {
+        padding: 16px;
+        border-radius: 8px;
+        background: #f5f7fb;
+    }
+
+    .submit-confirm-modal .trainee-access-warning {
+        border-left: 4px solid #5d87ff;
+        background: #f0f3fb;
+    }
+
+    .submit-confirm-modal .trainee-access-confirmation {
+        padding: 16px;
+        border-left: 4px solid #13b8a6;
+        border-radius: 8px;
+        background: #eaf9f6;
+    }
+
 </style>
 
 <div class="main-content container-fluid">
@@ -652,10 +696,21 @@
                                     <i class="ti ti-device-floppy fs-5 me-2"></i>
                                     {{ __('app.save_the_form_as_it_is') }}
                                 </button>
+                                @if ($form->is_supervisor)
+                                <button type="button" class="btn btn-lg btn-success m-2 px-5 shadow" data-bs-toggle="modal" data-bs-target="#submitWithoutTraineeAccessModal" style="min-width: 220px;">
+                                    <i class="ti ti-check fs-5 me-2"></i>
+                                    {{ __('app.submit_form') }}
+                                </button>
+                                <button type="button" class="btn btn-lg btn-success m-2 px-5 shadow" data-bs-toggle="modal" data-bs-target="#submitWithTraineeAccessModal" style="min-width: 220px;">
+                                    <i class="ti ti-eye fs-5 me-2"></i>
+                                    {{ __('app.submit_form_and_allow_trainee_to_view') }}
+                                </button>
+                                @else
                                 <button type="submit" class="btn btn-lg btn-success m-2 px-5 shadow" name="is_submitted" value="1" onclick="if(typeof save_signature === 'function') save_signature(); if(typeof save_signature_i === 'function') save_signature_i(); if(typeof save_signature_s === 'function') save_signature_s();" style="min-width: 220px;">
                                     <i class="ti ti-check fs-5 me-2"></i>
                                     {{ __('app.submit_form') }}
                                 </button>
+                                @endif
                                 @else
                                 <button type="submit" class="btn btn-lg btn-primary m-2 px-5 shadow" name="is_submitted" value="1" onclick="if(typeof save_signature === 'function') save_signature(); if(typeof save_signature_i === 'function') save_signature_i(); if(typeof save_signature_s === 'function') save_signature_s();" style="min-width: 220px;">
                                     <i class="ti ti-device-floppy fs-5 me-2"></i>
@@ -665,6 +720,96 @@
                             </div>
                         </div>
                         </form>
+                        @if ($form->is_supervisor)
+                        @php
+                            $selected_user = $assigned_training
+                                ? $assigned_training->user
+                                : ($user_form->user ?? null);
+                            $selected_user_name = $selected_user
+                                ? trim(($selected_user->fname ?? '') . ' ' . ($selected_user->lname ?? ''))
+                                : '';
+                        @endphp
+                        <div class="modal fade submit-confirm-modal" id="submitWithoutTraineeAccessModal" tabindex="-1" aria-labelledby="submitWithoutTraineeAccessModalLabel" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content shadow-lg">
+                                    <div class="modal-header">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <span class="modal-icon">
+                                                <i class="ti ti-lock fs-6 text-dark"></i>
+                                            </span>
+                                            <h4 class="modal-title fw-bold mb-0" id="submitWithoutTraineeAccessModalLabel">
+                                                {{ __('app.submit_without_trainee_access_question') }}
+                                            </h4>
+                                        </div>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('app.cancel') }}"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="selected-user-box mb-4">
+                                            <div class="text-muted mb-1">{{ __('app.selected_user') }}</div>
+                                            <div class="fw-bold text-dark submit-modal-selected-user" data-fallback-name="{{ $selected_user_name }}">
+                                                {{ $selected_user_name }}
+                                            </div>
+                                        </div>
+                                        <p class="fs-4 lh-lg mb-4">
+                                            {{ __('app.submit_without_trainee_access_description') }}
+                                        </p>
+                                        <div class="trainee-access-warning">
+                                            <div class="fw-bold mb-1">{{ __('app.trainee_cannot_view_form') }}</div>
+                                            <div>{{ __('app.form_kept_without_trainee_access') }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">
+                                            {{ __('app.cancel') }}
+                                        </button>
+                                        <button type="submit" form="userFormMain" name="is_submitted" value="1" class="btn btn-success px-4" data-bs-dismiss="modal" onclick="if(typeof save_signature === 'function') save_signature(); if(typeof save_signature_i === 'function') save_signature_i(); if(typeof save_signature_s === 'function') save_signature_s();">
+                                            {{ __('app.confirm_without_trainee_access') }}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal fade submit-confirm-modal" id="submitWithTraineeAccessModal" tabindex="-1" aria-labelledby="submitWithTraineeAccessModalLabel" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content shadow-lg">
+                                    <div class="modal-header">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <span class="modal-icon">
+                                                <i class="ti ti-eye fs-6 text-dark"></i>
+                                            </span>
+                                            <h4 class="modal-title fw-bold mb-0" id="submitWithTraineeAccessModalLabel">
+                                                {{ __('app.submit_with_trainee_access_question') }}
+                                            </h4>
+                                        </div>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('app.cancel') }}"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="selected-user-box mb-4">
+                                            <div class="text-muted mb-1">{{ __('app.selected_user') }}</div>
+                                            <div class="fw-bold text-dark submit-modal-selected-user" data-fallback-name="{{ $selected_user_name }}">
+                                                {{ $selected_user_name }}
+                                            </div>
+                                        </div>
+                                        <p class="fs-4 lh-lg mb-4">
+                                            {{ __('app.submit_with_trainee_access_description') }}
+                                        </p>
+                                        <div class="trainee-access-confirmation">
+                                            <div class="fw-bold mb-1">{{ __('app.trainee_can_view_form') }}</div>
+                                            <div>{{ __('app.trainee_can_view_form_description') }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">
+                                            {{ __('app.cancel') }}
+                                        </button>
+                                        <button type="submit" form="userFormMain" name="allow_trainee_access" value="1" class="btn btn-success px-4" data-bs-dismiss="modal" onclick="if(typeof save_signature === 'function') save_signature(); if(typeof save_signature_i === 'function') save_signature_i(); if(typeof save_signature_s === 'function') save_signature_s();">
+                                            {{ __('app.confirm_with_trainee_access') }}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        @endif
                         <script>
                             // Les champs obligatoires ne sont validés que lors d'une vraie soumission
                             // ("Soumettre le formulaire"). Le bouton "Enregistrer le formulaire tel
@@ -694,6 +839,7 @@
                                     draftClicked = false;
                                 }, false);
                             })();
+
                         </script>
                         @else
                         <div class="niobec-form-content">
@@ -734,6 +880,24 @@
                                         }
                                     }
                                 });
+
+                                function updateSubmitModalSelectedUser() {
+                                    var selectedUserElements = $('.submit-modal-selected-user');
+                                    if (!selectedUserElements.length) return;
+
+                                    var selectedUserSelect = $('.assign-user-select2').filter(function() {
+                                        return Boolean($(this).val());
+                                    }).first();
+                                    var selectedUserName = selectedUserSelect.length
+                                        ? selectedUserSelect.find('option:selected').text().trim()
+                                        : selectedUserElements.first().data('fallback-name');
+
+                                    selectedUserElements.text(selectedUserName || '—');
+                                }
+
+                                $('.assign-user-select2').on('change', updateSubmitModalSelectedUser);
+                                $('#submitWithoutTraineeAccessModal, #submitWithTraineeAccessModal').on('show.bs.modal', updateSubmitModalSelectedUser);
+                                updateSubmitModalSelectedUser();
                             });
                         </script>
                     </div>

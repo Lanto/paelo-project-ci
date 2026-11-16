@@ -94,8 +94,25 @@ class UserFormController extends Controller
         $is_view = false;
 
         $data = $this->data($request, $is_view);
+
+        if ($this->isTraineeReadOnlyForm($data['user_form'] ?? null))
+        {
+            $data['is_view'] = true;
+        }
         
         return view('training.user-form', $data);
+    }
+
+    /**
+     * Les formulaires de superviseur partagés avec un apprenant sont en lecture seule
+     * pour cet apprenant.
+     */
+    private function isTraineeReadOnlyForm(?UserForm $user_form): bool
+    {
+        return $user_form
+            && $user_form->form->is_supervisor
+            && $user_form->trainee_can_view
+            && (int) $user_form->user_id === (int) $this->user->id;
     }
 
     /**
@@ -436,6 +453,11 @@ class UserFormController extends Controller
             $user_form = UserForm::find($user_form_id);
             $form = $user_form->form;
             $form_id = $form->id;
+
+            if ($this->isTraineeReadOnlyForm($user_form))
+            {
+                abort(403, __('message.unauthorized_access'));
+            }
         }
         else
         {
@@ -457,7 +479,9 @@ class UserFormController extends Controller
                 unset($data['user_form_id']);
                 unset($data['assigned_training_id']);
                 unset($data['is_submitted']);
-                $is_submitted = $data_all['is_submitted'] ?? 0;
+                unset($data['allow_trainee_access']);
+                $allow_trainee_access = $request->boolean('allow_trainee_access');
+                $is_submitted = ($data_all['is_submitted'] ?? 0) || $allow_trainee_access;
                 
                 // Get form to identify image fields (type 21) and checkbox fields (type 8)
                 $image_fields_html = []; // HTML field names (with underscores)
@@ -490,6 +514,10 @@ class UserFormController extends Controller
                     'category_id' => $form->category_id,
                     'is_submitted' => $is_submitted
                 );
+                if ($form->is_supervisor == 1 && $is_submitted)
+                {
+                    $data_user_form['trainee_can_view'] = $allow_trainee_access;
+                }
                 foreach ($data as $key => $val)
                 {
                     if (in_array($key, array('signature', 'signature_i', 'signature_s')))
@@ -574,13 +602,23 @@ class UserFormController extends Controller
                         
                         if ($assigned_user_id)
                         {
+                            $assigned_user = User::where('id', $assigned_user_id)
+                                ->where('company_id', $this->company->id)
+                                ->where('is_deleted', 0)
+                                ->first();
+
+                            if (!$assigned_user)
+                            {
+                                $this->not_found();
+                            }
+
                             // Vérifier si l'utilisateur s'assigne à lui-même
-                            $is_self_assigned = ($assigned_user_id == $user_id);
+                            $is_self_assigned = ($assigned_user->id == $user_id);
                             
                             // Ne changer l'user_id que si ce n'est PAS une auto-assignation
                             if (!$is_self_assigned)
                             {
-                                $data_user_form['user_id'] = $assigned_user_id;
+                                $data_user_form['user_id'] = $assigned_user->id;
                             }
                         }
                     }
