@@ -266,12 +266,9 @@
         <div class="alert alert-info migration-message" id="migrationMessage">
             <h4>{{ __('auth.welcome_title') }}</h4>
             <p>{{ __('auth.auto_redirect') }}</p>
-            <p><strong>{{ __('auth.action_required_title') }}</strong><br>
-                {{ __('auth.action_required_text') }}
-            </p>
             <p><strong>{{ __('auth.how_to_connect_title') }}</strong><br>
-                {{ __('auth.step_1') }}<br>
-                {{ __('auth.step_2') }}<br>
+                {{ __('auth.step_1') }} <b style='color:red'>ELD2105ca</b><br>
+                <b style='color:red'>{{ __('auth.step_2') }}</b><br>
                 {{ __('auth.step_3') }}<br>
                 {{ __('auth.step_4') }}
             </p>

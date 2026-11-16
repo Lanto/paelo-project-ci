@@ -403,19 +403,28 @@ public static function get_xapi_launch_path($package_path)
         else
         {
             $scorm_data = json_decode($scorm_data, true);
-            if (!array_key_exists("cmi", $scorm_data))
-            {
-                $new_scorm_data["cmi"] = $scorm_data;
-                $new_scorm_data["adl"] = [];
-                $scorm_data = $new_scorm_data;
+
+            // --- DÉBUT DE LA CORRECTION ---
+            // Si json_decode échoue ou renvoie null, on initialise un tableau vide pour éviter l'erreur
+            if (!is_array($scorm_data)) {
+                $scorm_data = [];
+            }
+
+            if (!array_key_exists("cmi", $scorm_data)) {
+                $new_scorm_data = [
+                    "cmi" => $scorm_data,
+                    "adl" => []
+                ];
+                
                 $scorm_data = json_encode($new_scorm_data);
 
                 $track_record->scorm_data = $scorm_data;
                 $track_record->save();
             }
+            // --- FIN DE LA CORRECTION ---
             
-            if (is_array($scorm_data))
-            {
+            // S'assurer que la variable finale est bien une chaîne JSON avant les str_replace
+            if (is_array($scorm_data)) {
                 $scorm_data = json_encode($scorm_data);
             }
         }

@@ -72,7 +72,13 @@ class TMController extends Controller
             ->get();
 
         if ($isContractorResponsible) {
-            $assigned_trainings = $this->contractorAssignedTrainingsQuery()->get();
+            // Pour le graphique, on ne charge que les colonnes nécessaires
+            // (start_date, created_at) au lieu de toutes les colonnes/objets complets.
+            $assigned_trainings = $this->contractorAssignedTrainingsQuery()
+                ->select('assigned_training.id', 'assigned_training.start_date', 'assigned_training.created_at')
+                ->get();
+            $assign_trainings = $assigned_trainings->count();
+
             $contractorUsersQuery = User::query()
                 ->where('company_id', $this->company->id)
                 ->where('is_deleted', 0)
@@ -81,7 +87,8 @@ class TMController extends Controller
                     fn ($query) => $query->where('employer_id', $this->user->employer_id),
                     fn ($query) => $query->whereRaw('0 = 1')
                 );
-            $user_trainings = UserTraining::query()
+            // Compter en SQL plutôt que d'hydrater toutes les lignes en mémoire.
+            $users_trainings = UserTraining::query()
                 ->where('user_training.company_id', $this->company->id)
                 ->join('users', 'users.id', '=', 'user_training.user_id')
                 ->join('training', 'training.id', '=', 'user_training.training_id')
@@ -92,23 +99,20 @@ class TMController extends Controller
                     fn ($query) => $query->where('users.employer_id', $this->user->employer_id),
                     fn ($query) => $query->whereRaw('0 = 1')
                 )
-                ->select('user_training.*')
-                ->get();
-            $user = (clone $contractorUsersQuery)
+                ->count();
+            $users = (clone $contractorUsersQuery)
                 ->whereIn('status', [User::STATUS_ACTIVE, User::STATUS_PASSWORDRESET, User::STATUS_PASSWORDCHANGE])
-                ->get();
+                ->count();
             $usersTemporary = (clone $contractorUsersQuery)
                 ->where('status', User::STATUS_AUTHORIZED)
                 ->count();
             $training_chart_data = $this->buildContractorTrainingChartData($assigned_trainings);
         } else {
-            // Fetch assigned trainings
-            $assigned_trainings = AssignedTraining::where('company_id', $this->company->id)
-                ->get();
-            $user_trainings = UserTraining::where('company_id', $this->company->id)
-                ->get();
-            $user = User::where('company_id', $this->company->id)
-                ->get();
+            // Compter directement en SQL (COUNT) au lieu de charger des tables
+            // entières en mémoire : ces jeux de données ne servaient qu'à ->count().
+            $assign_trainings = AssignedTraining::where('company_id', $this->company->id)->count();
+            $users_trainings = UserTraining::where('company_id', $this->company->id)->count();
+            $users = User::where('company_id', $this->company->id)->count();
             $usersTemporary = User::where('company_id', $this->company->id)
                 ->where('temporary_log', 1)
                 ->where('status', -1)
@@ -117,15 +121,11 @@ class TMController extends Controller
             $training_chart_data = [];
         }
 
-        $presentiel = Presentiel::where('company_id', $this->company->id)
-            ->get();
-
-        $training_demande = TrainingDemand::where('company_id', $this->company->id)
-            ->get();
-        $competancy = CompetencyCard::where('company_id', $this->company->id)
-            ->get();
-        $training_report = TrainingReport::where('company_id', $this->company->id)
-            ->get();
+        // Comptages (COUNT en SQL, pas de chargement en mémoire)
+        $presentiels = Presentiel::where('company_id', $this->company->id)->count();
+        $training_demandes = TrainingDemand::where('company_id', $this->company->id)->count();
+        $competancy_cards = CompetencyCard::where('company_id', $this->company->id)->count();
+        $training_reports = TrainingReport::where('company_id', $this->company->id)->count();
         // Initialize counters
         $online_training_and_evaluation = 0;
         $external_presentiel = 0;
@@ -141,14 +141,6 @@ class TMController extends Controller
         $all_done_category = 0;
         $all_done_training = 0;
 
-        // Assigned trainings stats
-        $assign_trainings = $assigned_trainings->count();
-        $users_trainings = $user_trainings->count();
-        $presentiels = $presentiel->count();
-        $training_demandes = $training_demande->count();
-        $competancy_cards = $competancy->count();
-        $training_reports = $training_report->count();
-        $users = $user->count();
         $users_temporary = $usersTemporary;
 
         $completed_trainings = 0;
