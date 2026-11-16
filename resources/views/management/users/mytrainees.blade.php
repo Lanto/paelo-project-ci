@@ -101,6 +101,15 @@
         align-items: center;
         gap: 10px;
     }
+    .my-trainees .pagination-bar nav > .d-none.flex-sm-fill > div:first-child {
+        display: none !important;
+    }
+    .my-trainees .pagination-bar nav,
+    .my-trainees .pagination-bar nav > .d-none.flex-sm-fill {
+        justify-content: flex-end !important;
+        width: auto;
+        flex: 0 0 auto;
+    }
     .my-trainees .pagination-bar .pagination {
         margin-bottom: 0;
         gap: 4px;
@@ -426,7 +435,7 @@
                         <div class="pagination-bar">
                             <div class="pagination-bar__actions">
                                 @if(!$showAll && $trainees->hasPages())
-                                    {{ $trainees->appends(request()->query())->links('pagination::bootstrap-5-links-only') }}
+                                    {{ $trainees->appends(request()->query())->links() }}
                                 @endif
                                 @if($showAll)
                                     <a href="{{ route('users.mytrainees', array_merge(['locale' => $locale], request()->except(['page', 'show_all']))) }}" class="pagination-bar__toggle">
