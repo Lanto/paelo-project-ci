@@ -159,11 +159,15 @@ return [
         'am' => 'AM',
         'pm' => 'PM',
         'by' => 'Par',
+        'updated' => 'Décision enregistrée.',
+        'save_first' => 'Enregistrez la carte de travail avant de compléter la décision.',
     ],
     'execution' => [
         'title' => 'Exécution — 2e visite',
         'compliant_decisions' => 'Le travail est-il conforme aux décisions ?',
         'methods_safe' => 'Les méthodes de travail sont-elles sécuritaires et efficaces ?',
+        'updated' => 'Exécution enregistrée.',
+        'save_first' => 'Enregistrez la carte de travail avant de compléter l\'exécution.',
     ],
     'finish' => [
         'title' => 'Vérification de fin de quart',
@@ -180,6 +184,8 @@ return [
         'met_supervisor' => 'Avant d\'envoyer votre carte de travail, avez-vous rencontré votre superviseur ?',
         'send_to_supervisor' => 'Envoyer la carte de travail au superviseur',
         'print_if_needed' => 'Imprimer au besoin',
+        'updated' => 'Carte de travail envoyée au superviseur.',
+        'save_first' => 'Enregistrez la carte de travail avant de compléter la fin de quart.',
     ],
     'tools' => [
         'title' => 'Matériels requis',

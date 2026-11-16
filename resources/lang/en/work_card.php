@@ -159,11 +159,15 @@ return [
         'am' => 'AM',
         'pm' => 'PM',
         'by' => 'By',
+        'updated' => 'Decision saved.',
+        'save_first' => 'Save the work card before completing the decision.',
     ],
     'execution' => [
         'title' => 'Execution — 2nd visit',
         'compliant_decisions' => 'Is the work compliant with the decisions?',
         'methods_safe' => 'Are the work methods safe and effective?',
+        'updated' => 'Execution saved.',
+        'save_first' => 'Save the work card before completing the execution.',
     ],
     'finish' => [
         'title' => 'End-of-shift verification',
@@ -180,6 +184,8 @@ return [
         'met_supervisor' => 'Before sending your work card, did you meet your supervisor?',
         'send_to_supervisor' => 'Send the work card to the supervisor',
         'print_if_needed' => 'Print if needed',
+        'updated' => 'Work card sent to the supervisor.',
+        'save_first' => 'Save the work card before completing the end of shift.',
     ],
     'tools' => [
         'title' => 'Required tools',

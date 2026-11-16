@@ -159,11 +159,15 @@ return [
         'am' => 'AM',
         'pm' => 'PM',
         'by' => 'Por',
+        'updated' => 'Decisión guardada.',
+        'save_first' => 'Guarde la tarjeta de trabajo antes de completar la decisión.',
     ],
     'execution' => [
         'title' => 'Ejecución — 2.ª visita',
         'compliant_decisions' => '¿El trabajo es conforme a las decisiones?',
         'methods_safe' => '¿Los métodos de trabajo son seguros y eficaces?',
+        'updated' => 'Ejecución guardada.',
+        'save_first' => 'Guarde la tarjeta de trabajo antes de completar la ejecución.',
     ],
     'finish' => [
         'title' => 'Verificación de fin de turno',
@@ -180,6 +184,8 @@ return [
         'met_supervisor' => 'Antes de enviar su tarjeta de trabajo, ¿se reunió con su supervisor?',
         'send_to_supervisor' => 'Enviar la tarjeta de trabajo al supervisor',
         'print_if_needed' => 'Imprimir si es necesario',
+        'updated' => 'Tarjeta de trabajo enviada al supervisor.',
+        'save_first' => 'Guarde la tarjeta de trabajo antes de completar el fin de turno.',
     ],
     'tools' => [
         'title' => 'Herramientas requeridas',

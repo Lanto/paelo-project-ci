@@ -5,9 +5,12 @@ namespace App\Http\Controllers\WorkCard;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\WorkCard\Concerns\EnsuresCurrentCompany;
 use App\Http\Requests\WorkCard\StoreWorkCardRequest;
+use App\Http\Requests\WorkCard\UpdateSupervisorDecisionRequest;
+use App\Http\Requests\WorkCard\UpdateSupervisorExecutionRequest;
 use App\Http\Requests\WorkCard\UpdateSupervisorInspectionRequest;
 use App\Http\Requests\WorkCard\UpdateSupervisorPlanningRequest;
 use App\Http\Requests\WorkCard\UpdateWorkCardRequest;
+use App\Http\Requests\WorkCard\UpdateWorkerFinishRequest;
 use App\Http\Requests\WorkCard\UpdateWorkerInspectionRequest;
 use App\Http\Requests\WorkCard\UpdateWorkerPlanningRequest;
 use App\Http\Requests\WorkCard\UpdateWorkerWorkCardRequest;
@@ -281,6 +284,48 @@ class WorkCardsController extends Controller
                 'step' => 'planning',
             ])
             ->with('success', __('work_card.planning.updated'));
+    }
+
+    public function updateDecision(string $locale, UpdateSupervisorDecisionRequest $request, WorkCards $workCard): RedirectResponse
+    {
+        $this->ensureCurrentCompany($workCard);
+        $this->workCardService->updateDecisionBySupervisor($workCard, $request->validated());
+
+        return redirect()
+            ->route('work-card.complete', [
+                'locale' => app()->getLocale(),
+                'workCard' => $workCard,
+                'step' => 'decision',
+            ])
+            ->with('success', __('work_card.decision.updated'));
+    }
+
+    public function updateExecution(string $locale, UpdateSupervisorExecutionRequest $request, WorkCards $workCard): RedirectResponse
+    {
+        $this->ensureCurrentCompany($workCard);
+        $this->workCardService->updateExecutionBySupervisor($workCard, $request->validated());
+
+        return redirect()
+            ->route('work-card.complete', [
+                'locale' => app()->getLocale(),
+                'workCard' => $workCard,
+                'step' => 'execution',
+            ])
+            ->with('success', __('work_card.execution.updated'));
+    }
+
+    public function updateFinish(string $locale, UpdateWorkerFinishRequest $request, WorkCards $workCard): RedirectResponse
+    {
+        $this->ensureCurrentCompany($workCard);
+        $this->workCardService->updateFinishByWorker($workCard, $request->validated());
+
+        return redirect()
+            ->route('work-card.complete', [
+                'locale' => app()->getLocale(),
+                'workCard' => $workCard,
+                'step' => 'finish',
+            ])
+            ->with('success', __('work_card.finish.updated'));
     }
 
     /**

@@ -127,6 +127,58 @@ class WorkCardService
     /**
      * @param  array<string, mixed>  $data
      */
+    public function updateDecisionBySupervisor(WorkCards $workCard, array $data): WorkCards
+    {
+        $attributes = [];
+
+        foreach (WorkCards::SUPERVISOR_DECISION_ATTRIBUTES as $attribute) {
+            $value = $data[$attribute] ?? null;
+            $attributes[$attribute] = is_string($value) ? $this->nullableString($value) : null;
+        }
+
+        $workCard->update($attributes);
+
+        return $workCard;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function updateExecutionBySupervisor(WorkCards $workCard, array $data): WorkCards
+    {
+        $attributes = [];
+
+        foreach (WorkCards::SUPERVISOR_EXECUTION_ATTRIBUTES as $attribute) {
+            $value = $data[$attribute] ?? null;
+            $attributes[$attribute] = is_string($value) ? $this->nullableString($value) : null;
+        }
+
+        $workCard->update($attributes);
+
+        return $workCard;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function updateFinishByWorker(WorkCards $workCard, array $data): WorkCards
+    {
+        $attributes = [];
+
+        foreach (WorkCards::WORKER_FINISH_ATTRIBUTES as $attribute) {
+            $value = $data[$attribute] ?? null;
+            $attributes[$attribute] = is_string($value) ? $this->nullableString($value) : null;
+        }
+
+        $attributes['status'] = WorkCards::STATUS_LOCKED;
+        $workCard->update($attributes);
+
+        return $workCard;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function updatePlanningByWorker(WorkCards $workCard, array $data): WorkCards
     {
         return DB::transaction(function () use ($workCard, $data) {

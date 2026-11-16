@@ -106,6 +106,58 @@ class WorkCards extends Model
         'plan_on_site',
     ];
 
+    /**
+     * Colonnes de décision écrites par le superviseur.
+     *
+     * @var list<string>
+     */
+    public const SUPERVISOR_DECISION_ATTRIBUTES = [
+        'decision_understanding',
+        'decision_safety',
+        'decision_authorize',
+        'decision_authorize_detail',
+        'decision_conditions',
+        'decision_actions',
+        'decision_contact',
+        'contact_radio_moment',
+        'contact_radio_time_am',
+        'contact_radio_time_pm',
+        'contact_radio_by',
+    ];
+
+    /**
+     * Colonnes d'exécution écrites par le superviseur.
+     *
+     * @var list<string>
+     */
+    public const SUPERVISOR_EXECUTION_ATTRIBUTES = [
+        'execution_compliant',
+        'execution_methods_safe',
+    ];
+
+    /**
+     * Colonnes de fin écrites par le travailleur.
+     *
+     * @var list<string>
+     */
+    public const WORKER_FINISH_ATTRIBUTES = [
+        'message_next_shift',
+        'message_next_shift_detail',
+        'workplace_safe',
+        'workplace_safe_detail',
+        'incident',
+        'incident_detail',
+        'notified_supervisor',
+        'notified_supervisor_detail',
+        'daily_report',
+        'tablet_returned',
+        'tablet_returned_detail',
+        'lock_removed',
+        'lock_removed_detail',
+        'sst_comments',
+        'met_supervisor',
+    ];
+
     protected $fillable = [
         'created_by',
         'quart',
@@ -131,6 +183,34 @@ class WorkCards extends Model
         'exchanges_comment',
         'rule_id',
         'plan_on_site',
+        'decision_understanding',
+        'decision_safety',
+        'decision_authorize',
+        'decision_authorize_detail',
+        'decision_conditions',
+        'decision_actions',
+        'decision_contact',
+        'contact_radio_moment',
+        'contact_radio_time_am',
+        'contact_radio_time_pm',
+        'contact_radio_by',
+        'execution_compliant',
+        'execution_methods_safe',
+        'message_next_shift',
+        'message_next_shift_detail',
+        'workplace_safe',
+        'workplace_safe_detail',
+        'incident',
+        'incident_detail',
+        'notified_supervisor',
+        'notified_supervisor_detail',
+        'daily_report',
+        'tablet_returned',
+        'tablet_returned_detail',
+        'lock_removed',
+        'lock_removed_detail',
+        'sst_comments',
+        'met_supervisor',
     ];
 
     protected $attributes = [
