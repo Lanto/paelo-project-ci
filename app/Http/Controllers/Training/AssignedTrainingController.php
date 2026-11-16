@@ -961,9 +961,9 @@ class AssignedTrainingController extends Controller
                     $coordinate = "{$colLetter}{$rowIndex}";
                     $value = $cell !== null ? (string) $cell : '';
 
-                    // Préserver les zéros de tête (ex. matricule "000191") : on force le type
-                    // TEXTE pour qu'Excel ne convertisse pas la valeur en nombre (perte des 0).
-                    if ($value !== '' && preg_match('/^0\d+$/', $value)) {
+                    // Préserver les zéros de tête (ex. matricule "0000123456") : on force le
+                    // type TEXTE pour qu'Excel ne convertisse pas la valeur en nombre (perte des 0).
+                    if ($value !== '' && preg_match('/^0\d*$/', $value)) {
                         $sheet->setCellValueExplicit(
                             $coordinate,
                             $value,
@@ -1013,8 +1013,20 @@ class AssignedTrainingController extends Controller
             $handle = fopen($tempPath, 'w');
             // BOM UTF-8 pour que Excel ouvre correctement les accents
             fwrite($handle, "\xEF\xBB\xBF");
+            $isHead = true;
             foreach ($data as $row) {
-                fputcsv($handle, array_map(fn($v) => $v !== null ? (string) $v : '', $row), ';');
+                $mapped = array_map(function ($v) use ($isHead) {
+                    $s = $v !== null ? (string) $v : '';
+                    // Préserver les zéros de tête (ex. matricule "0000123456") à l'ouverture
+                    // du CSV dans Excel : on enveloppe la valeur en formule texte ="...".
+                    // (Ne s'applique pas à la ligne d'en-tête.)
+                    if (!$isHead && $s !== '' && preg_match('/^0\d*$/', $s)) {
+                        return '="' . $s . '"';
+                    }
+                    return $s;
+                }, $row);
+                fputcsv($handle, $mapped, ';');
+                $isHead = false;
             }
             fclose($handle);
 
@@ -1136,10 +1148,10 @@ class AssignedTrainingController extends Controller
                     $coordinate = "{$colLetter}{$rowIndex}";
                     $value = $cell !== null ? (string) $cell : '';
 
-                    // Préserver les zéros de tête (ex. matricule "000191") : si la valeur
+                    // Préserver les zéros de tête (ex. matricule "0000123456") : si la valeur
                     // est une suite de chiffres commençant par 0, on force le type TEXTE
                     // pour qu'Excel ne la convertisse pas en nombre (ce qui retirait les 0).
-                    if ($value !== '' && preg_match('/^0\d+$/', $value)) {
+                    if ($value !== '' && preg_match('/^0\d*$/', $value)) {
                         $sheet->setCellValueExplicit(
                             $coordinate,
                             $value,

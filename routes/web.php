@@ -40,6 +40,13 @@ require __DIR__ . '/inspection.php';
 require __DIR__ . '/unblock-account.php';
 
 require __DIR__ . '/microsoft.php';
+
+// Webhook Stripe accessible sans le préfixe 'api' (/stripe/webhook), en plus de
+// la route /api/stripe/webhook. Conserve les liens déjà configurés côté Stripe.
+// CSRF déjà exclu pour 'stripe/*' dans bootstrap/app.php. Même contrôleur que la route API.
+Route::post('/stripe/webhook', [App\Http\Controllers\APIController::class, 'stripe_webhook'])
+    ->name('stripe.webhook');
+
 // NOTE : routes/api.php est déjà chargé par bootstrap/app.php (withRouting api:).
 // Ne pas le re-require ici : cela créait des doublons /v2 dans le groupe web.
 // Le miroir sans préfixe (/v2, /v1) est enregistré dans le pipeline API via 'then'.

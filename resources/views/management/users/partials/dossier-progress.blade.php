@@ -1,4 +1,3 @@
-{{-- Barre de progression. $caption sert au carnet (apprenti, instructeur, superviseur). --}}
 @php
     $percent = max(0, min(100, (int) ($percent ?? 0)));
     $state = $state ?? ($percent >= 100 ? 'completed' : ($percent > 0 ? 'in_progress' : 'none'));

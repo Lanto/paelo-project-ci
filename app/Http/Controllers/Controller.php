@@ -318,7 +318,20 @@ abstract class Controller
             // $extension = $file->getClientOriginalExtension();
             $store_name = $file_name/* . '.' . $extension*/;
             $file_path = $file->store($path);
-            $file_path = str_replace("//", "/", $file_path);
+            if ($file_path === false || $file_path === '' || $file_path === null)
+            {
+                $dest_dir = Storage::path($path);
+                \Log::error('[STORE-DBG] store() a échoué', [
+                    'name' => $file_name, 'dest' => $path, 'dest_abs' => $dest_dir,
+                    'dest_is_dir' => is_dir($dest_dir), 'dest_writable' => is_writable($dest_dir),
+                    'php_user' => function_exists('posix_geteuid') ? (posix_getpwuid(posix_geteuid())['name'] ?? posix_geteuid()) : get_current_user(),
+                    'valid' => $file->isValid(), 'upload_error' => $file->getError(), 'size' => $file->getSize(),
+                    'tmp' => $file->getPathname(), 'tmp_readable' => is_readable($file->getPathname()),
+                    'free_dest' => @disk_free_space($dest_dir), 'open_basedir' => ini_get('open_basedir'),
+                    'last_error' => error_get_last(),
+                ]);
+            }
+            $file_path = str_replace("//", "/", (string) $file_path);
             $file_paths[$store_name] = $file_path;
         }
         return $file_paths;

@@ -357,7 +357,25 @@ class UserController extends Controller
         $UserRole = UsersRoles::all();
         $services = TrainingService::where('company_id', $this->company->id)->get();
         $users = User::where('company_id', $this->company->id)->get();
-        $user = User::with(['user_forms.form'])->findOrFail($id);
+        // Eager loading des relations utilisées par les onglets "Formations" (évite un
+        // N+1 massif : sans cela, chaque user_training déclenchait des dizaines de
+        // requêtes pour training, modules, tasks, track_records, etc. — d'où les pages
+        // qui mettaient plusieurs minutes à charger pour les gros dossiers).
+        $user = User::with([
+            'user_forms.form',
+            'user_trainings.training.modules.tasks',
+            'user_trainings.training.category',
+            'user_trainings.training.platform',
+            'user_trainings.training.department',
+            'user_trainings.training.subdepartment',
+            'user_trainings.training.section',
+            'user_trainings.training.work',
+            'user_trainings.training.location',
+            'user_trainings.training.equipement',
+            'user_trainings.user_training_modules',
+            'user_trainings.track_records',
+            'user_trainings.assigned_trainings',
+        ])->findOrFail($id);
         $this->check_company($user); //null
 
 

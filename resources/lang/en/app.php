@@ -1377,7 +1377,7 @@ return [
     'refresh_' => 'Refresh',
     'users_number' => 'Users numbers',
     'trainings_number' => 'Trainings numbers',
-   'job_itinerary_number' => 'Job itinerary numbers',
+    'job_itinerary_number' => 'Job itinerary numbers',
     'emails_sent' => ':count email(s) sent',
     'check_duplicates_before_reading' => 'Please make sure there are no duplicates in the list before starting the process.',
     'login_as_microsoft' => 'Sign in with Microsoft',
