@@ -3108,7 +3108,10 @@ class UserController extends Controller
             $query->where('employer_id', $this->user->employer_id);
         }
 
-        $users = $query->with(['authorize_by', 'validate_by'])->orderBy('authorize_date', 'DESC')->get();
+        $users = $query
+            ->with(['authorize_by', 'validate_by', 'validate_by_id', 'creator'])
+            ->orderBy('authorize_date', 'DESC')
+            ->get();
 
         return view('management.users.temporary-log', [
             'users' => $users,

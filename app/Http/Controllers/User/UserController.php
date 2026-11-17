@@ -4225,7 +4225,8 @@ private function formatTrainingsForPDF($trainings, $isPresentiel = false)
         try {
             // Update user status and validation info
             $user->status = User::STATUS_PASSWORDCHANGE;
-            $user->validator_id = $this->user->id;
+            // Store userID when available, otherwise numeric id (read path supports both).
+            $user->validator_id = $this->user->userID ?: $this->user->id;
             $user->validate_date = now()->format('Y-m-d');
 
             // Ensure user has a password_plain for notification
@@ -4343,7 +4344,10 @@ private function formatTrainingsForPDF($trainings, $isPresentiel = false)
             $query->where('employer_id', $this->user->employer_id);
         }
 
-        $users = $query->with(['authorize_by', 'validate_by'])->orderBy('authorize_date', 'DESC')->get();
+        $users = $query
+            ->with(['authorize_by', 'validate_by', 'validate_by_id', 'creator'])
+            ->orderBy('authorize_date', 'DESC')
+            ->get();
 
         return view('management.users.temporary-log', [
             'users' => $users,
