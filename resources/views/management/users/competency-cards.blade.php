@@ -95,9 +95,17 @@
         </ul>
     </div>
     @endif
-    @foreach($services as $location)
-    <!-- Edit Location Modal -->
-    <!-- Edit Location Modal -->
+    {{--
+        BLOC SUPPRIMÉ (performance) : anciennes modales "Edit Location".
+        Elles étaient générées via une double boucle $services × $competencyUsers
+        (explosion combinatoire : des milliers de modales, chacune avec 3 <select>
+        remplis par $users/$competencies/$services), ce qui rendait la page très lente
+        pour les utilisateurs ayant des cartes de compétence (~25s de rendu Blade).
+        Ces modales étaient du code mort : leur unique déclencheur
+        (data-bs-target="#edit-location-modal-...") était déjà commenté dans le tableau.
+        L'édition se fait désormais via la page dédiée competencyuser.view / update.
+    --}}
+    @if(false)
     @foreach($competencyUsers as $location)
     <div class="modal fade" id="edit-location-modal-{{ $location->id }}" tabindex="-1" role="dialog" aria-labelledby="editLocationModalLabel-{{ $location->id }}" aria-hidden="true">
         <div class="modal-dialog modal-dialog-scrollable modal-lg">
@@ -212,7 +220,7 @@
         </div>
     </div>
     @endforeach
-    @endforeach
+    @endif
 </div>
 @if(!empty($contractorWithoutEmployer))
 @include('lib.profile-misconfiguration-modal')

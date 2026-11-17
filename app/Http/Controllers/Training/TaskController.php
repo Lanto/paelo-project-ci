@@ -239,6 +239,11 @@ class TaskController extends Controller
                     $file_name = pathinfo($filepath, PATHINFO_FILENAME);
                     $zip = new \ZipArchive;
                     $res_zip = $zip->open(Storage::path($filepath));
+                    \Log::info('[SCORM-DBG] open', [
+                        'task_id' => $task->id ?? null, 'zip' => Storage::path($filepath),
+                        'exists' => file_exists(Storage::path($filepath)), 'size' => @filesize(Storage::path($filepath)),
+                        'res_zip' => $res_zip, 'ok' => $res_zip === true,
+                    ]);
                     if ($res_zip === true)
                     {
                         $rootFolders = [];
@@ -276,7 +281,9 @@ class TaskController extends Controller
                             $path_directories_extract = $path_directories . $firstDirectory;
                         }
                         
-                        $zip->extractTo(Storage::path($path_directories_extract));
+                        \Log::info('[SCORM-DBG] before extract', ['target' => Storage::path($path_directories_extract), 'firstDirectory' => $firstDirectory, 'numFiles' => $zip->numFiles]);
+                        $ok_extract = $zip->extractTo(Storage::path($path_directories_extract));
+                        \Log::info('[SCORM-DBG] extract', ['ok' => $ok_extract, 'status' => $zip->getStatusString()]);
                         $zip->close();
                         $scorm_data_old = $path_directories_extract;
                         $scorm_data_new = $path_directories . $file_name . '/';
@@ -292,6 +299,11 @@ class TaskController extends Controller
                             }
                             $this->delete_paths($scorm_data_old);
                         }
+                        \Log::info('[SCORM-DBG] final', ['new' => $scorm_data_new, 'files_new' => count(Storage::allFiles($scorm_data_new)), 'manifest' => Storage::exists($scorm_data_new . 'imsmanifest.xml')]);
+                    }
+                    else
+                    {
+                        \Log::error('[SCORM-DBG] ZIP OPEN FAILED', ['code' => $res_zip, 'task_id' => $task->id ?? null]);
                     }
                 }
             }
@@ -480,7 +492,7 @@ class TaskController extends Controller
         }
         if (in_array($task->data_type, array('scorm')))
         {
-            $data_path = $this->unserialize($task->data_path);
+            $data_path = $this->unserialize($task->data_path); 
             $data_path_name = array_keys($data_path);
             $data_path_name = end($data_path_name);
             $data_path = Storage::url(end($data_path));

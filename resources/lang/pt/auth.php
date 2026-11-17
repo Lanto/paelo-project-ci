@@ -97,7 +97,7 @@ return [
     'action_required_title' => '⚠️ Ação necessária para acessar sua conta:',
     'action_required_text' => 'Por favor, faça o login com as mesmas credenciais que você já possuía.',
     'how_to_connect_title' => '👉 Para se conectar:',
-    'step_1' => '1. Por favor, insira o código da sua empresa. Se não tiver o código, entre em contato conosco em support@paelo.ca',
+    'step_1' => '1. Por favor, introduzca el código de conexión de su empresa. Para ELDORADO GOLD QUEBEC, el código de conexión es ',
     'step_2' => '2. Por favor, use as mesmas credenciais que você já usava na versão antiga do PAELO (nome de usuário e senha).',
     'step_3' => '3. Se esqueceu sua senha, clique em "Esqueci minha senha".',
     'step_4' => '4. Se estiver totalmente bloqueado no processo de login, entre em contato conosco em support@paelo.ca',
@@ -110,11 +110,8 @@ return [
 
 Você foi redirecionado automaticamente para o nosso novo aplicativo PAELO, após o lançamento oficial da nova plataforma. 🎉
 
-⚠️ Ação necessária para acessar sua conta:
-Por favor, faça o login com as mesmas credenciais que você já possuía.
-
 👉 Para se conectar:
-1. Por favor, insira o código da sua empresa. Se não tiver o código, entre em contato conosco em support@paelo.ca
+1. Por favor, introduzca el código de conexión de su empresa. Para ELDORADO GOLD QUEBEC, el código de conexión es ELD2105ca
 2. Por favor, use as mesmas credenciais que você já usava na versão antiga do PAELO (nome de usuário e senha)
 3. Se esqueceu sua senha, clique em \'Esqueci minha senha\'.
 4. Se estiver totalmente bloqueado no processo de login, entre em contato conosco em support@paelo.ca

@@ -92,7 +92,7 @@
 .paelo-tv .tv-module-number{width:42px;height:42px;border-radius:13px;color:#fff;background:var(--tv-red);font-weight:900;font-size:16px;display:grid;place-items:center}
 .paelo-tv .tv-module.done .tv-module-number{color:var(--tv-done-fg);background:var(--tv-done-bg);border:2px solid var(--tv-green);box-shadow:0 0 0 3px rgba(8,184,75,.12)}
 .paelo-tv .tv-badge{background:var(--tv-secondary) !important}
-.paelo-tv .tv-module.current .tv-module-number{color:var(--tv-current-fg);background:var(--tv-yellow)}
+.paelo-tv .tv-module.current .tv-module-number{color:#5a3a00;background:var(--tv-yellow)}
 .paelo-tv .tv-module-name{min-width:0}
 .paelo-tv .tv-module-name strong{display:block;color:var(--tv-ink);font-size:15px;font-weight:900;line-height:1.35;text-transform:uppercase;overflow-wrap:anywhere}
 .paelo-tv .tv-module-meta{display:block;margin-top:3px;font-size:12px;font-weight:700}
@@ -114,13 +114,16 @@
 .paelo-tv .tv-task-kicker{display:flex;align-items:center;gap:7px;margin-bottom:3px;color:var(--tv-muted);font-size:12px;font-weight:700}
 .paelo-tv .tv-state-icon{width:18px;height:18px;border-radius:50%;font-size:11px;display:grid;place-items:center;color:var(--tv-todo-fg);background:var(--tv-todo-bg)}
 .paelo-tv .tv-state-icon.done{color:var(--tv-done-fg);background:var(--tv-done-bg)}
-.paelo-tv .tv-state-icon.current{color:var(--tv-current-fg);background:var(--tv-yellow)}
+.paelo-tv .tv-state-icon.current{color:#5a3a00;background:var(--tv-yellow)}
 .paelo-tv .tv-task h3{margin:0;color:var(--tv-ink);font-size:16px;font-weight:800;line-height:1.35;overflow-wrap:anywhere}
 .paelo-tv .tv-task-meta{margin:4px 0 0;color:var(--tv-muted);font-size:13px}
 .paelo-tv .tv-task-meta.done{color:var(--tv-green);font-weight:700}
 .paelo-tv .tv-task-action{min-width:110px;min-height:44px;padding:0 14px;border:0;border-radius:12px;color:#fff;background:var(--tv-primary);font-size:13px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;box-shadow:0 6px 14px rgba(var(--tv-primary-rgb),.22);cursor:pointer}
 .paelo-tv .tv-task-action.done{color:var(--tv-done-fg);background:var(--tv-done-bg);box-shadow:none}
-.paelo-tv .tv-task-action.current{color:var(--tv-current-fg);background:var(--tv-yellow);box-shadow:0 6px 14px rgba(255,178,56,.25)}
+/* Bouton "Continuer" sur fond jaune plein : texte foncé fixe pour rester lisible
+   en mode clair ET sombre (--tv-current-fg vire au jaune clair en dark et devenait
+   quasi invisible sur le jaune vif). */
+.paelo-tv .tv-task-action.current{color:#5a3a00;background:var(--tv-yellow);box-shadow:0 6px 14px rgba(255,178,56,.25)}
 .paelo-tv .tv-task-action.start{color:#fff;background:var(--tv-red);box-shadow:0 6px 14px rgba(246,90,95,.24)}
 
 /* Documents / graphique sections conservent les cards Bootstrap existantes */

@@ -475,7 +475,10 @@ $is_visible_training_work_id = $is_visible_training_work_id ?? 0;
                                             <select class="form-select" id="training_status" name="training_status" aria-label="{{ __('app.training_status') }}">
                                                 <option value="">{{ __('app.select') }} ...</option>
                                                 @foreach ($training_status as $key => $val)
+                                                {{-- Masquer l'option "Besoin de pratique" (Need for Practice) du filtre --}}
+                                                @if ($key !== 'Need for Practice')
                                                 <option value="{{ $key }}">{{ $val }}</option>
+                                                @endif
                                                 @endforeach
                                             </select>
                                             <label for="training_status">{{ __('app.training_status') }}</label>

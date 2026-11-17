@@ -4,15 +4,25 @@
 @php
     $statusFilter = $statusFilter ?? request('status', 'active');
     $dossierFilter = $dossierFilter ?? request('dossier', 'all');
+    $showAll = $showAll ?? (request('show_all') === '1');
     $dossierSummary = $dossierSummary ?? ['completed' => 0, 'in_progress' => 0, 'none' => 0, 'unassigned' => 0];
     $dossiers = $dossiers ?? [];
-    $sortUrl = function (string $column) use ($statusFilter, $dossierFilter): string {
-        return request()->fullUrlWithQuery([
-            'sort_by' => $column,
-            'sort_dir' => (request('sort_by', 'fname') === $column && request('sort_dir', 'asc') === 'asc') ? 'desc' : 'asc',
-            'status' => $statusFilter,
-            'dossier' => $dossierFilter,
-        ]);
+    $sortUrl = function (string $column) use ($statusFilter, $dossierFilter, $showAll, $locale): string {
+        $query = array_merge(
+            request()->except(['sort_by', 'sort_dir', 'page', 'show_all']),
+            [
+                'sort_by' => $column,
+                'sort_dir' => (request('sort_by', 'fname') === $column && request('sort_dir', 'asc') === 'asc') ? 'desc' : 'asc',
+                'status' => $statusFilter,
+                'dossier' => $dossierFilter,
+                'page' => 1,
+            ]
+        );
+        if ($showAll) {
+            $query['show_all'] = '1';
+        }
+
+        return route('users.mytrainees', array_merge(['locale' => $locale], $query));
     };
     $sortIcon = function (string $column): string {
         if (request('sort_by', 'fname') !== $column) {
@@ -72,6 +82,92 @@
     .my-trainees .dossier-pill--unassigned {
         color: #6b7280;
         background: #f3f4f6;
+    }
+    .my-trainees .pagination-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-bottom: 16px;
+        padding: 10px 14px;
+        border: 1px solid #eef1f4;
+        border-radius: 10px;
+        background: #fbfcfd;
+    }
+    .my-trainees .pagination-bar__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+    }
+    .my-trainees .pagination-bar nav > .d-none.flex-sm-fill > div:first-child {
+        display: none !important;
+    }
+    .my-trainees .pagination-bar nav,
+    .my-trainees .pagination-bar nav > .d-none.flex-sm-fill {
+        justify-content: flex-end !important;
+        width: auto;
+        flex: 0 0 auto;
+    }
+    .my-trainees .pagination-bar .pagination {
+        margin-bottom: 0;
+        gap: 4px;
+    }
+    .my-trainees .pagination-bar .page-link {
+        border: none;
+        border-radius: 8px !important;
+        min-width: 34px;
+        height: 34px;
+        padding: 0 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #3d4754;
+        background: transparent;
+        font-size: 13px;
+        font-weight: 600;
+    }
+    .my-trainees .pagination-bar .page-item.active .page-link {
+        background: #2f6fed;
+        color: #fff;
+    }
+    .my-trainees .pagination-bar .page-item.disabled .page-link {
+        color: #a0a8b3;
+        background: transparent;
+    }
+    .my-trainees .pagination-bar .page-link:hover {
+        background: #e8eef5;
+        color: #243140;
+    }
+    .my-trainees .pagination-bar .page-item.active .page-link:hover {
+        background: #2f6fed;
+        color: #fff;
+    }
+    .my-trainees .pagination-bar__toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid #d7dee7;
+        border-radius: 8px;
+        padding: 6px 12px;
+        background: #fff;
+        color: #3d4754;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: background-color .15s ease, border-color .15s ease;
+    }
+    .my-trainees .pagination-bar__toggle:hover {
+        background: #f3f6f9;
+        border-color: #c5cfdb;
+        color: #243140;
+    }
+    .my-trainees .pagination-bar__toggle.is-active {
+        background: #e8f0ff;
+        border-color: #c5d8ff;
+        color: #2f6fed;
     }
     .my-trainees .table thead th {
         font-size: 13px;
@@ -257,6 +353,31 @@
     [data-bs-theme="dark"] .dossier-metric--in_progress { color: #ffc56a; }
     [data-bs-theme="dark"] .dossier-metric--none { color: #ff9b9b; }
     [data-bs-theme="dark"] .dossier-metric--unassigned { color: #c5ced8; }
+    [data-bs-theme="dark"] .my-trainees .pagination-bar {
+        background: rgba(255, 255, 255, 0.03);
+        border-color: var(--bs-border-color);
+    }
+    [data-bs-theme="dark"] .my-trainees .pagination-bar .page-link {
+        color: var(--bs-body-color);
+    }
+    [data-bs-theme="dark"] .my-trainees .pagination-bar .page-link:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+    }
+    [data-bs-theme="dark"] .my-trainees .pagination-bar__toggle {
+        background: transparent;
+        border-color: var(--bs-border-color);
+        color: var(--bs-body-color);
+    }
+    [data-bs-theme="dark"] .my-trainees .pagination-bar__toggle:hover {
+        background: rgba(255, 255, 255, 0.06);
+        color: #fff;
+    }
+    [data-bs-theme="dark"] .my-trainees .pagination-bar__toggle.is-active {
+        background: rgba(47, 111, 237, 0.2);
+        border-color: rgba(47, 111, 237, 0.45);
+        color: #8eb6ff;
+    }
     [data-bs-theme="dark"] .my-trainees .select2-container--default .select2-selection--single {
         background-color: var(--bs-body-bg);
         border-color: var(--bs-border-color);
@@ -310,6 +431,26 @@
                     </div>
                 </div>
                 <div class="card-body">
+                    @if($trainees instanceof \Illuminate\Pagination\LengthAwarePaginator && ($trainees->hasPages() || $showAll || $trainees->total() > 50))
+                        <div class="pagination-bar">
+                            <div class="pagination-bar__actions">
+                                @if(!$showAll && $trainees->hasPages())
+                                    {{ $trainees->appends(request()->query())->links() }}
+                                @endif
+                                @if($showAll)
+                                    <a href="{{ route('users.mytrainees', array_merge(['locale' => $locale], request()->except(['page', 'show_all']))) }}" class="pagination-bar__toggle">
+                                        <i class="ti ti-layout-list"></i>
+                                        50 / page
+                                    </a>
+                                @elseif($trainees->total() > 50)
+                                    <a href="{{ route('users.mytrainees', array_merge(['locale' => $locale], request()->except(['page']), ['show_all' => '1'])) }}" class="pagination-bar__toggle is-active">
+                                        <i class="ti ti-eye"></i>
+                                        {{ __('app.show_all') }}
+                                    </a>
+                                @endif
+                            </div>
+                        </div>
+                    @endif
                     <form method="GET" action="{{ route('users.mytrainees', $locale) }}" class="mb-3" id="filterForm">
                         <input type="hidden" name="sort_by" value="{{ request('sort_by', 'fname') }}">
                         <input type="hidden" name="sort_dir" value="{{ request('sort_dir', 'asc') }}">
@@ -344,7 +485,7 @@
                                 </select>
                             </div>
                             <div class="col-lg-auto">
-                                @if(($search ?? '') || $statusFilter !== 'active' || $dossierFilter !== 'all')
+                                @if(($search ?? '') || $statusFilter !== 'active' || $dossierFilter !== 'all' || $showAll)
                                     <a href="{{ route('users.mytrainees', $locale) }}" class="btn btn-secondary" style="white-space: nowrap;">
                                         <iconify-icon icon="ph:x-bold"></iconify-icon>
                                         {{ __('app.reset') }}

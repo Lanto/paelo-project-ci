@@ -156,7 +156,7 @@ class UserController extends Controller
         $supervisor_id = $request->input('supervisor_id', 0);
         $data['supervisors'] = User::where('id', $supervisor_id)->get();
 
-        $users = $this->get_qb($is_temporary)->with(['team', 'section', 'subjob'])->paginate($this->setting->paginate);
+        $users = $this->get_qb($is_temporary)->with(['team', 'section', 'subjob', 'work'])->paginate($this->setting->paginate);
         $data['users'] = $users;
 
         $data['parameters'] = $parameters;
@@ -254,7 +254,7 @@ class UserController extends Controller
         $sortBy = request('sort_by', 'uid');
         $sortDir = request('sort_dir', 'asc');
         $allowed = ['uid', 'fname', 'lname', 'username','role_id','work_id','job_family_id','subjobs_id','email','email2','lang','sex','datestart','datestop','department_id','subdepartment_id','employe_category_id','employer_id','team_id','lockout','job_status','status','date_last_login'];
-        $allowed = ['uid', 'fname', 'lname', 'username', 'role_id', 'work_id','job_family_id','subjobs_id','email', 'email2', 'lang', 'sex', 'datestart', 'datestop', 'department_id', 'subdepartment_id', 'employe_category_id', 'lockout', 'job_status', 'status', 'date_last_login'];
+        $allowed = ['uid', 'fname', 'lname', 'username', 'role_id', 'work_id','job_family_id','subjobs_id','email', 'email2', 'lang', 'sex', 'datestart', 'datestop', 'section_id', 'department_id', 'subdepartment_id', 'employe_category_id', 'location_id', 'employer_id', 'lockout', 'job_status', 'status', 'date_last_login', 'dateofbirth'];
 
         if (!in_array($sortBy, $allowed)) $sortBy = 'uid';
         if (!in_array(strtolower($sortDir), ['asc', 'desc'])) $sortDir = 'asc';
@@ -357,7 +357,25 @@ class UserController extends Controller
         $UserRole = UsersRoles::all();
         $services = TrainingService::where('company_id', $this->company->id)->get();
         $users = User::where('company_id', $this->company->id)->get();
-        $user = User::with(['user_forms.form'])->findOrFail($id);
+        // Eager loading des relations utilisées par les onglets "Formations" (évite un
+        // N+1 massif : sans cela, chaque user_training déclenchait des dizaines de
+        // requêtes pour training, modules, tasks, track_records, etc. — d'où les pages
+        // qui mettaient plusieurs minutes à charger pour les gros dossiers).
+        $user = User::with([
+            'user_forms.form',
+            'user_trainings.training.modules.tasks',
+            'user_trainings.training.category',
+            'user_trainings.training.platform',
+            'user_trainings.training.department',
+            'user_trainings.training.subdepartment',
+            'user_trainings.training.section',
+            'user_trainings.training.work',
+            'user_trainings.training.location',
+            'user_trainings.training.equipement',
+            'user_trainings.user_training_modules',
+            'user_trainings.track_records',
+            'user_trainings.assigned_trainings',
+        ])->findOrFail($id);
         $this->check_company($user); //null
 
 
@@ -1523,6 +1541,35 @@ class UserController extends Controller
             })->values();
         }
 
+        $showAll = $request->input('show_all') === '1';
+        $totalTrainees = $trainees->count();
+        $perPage = 50;
+        $page = max(1, (int) $request->input('page', 1));
+
+        if ($showAll) {
+            $trainees = new \Illuminate\Pagination\LengthAwarePaginator(
+                $trainees->values(),
+                $totalTrainees,
+                max($totalTrainees, 1),
+                1,
+                [
+                    'path' => $request->url(),
+                    'query' => $request->query(),
+                ]
+            );
+        } else {
+            $trainees = new \Illuminate\Pagination\LengthAwarePaginator(
+                $trainees->forPage($page, $perPage)->values(),
+                $totalTrainees,
+                $perPage,
+                $page,
+                [
+                    'path' => $request->url(),
+                    'query' => $request->query(),
+                ]
+            );
+        }
+
         return view('management.users.mytrainees', [
             'trainees' => $trainees,
             'allTrainees' => $allTrainees ?? collect(),
@@ -1533,6 +1580,7 @@ class UserController extends Controller
             'dossierFilter' => $dossierFilter,
             'dossiers' => $dossiers,
             'dossierSummary' => $dossierSummary,
+            'showAll' => $showAll,
         ]);
     }
 
