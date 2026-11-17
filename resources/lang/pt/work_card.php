@@ -137,6 +137,13 @@ return [
         'risk_number' => '# R',
         'legend' => '#T = Número da tarefa / #R = Risco da secção inspeção',
         'empty_rows' => 'Nenhum risco planeado no momento.',
+        'choose' => 'Escolher',
+        'other' => 'Outro',
+        'specify' => 'Especifique…',
+        'add_row' => 'Adicionar uma linha',
+        'rows_required' => 'Pelo menos uma linha de planeamento é obrigatória.',
+        'updated' => 'Planeamento guardado.',
+        'save_first' => 'Guarde o cartão de trabalho antes de completar o planeamento.',
     ],
     'decision' => [
         'title' => 'Decisão',
@@ -152,11 +159,15 @@ return [
         'am' => 'AM',
         'pm' => 'PM',
         'by' => 'Por',
+        'updated' => 'Decisão guardada.',
+        'save_first' => 'Guarde o cartão de trabalho antes de completar a decisão.',
     ],
     'execution' => [
         'title' => 'Execução — 2.ª visita',
         'compliant_decisions' => 'O trabalho está conforme às decisões?',
         'methods_safe' => 'Os métodos de trabalho são seguros e eficazes?',
+        'updated' => 'Execução guardada.',
+        'save_first' => 'Guarde o cartão de trabalho antes de completar a execução.',
     ],
     'finish' => [
         'title' => 'Verificação de fim de turno',
@@ -173,6 +184,8 @@ return [
         'met_supervisor' => 'Antes de enviar o seu cartão de trabalho, reuniu-se com o seu supervisor?',
         'send_to_supervisor' => 'Enviar o cartão de trabalho ao supervisor',
         'print_if_needed' => 'Imprimir se necessário',
+        'updated' => 'Cartão de trabalho enviado ao supervisor.',
+        'save_first' => 'Guarde o cartão de trabalho antes de completar o fim de turno.',
     ],
     'tools' => [
         'title' => 'Ferramentas requeridas',
