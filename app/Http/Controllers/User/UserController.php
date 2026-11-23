@@ -3962,7 +3962,8 @@ private function formatTrainingsForPDF($trainings, $isPresentiel = false)
                 $user->password = Hash::make($tempPassword);
                 $user->password_plain = $tempPassword;
 
-                $user->creator_id = $this->user->userID;
+                // userID when the creator has one, otherwise numeric id (read path supports both).
+                $user->creator_id = $this->user->userID ?: $this->user->id;
                 $user->approval_responsible = $validatedData['approval_responsible'] ?? null;
                 if (!empty($validatedData['approval_responsible'])) {
                     // Keep backward compatibility with existing single-approver logic.

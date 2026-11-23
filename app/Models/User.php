@@ -612,11 +612,48 @@ class User extends Authenticatable
     }
 
     /**
-     * Get the creator of the user
+     * Creator via users.userID (read-only: used when creator_id stores a userID hash).
      */
     public function creator()
     {
         return $this->belongsTo(User::class, 'creator_id', 'userID');
+    }
+
+    /**
+     * Creator via users.id (read-only: used when creator_id stores a numeric id).
+     */
+    public function creatorById()
+    {
+        return $this->belongsTo(User::class, 'creator_id', 'id');
+    }
+
+    /**
+     * Contracteur responsable: userID hash first, then numeric id.
+     * A hash must never be looked up on users.id (MySQL would cast it).
+     */
+    public function resolvedCreator(): ?self
+    {
+        if (!$this->creator_id) {
+            return null;
+        }
+
+        if ($this->relationLoaded('resolved_creator')) {
+            return $this->getRelation('resolved_creator');
+        }
+
+        $creator = $this->relationLoaded('creator')
+            ? $this->creator
+            : $this->creator()->first();
+
+        if (!$creator && ctype_digit((string) $this->creator_id)) {
+            $creator = $this->relationLoaded('creatorById')
+                ? $this->creatorById
+                : $this->creatorById()->first();
+        }
+
+        $this->setRelation('resolved_creator', $creator);
+
+        return $creator;
     }
 
     public function authorize_by()
@@ -671,9 +708,7 @@ class User extends Authenticatable
             : ($this->authorizer ? $this->authorize_by()->first() : null);
 
         if (!$authorizer) {
-            $authorizer = $this->relationLoaded('creator')
-                ? $this->creator
-                : ($this->creator_id ? $this->creator()->first() : null);
+            $authorizer = $this->resolvedCreator();
         }
 
         if (!$authorizer) {

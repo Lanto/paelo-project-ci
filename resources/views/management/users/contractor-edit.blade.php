@@ -276,6 +276,9 @@
 
             <fieldset class="categ">
                 <legend>{{ __('users.employer_information') }}</legend>
+                @php
+                    $contractor = $user->resolvedCreator();
+                @endphp
                 <div class="row">
                     <div class="col-lg-4">
                         <div class="form-group">
@@ -292,7 +295,7 @@
                     <div class="col-lg-4">
                         <div class="form-group">
                             <label>{{ __('users.contractor_responsible') }}</label>
-                            <input type="text" class="form-control" value="{{ trim(optional($user->creator)->lname . ' ' . optional($user->creator)->fname) }}" disabled>
+                            <input type="text" class="form-control" value="{{ trim((optional($contractor)->lname ?? '') . ' ' . (optional($contractor)->fname ?? '')) }}" disabled>
                         </div>
                     </div>
                 </div>
@@ -300,13 +303,13 @@
                     <div class="col-lg-4">
                         <div class="form-group">
                             <label>{{ __('users.phone_number') }}</label>
-                            <input type="text" class="form-control" value="{{ optional($user->creator)->phone_number }}" disabled>
+                            <input type="text" class="form-control" value="{{ optional($contractor)->phone_number }}" disabled>
                         </div>
                     </div>
                     <div class="col-lg-4">
                         <div class="form-group">
                             <label>{{ __('users.email') }}</label>
-                            <input type="text" class="form-control" value="{{ optional($user->creator)->email ?: optional($user->creator)->email2 }}" disabled>
+                            <input type="text" class="form-control" value="{{ optional($contractor)->email ?: optional($contractor)->email2 }}" disabled>
                         </div>
                     </div>
                 </div>
