@@ -14,7 +14,7 @@
                         <div class="mb-3 card-subtitle">&nbsp;</div>
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
-                        <a href="{{ route('presentiel.list', [$locale]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                        <a href="{{ $back_url ?? route('presentiel.list', [$locale]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-arrow-back-up fs-4"></i>
                             {{ __("app.back") }}
                         </a>
@@ -29,7 +29,7 @@
                                 <select class="form-select select2" id="training_id" name="training_id" aria-label="{{ __('app.training') }}">
                                     <option value="">{{ __('app.select') }} ...</option>
                                     @foreach ($trainings as $training)
-                                    <option value="{{ $training->id }}" {{ old('training_id') == $training->id ? 'selected' : (isset($form) && $training->id == $form->training_id ? 'selected' : '') }}>[{{ $training->prefix }}] {{ $training->name }}</option>
+                                    <option value="{{ $training->id }}" {{ old('training_id', $prefill_training_id ?? null) == $training->id ? 'selected' : (isset($form) && $training->id == $form->training_id ? 'selected' : '') }}>[{{ $training->prefix }}] {{ $training->name }}</option>
                                     @endforeach
                                 </select>
                                 <label for="training_id">{{ __('app.training') }}</label>
@@ -39,14 +39,14 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-floating mb-3">
-                                <input type="date" class="form-control @error('start_date') is-invalid @enderror" id="start_date" name="start_date" value="{{ old('start_date') ? : (isset($presentiel) ? $presentiel->start_date : '') }}" placeholder="{{ __('app.assignment_date') }}" required />
+                                <input type="date" class="form-control @error('start_date') is-invalid @enderror" id="start_date" name="start_date" value="{{ old('start_date') ? : (isset($presentiel) ? $presentiel->start_date : ($default_start_date ?? '')) }}" placeholder="{{ __('app.assignment_date') }}" required />
                                 <label for="start_date">{{ __('app.assignment_date') }}</label>
                                 @error('start_date')<div class="alert alert-danger">{{ $message }}</div>@enderror
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="form-floating mb-3">
-                                <input type="date" class="form-control @error('end_date') is-invalid @enderror" id="end_date" name="end_date" value="{{ old('end_date') ? : (isset($presentiel) ? $presentiel->end_date : '') }}" placeholder="{{ __('app.due_date') }}" required />
+                                <input type="date" class="form-control @error('end_date') is-invalid @enderror" id="end_date" name="end_date" value="{{ old('end_date') ? : (isset($presentiel) ? $presentiel->end_date : ($default_end_date ?? '')) }}" placeholder="{{ __('app.due_date') }}" required />
                                 <label for="end_date">{{ __('app.due_date') }}</label>
                                 @error('end_date')<div class="alert alert-danger">{{ $message }}</div>@enderror
                             </div>
@@ -61,14 +61,14 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-floating mb-3">
-                                <input type="time" class="form-control @error('time_start') is-invalid @enderror" id="time_start" name="time_start" value="{{ old('time_start') ? : (isset($presentiel) ? $presentiel->time_start : '') }}" placeholder="{{ __('app.start_time') }}" />
+                                <input type="time" class="form-control @error('time_start') is-invalid @enderror" id="time_start" name="time_start" value="{{ old('time_start') ? : (isset($presentiel) ? $presentiel->time_start : ($default_time_start ?? '')) }}" placeholder="{{ __('app.start_time') }}" />
                                 <label for="time_start">{{ __('app.start_time') }}</label>
                                 @error('time_start')<div class="alert alert-danger">{{ $message }}</div>@enderror
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="form-floating mb-3">
-                                <input type="time" class="form-control @error('time_stop') is-invalid @enderror" id="time_stop" name="time_stop" value="{{ old('time_stop') ? : (isset($presentiel) ? $presentiel->time_stop : '') }}" placeholder="{{ __('app.stop_time') }}" />
+                                <input type="time" class="form-control @error('time_stop') is-invalid @enderror" id="time_stop" name="time_stop" value="{{ old('time_stop') ? : (isset($presentiel) ? $presentiel->time_stop : ($default_time_stop ?? '')) }}" placeholder="{{ __('app.stop_time') }}" />
                                 <label for="time_stop">{{ __('app.stop_time') }}</label>
                                 @error('time_stop')<div class="alert alert-danger">{{ $message }}</div>@enderror
                             </div>
@@ -110,8 +110,8 @@
                                 </span>
                             </div>
                             <div class="form-floating mb-3">
-                                <select class="form-select select2 ajax-users-select2-multiple" id="trainees" name="trainees[]" aria-label="{{ __('app.trainees') }}" multiple {{ old('trainees') ? '' : 'disabled' }}>
-                                    @php $old_trainees = old('trainees', []); @endphp
+                                <select class="form-select select2 ajax-users-select2-multiple" id="trainees" name="trainees[]" aria-label="{{ __('app.trainees') }}" multiple {{ (old('trainees') || !empty($prefill_training_id)) ? '' : 'disabled' }}>
+                                    @php $old_trainees = old('trainees', $prefill_trainee_ids ?? []); @endphp
                                     @if (!empty($old_trainees))
                                         @php
                                             $selected_users = \App\Models\User::whereIn('id', $old_trainees)->get();
@@ -196,7 +196,7 @@
                                 <i class="ti ti-device-floppy fs-4"></i>
                                 {{ __('app.save') }}
                             </button>
-                            <a href="{{ route('presentiel.list', [$locale]) }}" class="btn bg-danger-subtle text-danger ms-6">
+                            <a href="{{ $back_url ?? route('presentiel.list', [$locale]) }}" class="btn bg-danger-subtle text-danger ms-6">
                                 <i class="ti ti-circle-x fs-4"></i>
                                 {{ __('app.cancel') }}
                             </a>

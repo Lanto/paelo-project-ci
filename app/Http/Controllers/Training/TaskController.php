@@ -9,6 +9,7 @@ use App\Models\Module;
 use App\Models\Task;
 use App\Models\Training;
 use App\Services\LogService;
+use App\Services\TrainingSyncService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
@@ -357,8 +358,12 @@ class TaskController extends Controller
 
                 if ($task->question == 'yes')
                 {
+                    // Les réponses ne sont pas encore saisies : la propagation se fera à l'activation (TrainingController::enable)
                     return redirect()->route('task.question.create', [$locale, $training, $module, $task])->with('success', __('message.successfully_registered'));
                 }
+
+                // Nouvelle tâche visible tout de suite pour les utilisateurs déjà assignés
+                TrainingSyncService::syncUserTrainings($training);
             }
             if ($training->platform_id == 5)
             {

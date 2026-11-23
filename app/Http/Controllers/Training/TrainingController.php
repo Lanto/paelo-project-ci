@@ -44,6 +44,7 @@ use App\Models\TrainingModule;
 use App\Models\TrainingSigner;
 use App\Models\UserTrainingQueue;
 use App\Services\LogService;
+use App\Services\TrainingSyncService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
@@ -931,42 +932,8 @@ class TrainingController extends Controller
             $training->active = 1;
             $training->save();
 
-            $tasks = [];
-            foreach ($training->modules as $module)
-            {
-                foreach ($module->tasks as $task)
-                {
-                    $tasks[$task->id] = ['task' => $task, 'module' => $module];
-                }
-            }
-
-            $tasks_new = $tasks;
-            $user_trainings = UserTraining::where('training_id', $training->id)->get();
-            foreach ($user_trainings as $user_training)
-            {
-                foreach ($user_training->track_records as $track_record)
-                {
-                    $task_id = $track_record->task->id;
-                    unset($tasks_new[$task_id]);
-                }
-
-                foreach ($tasks_new as $task_id => $task)
-                {
-                    $module = $task['module'];
-                    $task = $task['task'];
-                    
-                    if ($training->category_id != 2)
-                    {
-                        TrackRecordController::create_track_record($user_training, $module, $task);
-                    }
-                }
-
-                if ($user_training->progress != 100)
-                {
-                    $user_training->active = 1;
-                    $user_training->save();
-                }
-            }
+            // Propage les modules/tâches ajoutés à toutes les assignations existantes (procédures incluses)
+            TrainingSyncService::syncUserTrainings($training);
             
             return redirect()->route('training.index', [$locale])->with('success', __('message.successfully_registered'));
         }

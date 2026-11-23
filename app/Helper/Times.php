@@ -37,7 +37,12 @@ class Times {
      */
     public static function sec_to_time_full($seconds)
     {
-        return gmdate("H:i:s", $seconds);
+        // Pas de gmdate : il repart à 0 après 24 h. On calcule les heures sans plafond.
+        $seconds = is_numeric($seconds) ? max(0, (int) $seconds) : 0;
+        $h = intdiv($seconds, 3600);
+        $m = intdiv($seconds % 3600, 60);
+        $s = $seconds % 60;
+        return sprintf('%02d:%02d:%02d', $h, $m, $s);
     }
 
     /**

@@ -126,4 +126,5 @@ return [
     'confirmation_cancel_all_queued_trainings' => 'Are you sure you want to cancel all pending training assignments for this company?',
     'powerpoint_presentation_successfully_uploaded' => 'PowerPoint presentation successfully uploaded',
     'training_not_found' => 'Training not found',
+    'procedure_single_module' => 'A procedure can only contain one module. Delete the existing module to create a new one.',
 ];

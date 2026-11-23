@@ -5585,12 +5585,8 @@ private function formatTrainingsForPDF($trainings, $isPresentiel = false)
  
     public function importApiNomadis(Request $request)
     {
-        // Fetch users from the external Nomadis API
-        $response = Company::sendNomadisAPIrequestUsersGet([]);
-        $users    = json_decode($response, true);
-        // dd($response);
- 
         if ($request->isMethod('post')) {
+            // L'enregistrement lit nomadis_staging (rempli à l'aperçu) : inutile de rappeler l'API.
             // --- SAVE PHASE ---
             [$created, $updated] = $this->parseUsers(
                 save:     true,
@@ -5606,6 +5602,25 @@ private function formatTrainingsForPDF($trainings, $isPresentiel = false)
         }
  
         // --- PREVIEW PHASE ---
+        // Récupération des utilisateurs depuis l'API Nomadis
+        set_time_limit(300);
+        try {
+            $users = json_decode(Company::sendNomadisAPIrequestUsersGet([]), true);
+        } catch (\Throwable $e) {
+            Log::error('Import Nomadis échoué', ['error' => $e->getMessage()]);
+            return redirect()
+                ->route('users.index', ['locale' => app()->getLocale(), 'is_temporary' => 0])
+                ->with('error', $e->getMessage());
+        }
+
+        // L'API doit renvoyer une liste de profils ; un objet (ex. {"message": ...}) n'est pas exploitable.
+        if (!is_array($users) || (!empty($users) && !array_is_list($users))) {
+            Log::error('Import Nomadis : format inattendu', ['payload' => mb_substr(json_encode($users), 0, 500)]);
+            return redirect()
+                ->route('users.index', ['locale' => app()->getLocale(), 'is_temporary' => 0])
+                ->with('error', 'API Nomadis : format de réponse inattendu.');
+        }
+
         $this->stageUsers($users);
  
         [$created, $updated, $toBeCreated, $toBeUpdated] = $this->parseUsers(save: false);

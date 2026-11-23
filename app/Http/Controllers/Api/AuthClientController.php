@@ -936,6 +936,8 @@ class AuthClientController extends Controller
                 'user_id' => $user->uid,
                 'user_prenom' => $user->fname,
                 'user_nom' => $user->lname,
+                'user_email' => $user->email,
+                'user_email2' => $user->email2,
                 'assigned_date' => $user_training->assigned_date,
                 'refresh_date' => $user_training->refresh_date,
                 'due_date' => $user_training->due_date,
