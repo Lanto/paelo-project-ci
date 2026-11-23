@@ -257,6 +257,9 @@ $canAuthorize = ((int) $user->authorizer === (int) auth()->id()) || in_array((in
 
             <fieldset class="categ">
                 <legend>{{ __('users.employer_information') }}</legend>
+                @php
+                    $contractor = $user->resolvedCreator();
+                @endphp
                 <div class="row">
                     <div class="col-lg-4">
                         <div class="form-group">
@@ -285,7 +288,7 @@ $canAuthorize = ((int) $user->authorizer === (int) auth()->id()) || in_array((in
                     <div class="col-lg-4">
                         <div class="form-group">
                             <label for="creatorID">{{ __('users.contractor_responsible') }}</label>
-                            <input type="text" class="form-control" value="{{ optional($user->creator)->lname .' ' . optional($user->creator)->fname }}" disabled>
+                            <input type="text" class="form-control" value="{{ trim((optional($contractor)->lname ?? '') . ' ' . (optional($contractor)->fname ?? '')) }}" disabled>
                         </div>
                     </div>
                 </div>
@@ -293,13 +296,13 @@ $canAuthorize = ((int) $user->authorizer === (int) auth()->id()) || in_array((in
                     <div class="col-lg-4">
                         <div class="form-group">
                             <label>{{ __('users.phone_number') }}</label>
-                            <input type="text" class="form-control" value="{{ optional($user->creator)->phone_number }}" disabled>
+                            <input type="text" class="form-control" value="{{ optional($contractor)->phone_number }}" disabled>
                         </div>
                     </div>
                     <div class="col-lg-4">
                         <div class="form-group">
                             <label>{{ __('users.email_contractor') }}</label>
-                            <input type="text" class="form-control" value="{{ optional($user->creator)->email }}" disabled>
+                            <input type="text" class="form-control" value="{{ optional($contractor)->email ?: optional($contractor)->email2 }}" disabled>
                         </div>
                     </div>
                 </div>
