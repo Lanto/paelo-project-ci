@@ -12,6 +12,7 @@
         @include('lockouts.print._image', [
             'src' => \App\Models\Notes::PUBLIC_STORAGE.$noteImage,
             'alt' => '',
+            'max' => 160,
             'style' => 'max-width:70px; max-height:70px;',
         ])
     </div>

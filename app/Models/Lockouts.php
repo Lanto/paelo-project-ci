@@ -119,18 +119,29 @@ class Lockouts extends Model
             ->withResolvedRelations();
     }
 
-    public function devicesWithLockpad()
+    public function devicesWithLockpad(): Collection
     {
-        return $this->devices()->get()->filter(function ($device) {
-            return $device->itemable->need_lockpad;
+        return $this->deviceItems()->filter(function (LockoutItems $item) {
+            return $item->itemable->need_lockpad;
         });
     }
 
-    public function devicesWithMechanism()
+    public function devicesWithMechanism(): Collection
     {
-        return $this->devices()->get()->filter(function (LockoutItems $item) {
+        return $this->deviceItems()->filter(function (LockoutItems $item) {
             return $item->resolvedMechanism() !== null;
         });
+    }
+
+    private function deviceItems(): Collection
+    {
+        if ($this->relationLoaded('allItems')) {
+            return $this->allItems->filter(function (LockoutItems $item): bool {
+                return $item->itemable_type === Devices::class;
+            });
+        }
+
+        return $this->devices()->get();
     }
 
     private ?Collection $resolvedMechanismGroups = null;

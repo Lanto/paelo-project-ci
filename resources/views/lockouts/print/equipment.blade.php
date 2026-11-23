@@ -29,6 +29,7 @@
                         'src' => $group['mechanism']->icon,
                         'alt' => $group['mechanism']->type,
                         'title' => $group['mechanism']->title,
+                        'max' => 96,
                         'style' => 'max-width:48px; max-height:40px;',
                     ])
                 </td>
