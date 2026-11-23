@@ -1422,16 +1422,6 @@ class UserController extends Controller
             ->where('assigned_training.user_id', $trainee_id)
             ->get();
 
-        // Get job itineraries
-        $job_itineraries = AssignedTraining::select('assigned_training.*', 'assigned_training.id')
-            ->leftJoin('job_training_group', 'job_training_group.id', '=', 'assigned_training.job_training_group_id')
-            ->leftJoin('training', 'training.id', '=', 'assigned_training.training_id')
-            ->leftJoin('categories', 'categories.id', '=', 'assigned_training.category_id')
-            ->leftJoin('platforms', 'platforms.id', '=', 'assigned_training.platform_id')
-            ->where('assigned_training.job_training_group_id', '!=', null)
-            ->where('assigned_training.user_id', $trainee_id)
-            ->get();
-
         // Get competency cards for the selected trainee only
         $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
             ->where('company_id', $this->company->id)
@@ -1512,6 +1502,7 @@ class UserController extends Controller
 
         $data = [
             'trainee_id' => $trainee_id,
+            'trainee' => $trainee,
             'categories' => $categories,
             'trainings' => $trainings,
             'Othertrainings' => $Othertrainings,
@@ -1524,15 +1515,31 @@ class UserController extends Controller
             'instructors' => $instructors,
             'evaluations' => $evaluations,
             'training_groups' => $training_groups,
-            'job_itineraries' => $job_itineraries,
             'competencyUsers' => $competencyUsers,
             'services' => $services,
             'users' => $users,
             'competencies' => $competencies
         ];
 
+        // Même préparation d'affichage que users/view (onglet itinéraires par poste)
         $tmController = new TMController($request);
         $data = $tmController->set_result('itinerary_job', [], $data, $trainee_id);
+        $result_job_training_groups = $data['result_job_training_groups'] ?? [];
+        $result_itinerary_job = $data['result_itinerary_job'] ?? [];
+        $user_training_jobs = \App\Models\UserTrainingJob::with([
+            'job_training_group.trainings.category',
+            'job_training_group.trainings.platform',
+            'job_training_group.competencies',
+        ])->where('user_id', $trainee->id)->get();
+        JobTrainingGroup::mergeUserItineraryCompetencies(
+            $result_job_training_groups,
+            $result_itinerary_job,
+            $trainee->id,
+            $user_training_jobs,
+            CompetencyUser::where('user_id', $trainee->id)->get()->keyBy('competency_id')
+        );
+        $data['result_job_training_groups'] = $result_job_training_groups;
+        $data['result_itinerary_job'] = $result_itinerary_job;
 
         return view('management.users.traineedetails', $data);
     }
