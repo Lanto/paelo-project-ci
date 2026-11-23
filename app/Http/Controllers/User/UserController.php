@@ -194,6 +194,7 @@ class UserController extends Controller
 
         if ($is_temporary == 1) {
             $users_qb = $users_qb->whereIn('users.status', [-2, -1]);
+            $this->restrictTemporaryProfilesToDesignatedApprover($users_qb);
         } else {
             $users_qb = $users_qb
                 ->whereNotIn('users.status', [-1, -2]);
@@ -262,6 +263,24 @@ class UserController extends Controller
         $users_qb->orderBy($sortBy, $sortDir);
 
         return $users_qb;
+    }
+
+    /**
+     * Un formateur ne voit que les profils temporaires dont il a été désigné approbateur.
+     */
+    private function restrictTemporaryProfilesToDesignatedApprover($query): void
+    {
+        if ((int) optional($this->user->role_user)->role_id !== Role::TRAINER_ROLE_ID) {
+            return;
+        }
+
+        $trainerId = (int) $this->user->id;
+
+        $query->where(function ($q) use ($trainerId) {
+            $q->where('users.authorizer', $trainerId)
+                ->orWhereJsonContains('users.approval_responsible', $trainerId)
+                ->orWhereJsonContains('users.approval_responsible', (string) $trainerId);
+        });
     }
 
 
@@ -1899,12 +1918,6 @@ class UserController extends Controller
             ->where('user_id', $trainee_id)
             ->get();
 
-        // Get job itineraries
-        $job_itineraries = AssignedTraining::with(['platform', 'activities', 'job_training_group', 'category', 'training'])
-            ->whereNotNull('job_training_group_id')
-            ->where('user_id', $trainee_id)
-            ->get();
-
         // Get all assigned trainings for global tab (including non-completed)
         // Use both user_training and assigned_training to cover all historical assignment flows.
         $assigned_trainings_from_user_training = UserTraining::join('training', 'user_training.training_id', '=', 'training.id')
@@ -2017,6 +2030,7 @@ class UserController extends Controller
 
         $data = [
             'trainee_id' => $trainee_id,
+            'trainee' => $trainee,
             'categories' => $categories,
             'trainings' => $trainings,
             'Othertrainings' => $Othertrainings,
@@ -2029,13 +2043,32 @@ class UserController extends Controller
             'training_instructors' => $instructors,
             'evaluations' => $evaluations,
             'training_groups' => $training_groups,
-            'job_itineraries' => $job_itineraries,
             'assigned_trainings' => $assigned_trainings,
             'competencyUsers' => $competencyUsers,
             'services' => $services,
             'users' => $users,
             'competencies' => $competencies
         ];
+
+        // Même préparation d'affichage que users/view (onglet itinéraires par poste)
+        $tmController = new TMController($request);
+        $data = $tmController->set_result('itinerary_job', [], $data, $trainee_id);
+        $result_job_training_groups = $data['result_job_training_groups'] ?? [];
+        $result_itinerary_job = $data['result_itinerary_job'] ?? [];
+        $user_training_jobs = UserTrainingJob::with([
+            'job_training_group.trainings.category',
+            'job_training_group.trainings.platform',
+            'job_training_group.competencies',
+        ])->where('user_id', $trainee->id)->get();
+        JobTrainingGroup::mergeUserItineraryCompetencies(
+            $result_job_training_groups,
+            $result_itinerary_job,
+            $trainee->id,
+            $user_training_jobs,
+            CompetencyUser::where('user_id', $trainee->id)->get()->keyBy('competency_id')
+        );
+        $data['result_job_training_groups'] = $result_job_training_groups;
+        $data['result_itinerary_job'] = $result_itinerary_job;
 
         return view('management.users.traineedetails', $data);
     }
@@ -3929,7 +3962,8 @@ private function formatTrainingsForPDF($trainings, $isPresentiel = false)
                 $user->password = Hash::make($tempPassword);
                 $user->password_plain = $tempPassword;
 
-                $user->creator_id = $this->user->userID;
+                // userID when the creator has one, otherwise numeric id (read path supports both).
+                $user->creator_id = $this->user->userID ?: $this->user->id;
                 $user->approval_responsible = $validatedData['approval_responsible'] ?? null;
                 if (!empty($validatedData['approval_responsible'])) {
                     // Keep backward compatibility with existing single-approver logic.
@@ -4225,7 +4259,8 @@ private function formatTrainingsForPDF($trainings, $isPresentiel = false)
         try {
             // Update user status and validation info
             $user->status = User::STATUS_PASSWORDCHANGE;
-            $user->validator_id = $this->user->id;
+            // Store userID when available, otherwise numeric id (read path supports both).
+            $user->validator_id = $this->user->userID ?: $this->user->id;
             $user->validate_date = now()->format('Y-m-d');
 
             // Ensure user has a password_plain for notification
@@ -4343,7 +4378,10 @@ private function formatTrainingsForPDF($trainings, $isPresentiel = false)
             $query->where('employer_id', $this->user->employer_id);
         }
 
-        $users = $query->with(['authorize_by', 'validate_by'])->orderBy('authorize_date', 'DESC')->get();
+        $users = $query
+            ->with(['authorize_by', 'validate_by', 'validate_by_id', 'creator'])
+            ->orderBy('authorize_date', 'DESC')
+            ->get();
 
         return view('management.users.temporary-log', [
             'users' => $users,
@@ -5585,12 +5623,8 @@ private function formatTrainingsForPDF($trainings, $isPresentiel = false)
  
     public function importApiNomadis(Request $request)
     {
-        // Fetch users from the external Nomadis API
-        $response = Company::sendNomadisAPIrequestUsersGet([]);
-        $users    = json_decode($response, true);
-        // dd($response);
- 
         if ($request->isMethod('post')) {
+            // L'enregistrement lit nomadis_staging (rempli à l'aperçu) : inutile de rappeler l'API.
             // --- SAVE PHASE ---
             [$created, $updated] = $this->parseUsers(
                 save:     true,
@@ -5606,6 +5640,25 @@ private function formatTrainingsForPDF($trainings, $isPresentiel = false)
         }
  
         // --- PREVIEW PHASE ---
+        // Récupération des utilisateurs depuis l'API Nomadis
+        set_time_limit(300);
+        try {
+            $users = json_decode(Company::sendNomadisAPIrequestUsersGet([]), true);
+        } catch (\Throwable $e) {
+            Log::error('Import Nomadis échoué', ['error' => $e->getMessage()]);
+            return redirect()
+                ->route('users.index', ['locale' => app()->getLocale(), 'is_temporary' => 0])
+                ->with('error', $e->getMessage());
+        }
+
+        // L'API doit renvoyer une liste de profils ; un objet (ex. {"message": ...}) n'est pas exploitable.
+        if (!is_array($users) || (!empty($users) && !array_is_list($users))) {
+            Log::error('Import Nomadis : format inattendu', ['payload' => mb_substr(json_encode($users), 0, 500)]);
+            return redirect()
+                ->route('users.index', ['locale' => app()->getLocale(), 'is_temporary' => 0])
+                ->with('error', 'API Nomadis : format de réponse inattendu.');
+        }
+
         $this->stageUsers($users);
  
         [$created, $updated, $toBeCreated, $toBeUpdated] = $this->parseUsers(save: false);

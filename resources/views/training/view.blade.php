@@ -47,6 +47,12 @@
                             <i class="ti ti-plus fs-4"></i>
                             {{ __("app.create_new_module") }}
                         </a>
+                        @else
+                        {{-- Procédure : un seul module. Bouton visible seulement quand aucun module n'est présent --}}
+                        <a href="#" class="btn btn-success align-items-center gap-1 fs-3 py-2 px-9 {{ count($modules) >= 1 ? 'd-none' : 'd-flex' }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-module" id="create-new-module" data-single-module="1">
+                            <i class="ti ti-plus fs-4"></i>
+                            {{ __("app.create_new_module") }}
+                        </a>
                         @endif
                     </div>
                 </div>
@@ -325,6 +331,25 @@
                 $("#modal-dialog-select-module .module-select").prop("checked", false);
             }
         });
+
+        // Procédure (un seul module) : bouton caché si nombre_de_modules >= 1, affiché si 0.
+        // Se met à jour dès que la liste change (suppression/ajout de ligne sans rechargement).
+        var $singleModuleButton = $('a#create-new-module[data-single-module="1"]');
+        if ($singleModuleButton.length) {
+            var $moduleRows = $("table#training-module-list tbody");
+            var refreshCreateModuleButton = function() {
+                var hasModule = $moduleRows.find("tr[data-id]").length >= 1;
+                $singleModuleButton.toggleClass("d-none", hasModule).toggleClass("d-flex", !hasModule);
+            };
+            refreshCreateModuleButton();
+            new MutationObserver(refreshCreateModuleButton).observe($moduleRows[0], { childList: true });
+            // Empêche une deuxième création par double clic avant la réponse du serveur
+            $("form#modal-dialog-module-form").on("submit", function() {
+                if (!$("#modal-dialog-module-form #id").val()) {
+                    $singleModuleButton.addClass("d-none").removeClass("d-flex");
+                }
+            });
+        }
 
         $("a#create-new-module").click(function() {
             $("#modal-dialog-module-form #modal-dialog-module-label").html("{{ __('message.create_modules') }}");

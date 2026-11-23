@@ -106,6 +106,182 @@ class PresentielController extends Controller
     }
 
     /**
+     * to_schedule
+     * Apprenants dont une formation présentielle attend d'être planifiée
+     * (itinéraire par poste -> formation présentielle sans assigned_training).
+     * Recherche et pagination côté serveur ; réponse partielle si requête AJAX.
+     */
+    public function to_schedule(Request $request, $locale)
+    {
+        $per_page_options = [10, 25, 50, 100];
+        $per_page = (int) $request->input('per_page', 10);
+        if (!in_array($per_page, $per_page_options, true))
+        {
+            $per_page = 10;
+        }
+        $q = trim((string) $request->input('q', ''));
+        $training_id = (int) $request->input('training_id', 0);
+
+        // Tri par colonne (liste blanche) ; par défaut : formation puis nom
+        $sort_columns = [
+            'user' => ['u.lname', 'u.fname'],
+            'uid' => ['u.uid'],
+            'training' => ['t.name'],
+        ];
+        $sort = (string) $request->input('sort', '');
+        if (!isset($sort_columns[$sort]))
+        {
+            $sort = '';
+        }
+        $dir = strtolower((string) $request->input('dir', 'asc')) === 'desc' ? 'desc' : 'asc';
+
+        $base = function () {
+            $qb = DB::table('user_training_job as utj')
+                ->join('users as u', 'u.id', '=', 'utj.user_id')
+                ->join('job_training_group as g', 'g.id', '=', 'utj.job_training_group_id')
+                ->join('job_training_selection as jts', 'jts.job_training_group_id', '=', 'g.id')
+                ->join('training as t', 't.id', '=', 'jts.training_id')
+                ->where('u.company_id', $this->company->id)
+                ->where('u.is_deleted', 0)
+                ->whereIn('u.status', User::STATUSES_ACTIVE)
+                ->where('t.company_id', $this->company->id)
+                ->where('t.active', 1)
+                ->where('t.is_archived', 0)
+                ->where('t.platform_id', 2)
+                ->whereNotExists(function ($sub) {
+                    $sub->select(DB::raw(1))
+                        ->from('assigned_training as at')
+                        ->whereColumn('at.user_id', 'u.id')
+                        ->whereColumn('at.training_id', 't.id');
+                });
+            if ($this->user->role_user && $this->user->role_user->role_id == 6)
+            {
+                $qb->where('u.employer_id', $this->user->employer_id);
+            }
+
+            return $qb;
+        };
+
+        $trainings = $base()
+            ->select('t.id', 't.prefix', 't.name')
+            ->groupBy('t.id', 't.prefix', 't.name')
+            ->orderBy('t.name')
+            ->get();
+
+        $qb = $base();
+        if ($training_id)
+        {
+            $qb->where('t.id', $training_id);
+        }
+        // Chaque mot doit correspondre à au moins une colonne (nom, matricule, formation, itinéraire)
+        foreach (preg_split('/\s+/', $q, -1, PREG_SPLIT_NO_EMPTY) as $word)
+        {
+            $like = '%' . addcslashes($word, '%_\\') . '%';
+            $qb->where(function ($w) use ($like) {
+                $w->where('u.lname', 'like', $like)
+                    ->orWhere('u.fname', 'like', $like)
+                    ->orWhere('u.uid', 'like', $like)
+                    ->orWhere('t.name', 'like', $like)
+                    ->orWhere('t.prefix', 'like', $like)
+                    ->orWhere('g.name', 'like', $like)
+                    ->orWhere('g.prefix', 'like', $like);
+            });
+        }
+
+        $qb->select('u.id as user_id', 'u.uid', 'u.lname', 'u.fname', 't.id as training_id', 't.name as training_name', 't.prefix as training_prefix', 't.max_attendancy')
+            ->groupBy('u.id', 'u.uid', 'u.lname', 'u.fname', 't.id', 't.name', 't.prefix', 't.max_attendancy');
+        if ($sort)
+        {
+            foreach ($sort_columns[$sort] as $column)
+            {
+                $qb->orderBy($column, $dir);
+            }
+        }
+        // Tri de repli stable
+        $rows = $qb
+            ->orderBy('t.name')
+            ->orderBy('u.lname')
+            ->orderBy('u.fname')
+            ->orderBy('u.id')
+            ->paginate($per_page)
+            ->withQueryString();
+
+        // Itinéraires de la page courante
+        $itineraries = [];
+        if ($rows->count())
+        {
+            $pairs = DB::table('user_training_job as utj')
+                ->join('job_training_group as g', 'g.id', '=', 'utj.job_training_group_id')
+                ->join('job_training_selection as jts', 'jts.job_training_group_id', '=', 'g.id')
+                ->whereIn('utj.user_id', $rows->pluck('user_id')->unique()->all())
+                ->whereIn('jts.training_id', $rows->pluck('training_id')->unique()->all())
+                ->where('g.company_id', $this->company->id)
+                ->select('utj.user_id', 'jts.training_id', 'g.prefix', 'g.name')
+                ->get();
+            foreach ($pairs as $pair)
+            {
+                $label = $pair->prefix ? $pair->prefix . ' · ' . $pair->name : $pair->name;
+                $itineraries[$pair->user_id . '-' . $pair->training_id][$label] = $label;
+            }
+        }
+
+        $data = [
+            'rows' => $rows,
+            'itineraries' => $itineraries,
+            'trainings' => $trainings,
+            'per_page_options' => $per_page_options,
+            'per_page' => $per_page,
+            'q' => $q,
+            'training_id' => $training_id,
+            'sort' => $sort,
+            'dir' => $dir,
+        ];
+
+        if ($request->ajax())
+        {
+            return view('training.presentiel.partials.to-schedule-results', $data);
+        }
+
+        $data['back_url'] = $this->resolve_back_url(
+            $request,
+            'presentiel_back.to_schedule',
+            route('presentiel.list', $locale),
+            [route('presentiel.create', $locale, false)]
+        );
+
+        return view('training.presentiel.to-schedule', $data);
+    }
+
+    /**
+     * resolve_back_url
+     * URL de la page précédemment visitée, pour les boutons « Retour » / « Annuler ».
+     * Mémorisée en session pour survivre aux rechargements et aux redirections
+     * de validation (où le referer est la page elle-même).
+     * Seules les URL du même hôte sont acceptées ; $exclude liste des chemins
+     * à ignorer pour éviter les allers-retours entre deux pages liées.
+     */
+    private function resolve_back_url(Request $request, string $key, string $default, array $exclude = []): string
+    {
+        $previous = url()->previous();
+        $same_host = parse_url($previous, PHP_URL_HOST) === $request->getHost();
+        $previous_path = '/' . trim((string) parse_url($previous, PHP_URL_PATH), '/');
+        $current_path = '/' . trim($request->getPathInfo(), '/');
+        $excluded = array_map(fn ($p) => '/' . trim($p, '/'), $exclude);
+
+        if (!$same_host || $previous_path === '/')
+        {
+            // Accès direct ou referer externe : on repart de la page par défaut
+            Session::forget($key);
+        }
+        elseif ($previous_path !== $current_path && !in_array($previous_path, $excluded, true))
+        {
+            Session::put($key, $previous);
+        }
+
+        return Session::get($key, $default);
+    }
+
+    /**
      * reset
      * Vide tous les filtres de session et redirige vers la liste sans filtre
      */
@@ -135,6 +311,29 @@ class PresentielController extends Controller
             $training_max_attendancy[$training->id] = $training->max_attendancy;
         }
         $data['training_max_attendancy'] = $training_max_attendancy;
+
+        // Pré-remplissage depuis la page « Formation présentiel à planifier »
+        $prefill_training = $data['trainings']->firstWhere('id', (int) $request->input('training_id', 0));
+        $prefill_trainee_ids = [];
+        if ($prefill_training)
+        {
+            $requested_ids = array_values(array_unique(array_filter(array_map('intval', (array) $request->input('trainees', [])))));
+            if ($requested_ids)
+            {
+                $prefill_trainee_ids = User::where('company_id', $this->company->id)
+                    ->where('is_deleted', 0)
+                    ->whereIn('id', $requested_ids)
+                    ->pluck('id')
+                    ->all();
+                if ($prefill_training->max_attendancy > 0)
+                {
+                    $prefill_trainee_ids = array_slice($prefill_trainee_ids, 0, (int) $prefill_training->max_attendancy);
+                }
+            }
+        }
+        $data['prefill_training_id'] = $prefill_training->id ?? null;
+        $data['prefill_trainee_ids'] = $prefill_trainee_ids;
+
         $data['trainers'] = Trainer::where('company_id', $this->company->id)->get();
         $data['training_locations'] = TrainingLocation::where('company_id', $this->company->id)->get();
         /*
@@ -161,6 +360,24 @@ class PresentielController extends Controller
             6 => __('app.for_six_months'),
             12 => __('app.for_one_year')
         ];
+
+        // Valeurs par défaut : dates du jour, début = heure actuelle, fin = début + 4 h (plafonnée à 23:59)
+        $now = now();
+        $stop = $now->copy()->addHours(4);
+        if (!$stop->isSameDay($now))
+        {
+            $stop = $now->copy()->endOfDay();
+        }
+        $data['default_start_date'] = $now->format('Y-m-d');
+        $data['default_end_date'] = $now->format('Y-m-d');
+        $data['default_time_start'] = $now->format('H:i');
+        $data['default_time_stop'] = $stop->format('H:i');
+
+        $data['back_url'] = $this->resolve_back_url(
+            $request,
+            'presentiel_back.create',
+            route('presentiel.list', $locale)
+        );
 
         return view('training.presentiel.edit', $data);
     }

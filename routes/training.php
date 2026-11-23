@@ -50,6 +50,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function () {
             ->name('presentiel.list');
         Route::get('/list/{is_archive}', [PresentielController::class, 'index'])
             ->name('presentiel.list.archive');
+        Route::get('/to-schedule', [PresentielController::class, 'to_schedule'])
+            ->name('presentiel.to-schedule');
         Route::get('/create', [PresentielController::class, 'create'])
             ->name('presentiel.create');
         Route::get('/view/{id}', [PresentielController::class, 'view'])

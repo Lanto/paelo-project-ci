@@ -1,6 +1,25 @@
 <?php
 
 return [
+    'presentiel_to_schedule' => 'Formations à planifier',
+    'ps_intro' => 'Regroupez les personnes qui attendent la même formation et planifiez les formations attendues dans les itinéraires.',
+    'ps_tab' => 'Formation à planifier',
+    'ps_search_user' => 'Rechercher un utilisateur',
+    'ps_name_or_uid' => 'Nom ou matricule',
+    'ps_learners_to_schedule' => 'apprenants à planifier',
+    'ps_status_to_schedule' => 'À planifier',
+    'ps_schedule_training' => 'Planifier la formation',
+    'ps_previous' => 'Précédent',
+    'ps_next' => 'Suivant',
+    'ps_page_x_of_y' => 'Page :page sur :pages',
+    'ps_range' => ':from à :to sur :total résultats',
+    'ps_per_page' => 'Par page',
+    'ps_user' => 'Utilisateur',
+    'ps_itinerary' => 'Itinéraire par poste',
+    'ps_status' => 'Statut',
+    'ps_all_trainings' => 'Toutes les formations',
+    'ps_select_same_training' => 'Sélectionnez des apprenants de la même formation',
+    'ps_max_attendancy' => 'Maximum :max participants pour cette formation',
     'button' => [
         'add' => 'Ajouter',
         'edit' => 'Modifier',

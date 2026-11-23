@@ -1097,6 +1097,21 @@ public function set_result($type, $request_data, $data, $user_id = false)
     ];
     $result_trainings_vals = [];
 
+    // Itinéraires réellement affectés à chaque utilisateur (user_training_job).
+    // Calculé AVANT la boucle principale pour n'insérer dans $result_itinerary_job
+    // que les couples (user, itinéraire) valides, au lieu de tout remplir puis nettoyer
+    // (très coûteux avec "Sélectionner tous").
+    $utj_map = [];
+    if ($type == 'itinerary_job' && !empty($users) && !empty($job_training_groups_ids))
+    {
+        $utj_map = UserTrainingJob::whereIn('user_id', array_keys($users))
+            ->whereIn('job_training_group_id', array_keys($job_training_groups_ids))
+            ->get(['user_id', 'job_training_group_id'])
+            ->groupBy('user_id')
+            ->map(fn ($rows) => $rows->pluck('job_training_group_id')->flip()->all())
+            ->all();
+    }
+
     foreach ($users as $user_id => $user)
     {
         $result_stats['users'][$user_id] = $user_id;
@@ -1159,8 +1174,12 @@ public function set_result($type, $request_data, $data, $user_id = false)
                 if (empty($jtg_ids) && !empty($at['jtg_id'])) {
                     $jtg_ids = [$at['jtg_id'] => $at['jtg_id']];
                 }
+                $user_utj = $utj_map[$user_id] ?? [];
                 foreach ($jtg_ids as $jtg_id)
                 {
+                    if (!isset($user_utj[$jtg_id])) {
+                        continue; // itinéraire non affecté à l'utilisateur (nettoyé plus bas de toute façon)
+                    }
                     $result_itinerary_job[$user_id][$jtg_id][$type_id][$training_id] = ['value' => $value, 'color' => $color];
                 }
                 $result_trainings_vals[$user_id][$type_id][$training_id] = ['value' => $value, 'color' => $color];
@@ -1180,14 +1199,7 @@ public function set_result($type, $request_data, $data, $user_id = false)
             ->with(['trainings:id,name,category_id,platform_id', 'trainings.category:id,code', 'trainings.platform:id,type'])
             ->get();
 
-        $all_user_ids = array_keys($users);
-        $all_jtg_ids  = array_keys($job_training_groups_ids);
-
-        $utj_map = UserTrainingJob::whereIn('user_id', $all_user_ids)
-            ->whereIn('job_training_group_id', $all_jtg_ids)
-            ->get(['user_id', 'job_training_group_id'])
-            ->groupBy('user_id')
-            ->map(fn ($rows) => $rows->pluck('job_training_group_id')->flip()->all());
+        // $utj_map déjà calculé avant la boucle principale
 
         foreach ($job_training_groups as $job_training_group)
         {
@@ -1246,7 +1258,7 @@ public function set_result($type, $request_data, $data, $user_id = false)
 
         foreach ($job_training_groups as $job_training_group_id => $job_training_group)
         {
-            if (!in_array($job_training_group_id, $exist_job_training_group_ids))
+            if (!isset($exist_job_training_group_ids[$job_training_group_id]))
             {
                 if (count($job_training_group_prefix_ids) == 0 && count($job_training_group_ids) == 0)
                 {
@@ -1307,7 +1319,8 @@ public function set_result($type, $request_data, $data, $user_id = false)
                     }
                     foreach ($trainings as $training_id => $vals)
                     {
-                        $result_itinerary_job[$user_id][$job_training_group_id][$type_id][$training_id] = data_get($result_trainings_vals, $user_id . '.' . $type_id . '.' . $training_id, false);
+                        // Accès direct (data_get avec chemin texte est très lent sur de gros volumes)
+                        $result_itinerary_job[$user_id][$job_training_group_id][$type_id][$training_id] = $result_trainings_vals[$user_id][$type_id][$training_id] ?? false;
                     }
                 }
             }
@@ -1594,6 +1607,17 @@ private function _processAssignedTraining(
             if (count($jtg_ids))
             {
                 $assigned_trainings_qb = $assigned_trainings_qb->whereIn('job_training_selection.job_training_group_id', $jtg_ids);
+
+                // Performance : le JOIN job_training_selection (par training_id) duplique chaque
+                // assignation pour CHAQUE itinéraire contenant la formation, même si l'utilisateur
+                // n'est pas affecté à cet itinéraire (ex. 17k assignations -> 305k lignes avec
+                // "Sélectionner tous"). Ces lignes étaient ensuite jetées par le nettoyage utj_map
+                // dans set_result. On ne garde donc en SQL que les couples (utilisateur, itinéraire)
+                // réellement affectés (user_training_job), index idx_utj_user_jtg.
+                $assigned_trainings_qb = $assigned_trainings_qb->join('user_training_job', function ($join) {
+                    $join->on('user_training_job.user_id', '=', 'assigned_training.user_id')
+                         ->on('user_training_job.job_training_group_id', '=', 'job_training_selection.job_training_group_id');
+                });
             }
         }
 

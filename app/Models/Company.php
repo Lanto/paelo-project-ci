@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class Company extends Model
 {
@@ -117,8 +118,6 @@ class Company extends Model
 
     public static function sendNomadisAPIrequestUsersGet(array $params): string
     {
-        $company = static::findOrFail(24);
- 
         // $url = rtrim($company->api_url, '/') . '/Reporting/profiles';
         $url = 'https://allkem.nomadis.cloud/Reporting/profiles';
  
@@ -127,16 +126,44 @@ class Company extends Model
         }
  
         $token = config('services.nomadis.token');
- 
-        $response = Http::withToken($token)
-            ->withHeaders(['Content-Type' => 'application/json'])
-            ->get($url);
- 
-        if($response->body() == ""){
-            return json_encode([]);
-        } else {
-            return $response->body();
+        if (empty($token)) {
+            Log::error('Nomadis : NOMADIS_TOKEN non configuré');
+            throw new \RuntimeException('NOMADIS_TOKEN non configuré dans le .env.');
         }
+ 
+        try {
+            $response = Http::withToken($token)
+                ->acceptJson()
+                ->connectTimeout(15)
+                ->timeout(180) // la liste complète des profils peut être longue à générer
+                ->get($url);
+        } catch (\Illuminate\Http\Client\ConnectionException $e) {
+            Log::error('Nomadis : API injoignable ou délai dépassé', ['url' => $url, 'error' => $e->getMessage()]);
+            throw new \RuntimeException('API Nomadis injoignable ou délai dépassé : ' . $e->getMessage(), 0, $e);
+        }
+ 
+        // Auparavant, une erreur (401 jeton expiré, 403, 500...) avec un corps vide
+        // était silencieusement transformée en liste vide.
+        if ($response->failed()) {
+            Log::error('Nomadis : réponse en erreur', [
+                'url' => $url,
+                'status' => $response->status(),
+                'body' => mb_substr($response->body(), 0, 500),
+            ]);
+            $hint = in_array($response->status(), [401, 403]) ? ' (jeton NOMADIS_TOKEN invalide ou expiré)' : '';
+            throw new \RuntimeException('API Nomadis : HTTP ' . $response->status() . $hint);
+        }
+ 
+        $body = $response->body();
+        $decoded = json_decode($body, true);
+        if ($body !== '' && !is_array($decoded)) {
+            Log::error('Nomadis : réponse non JSON', ['url' => $url, 'body' => mb_substr($body, 0, 500)]);
+            throw new \RuntimeException('API Nomadis : réponse invalide (JSON attendu).');
+        }
+ 
+        Log::info('Nomadis : profils récupérés', ['count' => is_array($decoded) ? count($decoded) : 0]);
+ 
+        return $body === '' ? json_encode([]) : $body;
     }
 
 

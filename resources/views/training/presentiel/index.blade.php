@@ -15,6 +15,10 @@
                         <div class="mb-3 card-subtitle">{{ __('app.Total') }} <b>{{ count($presentiels) }}</b> {{ __('app.items') }}</div>
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
+                        <a href="{{ route('presentiel.to-schedule', [$locale]) }}" class="btn btn-warning d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                            <i class="ti ti-calendar-time fs-4"></i>
+                            {{ __('app.presentiel_to_schedule') }}
+                        </a>
                         <a href="javascript:void(0)" class="btn btn-secondary d-flex align-items-center gap-1 fs-3 py-2 px-9" data-bs-toggle="modal" data-bs-target="#modal-dialog-export-costs">
                             <i class="ti ti-file-export fs-4"></i>
                             {{ __('app.export_costs') }}

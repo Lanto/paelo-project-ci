@@ -126,4 +126,5 @@ return [
     'training_not_found' => 'Formación no encontrada',
     'confirmation_archive_item' => '¿Está seguro de que desea archivar este elemento?',
     'confirmation_unarchive_item' => '¿Está seguro de que desea desarchivar este elemento?',
+    'procedure_single_module' => 'Un procedimiento solo puede contener un módulo. Elimine el módulo existente para crear uno nuevo.',
 ];

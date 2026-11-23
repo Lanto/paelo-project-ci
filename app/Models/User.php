@@ -612,11 +612,48 @@ class User extends Authenticatable
     }
 
     /**
-     * Get the creator of the user
+     * Creator via users.userID (read-only: used when creator_id stores a userID hash).
      */
     public function creator()
     {
         return $this->belongsTo(User::class, 'creator_id', 'userID');
+    }
+
+    /**
+     * Creator via users.id (read-only: used when creator_id stores a numeric id).
+     */
+    public function creatorById()
+    {
+        return $this->belongsTo(User::class, 'creator_id', 'id');
+    }
+
+    /**
+     * Contracteur responsable: userID hash first, then numeric id.
+     * A hash must never be looked up on users.id (MySQL would cast it).
+     */
+    public function resolvedCreator(): ?self
+    {
+        if (!$this->creator_id) {
+            return null;
+        }
+
+        if ($this->relationLoaded('resolved_creator')) {
+            return $this->getRelation('resolved_creator');
+        }
+
+        $creator = $this->relationLoaded('creator')
+            ? $this->creator
+            : $this->creator()->first();
+
+        if (!$creator && ctype_digit((string) $this->creator_id)) {
+            $creator = $this->relationLoaded('creatorById')
+                ? $this->creatorById
+                : $this->creatorById()->first();
+        }
+
+        $this->setRelation('resolved_creator', $creator);
+
+        return $creator;
     }
 
     public function authorize_by()
@@ -624,9 +661,78 @@ class User extends Authenticatable
         return $this->belongsTo(User::class, 'authorizer');
     }
 
+    /**
+     * Approver via users.userID (read-only: used when validator_id stores a userID hash).
+     */
     public function validate_by()
     {
+        return $this->belongsTo(User::class, 'validator_id', 'userID');
+    }
+
+    /**
+     * Approver via users.id (read-only: used when validator_id stores a numeric id).
+     */
+    public function validate_by_id()
+    {
         return $this->belongsTo(User::class, 'validator_id', 'id');
+    }
+
+    /**
+     * Display name for the approver: try userID first, then id. Never mutates stored data.
+     */
+    public function getValidatorDisplayNameAttribute(): string
+    {
+        $approver = $this->relationLoaded('validate_by') ? $this->validate_by : null;
+        if (!$approver && $this->relationLoaded('validate_by_id')) {
+            $approver = $this->validate_by_id;
+        }
+        if (!$approver && $this->validator_id) {
+            $approver = $this->validate_by()->first() ?: $this->validate_by_id()->first();
+        }
+
+        if (!$approver) {
+            return '';
+        }
+
+        return $approver->username ?: trim(($approver->fname ?? '') . ' ' . ($approver->lname ?? ''));
+    }
+
+    /**
+     * Display name for the user who authorized this temporary profile.
+     * Falls back to creator for legacy temporary profiles that never stored authorizer.
+     */
+    public function getAuthorizerDisplayNameAttribute(): string
+    {
+        $authorizer = $this->relationLoaded('authorize_by')
+            ? $this->authorize_by
+            : ($this->authorizer ? $this->authorize_by()->first() : null);
+
+        if (!$authorizer) {
+            $authorizer = $this->resolvedCreator();
+        }
+
+        if (!$authorizer) {
+            return '';
+        }
+
+        return $authorizer->username ?: trim(($authorizer->fname ?? '') . ' ' . ($authorizer->lname ?? ''));
+    }
+
+    /**
+     * Authorization date for temporary-log display.
+     * Falls back to created_at when authorize_date was never stored (legacy / skipped authorize step).
+     */
+    public function getAuthorizeDateDisplayAttribute(): string
+    {
+        if (!empty($this->authorize_date)) {
+            return (string) $this->authorize_date;
+        }
+
+        if ($this->created_at) {
+            return $this->created_at->format('Y-m-d');
+        }
+
+        return '';
     }
 
 

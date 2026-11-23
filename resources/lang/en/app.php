@@ -1,6 +1,25 @@
 <?php
 
 return [
+    'presentiel_to_schedule' => 'Trainings to schedule',
+    'ps_intro' => 'Group the people waiting for the same training and schedule the expected trainings in the itineraries.',
+    'ps_tab' => 'Training to schedule',
+    'ps_search_user' => 'Search a user',
+    'ps_name_or_uid' => 'Name or employee ID',
+    'ps_learners_to_schedule' => 'learners to schedule',
+    'ps_status_to_schedule' => 'To schedule',
+    'ps_schedule_training' => 'Schedule the training',
+    'ps_previous' => 'Previous',
+    'ps_next' => 'Next',
+    'ps_page_x_of_y' => 'Page :page of :pages',
+    'ps_range' => ':from to :to of :total results',
+    'ps_per_page' => 'Per page',
+    'ps_user' => 'User',
+    'ps_itinerary' => 'Job itinerary',
+    'ps_status' => 'Status',
+    'ps_all_trainings' => 'All trainings',
+    'ps_select_same_training' => 'Select learners of the same training',
+    'ps_max_attendancy' => 'Maximum :max participants for this training',
     'button' => [
         'add' => 'Add',
         'edit' => 'Edit',

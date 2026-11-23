@@ -7,6 +7,7 @@ use App\Models\Module;
 use App\Models\Training;
 use App\Models\TrainingModule;
 use App\Services\LogService;
+use App\Services\TrainingSyncService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -52,6 +53,18 @@ class ModuleController extends Controller
         }
         else
         {
+            if ($training && $training->category_id == 2)
+            {
+                // Une procédure ne contient qu'un seul module
+                if ($training->modules()->exists())
+                {
+                    return redirect()->route('training.view', [$locale, $training])->with('error', __('message.procedure_single_module'));
+                }
+                // Mêmes valeurs que le module créé avec la procédure (TrainingController::store)
+                $data['type'] = 'Field does not apply';
+                $data['category_id'] = 2;
+            }
+
             $data['type'] = $data['type'] ?? 'Theory / Exercises';
             
             // Si la formation est immutable, le nouveau module doit aussi être immutable
@@ -61,6 +74,11 @@ class ModuleController extends Controller
             
             $module = Module::create($data);
             $module->trainings()->attach([$training_id]);
+
+            // Nouveau module visible pour les utilisateurs déjà assignés
+            if ($training) {
+                TrainingSyncService::syncUserTrainings($training);
+            }
         }
         
         return redirect()->route('training.view', [$locale, $training])->with('success', __('message.successfully_registered'));

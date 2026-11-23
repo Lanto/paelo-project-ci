@@ -442,11 +442,8 @@ class UserTrainingController extends Controller
             {
                 $contractor_assign = [1];
             }
-            $survey = Training::where('company_id', $this->company->id)
-                            ->where('category_id', 5)
-                            ->where('active', 1)
-                            ->whereIn('contractor_assign', $contractor_assign)
-                            ->first();
+            // Sondages déjà assignés dans ce lot (survey_id => UserTraining) : un sondage n'est créé qu'une fois
+            $survey_cache = [];
             $is_future = $this->isFutureAssignmentDate($start_date);
             $queued_count = 0;
 
@@ -468,14 +465,7 @@ class UserTrainingController extends Controller
                     }
 
                     list($user_training, $assigned_training) = $this->store_template($training, $user, $start_date, $end_date, $trainer, $data_user_training);
-                    if ($survey)
-                    {
-                        list($user_survey, $assigned_survey) = $this->store_template($survey, $user, $start_date, $end_date, $trainer);
-                        $user_training->survey_id = $user_survey->id;
-                        $user_training->save();
-                        $assigned_training->survey_id = $user_survey->id;
-                        $assigned_training->save();
-                    }
+                    $this->assign_planned_survey($training, $user_training, $assigned_training, $user, $start_date, $end_date, $trainer, $survey_cache, $contractor_assign);
                 }
             }
 
@@ -555,18 +545,13 @@ class UserTrainingController extends Controller
             return redirect()->back()->with('error', __('app.no_valid_trainings'));
         }
 
-        // Récupérer le survey si nécessaire
-        $survey = Training::where('company_id', $this->company->id)
-            ->where('category_id', 5)
-            ->where('is_archived', 0)
-            ->where('active', 1)
-            ->first();
-
         $assigned_count = 0;
         $skipped_count = 0;
         $is_future = $this->isFutureAssignmentDate($start_date);
 
         foreach ($users as $user) {
+            // Sondages déjà assignés à cet utilisateur dans ce lot (survey_id => UserTraining)
+            $survey_cache = [];
             foreach ($trainings as $training) {
                 // Vérifier si la formation n'est pas déjà assignée à cet utilisateur
                 $existing_assignment = UserTraining::where('user_id', $user->id)
@@ -593,14 +578,8 @@ class UserTrainingController extends Controller
                     // Assigner la formation
                     list($user_training, $assigned_training) = $this->store_template($training, $user, $start_date, $end_date, $trainer);
 
-                    // Assigner le survey si nécessaire
-                    if ($survey) {
-                        list($user_survey, $assigned_survey) = $this->store_template($survey, $user, $start_date, $end_date, $trainer);
-                        $user_training->survey_id = $user_survey->id;
-                        $user_training->save();
-                        $assigned_training->survey_id = $user_survey->id;
-                        $assigned_training->save();
-                    }
+                    // Sondage personnel : seulement s'il est prévu sur la formation, une fois par utilisateur
+                    $this->assign_planned_survey($training, $user_training, $assigned_training, $user, $start_date, $end_date, $trainer, $survey_cache);
 
                     $assigned_count++;
 
@@ -631,6 +610,57 @@ class UserTrainingController extends Controller
             : __('app.trainings_queued_message_info');
 
         return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
+    }
+
+    /**
+     * Sondage personnel prévu pour une formation (training.survey_id), s'il est actif.
+     * Retourne null si la formation n'a aucun sondage configuré.
+     */
+    private function find_planned_survey($training, array $contractor_assign = [0, 1])
+    {
+        if (empty($training->survey_id)) {
+            return null;
+        }
+
+        return Training::where('id', $training->survey_id)
+            ->where('company_id', $this->company->id)
+            ->where('category_id', 5)
+            ->where('is_archived', 0)
+            ->where('active', 1)
+            ->whereIn('contractor_assign', $contractor_assign)
+            ->first();
+    }
+
+    /**
+     * Lie le sondage personnel prévu à une formation assignée, en l'assignant une seule fois
+     * par utilisateur : $survey_cache (survey_id => UserTraining) est partagé entre les
+     * formations d'un même lot (groupe, itinéraire, département), et un sondage déjà ouvert
+     * chez l'utilisateur est réutilisé plutôt que recréé.
+     */
+    private function assign_planned_survey($training, $user_training, $assigned_training, $user, $start_date, $end_date, $trainer, array &$survey_cache, array $contractor_assign = [0, 1])
+    {
+        $survey = $this->find_planned_survey($training, $contractor_assign);
+        if (!$survey) {
+            return;
+        }
+
+        if (!isset($survey_cache[$survey->id])) {
+            $survey_cache[$survey->id] = UserTraining::where('user_id', $user->id)
+                ->where('training_id', $survey->id)
+                ->where('attestation', '!=', 1)
+                ->where('certification', '!=', 1)
+                ->orderBy('id')
+                ->first();
+
+            if (!$survey_cache[$survey->id]) {
+                list($survey_cache[$survey->id], ) = $this->store_template($survey, $user, $start_date, $end_date, $trainer);
+            }
+        }
+
+        $user_training->survey_id = $survey_cache[$survey->id]->id;
+        $user_training->save();
+        $assigned_training->survey_id = $survey_cache[$survey->id]->id;
+        $assigned_training->save();
     }
 
     /**

@@ -595,64 +595,12 @@
                             @endif
                         </div>
 
-                        <!-- Job Itinerary Tab -->
+                        <!-- Job Itinerary Tab (même affichage que users/view) -->
                         <div class="tab-pane fade" id="job-itinerary" role="tabpanel">
-                            <h3>{{ __('menus.job_itinerary') }} : {{ $trainee->fname }} {{ $trainee->lname }}</h3>
-                            <br>
-                            @if(isset($job_itineraries) && count($job_itineraries))
-                                <div class="table-responsive">
-                                    <table class="table table-bordered">
-                                        <thead>
-                                            <tr>
-                                                <th>{{ __('menus.job_itinerary') }}</th>
-                                                <th>{{ __('app.description') }}</th>
-                                                <th>{{ __('menus.categories') }}</th>
-                                                <th>{{ __('users.training_name') }}</th>
-                                                <th>{{ __('app.platform') }}</th>
-                                                <th>{{ __('app.status') }}</th>
-                                                <th>{{ __('app.progress') }}</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach($job_itineraries as $itinerary)
-                                                @php
-                                                    $progress = 0;
-                                                    $platformId = optional($itinerary->platform)->id;
-                                                    if ($platformId == 1) {
-                                                        $progress = intval(100 * UserTraining::percentageTasksCheckedBy($itinerary->id, 'trainee')) > 0
-                                                            ? intval(100 * UserTraining::percentageTasksCheckedBy($itinerary->id, 'trainee'))
-                                                            : 0;
-                                                    } else {
-                                                        $totalActivities = $itinerary->activities->count();
-                                                        $completedActivities = $itinerary->activities->where('status', 'Completed')->count();
-                                                        $progress = $totalActivities > 0 ? intval((100 * $completedActivities) / $totalActivities) : 0;
-                                                    }
-
-                                                    $status = $progress > 0 ? ($itinerary->status ?? 'In Progress') : 'Not started yet';
-                                                    $statusClass = $status === 'Completed' ? 'trainee-status--completed' :
-                                                             (($status === 'In Progress' && $progress > 0) ? 'trainee-status--in_progress' : 'trainee-status--not_started');
-                                                @endphp
-                                                <tr class="{{ $statusClass }}">
-                                                    <td>{{ optional($itinerary->job_training_group)->name ?? '-' }}</td>
-                                                    <td>{{ optional($itinerary->job_training_group)->description ?? '-' }}</td>
-                                                    <td>{{ optional($itinerary->category)->cat_name ?? '-' }}</td>
-                                                    <td>{{ optional($itinerary->training)->name ?? '-' }}</td>
-                                                    <td>{{ optional($itinerary->platform)->type ?? '-' }}</td>
-                                                    <td>{{ $status === 'Not started yet' ? __('app.not_started_yet') : __($status) }}</td>
-                                                    <td>
-                                                        <label for="progress-itinerary-{{ $itinerary->id }}">{{ $progress }}%</label><br>
-                                                        <progress id="progress-itinerary-{{ $itinerary->id }}" value="{{ $progress }}" max="100">{{ $progress }}</progress>
-                                                    </td>
-                                                </tr>
-                                            @endforeach
-                                        </tbody>
-                                    </table>
-                                </div>
-                            @else
-                                <div class="alert alert-info">
-                                    {{ __('app.no_results_found') }}
-                                </div>
-                            @endif
+                            @include('management.users.jobitinerary', [
+                                'user' => $trainee,
+                                'standalone' => true,
+                            ])
                         </div>
 
                         <!-- Competency Cards Tab -->
