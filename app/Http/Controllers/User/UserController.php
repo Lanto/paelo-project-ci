@@ -194,6 +194,7 @@ class UserController extends Controller
 
         if ($is_temporary == 1) {
             $users_qb = $users_qb->whereIn('users.status', [-2, -1]);
+            $this->restrictTemporaryProfilesToDesignatedApprover($users_qb);
         } else {
             $users_qb = $users_qb
                 ->whereNotIn('users.status', [-1, -2]);
@@ -262,6 +263,24 @@ class UserController extends Controller
         $users_qb->orderBy($sortBy, $sortDir);
 
         return $users_qb;
+    }
+
+    /**
+     * Un formateur ne voit que les profils temporaires dont il a été désigné approbateur.
+     */
+    private function restrictTemporaryProfilesToDesignatedApprover($query): void
+    {
+        if ((int) optional($this->user->role_user)->role_id !== Role::TRAINER_ROLE_ID) {
+            return;
+        }
+
+        $trainerId = (int) $this->user->id;
+
+        $query->where(function ($q) use ($trainerId) {
+            $q->where('users.authorizer', $trainerId)
+                ->orWhereJsonContains('users.approval_responsible', $trainerId)
+                ->orWhereJsonContains('users.approval_responsible', (string) $trainerId);
+        });
     }
 
 
