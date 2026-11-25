@@ -142,6 +142,57 @@ class NotificationController extends Controller
     }
 
     /**
+     * Garde la formation déjà enregistrée dans la liste, même si elle n'est plus proposée.
+     */
+    private function ensureCurrentTrainingListed(array &$trainings, Notification $notification): void
+    {
+        $categoryId = (int) $notification->category_id;
+        $trainingId = (int) $notification->training_id;
+
+        if ($categoryId <= 0 || $trainingId <= 0) {
+            return;
+        }
+
+        $listed = $trainings[$categoryId] ?? [];
+        if (isset($listed[$trainingId])) {
+            return;
+        }
+
+        if ($categoryId < 7) {
+            $current = Training::select('id', 'name', 'prefix')->find($trainingId);
+            if ($current) {
+                $trainings[$categoryId][$current->id] = trim($current->prefix . ' ' . $current->name);
+            }
+            return;
+        }
+
+        $current = Form::find($trainingId);
+        if ($current) {
+            $trainings[$categoryId][$current->id] = $current->name;
+        }
+    }
+
+    /**
+     * La formation choisie doit appartenir à la catégorie et à la société.
+     */
+    private function trainingBelongsToCategory(int $trainingId, int $categoryId): bool
+    {
+        $companyId = Auth::user()->company_id;
+
+        if ($categoryId < 7) {
+            return Training::where('id', $trainingId)
+                ->where('category_id', $categoryId)
+                ->where('company_id', $companyId)
+                ->exists();
+        }
+
+        return Form::where('id', $trainingId)
+            ->where('category_id', $categoryId)
+            ->where('company_id', $companyId)
+            ->exists();
+    }
+
+    /**
      * Le libellé « Tous » correspond aux employeurs et départements non précisés.
      */
     private function matchesAllLabel(string $term): bool
@@ -303,17 +354,29 @@ class NotificationController extends Controller
      */
     public function edit($locale, Notification $notification)
     {  
-        // Récupérer les utilisateurs (Super Trainer ou Supervisor)
         $users = User::where('company_id', Auth::user()->company_id)
-            ->whereHas('roles', function($query) {
-                $query->whereIn('name', ['Super Trainer', 'Supervisor']);
+            ->whereHas('roles', function ($query) {
+                $query->whereIn('name', ['super_Trainer', 'supervisor', 'trainer']);
             })
             ->get();
-        
+
+        $currentUser = User::find($notification->user_id);
+        if ($currentUser && !$users->contains(fn ($user) => (string) $user->id === (string) $currentUser->id)) {
+            $users->prepend($currentUser);
+        }
+
         $userList = $users->pluck('full_name', 'id');
-        
-        $categories = Category::all();
-        $catList = $categories->pluck('new_name', 'id');
+
+        $categoryIds = self::CATEGORIES_INCLUDED;
+        if ($notification->category_id && !in_array((int) $notification->category_id, $categoryIds, true)) {
+            $categoryIds[] = (int) $notification->category_id;
+        }
+
+        $categories = Category::whereIn('id', $categoryIds)->get();
+        $catList = $categories->mapWithKeys(function ($cat) {
+            $label = $cat->code ?? $cat->new_name ?? $cat->cat_name ?? 'category_' . $cat->id;
+            return [$cat->id => $label];
+        });
         
         $trainings = [];
         foreach ($categories as $cat) {
@@ -333,7 +396,9 @@ class NotificationController extends Controller
                 $trainings[$cat->id] = $trs->pluck('formname', 'id');
             }
         }
-        
+
+        $this->ensureCurrentTrainingListed($trainings, $notification);
+
         $employers = Employer::where('company_id', Auth::user()->company_id)->get();
         $emplList = $employers->pluck('name', 'id');
         
@@ -362,10 +427,18 @@ class NotificationController extends Controller
             'department_id' => 'nullable|integer',
             'notify_on' => 'required|integer|in:1,2',
             'attachments' => 'nullable|integer',
+            'training_id' => 'required|integer',
         ]);
+
+        if (!$this->trainingBelongsToCategory((int) $validated['training_id'], (int) $validated['category_id'])) {
+            return redirect()->back()
+                ->withErrors(['training_id' => __('app.select_at_least_one_training')])
+                ->withInput();
+        }
         
         $notification->employer_id = $validated['employer_id'] ?? 0;
         $notification->department_id = $validated['department_id'] ?? 0;
+        $notification->training_id = $validated['training_id'];
         $notification->fill($validated);
         $notification->save();
         
