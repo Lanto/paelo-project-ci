@@ -147,6 +147,7 @@ return [
     'task' => 'Task',
     'tasks' => 'Tasks',
     'delete_selected_tasks' => 'Delete Selected Tasks',
+    'delete_selected' => 'Delete selected',
     'answers' => 'Answers',
     'showing' => 'Showing',
     'of' => 'of',

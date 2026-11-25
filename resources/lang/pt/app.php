@@ -310,6 +310,7 @@ return [
     'declined' => 'Recusado',
     'delete' => 'Eliminar',
     'delete_selected_tasks' => 'Eliminar tarefas selecionadas',
+    'delete_selected' => 'Eliminar a seleção',
     'demand_date' => 'Data do pedido',
     'department' => 'Departamento',
     'department_description' => 'Escolha um departamento para ver as formações disponíveis',

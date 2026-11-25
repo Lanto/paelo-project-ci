@@ -16,6 +16,17 @@
                         <div class="mb-3 card-subtitle">{{ __('app.Total') }} <b>{{ $notifications->total() }}</b> {{ __('app.items') }}</div>
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
+                        <button type="button"
+                            class="btn btn-danger d-flex align-items-center gap-1 fs-3 py-2 px-9"
+                            id="delete-selected-notifications"
+                            data-action="{{ route('notifications.destroy-selected', [$locale]) }}"
+                            data-question="{{ __('message.confirmation_delete_item') }}"
+                            data-bs-toggle="modal"
+                            data-bs-target="#modal-dialog-delete"
+                            disabled>
+                            <i class="ti ti-trash fs-4"></i>
+                            {{ __('app.delete_selected') }}
+                        </button>
                         <a href="{{ route('notifications.create', [$locale]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-plus fs-4"></i>
                             {{ __("app.create") }}
@@ -34,6 +45,9 @@
                     <table class="{{ $setting->table_class }}">
                         <thead class="{{ $setting->table_thead_class }}">
                             <tr>
+                                <th class="text-center" style="width:1%;">
+                                    <input type="checkbox" class="form-check-input" id="notification-select-all" title="{{ __('app.select_all') }}" />
+                                </th>
                                 <th class="table-reference">#</th>
                                 <th>{{ __('app.user') }}</th>
                                 <th>{{ __('app.category') }}</th>
@@ -47,6 +61,7 @@
                         </thead>
                         <thead class="thead-light">
                             <tr>
+                                <th></th>
                                 <th class="table-reference">
                                     <input type="text" class="form-control" name="search[id]" value="{{ $search['id'] ?? '' }}" placeholder="{{ __('app.search') }}" />
                                 </th>
@@ -101,6 +116,9 @@
                                 $message_warning = '';
                             @endphp
                             <tr>
+                                <td class="text-center">
+                                    <input type="checkbox" class="form-check-input notification-select" value="{{ $notification->id }}" />
+                                </td>
                                 <td class="table-reference">{{ $notification->id }}</td>
                                 <td>{{ $notification->user ? $notification->user->fullname : 'N/A' }}</td>
                                 <td>{{ $notification->category ? $notification->category->new_name : 'N/A' }}</td>
@@ -137,7 +155,7 @@
                             @endforeach
                             @if (!count($notifications))
                             <tr>
-                                <td colspan="9">
+                                <td colspan="10">
                                     {{ __('app.no_results_found') }}
                                 </td>
                             </tr>
@@ -155,6 +173,61 @@
         </div>
     </section>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var selectAll = document.getElementById('notification-select-all');
+        var deleteBtn = document.getElementById('delete-selected-notifications');
+
+        function rowBoxes() {
+            return document.querySelectorAll('input.notification-select');
+        }
+
+        function refreshSelection() {
+            var boxes = rowBoxes();
+            var checked = document.querySelectorAll('input.notification-select:checked');
+            if (deleteBtn) {
+                deleteBtn.disabled = checked.length === 0;
+            }
+            if (selectAll) {
+                selectAll.checked = boxes.length > 0 && checked.length === boxes.length;
+                selectAll.indeterminate = checked.length > 0 && checked.length < boxes.length;
+            }
+        }
+
+        if (selectAll) {
+            selectAll.addEventListener('change', function () {
+                rowBoxes().forEach(function (box) {
+                    box.checked = selectAll.checked;
+                });
+                refreshSelection();
+            });
+        }
+
+        rowBoxes().forEach(function (box) {
+            box.addEventListener('change', refreshSelection);
+        });
+
+        if (deleteBtn) {
+            deleteBtn.addEventListener('click', function () {
+                if (deleteBtn.disabled) {
+                    return;
+                }
+                var ids = Array.prototype.map.call(
+                    document.querySelectorAll('input.notification-select:checked'),
+                    function (box) { return box.value; }
+                ).join(',');
+                set_data_delete(
+                    deleteBtn.getAttribute('data-action'),
+                    ids,
+                    '',
+                    '',
+                    deleteBtn.getAttribute('data-question')
+                );
+            });
+        }
+    });
+</script>
 
 @endsection
 

@@ -147,6 +147,7 @@ return [
     'task' => 'Tâche',
     'tasks' => 'Tâches',
     'delete_selected_tasks' => 'Supprimer les tâches sélectionnées',
+    'delete_selected' => 'Supprimer la sélection',
     'answers' => 'Réponses',
     'showing' => 'Montrer',
     'of' => 'de',

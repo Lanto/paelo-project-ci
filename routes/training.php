@@ -883,6 +883,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function () {
             ->name('notifications.create');
         Route::post('/', [NotificationController::class, 'store'])
             ->name('notifications.store');
+        Route::delete('/selected', [NotificationController::class, 'destroySelected'])
+            ->name('notifications.destroy-selected');
         Route::get('/{notification}/edit', [NotificationController::class, 'edit'])
             ->name('notifications.edit');
         Route::put('/{notification}', [NotificationController::class, 'update'])

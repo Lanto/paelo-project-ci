@@ -378,4 +378,33 @@ class NotificationController extends Controller
         
         return redirect()->route('notifications.index', [app()->getLocale()])->with('success', __('Notification supprimée avec succès'));
     }
+
+    /**
+     * Supprime les notifications cochées, uniquement dans la société de l'utilisateur.
+     */
+    public function destroySelected(Request $request, $locale)
+    {
+        $ids = array_values(array_filter(array_map('intval', explode(',', (string) $request->input('id')))));
+
+        if ($ids === []) {
+            return redirect()->route('notifications.index', [$locale])
+                ->with('error', __('message.error_deleting'));
+        }
+
+        $companyId = Auth::user()->company_id;
+
+        $deleted = Notification::whereIn('id', $ids)
+            ->whereHas('user', function ($query) use ($companyId) {
+                $query->where('company_id', $companyId);
+            })
+            ->delete();
+
+        if ($deleted === 0) {
+            return redirect()->route('notifications.index', [$locale])
+                ->with('error', __('message.error_deleting'));
+        }
+
+        return redirect()->route('notifications.index', [$locale])
+            ->with('success', __('message.successfully_deleted'));
+    }
 }
