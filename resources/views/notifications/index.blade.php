@@ -23,6 +23,7 @@
                     </div>
                 </div>
 
+                <form action="{{ route('notifications.index', [$locale]) }}" method="GET" id="form-search">
                 <!-- Pagination au-dessus -->
                 <div class="mt-3">
                     {{ $notifications->appends(request()->query())->links() }}
@@ -46,18 +47,47 @@
                         </thead>
                         <thead class="thead-light">
                             <tr>
-                                <th class="table-reference"></th>
-                                <th><input type="text" class="form-control" placeholder="{{ __('app.search') }}" /></th>
-                                <th></th>
-                                <th></th>
-                                <th></th>
-                                <th></th>
-                                <th></th>
-                                <th></th>
+                                <th class="table-reference">
+                                    <input type="text" class="form-control" name="search[id]" value="{{ $search['id'] ?? '' }}" placeholder="{{ __('app.search') }}" />
+                                </th>
+                                <th>
+                                    <input type="text" class="form-control" name="search[user]" value="{{ $search['user'] ?? '' }}" placeholder="{{ __('app.search') }}" />
+                                </th>
+                                <th>
+                                    <input type="text" class="form-control" name="search[category]" value="{{ $search['category'] ?? '' }}" placeholder="{{ __('app.search') }}" />
+                                </th>
+                                <th>
+                                    <input type="text" class="form-control" name="search[employer]" value="{{ $search['employer'] ?? '' }}" placeholder="{{ __('app.search') }}" />
+                                </th>
+                                <th>
+                                    <input type="text" class="form-control" name="search[department]" value="{{ $search['department'] ?? '' }}" placeholder="{{ __('app.search') }}" />
+                                </th>
+                                <th>
+                                    <input type="text" class="form-control" name="search[training]" value="{{ $search['training'] ?? '' }}" placeholder="{{ __('app.search') }}" />
+                                </th>
+                                <th>
+                                    <select class="form-select" name="search[notify_on]" aria-label="{{ __('app.notify_on') }}">
+                                        <option value="">&nbsp;</option>
+                                        <option value="1" {{ (string) ($search['notify_on'] ?? '') === '1' ? 'selected' : '' }}>{{ __('app.notify_on_completed') }}</option>
+                                        <option value="2" {{ (string) ($search['notify_on'] ?? '') === '2' ? 'selected' : '' }}>{{ __('app.notify_on_document_attached') }}</option>
+                                    </select>
+                                </th>
+                                <th>
+                                    <select class="form-select" name="search[attachments]" aria-label="{{ __('app.attachments') }}">
+                                        <option value="">&nbsp;</option>
+                                        <option value="0" {{ (string) ($search['attachments'] ?? '') === '0' ? 'selected' : '' }}>{{ __('app.none') !== '' ? __('app.none') : '—' }}</option>
+                                        <option value="1" {{ (string) ($search['attachments'] ?? '') === '1' ? 'selected' : '' }}>{{ __('app.attestation') }}</option>
+                                        <option value="2" {{ (string) ($search['attachments'] ?? '') === '2' ? 'selected' : '' }}>{{ __('app.attestation_answers') }}</option>
+                                        <option value="4" {{ (string) ($search['attachments'] ?? '') === '4' ? 'selected' : '' }}>{{ __('app.documents') }}</option>
+                                    </select>
+                                </th>
                                 <th class="table-actions sticky-search-button">
                                     <a class="btn bg-danger-subtle text-danger" href="{{ route('notifications.index', [$locale]) }}" title="{{ __('app.reset_filter') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                         <i class="ti ti-filter-off fs-4"></i>
                                     </a>
+                                    <button class="btn bg-success-subtle text-success" type="submit" title="{{ __('app.search') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                                        <i class="ti ti-search fs-4"></i>
+                                    </button>
                                 </th>
                             </tr>
                         </thead>
@@ -120,6 +150,7 @@
                 <div class="mt-3">
                     {{ $notifications->appends(request()->query())->links() }}
                 </div>
+                </form>
             </div>
         </div>
     </section>

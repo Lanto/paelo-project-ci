@@ -23,15 +23,133 @@ class NotificationController extends Controller
     public function index(Request $request)
     {
         $companyId = Auth::user()->company_id;
+        $search = $request->input('search', []);
+        if (!is_array($search)) {
+            $search = [];
+        }
 
         $notifications = Notification::with(['user', 'category', 'employer', 'department', 'training'])
             ->whereHas('user', function ($query) use ($companyId) {
                 $query->where('company_id', $companyId);
-            })
+            });
+
+        $this->applyNotificationSearch($notifications, $search);
+
+        $notifications = $notifications
             ->orderBy('id', 'desc')
-            ->paginate(20);
-        
-        return view('notifications.index', compact('notifications'));
+            ->paginate(20)
+            ->appends($request->query());
+
+        return view('notifications.index', compact('notifications', 'search'));
+    }
+
+    /**
+     * Filtre la liste sur chaque colonne affichée.
+     */
+    private function applyNotificationSearch($query, array $search): void
+    {
+        $id = trim((string) ($search['id'] ?? ''));
+        if ($id !== '') {
+            $query->where('notifications.id', 'like', '%' . $id . '%');
+        }
+
+        $user = trim((string) ($search['user'] ?? ''));
+        if ($user !== '') {
+            $like = '%' . $user . '%';
+            $query->whereHas('user', function ($q) use ($like) {
+                $q->where('fname', 'like', $like)
+                    ->orWhere('lname', 'like', $like)
+                    ->orWhereRaw("CONCAT(COALESCE(fname, ''), ' ', COALESCE(lname, '')) LIKE ?", [$like]);
+            });
+        }
+
+        $category = trim((string) ($search['category'] ?? ''));
+        if ($category !== '') {
+            $like = '%' . $category . '%';
+            $query->whereHas('category', function ($q) use ($like) {
+                $q->where('new_name', 'like', $like)
+                    ->orWhere('cat_name', 'like', $like);
+            });
+        }
+
+        $employer = trim((string) ($search['employer'] ?? ''));
+        if ($employer !== '') {
+            $like = '%' . $employer . '%';
+            $matchesAll = $this->matchesAllLabel($employer);
+            $query->where(function ($q) use ($like, $matchesAll) {
+                $q->where(function ($named) use ($like) {
+                    $named->where('employer_id', '>', 0)
+                        ->whereHas('employer', function ($employerQuery) use ($like) {
+                            $employerQuery->where('name', 'like', $like);
+                        });
+                });
+                if ($matchesAll) {
+                    $q->orWhere('employer_id', '<=', 0);
+                }
+            });
+        }
+
+        $department = trim((string) ($search['department'] ?? ''));
+        if ($department !== '') {
+            $like = '%' . $department . '%';
+            $matchesAll = $this->matchesAllLabel($department);
+            $query->where(function ($q) use ($like, $matchesAll) {
+                $q->where(function ($named) use ($like) {
+                    $named->where('department_id', '>', 0)
+                        ->whereHas('department', function ($departmentQuery) use ($like) {
+                            $departmentQuery->where('name', 'like', $like);
+                        });
+                });
+                if ($matchesAll) {
+                    $q->orWhere('department_id', '<=', 0);
+                }
+            });
+        }
+
+        $training = trim((string) ($search['training'] ?? ''));
+        if ($training !== '') {
+            $like = '%' . $training . '%';
+            $query->where(function ($q) use ($like) {
+                $q->where(function ($trainingQuery) use ($like) {
+                    $trainingQuery->where('category_id', '<', 7)
+                        ->whereHas('training', function ($nameQuery) use ($like) {
+                            $nameQuery->where('name', 'like', $like)
+                                ->orWhere('prefix', 'like', $like)
+                                ->orWhereRaw("CONCAT(COALESCE(prefix, ''), ' ', COALESCE(name, '')) LIKE ?", [$like]);
+                        });
+                })->orWhere(function ($formQuery) use ($like) {
+                    $formQuery->where('category_id', '>=', 7)
+                        ->whereIn('training_id', function ($sub) use ($like) {
+                            $sub->select('id')
+                                ->from('forms')
+                                ->where('name', 'like', $like);
+                        });
+                });
+            });
+        }
+
+        if (isset($search['notify_on']) && $search['notify_on'] !== '') {
+            $query->where('notify_on', (int) $search['notify_on']);
+        }
+
+        if (isset($search['attachments']) && $search['attachments'] !== '') {
+            $query->where('attachments', (int) $search['attachments']);
+        }
+    }
+
+    /**
+     * Le libellé « Tous » correspond aux employeurs et départements non précisés.
+     */
+    private function matchesAllLabel(string $term): bool
+    {
+        $term = mb_strtolower(trim($term));
+        $label = mb_strtolower((string) __('app.all'));
+
+        if ($term === '' || $label === '' || mb_strlen($term) < 2) {
+            return false;
+        }
+
+        return $term === $label || str_starts_with($label, $term);
     }
 
     /**
