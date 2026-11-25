@@ -34,10 +34,14 @@ class NotificationController extends Controller
             });
 
         $this->applyNotificationSearch($notifications, $search);
+        $notifications->orderBy('id', 'desc');
+
+        $perPage = $request->input('per_page') === 'all'
+            ? max((clone $notifications)->count(), 1)
+            : 20;
 
         $notifications = $notifications
-            ->orderBy('id', 'desc')
-            ->paginate(20)
+            ->paginate($perPage)
             ->appends($request->query());
 
         return view('notifications.index', compact('notifications', 'search'));

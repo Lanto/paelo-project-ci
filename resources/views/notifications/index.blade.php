@@ -103,6 +103,9 @@
                                     <button class="btn bg-success-subtle text-success" type="submit" title="{{ __('app.search') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                         <i class="ti ti-search fs-4"></i>
                                     </button>
+                                    <button class="btn bg-primary-subtle text-primary text-nowrap" type="submit" name="per_page" value="all" title="{{ __('app.display_all') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                                        {{ __('app.display_all') }}
+                                    </button>
                                 </th>
                             </tr>
                         </thead>

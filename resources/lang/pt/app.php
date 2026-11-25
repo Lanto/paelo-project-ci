@@ -311,6 +311,7 @@ return [
     'delete' => 'Eliminar',
     'delete_selected_tasks' => 'Eliminar tarefas selecionadas',
     'delete_selected' => 'Eliminar a seleção',
+    'display_all' => 'Mostrar todos',
     'demand_date' => 'Data do pedido',
     'department' => 'Departamento',
     'department_description' => 'Escolha um departamento para ver as formações disponíveis',
