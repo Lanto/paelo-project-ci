@@ -93,7 +93,7 @@ $is_visible_equipement_id = $is_visible_equipement_id ?? 0;
                             <th class="ct-nowrap">{{ __("app.attestation") }}</th>
                             <th class="ct-nowrap">{{ __("app.certification") }}</th>
                             <th class="text-center ct-nowrap">{{ __("app.score") }}</th>
-                            <th class="ct-nowrap">{{ __("app.prefix") }}</th>
+                            <th class="ct-nowrap sort-prefix-th" style="cursor:pointer;" title="{{ __('app.prefix') }}">{{ __("app.prefix") }} <span class="sort-prefix-icon text-muted">&#8645;</span></th>
                             <th class="ct-nowrap">{{ __("app.revision") }}</th>
                             <th class="sortable-col ct-name">{{ __("app.name") }}</th>
                             <th class="text-center ct-nowrap">{{ __("app.time_taken") }}</th>
@@ -419,6 +419,34 @@ $is_visible_equipement_id = $is_visible_equipement_id ?? 0;
 </div>
 
 <!-- Javascript -->
+@once
+<script type="text/javascript">
+    // Tri par préfixe (clic sur l'en-tête : croissant / décroissant)
+    document.addEventListener('click', function (e) {
+        const th = e.target.closest('th.sort-prefix-th');
+        if (!th) return;
+        const table = th.closest('table');
+        const tbody = table.querySelector('tbody');
+        const idx = th.cellIndex;
+        const asc = th.dataset.sortDir !== 'asc';
+        const rows = [...tbody.querySelectorAll('tr')].filter(r => r.cells.length > idx);
+        if (rows.length < 2) return;
+        const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+        rows.sort((a, b) => {
+            const va = a.cells[idx].textContent.trim();
+            const vb = b.cells[idx].textContent.trim();
+            return asc ? collator.compare(va, vb) : collator.compare(vb, va);
+        });
+        rows.forEach(r => tbody.appendChild(r));
+        table.querySelectorAll('th.sort-prefix-th').forEach(h => {
+            delete h.dataset.sortDir;
+            h.querySelector('.sort-prefix-icon').innerHTML = '&#8645;';
+        });
+        th.dataset.sortDir = asc ? 'asc' : 'desc';
+        th.querySelector('.sort-prefix-icon').innerHTML = asc ? '&#9650;' : '&#9660;';
+    });
+</script>
+@endonce
 <script type="text/javascript">
     const select_all_<?=$category_id?> = document.getElementById('select-all-<?=$category_id?>');
     const checkboxes_<?=$category_id?> = document.querySelectorAll('.row-checkbox-<?=$category_id?>');
