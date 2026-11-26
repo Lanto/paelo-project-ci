@@ -25,7 +25,6 @@ use App\Models\Notification;
 use App\Models\WorkStatus;
 use App\Models\User;
 use App\Models\UserTraining;
-use App\Jobs\TrainingNotificationEmailJob;
 use App\Services\LogService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use DateTime;
@@ -47,14 +46,7 @@ class AssignedTrainingController extends Controller
 
     private function sendCompletionNotificationIfConfigured(UserTraining $user_training): void
     {
-        $notification = Notification::where('training_id', $user_training->training_id)
-            ->where('notify_on', Notification::NOTIFY_ON_COMPLETED)
-            ->first();
-
-        if ($notification) {
-            // Utiliser l'envoi synchrone ici pour que ça marche même si aucun worker de queue ne tourne.
-            TrainingNotificationEmailJob::dispatchSync($notification, $user_training, Notification::NOTIFY_ON_COMPLETED);
-        }
+        Notification::dispatchScheduled($user_training, Notification::NOTIFY_ON_COMPLETED, true);
     }
 
     /**

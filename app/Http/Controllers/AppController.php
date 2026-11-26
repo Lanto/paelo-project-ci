@@ -370,17 +370,10 @@ class AppController extends Controller
             try {
                 $categoryId = (int) ($user_training->training->category_id ?? 0);
                 if (in_array($categoryId, [2, 3], true)) {
-                    $notification = \App\Models\Notification::where('training_id', $user_training->training_id)
-                        ->where('notify_on', \App\Models\Notification::NOTIFY_ON_COMPLETED)
-                        ->first();
-
-                    if ($notification) {
-                        \App\Jobs\TrainingNotificationEmailJob::dispatch(
-                            $notification,
-                            $user_training,
-                            \App\Models\Notification::NOTIFY_ON_COMPLETED
-                        );
-                    }
+                    \App\Models\Notification::dispatchScheduled(
+                        $user_training,
+                        \App\Models\Notification::NOTIFY_ON_COMPLETED
+                    );
                 }
             } catch (\Throwable $e) {
                 \Log::error('Erreur envoi notification complétion (procédure/carnet) : ' . $e->getMessage(), [

@@ -7,7 +7,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\PDFController;
 use App\Http\Controllers\Training\LiveReadingController;
 use App\Http\Controllers\Training\UserTrainingController;
-use App\Jobs\TrainingNotificationEmailJob;
 use App\Services\BookletNotificationService;
 use App\Models\AssignedTraining;
 use App\Models\TrackRecord;
@@ -1747,14 +1746,7 @@ class TrackRecordController extends Controller
     public function sendNotification($user_training, $notify_on)
     {
         // ici, cherche si une notification est programmer pour le formation, l'user, on upload un document, envoyer une notification
-        $notification = Notification::where('training_id', $user_training->training_id)
-        ->where('notify_on', $notify_on)
-        ->first();
-    
-        if ($notification)
-        {
-            TrainingNotificationEmailJob::dispatch($notification, $user_training, $notify_on);
-        }
+        Notification::dispatchScheduled($user_training, (int) $notify_on);
     }
     
     public function download_document($locale, $user_training_id, $filename)
