@@ -42,7 +42,7 @@
                             <select class="form-select" name="user_id" required>
                                 <option value="">{{ __('app.select') }}...</option>
                                 @foreach($users as $id => $name)
-                                <option value="{{ $id }}" {{ old('user_id', $notification->user_id) == $id ? 'selected' : '' }}>{{ $name }}</option>
+                                <option value="{{ $id }}" {{ (string) old('user_id', $notification->user_id) === (string) $id ? 'selected' : '' }}>{{ $name }}</option>
                                 @endforeach
                             </select>
                             @error('user_id')
@@ -55,7 +55,7 @@
                             <select class="form-select" name="category_id" id="category_id" required>
                                 <option value="">{{ __('app.select') }}...</option>
                                 @foreach($categories as $id => $name)
-                                <option value="{{ $id }}" {{ old('category_id', $notification->category_id) == $id ? 'selected' : '' }}>{{ $name }}</option>
+                                <option value="{{ $id }}" {{ (string) old('category_id', $notification->category_id) === (string) $id ? 'selected' : '' }}>{{ __('app.' . $name) }}</option>
                                 @endforeach
                             </select>
                             @error('category_id')
@@ -68,9 +68,9 @@
                         <div class="col-md-6">
                             <label class="form-label">{{ __('app.employer') }}</label>
                             <select class="form-select" name="employer_id">
-                                <option value="0" {{ old('employer_id', $notification->employer_id) == 0 ? 'selected' : '' }}>{{ __('app.all') }}</option>
+                                <option value="0" {{ (string) old('employer_id', $notification->employer_id) === '0' ? 'selected' : '' }}>{{ __('app.all') }}</option>
                                 @foreach($employers as $id => $name)
-                                <option value="{{ $id }}" {{ old('employer_id', $notification->employer_id) == $id ? 'selected' : '' }}>{{ $name }}</option>
+                                <option value="{{ $id }}" {{ (string) old('employer_id', $notification->employer_id) === (string) $id ? 'selected' : '' }}>{{ $name }}</option>
                                 @endforeach
                             </select>
                             @error('employer_id')
@@ -81,12 +81,12 @@
                         <div class="col-md-6">
                             <label class="form-label">{{ __('app.department') }}</label>
                             <select class="form-select" name="department_id">
-                                <option value="0" {{ old('departmentID', $notification->departmentID) == 0 ? 'selected' : '' }}>{{ __('app.all') }}</option>
+                                <option value="0" {{ (string) old('department_id', $notification->department_id) === '0' ? 'selected' : '' }}>{{ __('app.all') }}</option>
                                 @foreach($departments as $id => $name)
-                                <option value="{{ $id }}" {{ old('department_id', $notification->department_id) == $id ? 'selected' : '' }}>{{ $name }}</option>
+                                <option value="{{ $id }}" {{ (string) old('department_id', $notification->department_id) === (string) $id ? 'selected' : '' }}>{{ $name }}</option>
                                 @endforeach
                             </select>
-                            @error('departmentID')
+                            @error('department_id')
                                 <div class="text-danger">{{ $message }}</div>
                             @enderror
                         </div>
@@ -96,8 +96,8 @@
                         <div class="col-md-6">
                             <label class="form-label">{{ __('app.notify_on') }} <span class="text-danger">*</span></label>
                             <select class="form-select" name="notify_on" required>
-                                <option value="1" {{ old('notify_on', $notification->notify_on) == '1' ? 'selected' : '' }}>{{ __('app.notify_on_completed') }}</option>
-                                <option value="2" {{ old('notify_on', $notification->notify_on) == '2' ? 'selected' : '' }}>{{ __('app.notify_on_document_attached') }}</option>
+                                <option value="1" {{ (string) old('notify_on', $notification->notify_on) === '1' ? 'selected' : '' }}>{{ __('app.notify_on_completed') }}</option>
+                                <option value="2" {{ (string) old('notify_on', $notification->notify_on) === '2' ? 'selected' : '' }}>{{ __('app.notify_on_document_attached') }}</option>
                             </select>
                             @error('notify_on')
                                 <div class="text-danger">{{ $message }}</div>
@@ -107,10 +107,10 @@
                         <div class="col-md-6">
                             <label class="form-label">{{ __('app.attachments') }}</label>
                             <select class="form-select" name="attachments">
-                                <option value="0" {{ old('attachments', $notification->attachments) == '0' ? 'selected' : '' }}>{{ __('app.none') }}</option>
-                                <option value="1" {{ old('attachments', $notification->attachments) == '1' ? 'selected' : '' }}>{{ __('app.attestation') }}</option>
-                                <option value="2" {{ old('attachments', $notification->attachments) == '2' ? 'selected' : '' }}>{{ __('app.attestation_answers') }}</option>
-                                <option value="4" {{ old('attachments', $notification->attachments) == '4' ? 'selected' : '' }}>{{ __('app.documents') }}</option>
+                                <option value="0" {{ (string) old('attachments', $notification->attachments) === '0' ? 'selected' : '' }}>{{ __('app.none') !== '' ? __('app.none') : '—' }}</option>
+                                <option value="1" {{ (string) old('attachments', $notification->attachments) === '1' ? 'selected' : '' }}>{{ __('app.attestation') }}</option>
+                                <option value="2" {{ (string) old('attachments', $notification->attachments) === '2' ? 'selected' : '' }}>{{ __('app.attestation_answers') }}</option>
+                                <option value="4" {{ (string) old('attachments', $notification->attachments) === '4' ? 'selected' : '' }}>{{ __('app.documents') }}</option>
                             </select>
                             @error('attachments')
                                 <div class="text-danger">{{ $message }}</div>
@@ -118,13 +118,27 @@
                         </div>
                     </div>
 
+                    @php
+                        $selectedCategory = (string) old('category_id', $notification->category_id);
+                        $selectedTraining = (string) old('training_id', $notification->training_id);
+                    @endphp
                     <div class="mb-3">
-                        <label class="form-label">{{ __('app.training') }}</label>
-                        <div class="alert alert-info">
-                            <strong>{{ $notification->training ? $notification->training->name : 'N/A' }}</strong>
-                            <br>
-                            <small>{{ __('app.training_cannot_be_changed') }}</small>
+                        <label class="form-label">{{ __('app.training') }} <span class="text-danger">*</span></label>
+                        <div id="training-selection">
+                            @foreach($categories as $id => $name)
+                            <div class="training-category" data-category="{{ $id }}" style="{{ (string) $id === $selectedCategory ? '' : 'display: none;' }}">
+                                <select class="form-select training-select" name="training_id" {{ (string) $id === $selectedCategory ? 'required' : 'disabled' }}>
+                                    <option value="">{{ __('app.select') }}...</option>
+                                    @foreach($trainings[$id] ?? [] as $trainingId => $trainingName)
+                                    <option value="{{ $trainingId }}" {{ (string) $id === $selectedCategory && (string) $trainingId === $selectedTraining ? 'selected' : '' }}>{{ $trainingName }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            @endforeach
                         </div>
+                        @error('training_id')
+                            <div class="text-danger">{{ $message }}</div>
+                        @enderror
                     </div>
 
                     <div class="d-flex justify-content-end gap-2">
@@ -143,5 +157,28 @@
     </section>
 </div>
 
+@endsection
+
+@section('scripts')
+<script>
+$(document).ready(function() {
+    function showTrainings(categoryId) {
+        $('.training-category').hide();
+        $('.training-select').prop('disabled', true).prop('required', false);
+
+        if (categoryId) {
+            var block = $('.training-category[data-category="' + categoryId + '"]');
+            block.show();
+            block.find('.training-select').prop('disabled', false).prop('required', true);
+        }
+    }
+
+    $('#category_id').on('change', function() {
+        showTrainings($(this).val());
+    });
+
+    showTrainings($('#category_id').val());
+});
+</script>
 @endsection
 

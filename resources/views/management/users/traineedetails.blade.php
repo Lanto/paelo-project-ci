@@ -122,6 +122,13 @@
             padding: 15px;
             border: none;
         }
+        #job-itinerary .table thead th,
+        #job-itinerary .table th,
+        #job-itinerary .table td,
+        #job-itinerary .card-title,
+        #job-itinerary p {
+            color: #000 !important;
+        }
         .table tbody td {
             padding: 20px;
             vertical-align: middle;
@@ -321,7 +328,8 @@
                             </li>
                         @endforeach
                      
-                        <li class="nav-item" role="presentation">
+                        {{-- Masqué temporairement --}}
+                        <li class="nav-item d-none" role="presentation">
                             <button class="nav-link" id="training-group-tab" data-bs-toggle="tab" data-bs-target="#training-group" type="button" role="tab">
                                 <i class="fas fa-users"></i> {{ __('menus.group_trainings') }}
                             </button>
@@ -532,8 +540,8 @@
 
                   
 
-                        <!-- Training Group Tab -->
-                        <div class="tab-pane fade" id="training-group" role="tabpanel">
+                        <!-- Training Group Tab (masqué temporairement) -->
+                        <div class="tab-pane fade d-none" id="training-group" role="tabpanel">
                             <h3>{{ __('menus.group_trainings') }} : {{ $trainee->fname }} {{ $trainee->lname }}</h3>
                             <br>
                             @if(isset($training_groups))
@@ -600,6 +608,7 @@
                             @include('management.users.jobitinerary', [
                                 'user' => $trainee,
                                 'standalone' => true,
+                                'black_text' => true,
                             ])
                         </div>
 
