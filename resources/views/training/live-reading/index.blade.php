@@ -224,7 +224,7 @@
                                 @endphp
                                 <tr>
                                     <td>{{ __('menus.' . $live_reading->training->category->code) }}</td>
-                                    <td>{{ $live_reading->training->name }} [{{ $live_reading->training->prefix }}]</td>
+                                    <td class="text-wrap" style="min-width: 200px; max-width: 350px; word-break: break-word;">{{ $live_reading->training->name }} [{{ $live_reading->training->prefix }}]</td>
                                     <td>{{ $live_reading->trainer->lname }} {{ $live_reading->trainer->fname }}</td>
                                     <td class="text-center">{{ $live_reading->date }}</td>
                                     <td class="text-center">{{ $live_reading->duration }}</td>

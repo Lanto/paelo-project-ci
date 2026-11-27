@@ -132,7 +132,7 @@
                                 <tr>
                                     <td style="display: none;">{{ $i + 1 }}</td>
                                     <td>{{ $presentiel->training->prefix }}</td>
-                                    <td>{{ $presentiel->training->name }}</td>
+                                    <td class="text-wrap" style="min-width: 200px; max-width: 350px; word-break: break-word;">{{ $presentiel->training->name }}</td>
                                     <td class="text-center">{{ $presentiel->start_date }}</td>
                                     <td class="text-center">{{ $presentiel->end_date }}</td>
                                     <td class="text-center">{{ $presentiel->time_start }}</td>

@@ -157,7 +157,7 @@
                             @foreach ($records as $index => $trackrecord)
                                 <tr>
                                     @if ($index === 0)
-                                        <td rowspan="{{ $rowCount }}">
+                                        <td rowspan="{{ $rowCount }}" class="text-wrap" style="min-width: 200px; max-width: 350px; word-break: break-word;">
                                             <p> {{ $moduleName }} </p>
                                             @php
                                                 $allTasksCompletedByTrainee = true;
@@ -185,7 +185,7 @@
                                         </td>
                                     @endif
 
-                                    <td>{{ $trackrecord->task_title }}</td>
+                                    <td class="text-wrap" style="min-width: 200px; max-width: 350px; word-break: break-word;">{{ $trackrecord->task_title }}</td>
                                     <td>
                                         @if ($trackrecord->trainee === 0)
                                             <p><span class="fas fa-times text-danger"></span></p>

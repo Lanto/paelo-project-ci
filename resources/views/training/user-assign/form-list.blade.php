@@ -61,7 +61,7 @@
                             @endif
                         </td>
                         <td>{{ $user_form->completed_date }}</td>
-                        <td>{{ $user_form->form->name }}</td>
+                        <td class="text-wrap" style="min-width: 200px; max-width: 350px; word-break: break-word;">{{ $user_form->form->name }}</td>
                     </tr>
                     @endforeach
                     @if (!count($user_forms))

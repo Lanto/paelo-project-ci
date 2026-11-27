@@ -16,10 +16,11 @@
 .compact-training-table td.table-actions a { margin: 0 1px; }
 .compact-training-table td.table-actions .fs-5 { font-size: 0.95rem !important; }
 .compact-training-table td.ct-name {
-    max-width: 220px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    /* nom de formation : retour à la ligne au lieu de couper avec « … » */
+    min-width: 200px;
+    max-width: 350px;
+    white-space: normal;
+    word-break: break-word;
 }
 .compact-training-table .thead-search-row th { padding: 2px 4px; }
 .compact-training-table .thead-search-row .form-control-sm {

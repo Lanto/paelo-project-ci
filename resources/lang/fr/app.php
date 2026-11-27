@@ -1647,4 +1647,6 @@ return [
     "procedure_reading_short" => "Lecture de procédure",
     "booklet_short" => "Carnet",
     "environment_3d_short" => "Environnement 3D",
+    "open_in_new_tab" => "Ouvrir dans un nouvel onglet",
+    "pdf_viewer_not_supported" => "Votre navigateur ne permet pas de lire les fichiers PDF. Veuillez télécharger le PDF, puis l'ouvrir pour l'imprimer.",
 ];

@@ -1670,4 +1670,6 @@ return [
     "trainee" => "Aprendiz",
     "instructor" => "Instrutor",
     "supervisor" => "Supervisor",
+    "open_in_new_tab" => "Abrir num novo separador",
+    "pdf_viewer_not_supported" => "O seu navegador não consegue apresentar ficheiros PDF. Descarregue o PDF e abra-o para imprimir.",
 ];

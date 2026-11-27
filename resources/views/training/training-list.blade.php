@@ -317,7 +317,7 @@ $is_visible_training_work_id = $is_visible_training_work_id ?? 0;
                             @endif
                             <td>{{ $training->prefix }}</td>
                             <td>{{ $training->rev }}</td>
-                            <td>{{ $training->name }}</td>
+                            <td class="text-wrap" style="min-width: 200px; max-width: 350px; word-break: break-word;">{{ $training->name }}</td>
                             @if ($is_visible_equipement_id)
                             <td>{{ $training->equipement->name }}</td>
                             @endif
