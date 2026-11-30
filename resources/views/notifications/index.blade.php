@@ -127,7 +127,13 @@
                                 <td>{{ $notification->category_id ? ($notification->category->translatedName() ?: 'N/A') : 'N/A' }}</td>
                                 <td>{{ $notification->employer_id > 0 ? ($notification->employer ? $notification->employer->name : 'N/A') : __('app.all') }}</td>
                                 <td>{{ $notification->department_id > 0 ? ($notification->department ? $notification->department->name : 'N/A') : __('app.all') }}</td>
-                                <td>{{ $notification->training ? $notification->training->name : 'N/A' }}</td>
+                                <td>
+                                    @if ((int) $notification->category_id >= 7)
+                                        {{ $formNames[$notification->training_id] ?? 'N/A' }}
+                                    @else
+                                        {{ $notification->training->name ?: 'N/A' }}
+                                    @endif
+                                </td>
                                 <td>
                                     @if($notification->notify_on == 1)
                                         <span class="badge bg-success">{{ __('app.notify_on_completed') }}</span>

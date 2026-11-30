@@ -44,7 +44,17 @@ class NotificationController extends Controller
             ->paginate($perPage)
             ->appends($request->query());
 
-        return view('notifications.index', compact('notifications', 'search'));
+        $formIds = $notifications->getCollection()
+            ->filter(fn ($notification) => (int) $notification->category_id >= 7)
+            ->pluck('training_id')
+            ->filter()
+            ->unique()
+            ->values();
+        $formNames = $formIds->isEmpty()
+            ? collect()
+            : Form::whereIn('id', $formIds)->pluck('name', 'id');
+
+        return view('notifications.index', compact('notifications', 'search', 'formNames'));
     }
 
     /**
@@ -120,12 +130,18 @@ class NotificationController extends Controller
             $like = '%' . $training . '%';
             $query->where(function ($q) use ($like) {
                 $q->where(function ($trainingQuery) use ($like) {
-                    $trainingQuery->where('category_id', '<', 7)
-                        ->whereHas('training', function ($nameQuery) use ($like) {
-                            $nameQuery->where('name', 'like', $like)
-                                ->orWhere('prefix', 'like', $like)
-                                ->orWhereRaw("CONCAT(COALESCE(prefix, ''), ' ', COALESCE(name, '')) LIKE ?", [$like]);
-                        });
+                    $trainingQuery->where(function ($category) {
+                        $category->whereNull('category_id')
+                            ->orWhere('category_id', '<', 7);
+                    })->whereIn('training_id', function ($sub) use ($like) {
+                        $sub->select('id')
+                            ->from('training')
+                            ->where(function ($name) use ($like) {
+                                $name->where('name', 'like', $like)
+                                    ->orWhere('prefix', 'like', $like)
+                                    ->orWhereRaw("CONCAT(COALESCE(prefix, ''), ' ', COALESCE(name, '')) LIKE ?", [$like]);
+                            });
+                    });
                 })->orWhere(function ($formQuery) use ($like) {
                     $formQuery->where('category_id', '>=', 7)
                         ->whereIn('training_id', function ($sub) use ($like) {
