@@ -102,6 +102,10 @@ class Notification extends Model
      */
     public static function dispatchScheduled(UserTraining $userTraining, int $notifyOn, bool $sync = false): void
     {
+        if ($notifyOn === self::NOTIFY_ON_COMPLETED && !self::isPassedAndCompleted($userTraining)) {
+            return;
+        }
+
         $trainee = $userTraining->user;
         $companyId = $userTraining->company_id ?: ($trainee->company_id ?? null);
         $employerId = (int) ($trainee->employer_id ?? 0);
@@ -132,5 +136,23 @@ class Notification extends Model
                 TrainingNotificationEmailJob::dispatch($notification, $userTraining, $notifyOn);
             }
         }
+    }
+
+    /**
+     * La formation doit être terminée et le score doit atteindre le seuil de réussite.
+     * Sans examen, le score est considéré comme réussi.
+     */
+    private static function isPassedAndCompleted(UserTraining $userTraining): bool
+    {
+        $info = \App\Http\Controllers\AppController::completed_info($userTraining);
+        if (empty($info['completed'])) {
+            return false;
+        }
+
+        $threshold = ($userTraining->training && (int) $userTraining->training->threshold > 0)
+            ? (int) $userTraining->training->threshold
+            : 80;
+
+        return (int) ($info['score'] ?? 0) >= $threshold;
     }
 }
