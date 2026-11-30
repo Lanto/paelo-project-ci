@@ -22,4 +22,21 @@ class Category extends Model
         'video_fr',
         'video_en',
     ];
+
+    /**
+     * Libellé traduit, le même que dans les menus de formation.
+     */
+    public function translatedName(): string
+    {
+        $code = trim((string) ($this->code ?? ''));
+        if ($code !== '') {
+            $key = 'menus.' . $code;
+            $translated = __($key);
+            if ($translated !== $key) {
+                return $translated;
+            }
+        }
+
+        return (string) ($this->new_name ?: $this->cat_name ?: '');
+    }
 }

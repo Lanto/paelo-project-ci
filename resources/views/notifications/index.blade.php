@@ -124,7 +124,7 @@
                                 </td>
                                 <td class="table-reference">{{ $notification->id }}</td>
                                 <td>{{ $notification->user ? $notification->user->fullname : 'N/A' }}</td>
-                                <td>{{ $notification->category ? $notification->category->new_name : 'N/A' }}</td>
+                                <td>{{ $notification->category_id ? ($notification->category->translatedName() ?: 'N/A') : 'N/A' }}</td>
                                 <td>{{ $notification->employer_id > 0 ? ($notification->employer ? $notification->employer->name : 'N/A') : __('app.all') }}</td>
                                 <td>{{ $notification->department_id > 0 ? ($notification->department ? $notification->department->name : 'N/A') : __('app.all') }}</td>
                                 <td>{{ $notification->training ? $notification->training->name : 'N/A' }}</td>

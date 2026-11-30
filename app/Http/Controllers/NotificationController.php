@@ -69,11 +69,16 @@ class NotificationController extends Controller
 
         $category = trim((string) ($search['category'] ?? ''));
         if ($category !== '') {
-            $like = '%' . $category . '%';
-            $query->whereHas('category', function ($q) use ($like) {
-                $q->where('new_name', 'like', $like)
-                    ->orWhere('cat_name', 'like', $like);
-            });
+            $needle = mb_strtolower($category);
+            $matchingIds = Category::query()->get()->filter(function ($cat) use ($needle) {
+                $label = mb_strtolower($cat->translatedName());
+                $raw = mb_strtolower((string) ($cat->new_name ?: $cat->cat_name));
+
+                return ($label !== '' && str_contains($label, $needle))
+                    || ($raw !== '' && str_contains($raw, $needle));
+            })->pluck('id');
+
+            $query->whereIn('category_id', $matchingIds->all() ?: [0]);
         }
 
         $employer = trim((string) ($search['employer'] ?? ''));
