@@ -3,7 +3,9 @@
     $id = $id ?? $name;
     $withNa = $withNa ?? false;
     $yesLabel = $yesLabel ?? __('app.yes');
+    // $yesLabel = $yesLabel ?? 'Conforme';
     $noLabel = $noLabel ?? __('app.no');
+    // $noLabel = $noLabel ?? 'Non conforme';
     $yesValue = $yesValue ?? 'oui';
     $noValue = $noValue ?? 'non';
     $selected = old($name, $selected ?? null);

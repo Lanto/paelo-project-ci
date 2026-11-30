@@ -20,7 +20,12 @@ return [
     'status_label' => 'Estado',
     'view' => 'Ver',
     'edit' => 'Editar',
-    'print' => 'Imprimir',
+    'print' => [
+        'filename' => 'Cartão de trabalho',
+        'printed_at' => 'Impresso em',
+        'empty' => '—',
+        'formula_alt' => 'Fórmula de supervisão',
+    ],
     'delete' => 'Eliminar',
     'create_button' => 'Criar',
     'configurations' => 'Configurações',

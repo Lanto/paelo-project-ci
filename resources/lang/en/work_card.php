@@ -20,7 +20,12 @@ return [
     'status_label' => 'Status',
     'view' => 'View',
     'edit' => 'Edit',
-    'print' => 'Print',
+    'print' => [
+        'filename' => 'Work card',
+        'printed_at' => 'Printed on',
+        'empty' => '—',
+        'formula_alt' => 'Supervision formula',
+    ],
     'delete' => 'Delete',
     'create_button' => 'Create',
     'configurations' => 'Configurations',

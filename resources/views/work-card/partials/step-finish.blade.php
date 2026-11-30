@@ -215,24 +215,33 @@
         <div class="text-danger small">{{ $message }}</div>
     @enderror
 
-    <div class="row g-3">
-        <div class="col-12 col-md-6">
-            @if ($canEdit)
+    @if ($canEdit)
+        <div class="row g-3">
+            <div class="col-12 col-md-6">
                 <button type="submit" class="btn btn-primary w-100">
                     <iconify-icon icon="tabler:send"></iconify-icon>
                     <span class="ms-2">{{ __('work_card.finish.send_to_supervisor') }}</span>
                 </button>
-            @endif
+            </div>
         </div>
-        <div class="col-12 col-md-6">
-            <button type="button" class="btn btn-secondary w-100" disabled>
-                <iconify-icon icon="tabler:printer"></iconify-icon>
-                <span class="ms-2">{{ __('work_card.finish.print_if_needed') }}</span>
-            </button>
-        </div>
-    </div>
-
-    @if ($canEdit)
         </form>
     @endif
+
+    <div class="row g-3">
+        <div class="col-12 col-md-6">
+            @if ($locked)
+                <a href="{{ route('work-card.print', ['locale' => app()->getLocale(), 'workCard' => $workCard]) }}"
+                    target="_blank"
+                    class="btn btn-secondary w-100">
+                    <iconify-icon icon="tabler:printer"></iconify-icon>
+                    <span class="ms-2">{{ __('app.print') }}</span>
+                </a>
+            @else
+                <button type="button" class="btn btn-secondary w-100" disabled>
+                    <iconify-icon icon="tabler:printer"></iconify-icon>
+                    <span class="ms-2">{{ __('work_card.finish.print_if_needed') }}</span>
+                </button>
+            @endif
+        </div>
+    </div>
 @endif
