@@ -114,8 +114,10 @@ class PresentielController extends Controller
     public function to_schedule(Request $request, $locale)
     {
         $per_page_options = [10, 25, 50, 100];
-        $per_page = (int) $request->input('per_page', 10);
-        if (!in_array($per_page, $per_page_options, true))
+        // « all » = afficher tous les résultats sur une seule page
+        $show_all = $request->input('per_page') === 'all';
+        $per_page = $show_all ? 'all' : (int) $request->input('per_page', 10);
+        if (!$show_all && !in_array($per_page, $per_page_options, true))
         {
             $per_page = 10;
         }
@@ -203,7 +205,7 @@ class PresentielController extends Controller
             ->orderBy('u.lname')
             ->orderBy('u.fname')
             ->orderBy('u.id')
-            ->paginate($per_page)
+            ->paginate($show_all ? 1000000 : $per_page)
             ->withQueryString();
 
         // Itinéraires de la page courante
