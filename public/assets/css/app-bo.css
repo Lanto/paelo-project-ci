@@ -24,8 +24,13 @@ td.table-actions {
 
 
 [data-bs-theme="dark"] .sticky-search-button {
-    background-color: #1f2937;
-  }
+    background-color: #1a2537;
+}
+
+[data-bs-theme="dark"] thead.table-info > tr > .sticky-search-button {
+    background-color: #3f7381 !important;
+    color: rgba(255, 255, 255, 0.85);
+}
   
 
 .btn-xs {
