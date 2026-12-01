@@ -55,6 +55,7 @@ $locale = app()->getLocale();
                             @foreach ($per_page_options as $option)
                             <option value="{{ $option }}" @selected($per_page == $option)>{{ $option }}</option>
                             @endforeach
+                            <option value="all" @selected($per_page === 'all')>{{ __('app.show_all') }}</option>
                         </select>
                     </div>
                     <input type="hidden" name="sort" id="ps-sort" value="{{ $sort }}" />
@@ -89,20 +90,63 @@ $locale = app()->getLocale();
 (function () {
     const form = document.getElementById('form-to-schedule');
     const results = document.getElementById('to-schedule-results');
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const submitIcon = submitBtn.innerHTML;
     let timer = null;
+    let controller = null;   // requête en cours (annulée si une nouvelle recherche part)
 
-    function load(url) {
-        fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
-            .then(r => r.text())
-            .then(html => { results.innerHTML = html; });
+    function setLoading(on) {
+        results.style.opacity = on ? '0.5' : '';
+        results.style.pointerEvents = on ? 'none' : '';
+        submitBtn.disabled = on;
+        submitBtn.innerHTML = on
+            ? '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>'
+            : submitIcon;
     }
 
+    function load(url) {
+        // Annule la requête précédente pour éviter qu'une réponse lente écrase la plus récente
+        if (controller) controller.abort();
+        controller = new AbortController();
+        const current = controller;
+        setLoading(true);
+
+        fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' }, signal: current.signal })
+            .then(function (r) {
+                // Session expirée : redirection vers la connexion
+                if (r.redirected && r.url.indexOf('/login') !== -1) { window.location.href = r.url; return null; }
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.text();
+            })
+            .then(function (html) {
+                if (html === null) return;
+                results.innerHTML = html;
+                // Garde les filtres dans l'URL (rechargement / retour arrière)
+                const u = new URL(url, window.location.href);
+                window.history.replaceState(null, '', window.location.pathname + u.search);
+            })
+            .catch(function (err) {
+                if (err.name === 'AbortError') return;
+                console.error('Erreur lors de la recherche :', err);
+                showAlert(@json(__('app.error_occurred')));
+            })
+            .finally(function () {
+                // Ne retire le loading que si c'est la dernière requête lancée
+                if (controller === current) { controller = null; setLoading(false); }
+            });
+    }
+
+    // Toute nouvelle recherche repart de la page 1 (le paramètre page n'est pas transmis)
     function search() {
+        clearTimeout(timer);
         const params = new URLSearchParams(new FormData(form));
         load(form.action + '?' + params.toString());
     }
 
-    form.addEventListener('submit', function (e) { e.preventDefault(); search(); });
+    // Utiliser onsubmit (et non addEventListener) : le script global lib/confirm-modal-dialog
+    // n'affiche pas son modal « Traitement en cours… » quand form.onsubmit est défini.
+    // Sinon ce modal reste bloqué, car la recherche AJAX ne recharge pas la page.
+    form.onsubmit = function (e) { e.preventDefault(); search(); return false; };
     document.getElementById('q').addEventListener('input', function () {
         clearTimeout(timer);
         timer = setTimeout(search, 300);
