@@ -92,6 +92,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function () {
     Route::prefix('assign-groups')->group(function () {
         Route::get('/', [UserAssignController::class, 'groups'])
             ->name('assign-groups.list');
+        Route::get('/maintenance', [UserAssignController::class, 'maintenance'])
+            ->name('assign-groups.maintenance');
     });
 
     Route::prefix('activity-presentiel')->group(function () {
