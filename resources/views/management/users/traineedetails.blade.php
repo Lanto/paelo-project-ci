@@ -122,12 +122,27 @@
             padding: 15px;
             border: none;
         }
-        #job-itinerary .table thead th,
-        #job-itinerary .table th,
-        #job-itinerary .table td,
-        #job-itinerary .card-title,
-        #job-itinerary p {
-            color: #000 !important;
+        /* Itinéraire : mêmes couleurs que users/view, le thème clair/sombre s'applique */
+        #job-itinerary .main-content {
+            background-color: transparent;
+            min-height: 0;
+            padding: 0;
+        }
+        #job-itinerary .card:hover {
+            transform: none;
+        }
+        #job-itinerary .table thead th {
+            background: transparent;
+            color: inherit;
+            font-weight: inherit;
+            text-transform: none;
+            letter-spacing: normal;
+            font-size: inherit;
+            padding: var(--bs-table-cell-padding-y, 0.75rem) var(--bs-table-cell-padding-x, 0.75rem);
+            border: 1px solid var(--bs-table-border-color, #dee2e6);
+        }
+        #job-itinerary .table tbody tr:hover {
+            background-color: transparent;
         }
         .table tbody td {
             padding: 20px;
@@ -288,6 +303,17 @@
         [data-bs-theme="dark"] .trainee-details .table tbody tr.trainee-status--not_started td {
             background: rgba(239, 91, 91, 0.22);
             color: #ffe4e4;
+        }
+        [data-bs-theme="dark"] #job-itinerary .card {
+            background-color: var(--bs-card-bg, #1a2537);
+            box-shadow: none;
+        }
+        [data-bs-theme="dark"] #job-itinerary .table {
+            --bs-table-bg: #1a2537;
+            --bs-table-border-color: #313e54;
+        }
+        [data-bs-theme="dark"] #job-itinerary .table tbody tr:hover {
+            background-color: transparent;
         }
     </style>
 
@@ -608,7 +634,6 @@
                             @include('management.users.jobitinerary', [
                                 'user' => $trainee,
                                 'standalone' => true,
-                                'black_text' => true,
                             ])
                         </div>
 

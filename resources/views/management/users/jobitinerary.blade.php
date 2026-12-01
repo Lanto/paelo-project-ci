@@ -1,8 +1,62 @@
+<style>
+    /* Même palette que l’onglet itinéraire de la fiche apprenti */
+    [data-bs-theme="dark"] .job-itinerary-sheet.main-content {
+        background-color: transparent;
+    }
+    [data-bs-theme="dark"] .job-itinerary-sheet thead.table-info {
+        --bs-table-bg: transparent !important;
+        --bs-table-color: #000 !important;
+        --bs-table-accent-bg: transparent !important;
+    }
+    [data-bs-theme="dark"] .job-itinerary-sheet .table th,
+    [data-bs-theme="dark"] .job-itinerary-sheet .table td,
+    [data-bs-theme="dark"] .job-itinerary-sheet .card-title,
+    [data-bs-theme="dark"] .job-itinerary-sheet p,
+    [data-bs-theme="dark"] .job-itinerary-sheet .text-muted {
+        color: #e7edf3 !important;
+    }
+    [data-bs-theme="dark"] .job-itinerary-sheet .table th,
+    [data-bs-theme="dark"] .job-itinerary-sheet .table td {
+        border-color: rgba(255, 255, 255, 0.1);
+        box-shadow: none !important;
+    }
+    [data-bs-theme="dark"] .job-itinerary-sheet thead.table-info > tr > th {
+        background: #1098edc8 !important;
+        background-color: #1098edc8 !important;
+        color: #000 !important;
+        box-shadow: none !important;
+    }
+    [data-bs-theme="dark"] .job-itinerary-sheet thead.table-info > tr > th.bg-success {
+        background: #04B440 !important;
+        background-color: #04B440 !important;
+        color: #000 !important;
+    }
+    [data-bs-theme="dark"] .job-itinerary-sheet thead.table-info > tr > th.bg-warning {
+        background: #FAAB34 !important;
+        background-color: #FAAB34 !important;
+        color: #000 !important;
+    }
+    [data-bs-theme="dark"] .job-itinerary-sheet thead.table-info > tr > th.bg-danger {
+        background: #F55151 !important;
+        background-color: #F55151 !important;
+        color: #000 !important;
+    }
+    [data-bs-theme="dark"] .job-itinerary-sheet thead.table-info > tr > th.bg-light,
+    [data-bs-theme="dark"] .job-itinerary-sheet thead.table-info > tr > th.bg-secondary {
+        background: #e9ecef !important;
+        background-color: #e9ecef !important;
+        color: #000 !important;
+    }
+    [data-bs-theme="dark"] .job-itinerary-sheet .text-danger,
+    [data-bs-theme="dark"] .job-itinerary-sheet .text-danger i {
+        color: #ff8a8a !important;
+    }
+</style>
 @if(empty($standalone))
 <div class="tab-pane fade" id="pills-itinerary" role="tabpanel" aria-labelledby="pills-itinerary-tab" tabindex="0">
 @endif
     <div class="row">
-        <div class="main-content container-fluid">
+        <div class="main-content container-fluid job-itinerary-sheet">
             <section class="section">
                 <div class="card">
                     <div class="card-body">
