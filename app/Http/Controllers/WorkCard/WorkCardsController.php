@@ -5,14 +5,22 @@ namespace App\Http\Controllers\WorkCard;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\WorkCard\Concerns\EnsuresCurrentCompany;
 use App\Http\Requests\WorkCard\StoreWorkCardRequest;
+use App\Http\Requests\WorkCard\UpdateSupervisorDecisionRequest;
+use App\Http\Requests\WorkCard\UpdateSupervisorExecutionRequest;
 use App\Http\Requests\WorkCard\UpdateSupervisorInspectionRequest;
+use App\Http\Requests\WorkCard\UpdateSupervisorPlanningRequest;
 use App\Http\Requests\WorkCard\UpdateWorkCardRequest;
+use App\Http\Requests\WorkCard\UpdateWorkerFinishRequest;
 use App\Http\Requests\WorkCard\UpdateWorkerInspectionRequest;
+use App\Http\Requests\WorkCard\UpdateWorkerPlanningRequest;
 use App\Http\Requests\WorkCard\UpdateWorkerWorkCardRequest;
+use App\Models\ControlWays;
 use App\Models\Department;
 use App\Models\Parkings;
 use App\Models\Permits;
+use App\Models\Risks;
 use App\Models\Role;
+use App\Models\Rules;
 use App\Models\Subdepartment;
 use App\Models\Tools;
 use App\Models\User;
@@ -103,6 +111,8 @@ class WorkCardsController extends Controller
                 'parking',
                 'inspectionAnswers',
                 'places',
+                'planningLines',
+                'rule',
             ]);
         }
 
@@ -116,11 +126,20 @@ class WorkCardsController extends Controller
             'questions' => $workCard === null
                 ? collect()
                 : WorkCardQuestion::query()
-                ->forCurrentCompany()
-                ->where('department_id', $workCard->department_id)
-                ->orderBy('position')
-                ->orderBy('id')
-                ->get(),
+                    ->forCurrentCompany()
+                    ->where('department_id', $workCard->department_id)
+                    ->orderBy('position')
+                    ->orderBy('id')
+                    ->get(),
+            'rules' => $workCard === null
+                ? collect()
+                : Rules::query()->forCurrentCompany()->orderBy('id')->get(),
+            'risks' => $workCard === null
+                ? collect()
+                : Risks::query()->forCurrentCompany()->orderBy('name')->get(),
+            'controlWays' => $workCard === null
+                ? collect()
+                : ControlWays::query()->forCurrentCompany()->orderBy('name')->get(),
         ];
 
         if ($canEditSupervisorFields) {
@@ -237,6 +256,76 @@ class WorkCardsController extends Controller
                 'step' => 'inspection',
             ])
             ->with('success', __('work_card.inspection.updated'));
+    }
+
+    public function updatePlanning(string $locale, UpdateSupervisorPlanningRequest $request, WorkCards $workCard): RedirectResponse
+    {
+        $this->ensureCurrentCompany($workCard);
+        $this->workCardService->updatePlanningBySupervisor($workCard, $request->validated());
+
+        return redirect()
+            ->route('work-card.complete', [
+                'locale' => app()->getLocale(),
+                'workCard' => $workCard,
+                'step' => 'planning',
+            ])
+            ->with('success', __('work_card.planning.updated'));
+    }
+
+    public function updatePlanningByWorker(string $locale, UpdateWorkerPlanningRequest $request, WorkCards $workCard): RedirectResponse
+    {
+        $this->ensureCurrentCompany($workCard);
+        $this->workCardService->updatePlanningByWorker($workCard, $request->validated());
+
+        return redirect()
+            ->route('work-card.complete', [
+                'locale' => app()->getLocale(),
+                'workCard' => $workCard,
+                'step' => 'planning',
+            ])
+            ->with('success', __('work_card.planning.updated'));
+    }
+
+    public function updateDecision(string $locale, UpdateSupervisorDecisionRequest $request, WorkCards $workCard): RedirectResponse
+    {
+        $this->ensureCurrentCompany($workCard);
+        $this->workCardService->updateDecisionBySupervisor($workCard, $request->validated());
+
+        return redirect()
+            ->route('work-card.complete', [
+                'locale' => app()->getLocale(),
+                'workCard' => $workCard,
+                'step' => 'decision',
+            ])
+            ->with('success', __('work_card.decision.updated'));
+    }
+
+    public function updateExecution(string $locale, UpdateSupervisorExecutionRequest $request, WorkCards $workCard): RedirectResponse
+    {
+        $this->ensureCurrentCompany($workCard);
+        $this->workCardService->updateExecutionBySupervisor($workCard, $request->validated());
+
+        return redirect()
+            ->route('work-card.complete', [
+                'locale' => app()->getLocale(),
+                'workCard' => $workCard,
+                'step' => 'execution',
+            ])
+            ->with('success', __('work_card.execution.updated'));
+    }
+
+    public function updateFinish(string $locale, UpdateWorkerFinishRequest $request, WorkCards $workCard): RedirectResponse
+    {
+        $this->ensureCurrentCompany($workCard);
+        $this->workCardService->updateFinishByWorker($workCard, $request->validated());
+
+        return redirect()
+            ->route('work-card.complete', [
+                'locale' => app()->getLocale(),
+                'workCard' => $workCard,
+                'step' => 'finish',
+            ])
+            ->with('success', __('work_card.finish.updated'));
     }
 
     /**

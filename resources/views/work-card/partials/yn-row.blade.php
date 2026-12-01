@@ -13,8 +13,12 @@
     ])
 </div>
 @if ($withDetail ?? true)
+    @php
+        $detailName = $name.'_detail';
+        $detailValue = old($detailName, $detail ?? null);
+    @endphp
     <div class="mb-3 mt-2">
         <label for="{{ $id ?? $name }}-detail" class="form-label">{{ __('work_card.form.explanations') }}</label>
-        <textarea class="form-control" id="{{ $id ?? $name }}-detail" name="{{ $name }}_detail" rows="2" placeholder="{{ __('work_card.form.explanations_placeholder') }}"></textarea>
+        <textarea class="form-control" id="{{ $id ?? $name }}-detail" name="{{ $detailName }}" rows="2" placeholder="{{ __('work_card.form.explanations_placeholder') }}">{{ $detailValue }}</textarea>
     </div>
 @endif

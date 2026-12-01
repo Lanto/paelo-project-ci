@@ -72,7 +72,13 @@ class TMController extends Controller
             ->get();
 
         if ($isContractorResponsible) {
-            $assigned_trainings = $this->contractorAssignedTrainingsQuery()->get();
+            // Pour le graphique, on ne charge que les colonnes nécessaires
+            // (start_date, created_at) au lieu de toutes les colonnes/objets complets.
+            $assigned_trainings = $this->contractorAssignedTrainingsQuery()
+                ->select('assigned_training.id', 'assigned_training.start_date', 'assigned_training.created_at')
+                ->get();
+            $assign_trainings = $assigned_trainings->count();
+
             $contractorUsersQuery = User::query()
                 ->where('company_id', $this->company->id)
                 ->where('is_deleted', 0)
@@ -81,7 +87,8 @@ class TMController extends Controller
                     fn ($query) => $query->where('employer_id', $this->user->employer_id),
                     fn ($query) => $query->whereRaw('0 = 1')
                 );
-            $user_trainings = UserTraining::query()
+            // Compter en SQL plutôt que d'hydrater toutes les lignes en mémoire.
+            $users_trainings = UserTraining::query()
                 ->where('user_training.company_id', $this->company->id)
                 ->join('users', 'users.id', '=', 'user_training.user_id')
                 ->join('training', 'training.id', '=', 'user_training.training_id')
@@ -92,23 +99,20 @@ class TMController extends Controller
                     fn ($query) => $query->where('users.employer_id', $this->user->employer_id),
                     fn ($query) => $query->whereRaw('0 = 1')
                 )
-                ->select('user_training.*')
-                ->get();
-            $user = (clone $contractorUsersQuery)
+                ->count();
+            $users = (clone $contractorUsersQuery)
                 ->whereIn('status', [User::STATUS_ACTIVE, User::STATUS_PASSWORDRESET, User::STATUS_PASSWORDCHANGE])
-                ->get();
+                ->count();
             $usersTemporary = (clone $contractorUsersQuery)
                 ->where('status', User::STATUS_AUTHORIZED)
                 ->count();
             $training_chart_data = $this->buildContractorTrainingChartData($assigned_trainings);
         } else {
-            // Fetch assigned trainings
-            $assigned_trainings = AssignedTraining::where('company_id', $this->company->id)
-                ->get();
-            $user_trainings = UserTraining::where('company_id', $this->company->id)
-                ->get();
-            $user = User::where('company_id', $this->company->id)
-                ->get();
+            // Compter directement en SQL (COUNT) au lieu de charger des tables
+            // entières en mémoire : ces jeux de données ne servaient qu'à ->count().
+            $assign_trainings = AssignedTraining::where('company_id', $this->company->id)->count();
+            $users_trainings = UserTraining::where('company_id', $this->company->id)->count();
+            $users = User::where('company_id', $this->company->id)->count();
             $usersTemporary = User::where('company_id', $this->company->id)
                 ->where('temporary_log', 1)
                 ->where('status', -1)
@@ -117,15 +121,11 @@ class TMController extends Controller
             $training_chart_data = [];
         }
 
-        $presentiel = Presentiel::where('company_id', $this->company->id)
-            ->get();
-
-        $training_demande = TrainingDemand::where('company_id', $this->company->id)
-            ->get();
-        $competancy = CompetencyCard::where('company_id', $this->company->id)
-            ->get();
-        $training_report = TrainingReport::where('company_id', $this->company->id)
-            ->get();
+        // Comptages (COUNT en SQL, pas de chargement en mémoire)
+        $presentiels = Presentiel::where('company_id', $this->company->id)->count();
+        $training_demandes = TrainingDemand::where('company_id', $this->company->id)->count();
+        $competancy_cards = CompetencyCard::where('company_id', $this->company->id)->count();
+        $training_reports = TrainingReport::where('company_id', $this->company->id)->count();
         // Initialize counters
         $online_training_and_evaluation = 0;
         $external_presentiel = 0;
@@ -141,14 +141,6 @@ class TMController extends Controller
         $all_done_category = 0;
         $all_done_training = 0;
 
-        // Assigned trainings stats
-        $assign_trainings = $assigned_trainings->count();
-        $users_trainings = $user_trainings->count();
-        $presentiels = $presentiel->count();
-        $training_demandes = $training_demande->count();
-        $competancy_cards = $competancy->count();
-        $training_reports = $training_report->count();
-        $users = $user->count();
         $users_temporary = $usersTemporary;
 
         $completed_trainings = 0;
@@ -1072,6 +1064,22 @@ public function set_result($type, $request_data, $data, $user_id = false)
     $progress_map = $this->_buildProgressMap(array_keys($user_training_ids));
     unset($user_training_ids);
 
+    // Progression des formations EN PRÉSENTIEL (plateforme != 1) : elle est basée sur
+    // les activités (status "Completed"), pas sur track_record. On construit donc une
+    // carte de progression dédiée, indexée par assigned_training.id.
+    $presentiel_at_ids = [];
+    foreach ($users_trainings as $user_trainings_by_type) {
+        foreach ($user_trainings_by_type as $trainings_by_id) {
+            foreach ($trainings_by_id as $at) {
+                if (($at['platform_id'] ?? null) != 1 && !empty($at['at_id'])) {
+                    $presentiel_at_ids[$at['at_id']] = $at['at_id'];
+                }
+            }
+        }
+    }
+    $presentiel_progress_map = $this->_buildPresentielProgressMap(array_values($presentiel_at_ids));
+    unset($presentiel_at_ids);
+
     $isSupervisor = ($type == 'supervisor');
 
     $result = [];
@@ -1089,6 +1097,21 @@ public function set_result($type, $request_data, $data, $user_id = false)
     ];
     $result_trainings_vals = [];
 
+    // Itinéraires réellement affectés à chaque utilisateur (user_training_job).
+    // Calculé AVANT la boucle principale pour n'insérer dans $result_itinerary_job
+    // que les couples (user, itinéraire) valides, au lieu de tout remplir puis nettoyer
+    // (très coûteux avec "Sélectionner tous").
+    $utj_map = [];
+    if ($type == 'itinerary_job' && !empty($users) && !empty($job_training_groups_ids))
+    {
+        $utj_map = UserTrainingJob::whereIn('user_id', array_keys($users))
+            ->whereIn('job_training_group_id', array_keys($job_training_groups_ids))
+            ->get(['user_id', 'job_training_group_id'])
+            ->groupBy('user_id')
+            ->map(fn ($rows) => $rows->pluck('job_training_group_id')->flip()->all())
+            ->all();
+    }
+
     foreach ($users as $user_id => $user)
     {
         $result_stats['users'][$user_id] = $user_id;
@@ -1105,7 +1128,13 @@ public function set_result($type, $request_data, $data, $user_id = false)
                 $result_legend['all_assigned']++;
 
                 $ut_id = $at['ut_id'];
-                $value = $progress_map[$ut_id] ?? 0;
+                // Présentiel (plateforme != 1) : progression basée sur les activités.
+                // En ligne (plateforme == 1) : progression basée sur track_record.
+                if (($at['platform_id'] ?? null) != 1 && !empty($at['at_id'])) {
+                    $value = $presentiel_progress_map[$at['at_id']] ?? 0;
+                } else {
+                    $value = $progress_map[$ut_id] ?? 0;
+                }
 
                 // Surcharge attestation/certification (logique identique à l'original)
                 if ($ut_id) {
@@ -1145,8 +1174,12 @@ public function set_result($type, $request_data, $data, $user_id = false)
                 if (empty($jtg_ids) && !empty($at['jtg_id'])) {
                     $jtg_ids = [$at['jtg_id'] => $at['jtg_id']];
                 }
+                $user_utj = $utj_map[$user_id] ?? [];
                 foreach ($jtg_ids as $jtg_id)
                 {
+                    if (!isset($user_utj[$jtg_id])) {
+                        continue; // itinéraire non affecté à l'utilisateur (nettoyé plus bas de toute façon)
+                    }
                     $result_itinerary_job[$user_id][$jtg_id][$type_id][$training_id] = ['value' => $value, 'color' => $color];
                 }
                 $result_trainings_vals[$user_id][$type_id][$training_id] = ['value' => $value, 'color' => $color];
@@ -1166,14 +1199,7 @@ public function set_result($type, $request_data, $data, $user_id = false)
             ->with(['trainings:id,name,category_id,platform_id', 'trainings.category:id,code', 'trainings.platform:id,type'])
             ->get();
 
-        $all_user_ids = array_keys($users);
-        $all_jtg_ids  = array_keys($job_training_groups_ids);
-
-        $utj_map = UserTrainingJob::whereIn('user_id', $all_user_ids)
-            ->whereIn('job_training_group_id', $all_jtg_ids)
-            ->get(['user_id', 'job_training_group_id'])
-            ->groupBy('user_id')
-            ->map(fn ($rows) => $rows->pluck('job_training_group_id')->flip()->all());
+        // $utj_map déjà calculé avant la boucle principale
 
         foreach ($job_training_groups as $job_training_group)
         {
@@ -1232,7 +1258,7 @@ public function set_result($type, $request_data, $data, $user_id = false)
 
         foreach ($job_training_groups as $job_training_group_id => $job_training_group)
         {
-            if (!in_array($job_training_group_id, $exist_job_training_group_ids))
+            if (!isset($exist_job_training_group_ids[$job_training_group_id]))
             {
                 if (count($job_training_group_prefix_ids) == 0 && count($job_training_group_ids) == 0)
                 {
@@ -1293,7 +1319,8 @@ public function set_result($type, $request_data, $data, $user_id = false)
                     }
                     foreach ($trainings as $training_id => $vals)
                     {
-                        $result_itinerary_job[$user_id][$job_training_group_id][$type_id][$training_id] = data_get($result_trainings_vals, $user_id . '.' . $type_id . '.' . $training_id, false);
+                        // Accès direct (data_get avec chemin texte est très lent sur de gros volumes)
+                        $result_itinerary_job[$user_id][$job_training_group_id][$type_id][$training_id] = $result_trainings_vals[$user_id][$type_id][$training_id] ?? false;
                     }
                 }
             }
@@ -1374,6 +1401,8 @@ private function _processAssignedTraining(
         } else {
             $users_trainings[$user->id][$type_id][$training->id] = [
                 'ut_id'         => $assigned_training->user_training_id,
+                'at_id'         => $assigned_training->id, // id d'assigned_training (activités présentiel)
+                'platform_id'   => $platform_id,
                 'jtg_id'        => $current_jtg_id, // conservé pour rétrocompatibilité
                 'jtg_ids'       => $current_jtg_id ? [$current_jtg_id => $current_jtg_id] : [],
                 'attestation'   => $ut->attestation ?? null,
@@ -1578,6 +1607,17 @@ private function _processAssignedTraining(
             if (count($jtg_ids))
             {
                 $assigned_trainings_qb = $assigned_trainings_qb->whereIn('job_training_selection.job_training_group_id', $jtg_ids);
+
+                // Performance : le JOIN job_training_selection (par training_id) duplique chaque
+                // assignation pour CHAQUE itinéraire contenant la formation, même si l'utilisateur
+                // n'est pas affecté à cet itinéraire (ex. 17k assignations -> 305k lignes avec
+                // "Sélectionner tous"). Ces lignes étaient ensuite jetées par le nettoyage utj_map
+                // dans set_result. On ne garde donc en SQL que les couples (utilisateur, itinéraire)
+                // réellement affectés (user_training_job), index idx_utj_user_jtg.
+                $assigned_trainings_qb = $assigned_trainings_qb->join('user_training_job', function ($join) {
+                    $join->on('user_training_job.user_id', '=', 'assigned_training.user_id')
+                         ->on('user_training_job.job_training_group_id', '=', 'job_training_selection.job_training_group_id');
+                });
             }
         }
 
@@ -1639,6 +1679,43 @@ private function _processAssignedTraining(
             }
 
             $map[$ut_id] = (int) round(($row->completed / $row->total) * 100);
+        }
+
+        return $map;
+    }
+
+    /**
+     * _buildPresentielProgressMap
+     *
+     * Calcule la progression des formations EN PRÉSENTIEL à partir des activités
+     * (status "Completed"), indexée par assigned_training.id. Cohérent avec
+     * UserController::calculateTrainingProgress pour les plateformes != 1.
+     */
+    protected function _buildPresentielProgressMap(array $assigned_training_ids): array
+    {
+        if (empty($assigned_training_ids)) {
+            return [];
+        }
+
+        $rows = \DB::table('activities')
+            ->selectRaw('
+                assigned_training_id,
+                COUNT(*) AS total,
+                SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS completed
+            ', ['Completed'])
+            ->whereIn('assigned_training_id', $assigned_training_ids)
+            ->groupBy('assigned_training_id')
+            ->get()
+            ->keyBy('assigned_training_id');
+
+        $map = [];
+        foreach ($assigned_training_ids as $at_id) {
+            $row = $rows->get($at_id);
+            if (!$row || $row->total == 0) {
+                $map[$at_id] = 0;
+                continue;
+            }
+            $map[$at_id] = (int) round(($row->completed / $row->total) * 100);
         }
 
         return $map;

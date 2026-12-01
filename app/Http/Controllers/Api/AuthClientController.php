@@ -173,6 +173,9 @@ class AuthClientController extends Controller
             'prenom' => 'nullable|string|max:60|required_without:fullname', // fname
             'nom' => 'nullable|string|max:60|required_without:fullname', // lname
             'fullname' => 'nullable|string|max:120',
+            // Au moins un des deux courriels est OBLIGATOIRE : si l'un est absent/vide,
+            // l'autre devient requis (required_without). Impossible de créer un
+            // utilisateur sans aucun courriel.
             'courriel'  => 'nullable|email|required_without:courriel2', // email
             'courriel2' => 'nullable|email|required_without:courriel', // email2
             'date_naissance' => 'nullable|date|date_format:Y-m-d', // dateofbirth
@@ -194,6 +197,10 @@ class AuthClientController extends Controller
             'access_demande_courriel' => 'nullable|email', // access_demande_courriel
             'lang' => 'nullable|in:1,2', // language
             'Profile_Keys' => 'nullable|string', // training profiles
+        ], [
+            // Messages explicites : au moins un courriel requis.
+            'courriel.required_without'  => 'At least one email (courriel or courriel2) is required.',
+            'courriel2.required_without' => 'At least one email (courriel or courriel2) is required.',
         ]);
 
         if ($validator->fails()) 
@@ -201,6 +208,19 @@ class AuthClientController extends Controller
             return ApiResponse::error('Validation failed', $validator->errors(), 422);
         }
         $validated = $validator->validated();
+
+        // Garde-fou : on refuse la création si, après nettoyage, aucun courriel n'est
+        // réellement renseigné (couvre les valeurs vides/espaces que la règle
+        // required_without pourrait laisser passer selon le format du payload).
+        $courriel  = trim((string) ($validated['courriel'] ?? ''));
+        $courriel2 = trim((string) ($validated['courriel2'] ?? ''));
+        if ($courriel === '' && $courriel2 === '') {
+            return ApiResponse::error(
+                'Validation failed',
+                ['courriel' => ['At least one email (courriel or courriel2) is required.']],
+                422
+            );
+        }
         
         $prenom = $validated['prenom'] ?? null;
         $nom = $validated['nom'] ?? null;
@@ -916,6 +936,8 @@ class AuthClientController extends Controller
                 'user_id' => $user->uid,
                 'user_prenom' => $user->fname,
                 'user_nom' => $user->lname,
+                'user_email' => $user->email,
+                'user_email2' => $user->email2,
                 'assigned_date' => $user_training->assigned_date,
                 'refresh_date' => $user_training->refresh_date,
                 'due_date' => $user_training->due_date,

@@ -64,22 +64,28 @@
                                                         <td>{{ $user->dateofbirth }}</td>
                                                     </tr>
                                                     <tr>
-                                                        <td class="fw-bold text-muted">{{ __('users.personal_e_mail') }}</td>
+                                                        <td class="fw-bold text-muted">{{ __('users.corporate_e_mail') }}</td>
                                                         <td class="border-end">{{ $user->email }}</td>
+                                                        <td class="fw-bold text-muted">{{ __('users.personal_e_mail') }}</td>
+                                                        <td>{{ $user->email2 }}</td>
+                                                    </tr>
+                                                    <tr>
                                                         <td class="fw-bold text-muted">{{ __('users.phone_number') }}</td>
-                                                        <td>{{ $user->phone_number }}</td>
-                                                    </tr>
-                                                    <tr>
+                                                        <td class="border-end">{{ $user->phone_number }}</td>
                                                         <td class="fw-bold text-muted">{{ __('users.place_of_birth') }}</td>
-                                                        <td class="border-end">{{ $user->place_of_birth_id && $placeofbirths && $placeofbirths->find($user->place_of_birth_id) ? $placeofbirths->find($user->place_of_birth_id)->name : '' }}</td>
-                                                        <td class="fw-bold text-muted">{{ __('users.adress') }}</td>
-                                                        <td>{{ $user->adress }}</td>
+                                                        <td>{{ $user->place_of_birth_id && $placeofbirths && $placeofbirths->find($user->place_of_birth_id) ? $placeofbirths->find($user->place_of_birth_id)->name : '' }}</td>
                                                     </tr>
                                                     <tr>
+                                                        <td class="fw-bold text-muted">{{ __('users.adress') }}</td>
+                                                        <td class="border-end">{{ $user->adress }}</td>
                                                         <td class="fw-bold text-muted">{{ __('users.emergency_contact') }}</td>
-                                                        <td class="border-end">{{ $user->emergency_contact }}</td>
+                                                        <td>{{ $user->emergency_contact }}</td>
+                                                    </tr>
+                                                    <tr>
                                                         <td class="fw-bold text-muted">{{ __('users.emergency_phone_number') }}</td>
-                                                        <td>{{ $user->emergency_phone_number }}</td>
+                                                        <td class="border-end">{{ $user->emergency_phone_number }}</td>
+                                                        <td></td>
+                                                        <td></td>
                                                     </tr>
                                                     <tr>
                                                         <td class="fw-bold text-muted">{{ __('app.start_date') }}</td>

@@ -126,4 +126,5 @@ return [
     'confirmation_cancel_all_queued_trainings' => 'Êtes-vous sûr de vouloir annuler toutes les formations en attente d\'assignation pour cette compagnie ?',
     'powerpoint_presentation_successfully_uploaded' => 'Présentation PowerPoint téléversée avec succès',
     'training_not_found' => 'Formation introuvable',
+    'procedure_single_module' => 'Une procédure ne peut contenir qu\'un seul module. Supprimez le module existant pour en créer un nouveau.',
 ];

@@ -8,12 +8,13 @@
                             <div class="col-md-4">
                                 <div class="d-flex gap-3">
                                     @php
-                                        $isPendingApproval = in_array((int) $user->status, [\App\Models\User::STATUS_AUTHORIZED, \App\Models\User::STATUS_TEMPORARY], true);
-                                        $contractorRoleId = \App\Models\Role::CONTRACTOR_RESPONSIBLE_ROLE_ID;
-                                        $isContractorResponsibleProfile = (int) optional($user->role_user)->role_id === $contractorRoleId
-                                            || (int) optional(optional($user->creator)->role_user)->role_id === $contractorRoleId;
+                                        $isActiveProfile = in_array((int) $user->status, [
+                                            \App\Models\User::STATUS_ACTIVE,
+                                            \App\Models\User::STATUS_PASSWORDRESET,
+                                            \App\Models\User::STATUS_PASSWORDCHANGE,
+                                        ], true);
                                     @endphp
-                                    @if(auth()->user()->role_user->role_id != 2 && !($isPendingApproval && $isContractorResponsibleProfile))
+                                    @if(auth()->user()->role_user->role_id != 2 && $isActiveProfile)
                                         <a href="{{ route('assign-users.view', [$locale, $user->id]) }}" class="btn btn-primary d-flex align-items-center gap-2 px-4 py-2 shadow-sm">
                                             <i class="ti ti-edit fs-4"></i>
                                             <span>{{ __('users.edit_user_trainings') }}</span>

@@ -50,6 +50,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function () {
             ->name('presentiel.list');
         Route::get('/list/{is_archive}', [PresentielController::class, 'index'])
             ->name('presentiel.list.archive');
+        Route::get('/to-schedule', [PresentielController::class, 'to_schedule'])
+            ->name('presentiel.to-schedule');
         Route::get('/create', [PresentielController::class, 'create'])
             ->name('presentiel.create');
         Route::get('/view/{id}', [PresentielController::class, 'view'])
@@ -812,6 +814,9 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function () {
     Route::prefix('/trainings/live-reading')->group(function () {
         Route::match(['get', 'post'], '/', [LiveReadingController::class, 'index'])
             ->name('training.live-reading.index');
+        Route::get('/export/{format}', [LiveReadingController::class, 'export'])
+            ->whereIn('format', ['csv', 'xlsx'])
+            ->name('training.live-reading.export');
         Route::get('/select-trainees/{training_id}', [LiveReadingController::class, 'select_trainees'])
             ->name('training.live-reading.select-trainees');
         Route::post('/select-trainees', [LiveReadingController::class, 'store_temporary'])
@@ -880,6 +885,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function () {
             ->name('notifications.create');
         Route::post('/', [NotificationController::class, 'store'])
             ->name('notifications.store');
+        Route::delete('/selected', [NotificationController::class, 'destroySelected'])
+            ->name('notifications.destroy-selected');
         Route::get('/{notification}/edit', [NotificationController::class, 'edit'])
             ->name('notifications.edit');
         Route::put('/{notification}', [NotificationController::class, 'update'])

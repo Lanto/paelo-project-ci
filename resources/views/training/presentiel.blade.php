@@ -54,7 +54,7 @@
                             <tr>
                                 <td>{{ $presentiel->id }}</td>
                                 <td>{{ $presentiel->training->prefix }}</td>
-                                <td>{{ $presentiel->training->name }}</td>
+                                <td class="text-wrap" style="min-width: 200px; max-width: 350px; word-break: break-word;">{{ $presentiel->training->name }}</td>
                                 <td>{{ $presentiel->start_date }}</td>
                                 <td>{{ $presentiel->end_date }}</td>
                                 <td>{{ $presentiel->time_start }}</td>

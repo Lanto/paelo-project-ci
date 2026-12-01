@@ -8,7 +8,7 @@
                     <div class="card-body">
                         <div class="d-md-flex align-items-center justify-content-between">
                             <div class="mb-4 mb-md-0">
-                                <h4 class="card-title">
+                                <h4 class="card-title {{ !empty($black_text) ? 'text-black' : '' }}">
                                     <iconify-icon icon="solar:book-bookmark-minimalistic-outline"></iconify-icon>
                                     {{ __("app.job_itineraries") }}
                                 </h4>
@@ -22,7 +22,7 @@
                                     @foreach ($result_job_training_groups as $job_training_group_id => $job_training_group_data)
                                     @php $job_training_group_name = $job_training_group_data['name']; $job_training_group_vals = $job_training_group_data['vals']; @endphp
                                     <tr>
-                                        <th class="align-middle text-center fs-5 {{ match($i%3) {0 => 'table-success-x', 1 => 'table-warning-x', 2 => 'table-danger-x'} }}" width="25">
+                                        <th class="align-middle text-center fs-5 {{ !empty($black_text) ? 'text-black' : '' }} {{ match($i%3) {0 => 'table-success-x', 1 => 'table-warning-x', 2 => 'table-danger-x'} }}" width="25">
                                             {{ $job_training_group_name }}
                                         </th>
                                         <th class="align-middle text-center fs-5 {{ match($i%3) {0 => 'table-success-x', 1 => 'table-warning-x', 2 => 'table-danger-x'} }}">
@@ -32,7 +32,7 @@
                                                     @foreach ($job_training_group_vals as $type_id => $categories)
                                                     @php $category_name = $categories['name']; $category_vals = $categories['vals']; $k++; @endphp
                                                     <tr>
-                                                        <th class="align-middle text-center fs-5 {{ match($k%3) {0 => 'table-success-x', 1 => 'table-warning-x', 2 => 'table-danger-x'} }}" width="25">
+                                                        <th class="align-middle text-center fs-5 {{ !empty($black_text) ? 'text-black' : '' }} {{ match($k%3) {0 => 'table-success-x', 1 => 'table-warning-x', 2 => 'table-danger-x'} }}" width="25">
                                                             {{ $category_name }}
                                                         </th>
                                                         <th class="align-middle text-center fs-5 {{ match($k%3) {0 => 'table-success-x', 1 => 'table-warning-x', 2 => 'table-danger-x'} }}">
@@ -47,13 +47,13 @@
                                                                                 : ($result_trainings_vals[$user->id][$type_id][$item->id] ?? false));
                                                                     @endphp
                                                                     <tr>
-                                                                        <th class="align-middle text-center {{ $state ? $state['color'] : 'bg-light' }} {{ match($l%3) {0 => 'table-success-x', 1 => 'table-warning-x', 2 => 'table-danger-x'} }}" data-bs-toggle-tooltip="{{ $category_name }}">
+                                                                        <th class="align-middle text-center {{ !empty($black_text) ? 'text-black' : '' }} {{ $state ? $state['color'] : 'bg-light' }} {{ match($l%3) {0 => 'table-success-x', 1 => 'table-warning-x', 2 => 'table-danger-x'} }}" data-bs-toggle-tooltip="{{ $category_name }}">
                                                                             @if ($type_id === \App\Models\JobTrainingGroup::COMPETENCY_TYPE_ID && !empty($item->prefix))
-                                                                                <span class="text-muted small">{{ $item->prefix }} — </span>
+                                                                                <span class="small {{ !empty($black_text) ? 'text-black' : 'text-muted' }}">{{ $item->prefix }} — </span>
                                                                             @endif
                                                                             {{ $item->name }}
                                                                         </th>
-                                                                        <th width="80" class="align-middle text-center {{ $state ? $state['color'] : 'bg-light' }}"
+                                                                        <th width="80" class="align-middle text-center {{ !empty($black_text) ? 'text-black' : '' }} {{ $state ? $state['color'] : 'bg-light' }}"
                                                                             data-bs-toggle-tooltip="{{ $line_user->lname }} {{ $line_user->fname }} => {{ $item->name }}">
                                                                             @if ($type_id !== \App\Models\JobTrainingGroup::COMPETENCY_TYPE_ID && $state)
                                                                                 {{ $state['value'] }}%
@@ -89,7 +89,7 @@
                             </table>
                         </div>
                         @else
-                        <p class="text-muted mb-0">{{ __('app.no_results_found') }}</p>
+                        <p class="mb-0 {{ !empty($black_text) ? 'text-black' : 'text-muted' }}">{{ __('app.no_results_found') }}</p>
                         @endif
                     </div>
                 </div>

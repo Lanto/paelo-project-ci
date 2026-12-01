@@ -25,7 +25,6 @@ use App\Models\Notification;
 use App\Models\WorkStatus;
 use App\Models\User;
 use App\Models\UserTraining;
-use App\Jobs\TrainingNotificationEmailJob;
 use App\Services\LogService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use DateTime;
@@ -47,14 +46,7 @@ class AssignedTrainingController extends Controller
 
     private function sendCompletionNotificationIfConfigured(UserTraining $user_training): void
     {
-        $notification = Notification::where('training_id', $user_training->training_id)
-            ->where('notify_on', Notification::NOTIFY_ON_COMPLETED)
-            ->first();
-
-        if ($notification) {
-            // Utiliser l'envoi synchrone ici pour que ça marche même si aucun worker de queue ne tourne.
-            TrainingNotificationEmailJob::dispatchSync($notification, $user_training, Notification::NOTIFY_ON_COMPLETED);
-        }
+        Notification::dispatchScheduled($user_training, Notification::NOTIFY_ON_COMPLETED, true);
     }
 
     /**
@@ -403,7 +395,20 @@ class AssignedTrainingController extends Controller
         $this->set_qb('procedure', 'users.is_procedure_resp', '=', $assigned_trainings_qb);
         $this->set_qb('lockout', 'users.is_lockout_resp', '=', $assigned_trainings_qb);
         $this->set_qb('lang', 'users.lang', '=', $assigned_trainings_qb);
-        $this->set_qb('user_status', 'users.status', '=', $assigned_trainings_qb);
+        // Filtre statut utilisateur : "actif" / "inactif" doivent suivre la convention
+        // User::STATUSES_ACTIVE / STATUSES_INACTIVE et non un simple "= 1".
+        // Sinon le choix "actif" ne récupérait que status = 1 et excluait les
+        // statuts 2, 3 et -10 (également actifs), faussant résultats/export/stats.
+        $user_status_filter = $this->request_data['user_status'] ?? '';
+        if ($user_status_filter !== '' && $user_status_filter !== null) {
+            if ((string) $user_status_filter === '1') {
+                $assigned_trainings_qb = $assigned_trainings_qb->whereIn('users.status', User::STATUSES_ACTIVE);
+            } elseif ((string) $user_status_filter === '0') {
+                $assigned_trainings_qb = $assigned_trainings_qb->whereIn('users.status', User::STATUSES_INACTIVE);
+            } else {
+                $assigned_trainings_qb = $assigned_trainings_qb->where('users.status', $user_status_filter);
+            }
+        }
         $this->set_qb('work_id', 'users.work_id', '=', $assigned_trainings_qb);
         $this->set_qb('subjob_id', 'users.subjob_id', '=', $assigned_trainings_qb);
         $this->set_qb('job_family_id', 'users.job_family_id', '=', $assigned_trainings_qb);
@@ -454,7 +459,7 @@ class AssignedTrainingController extends Controller
         if (auth()->check() && auth()->user()->role_user && auth()->user()->role_user->role_id == 6) {
             // Pour le contracteur responsable, filtrer par son employeur
             $data['users'] = User::where('company_id', $this->company->id)
-                ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)
+                ->whereIn('status', User::STATUSES_ACTIVE)->where('is_deleted', 0)
                 ->where('employer_id', auth()->user()->employer_id)
                 ->select('id', 'lname', 'fname', 'ref', 'uid')
                 ->get();
@@ -464,7 +469,7 @@ class AssignedTrainingController extends Controller
         } else {
             // Pour les autres rôles, afficher toutes les données
             $data['users'] = User::where('company_id', $this->company->id)
-                ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)
+                ->whereIn('status', User::STATUSES_ACTIVE)->where('is_deleted', 0)
                 ->select('id', 'lname', 'fname', 'ref', 'uid')->get();
             $data['employers'] = Employer::where('company_id', $this->company->id)->orderBy('name')->get();
         }
@@ -945,7 +950,23 @@ class AssignedTrainingController extends Controller
                 $colIndex = 1;
                 foreach ($row as $cell) {
                     $colLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($colIndex++);
-                    $sheet->setCellValue("{$colLetter}{$rowIndex}", $cell !== null ? (string) $cell : '');
+                    $coordinate = "{$colLetter}{$rowIndex}";
+                    $value = $cell !== null ? (string) $cell : '';
+
+                    // Préserver les zéros de tête (ex. matricule "0000123456") : on force le
+                    // type TEXTE pour qu'Excel ne convertisse pas la valeur en nombre (perte des 0).
+                    if ($value !== '' && preg_match('/^0\d*$/', $value)) {
+                        $sheet->setCellValueExplicit(
+                            $coordinate,
+                            $value,
+                            \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING
+                        );
+                        $sheet->getStyle($coordinate)
+                            ->getNumberFormat()
+                            ->setFormatCode(\PhpOffice\PhpSpreadsheet\Style\NumberFormat::FORMAT_TEXT);
+                    } else {
+                        $sheet->setCellValue($coordinate, $value);
+                    }
                 }
                 $rowIndex++;
             }
@@ -984,8 +1005,20 @@ class AssignedTrainingController extends Controller
             $handle = fopen($tempPath, 'w');
             // BOM UTF-8 pour que Excel ouvre correctement les accents
             fwrite($handle, "\xEF\xBB\xBF");
+            $isHead = true;
             foreach ($data as $row) {
-                fputcsv($handle, array_map(fn($v) => $v !== null ? (string) $v : '', $row), ';');
+                $mapped = array_map(function ($v) use ($isHead) {
+                    $s = $v !== null ? (string) $v : '';
+                    // Préserver les zéros de tête (ex. matricule "0000123456") à l'ouverture
+                    // du CSV dans Excel : on enveloppe la valeur en formule texte ="...".
+                    // (Ne s'applique pas à la ligne d'en-tête.)
+                    if (!$isHead && $s !== '' && preg_match('/^0\d*$/', $s)) {
+                        return '="' . $s . '"';
+                    }
+                    return $s;
+                }, $row);
+                fputcsv($handle, $mapped, ';');
+                $isHead = false;
             }
             fclose($handle);
 
@@ -1104,7 +1137,24 @@ class AssignedTrainingController extends Controller
                 $colIndex = 1;
                 foreach ($row as $cell) {
                     $colLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($colIndex++);
-                    $sheet->setCellValue("{$colLetter}{$rowIndex}", $cell !== null ? (string) $cell : '');
+                    $coordinate = "{$colLetter}{$rowIndex}";
+                    $value = $cell !== null ? (string) $cell : '';
+
+                    // Préserver les zéros de tête (ex. matricule "0000123456") : si la valeur
+                    // est une suite de chiffres commençant par 0, on force le type TEXTE
+                    // pour qu'Excel ne la convertisse pas en nombre (ce qui retirait les 0).
+                    if ($value !== '' && preg_match('/^0\d*$/', $value)) {
+                        $sheet->setCellValueExplicit(
+                            $coordinate,
+                            $value,
+                            \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING
+                        );
+                        $sheet->getStyle($coordinate)
+                            ->getNumberFormat()
+                            ->setFormatCode(\PhpOffice\PhpSpreadsheet\Style\NumberFormat::FORMAT_TEXT);
+                    } else {
+                        $sheet->setCellValue($coordinate, $value);
+                    }
                 }
                 $rowIndex++;
             }

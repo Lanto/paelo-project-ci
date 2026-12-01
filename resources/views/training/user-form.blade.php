@@ -528,6 +528,255 @@
         background-color: #f8f9fa;
     }
 
+    .submit-confirm-modal .modal-content {
+        border: 0;
+        border-radius: 18px;
+        overflow: hidden;
+    }
+
+    .submit-confirm-modal .modal-header,
+    .submit-confirm-modal .modal-footer {
+        padding: 22px 28px;
+    }
+
+    .submit-confirm-modal .modal-body {
+        padding: 24px 28px;
+    }
+
+    .submit-confirm-modal .modal-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: #eef2ff;
+    }
+
+    .submit-confirm-modal .selected-user-box,
+    .submit-confirm-modal .trainee-access-warning {
+        padding: 16px;
+        border-radius: 8px;
+        background: #f5f7fb;
+    }
+
+    .submit-confirm-modal .trainee-access-warning {
+        border-left: 4px solid #5d87ff;
+        background: #f0f3fb;
+    }
+
+    .submit-confirm-modal .trainee-access-confirmation {
+        padding: 16px;
+        border-left: 4px solid #13b8a6;
+        border-radius: 8px;
+        background: #eaf9f6;
+    }
+
+    /* Mode sombre : contraste lisible sur le formulaire */
+    [data-bs-theme="dark"] .card,
+    [data-bs-theme="dark"] .card-header,
+    [data-bs-theme="dark"] .card-body.p-0,
+    [data-bs-theme="dark"] .form-column,
+    [data-bs-theme="dark"] .niobec-form-content,
+    [data-bs-theme="dark"] .images-column,
+    [data-bs-theme="dark"] .form-actions {
+        background: #1e2229 !important;
+        background-image: none !important;
+        border-color: rgba(255, 255, 255, 0.1) !important;
+        color: #e8edf4;
+    }
+
+    [data-bs-theme="dark"] .card-header .text-primary,
+    [data-bs-theme="dark"] .card-title {
+        color: #8babff !important;
+    }
+
+    [data-bs-theme="dark"] .form-section-wrapper {
+        border-color: rgba(255, 255, 255, 0.12);
+        background: transparent;
+    }
+
+    [data-bs-theme="dark"] .form-section-cell-horizontal,
+    [data-bs-theme="dark"] .form-section-cell {
+        background: #262b34 !important;
+        background-image: none !important;
+        box-shadow: none;
+        border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    [data-bs-theme="dark"] .form-section-cell-horizontal:hover,
+    [data-bs-theme="dark"] .form-section-cell:hover {
+        background: #2d3340 !important;
+        background-image: none !important;
+        border-color: #5d87ff;
+    }
+
+    [data-bs-theme="dark"] .form-field-label-horizontal,
+    [data-bs-theme="dark"] .form-field-label {
+        color: #e8edf4 !important;
+    }
+
+    [data-bs-theme="dark"] .form-field-input,
+    [data-bs-theme="dark"] .form-textarea,
+    [data-bs-theme="dark"] .form-select-style {
+        background-color: #151920 !important;
+        border-color: rgba(255, 255, 255, 0.18) !important;
+        color: #f1f4f9 !important;
+    }
+
+    [data-bs-theme="dark"] .form-field-input:hover,
+    [data-bs-theme="dark"] .form-textarea:hover,
+    [data-bs-theme="dark"] .form-select-style:hover {
+        background-color: #1a1f28 !important;
+        border-color: rgba(139, 171, 255, 0.45) !important;
+    }
+
+    [data-bs-theme="dark"] .form-field-input:focus,
+    [data-bs-theme="dark"] .form-textarea:focus,
+    [data-bs-theme="dark"] .form-select-style:focus {
+        background-color: #151920 !important;
+        border-color: #5d87ff !important;
+        color: #f1f4f9 !important;
+    }
+
+    [data-bs-theme="dark"] .form-field-input:disabled,
+    [data-bs-theme="dark"] .form-textarea:disabled,
+    [data-bs-theme="dark"] .form-select-style:disabled {
+        background-color: #2a303a !important;
+        color: #a9b4c4 !important;
+        border-color: rgba(255, 255, 255, 0.1) !important;
+    }
+
+    [data-bs-theme="dark"] .form-field-input::placeholder,
+    [data-bs-theme="dark"] .form-textarea::placeholder {
+        color: #8b97a8 !important;
+    }
+
+    [data-bs-theme="dark"] .niobec-form-content .badge.bg-light {
+        background-color: #2a303a !important;
+        border-color: rgba(255, 255, 255, 0.12) !important;
+        color: #e8edf4 !important;
+    }
+
+    [data-bs-theme="dark"] .niobec-form-content .badge.bg-light .ti,
+    [data-bs-theme="dark"] .niobec-form-content .badge.bg-light i {
+        color: #a9b4c4 !important;
+    }
+
+    [data-bs-theme="dark"] .niobec-form-content .badge.bg-primary-subtle {
+        background-color: rgba(93, 135, 255, 0.16) !important;
+        border-color: rgba(93, 135, 255, 0.35) !important;
+        color: #8babff !important;
+    }
+
+    [data-bs-theme="dark"] .niobec-form-content .badge.bg-warning-subtle {
+        background-color: rgba(245, 159, 0, 0.16) !important;
+        border-color: rgba(245, 159, 0, 0.35) !important;
+        color: #ffc56a !important;
+    }
+
+    [data-bs-theme="dark"] .niobec-form-content .badge.bg-danger-subtle {
+        background-color: rgba(231, 76, 60, 0.16) !important;
+        border-color: rgba(231, 76, 60, 0.35) !important;
+        color: #ff9b9b !important;
+    }
+
+    [data-bs-theme="dark"] .niobec-form-content .form-check-input {
+        background-color: #151920;
+        border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    [data-bs-theme="dark"] .niobec-form-content .form-check-input:hover {
+        background-color: rgba(34, 197, 94, 0.12);
+    }
+
+    [data-bs-theme="dark"] .niobec-form-content .form-check-input:disabled {
+        background-color: #2a303a;
+    }
+
+    [data-bs-theme="dark"] .submit-confirm-modal .modal-content {
+        background: #1e2229;
+        color: #e8edf4;
+    }
+
+    [data-bs-theme="dark"] .submit-confirm-modal .modal-header,
+    [data-bs-theme="dark"] .submit-confirm-modal .modal-footer {
+        border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    [data-bs-theme="dark"] .submit-confirm-modal .modal-title,
+    [data-bs-theme="dark"] .submit-confirm-modal .fw-bold,
+    [data-bs-theme="dark"] .submit-confirm-modal .text-dark {
+        color: #f1f4f9 !important;
+    }
+
+    [data-bs-theme="dark"] .submit-confirm-modal .text-muted {
+        color: #a9b4c4 !important;
+    }
+
+    [data-bs-theme="dark"] .submit-confirm-modal .modal-icon {
+        background: rgba(93, 135, 255, 0.18);
+    }
+
+    [data-bs-theme="dark"] .submit-confirm-modal .selected-user-box,
+    [data-bs-theme="dark"] .submit-confirm-modal .trainee-access-warning {
+        background: #2a303a;
+        color: #e8edf4;
+    }
+
+    [data-bs-theme="dark"] .submit-confirm-modal .trainee-access-confirmation {
+        background: rgba(19, 184, 166, 0.14);
+        color: #e8edf4;
+    }
+
+    [data-bs-theme="dark"] .select2-container--default .select2-selection--single {
+        background-color: #151920 !important;
+        border: 2px solid rgba(255, 255, 255, 0.18) !important;
+        color: #f1f4f9 !important;
+        min-height: 48px;
+    }
+
+    [data-bs-theme="dark"] .select2-container--default .select2-selection--single .select2-selection__rendered {
+        color: #f1f4f9 !important;
+        line-height: 44px;
+    }
+
+    [data-bs-theme="dark"] .select2-container--default .select2-selection--single .select2-selection__placeholder {
+        color: #8b97a8 !important;
+    }
+
+    [data-bs-theme="dark"] .select2-dropdown {
+        background-color: #1e2229;
+        border-color: rgba(255, 255, 255, 0.12);
+        color: #e8edf4;
+    }
+
+    [data-bs-theme="dark"] .select2-container--default .select2-search--dropdown .select2-search__field {
+        background-color: #151920;
+        border-color: rgba(255, 255, 255, 0.18);
+        color: #f1f4f9;
+    }
+
+    [data-bs-theme="dark"] .select2-container--default .select2-results__option {
+        color: #e8edf4;
+    }
+
+    [data-bs-theme="dark"] .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
+        background-color: #5d87ff;
+        color: #ffffff;
+    }
+
+    [data-bs-theme="dark"] .btn-outline-primary {
+        color: #8babff;
+        border-color: #8babff;
+    }
+
+    [data-bs-theme="dark"] .btn-outline-primary:hover {
+        background: #5d87ff;
+        color: #ffffff;
+        border-color: #5d87ff;
+    }
+
 </style>
 
 <div class="main-content container-fluid">
@@ -652,10 +901,21 @@
                                     <i class="ti ti-device-floppy fs-5 me-2"></i>
                                     {{ __('app.save_the_form_as_it_is') }}
                                 </button>
+                                @if ($form->is_supervisor)
+                                <button type="button" class="btn btn-lg btn-success m-2 px-5 shadow" data-bs-toggle="modal" data-bs-target="#submitWithoutTraineeAccessModal" style="min-width: 220px;">
+                                    <i class="ti ti-check fs-5 me-2"></i>
+                                    {{ __('app.submit_form') }}
+                                </button>
+                                <button type="button" class="btn btn-lg btn-success m-2 px-5 shadow" data-bs-toggle="modal" data-bs-target="#submitWithTraineeAccessModal" style="min-width: 220px;">
+                                    <i class="ti ti-eye fs-5 me-2"></i>
+                                    {{ __('app.submit_form_and_allow_trainee_to_view') }}
+                                </button>
+                                @else
                                 <button type="submit" class="btn btn-lg btn-success m-2 px-5 shadow" name="is_submitted" value="1" onclick="if(typeof save_signature === 'function') save_signature(); if(typeof save_signature_i === 'function') save_signature_i(); if(typeof save_signature_s === 'function') save_signature_s();" style="min-width: 220px;">
                                     <i class="ti ti-check fs-5 me-2"></i>
                                     {{ __('app.submit_form') }}
                                 </button>
+                                @endif
                                 @else
                                 <button type="submit" class="btn btn-lg btn-primary m-2 px-5 shadow" name="is_submitted" value="1" onclick="if(typeof save_signature === 'function') save_signature(); if(typeof save_signature_i === 'function') save_signature_i(); if(typeof save_signature_s === 'function') save_signature_s();" style="min-width: 220px;">
                                     <i class="ti ti-device-floppy fs-5 me-2"></i>
@@ -665,6 +925,96 @@
                             </div>
                         </div>
                         </form>
+                        @if ($form->is_supervisor)
+                        @php
+                            $selected_user = $assigned_training
+                                ? $assigned_training->user
+                                : ($user_form->user ?? null);
+                            $selected_user_name = $selected_user
+                                ? trim(($selected_user->fname ?? '') . ' ' . ($selected_user->lname ?? ''))
+                                : '';
+                        @endphp
+                        <div class="modal fade submit-confirm-modal" id="submitWithoutTraineeAccessModal" tabindex="-1" aria-labelledby="submitWithoutTraineeAccessModalLabel" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content shadow-lg">
+                                    <div class="modal-header">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <span class="modal-icon">
+                                                <i class="ti ti-lock fs-6 text-dark"></i>
+                                            </span>
+                                            <h4 class="modal-title fw-bold mb-0" id="submitWithoutTraineeAccessModalLabel">
+                                                {{ __('app.submit_without_trainee_access_question') }}
+                                            </h4>
+                                        </div>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('app.cancel') }}"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="selected-user-box mb-4">
+                                            <div class="text-muted mb-1">{{ __('app.selected_user') }}</div>
+                                            <div class="fw-bold text-dark submit-modal-selected-user" data-fallback-name="{{ $selected_user_name }}">
+                                                {{ $selected_user_name }}
+                                            </div>
+                                        </div>
+                                        <p class="fs-4 lh-lg mb-4">
+                                            {{ __('app.submit_without_trainee_access_description') }}
+                                        </p>
+                                        <div class="trainee-access-warning">
+                                            <div class="fw-bold mb-1">{{ __('app.trainee_cannot_view_form') }}</div>
+                                            <div>{{ __('app.form_kept_without_trainee_access') }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">
+                                            {{ __('app.cancel') }}
+                                        </button>
+                                        <button type="submit" form="userFormMain" name="is_submitted" value="1" class="btn btn-success px-4" data-bs-dismiss="modal" onclick="if(typeof save_signature === 'function') save_signature(); if(typeof save_signature_i === 'function') save_signature_i(); if(typeof save_signature_s === 'function') save_signature_s();">
+                                            {{ __('app.confirm_without_trainee_access') }}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal fade submit-confirm-modal" id="submitWithTraineeAccessModal" tabindex="-1" aria-labelledby="submitWithTraineeAccessModalLabel" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content shadow-lg">
+                                    <div class="modal-header">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <span class="modal-icon">
+                                                <i class="ti ti-eye fs-6 text-dark"></i>
+                                            </span>
+                                            <h4 class="modal-title fw-bold mb-0" id="submitWithTraineeAccessModalLabel">
+                                                {{ __('app.submit_with_trainee_access_question') }}
+                                            </h4>
+                                        </div>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('app.cancel') }}"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="selected-user-box mb-4">
+                                            <div class="text-muted mb-1">{{ __('app.selected_user') }}</div>
+                                            <div class="fw-bold text-dark submit-modal-selected-user" data-fallback-name="{{ $selected_user_name }}">
+                                                {{ $selected_user_name }}
+                                            </div>
+                                        </div>
+                                        <p class="fs-4 lh-lg mb-4">
+                                            {{ __('app.submit_with_trainee_access_description') }}
+                                        </p>
+                                        <div class="trainee-access-confirmation">
+                                            <div class="fw-bold mb-1">{{ __('app.trainee_can_view_form') }}</div>
+                                            <div>{{ __('app.trainee_can_view_form_description') }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">
+                                            {{ __('app.cancel') }}
+                                        </button>
+                                        <button type="submit" form="userFormMain" name="allow_trainee_access" value="1" class="btn btn-success px-4" data-bs-dismiss="modal" onclick="if(typeof save_signature === 'function') save_signature(); if(typeof save_signature_i === 'function') save_signature_i(); if(typeof save_signature_s === 'function') save_signature_s();">
+                                            {{ __('app.confirm_with_trainee_access') }}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        @endif
                         <script>
                             // Les champs obligatoires ne sont validés que lors d'une vraie soumission
                             // ("Soumettre le formulaire"). Le bouton "Enregistrer le formulaire tel
@@ -694,6 +1044,7 @@
                                     draftClicked = false;
                                 }, false);
                             })();
+
                         </script>
                         @else
                         <div class="niobec-form-content">
@@ -734,6 +1085,24 @@
                                         }
                                     }
                                 });
+
+                                function updateSubmitModalSelectedUser() {
+                                    var selectedUserElements = $('.submit-modal-selected-user');
+                                    if (!selectedUserElements.length) return;
+
+                                    var selectedUserSelect = $('.assign-user-select2').filter(function() {
+                                        return Boolean($(this).val());
+                                    }).first();
+                                    var selectedUserName = selectedUserSelect.length
+                                        ? selectedUserSelect.find('option:selected').text().trim()
+                                        : selectedUserElements.first().data('fallback-name');
+
+                                    selectedUserElements.text(selectedUserName || '—');
+                                }
+
+                                $('.assign-user-select2').on('change', updateSubmitModalSelectedUser);
+                                $('#submitWithoutTraineeAccessModal, #submitWithTraineeAccessModal').on('show.bs.modal', updateSubmitModalSelectedUser);
+                                updateSubmitModalSelectedUser();
                             });
                         </script>
                     </div>

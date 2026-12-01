@@ -160,7 +160,15 @@
                             <h5 class="card-title mb-0">
                                 {{ $workCard->affectedTo->fname . ' ' . $workCard->affectedTo->lname }}
                             </h5>
-                            <span class="badge bg-success">{{ $workCard->status }}</span>
+                            @php
+                                $statusLabel = match ($workCard->status) {
+                                    \App\Models\WorkCards::STATUS_DRAFT => __('work_card.status.draft'),
+                                    \App\Models\WorkCards::STATUS_IN_PROGRESS => __('work_card.status.in_progress'),
+                                    \App\Models\WorkCards::STATUS_LOCKED => __('work_card.status.locked'),
+                                    default => $workCard->status,
+                                };
+                            @endphp
+                            <span class="badge bg-success">{{ $statusLabel }}</span>
                         </div>
                         <p class="card-text mb-1"><strong>{{ __('work_card.date') }} :</strong> {{ $workCard->date }}</p>
                         <p class="card-text mb-1"><strong>{{ __('work_card.shift_label') }} :</strong> {{ $workCard->quart }}

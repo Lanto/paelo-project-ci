@@ -7,7 +7,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\PDFController;
 use App\Http\Controllers\Training\LiveReadingController;
 use App\Http\Controllers\Training\UserTrainingController;
-use App\Jobs\TrainingNotificationEmailJob;
 use App\Services\BookletNotificationService;
 use App\Models\AssignedTraining;
 use App\Models\TrackRecord;
@@ -231,6 +230,14 @@ class TrackRecordController extends Controller
             // formation doit être considérée comme TERMINÉE (vert, 100%, date).
             $manually_attested = ($user_training->attestation && $user_training->attest_date)
                 || ($user_training->certification && $user_training->cert_date);
+
+            // Exception : si l'apprenant a commencé la formation (temps enregistré) et que
+            // le score est sous le seuil configuré, la formation reste "en cours" même si
+            // une attestation existe (ex. attestation obtenue avant l'ajout d'un 2e examen).
+            $has_progress = $user_training->track_records->sum('duration') > 0;
+            if ($manually_attested && $has_progress && $score < $passing_threshold) {
+                $manually_attested = false;
+            }
 
             $data['type_modules'] = $type_modules;
             $data['tasks'] = $tasks;
@@ -536,10 +543,28 @@ class TrackRecordController extends Controller
                 $data_path_name = end($data_path_name);
                 $data_path = Storage::url(end($data_path));
             }
+            $pdf_url = null;
             if (in_array($task->data_type, array('media')))
             {
                 $data_path_name = $task->title;
                 $data_path = $this->unserialize($task->data_path);
+
+                // Retrouver le PDF original (non converti par Imagick) pour l'impression :
+                // les images sont dans public/directories/{company}/{nom}/xx.jpg
+                // et le PDF original dans public/documents/{company}/{nom}.pdf
+                if (is_array($data_path) && !empty($data_path))
+                {
+                    $first_image = (string) reset($data_path);
+                    if (strpos($first_image, '/directories/') !== false)
+                    {
+                        $pdf_path = str_replace('/directories/', '/documents/', dirname($first_image)) . '.pdf';
+                        if (Storage::exists($pdf_path))
+                        {
+                            $pdf_url = Storage::url($pdf_path);
+                        }
+                    }
+                }
+
                 $new_data_path = [];
                 foreach ($data_path as $key_data_path => $val_data_path)
                 {
@@ -559,6 +584,7 @@ class TrackRecordController extends Controller
             $data['task'] = $task;
             $data['data_path'] = $data_path;
             $data['data_path_name'] = $data_path_name;
+            $data['pdf_url'] = $pdf_url;
             
             $last_start = strtotime('now');
             Session::put('last_start', $last_start);
@@ -1739,14 +1765,7 @@ class TrackRecordController extends Controller
     public function sendNotification($user_training, $notify_on)
     {
         // ici, cherche si une notification est programmer pour le formation, l'user, on upload un document, envoyer une notification
-        $notification = Notification::where('training_id', $user_training->training_id)
-        ->where('notify_on', $notify_on)
-        ->first();
-    
-        if ($notification)
-        {
-            TrainingNotificationEmailJob::dispatch($notification, $user_training, $notify_on);
-        }
+        Notification::dispatchScheduled($user_training, (int) $notify_on);
     }
     
     public function download_document($locale, $user_training_id, $filename)

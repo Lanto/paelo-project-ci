@@ -325,7 +325,20 @@ class AppController extends Controller
                 ? (int) $user_training->training->threshold
                 : 80;
 
-            if ($score >= $passing_threshold)
+            // Anti-doublon : si cette formation a déjà été attestée/certifiée à cette même date,
+            // un nouvel appel (rechargement de page, double-clic, requête répétée) ne doit ni
+            // incrémenter le compteur ni écrire un nouveau journal.
+            $prev_attestations_check = Controller::unserialize_static($user_training->prev_attestations);
+            $already_attested_on_date = $date
+                && is_array($prev_attestations_check)
+                && in_array($date, $prev_attestations_check)
+                && ($user_training->attestation > 0 || $user_training->certification > 0);
+
+            if ($score >= $passing_threshold && $already_attested_on_date)
+            {
+                $skip_attestation_log = true;
+            }
+            elseif ($score >= $passing_threshold)
             {
                 if ($user_training->training->result == 1 || $assigned_training_result == 1)
                 {
@@ -370,17 +383,10 @@ class AppController extends Controller
             try {
                 $categoryId = (int) ($user_training->training->category_id ?? 0);
                 if (in_array($categoryId, [2, 3], true)) {
-                    $notification = \App\Models\Notification::where('training_id', $user_training->training_id)
-                        ->where('notify_on', \App\Models\Notification::NOTIFY_ON_COMPLETED)
-                        ->first();
-
-                    if ($notification) {
-                        \App\Jobs\TrainingNotificationEmailJob::dispatch(
-                            $notification,
-                            $user_training,
-                            \App\Models\Notification::NOTIFY_ON_COMPLETED
-                        );
-                    }
+                    \App\Models\Notification::dispatchScheduled(
+                        $user_training,
+                        \App\Models\Notification::NOTIFY_ON_COMPLETED
+                    );
                 }
             } catch (\Throwable $e) {
                 \Log::error('Erreur envoi notification complétion (procédure/carnet) : ' . $e->getMessage(), [
@@ -388,13 +394,16 @@ class AppController extends Controller
                 ]);
             }
 
-            if ($user_training->training->result == 1 || $assigned_training_result == 1)
+            if (empty($skip_attestation_log))
             {
-                LogService::logUserTrainingAttestation($user_training, $user_id);
-            }
-            if ($user_training->training->result == 2 || $assigned_training_result == 2)
-            {
-                LogService::logUserTrainingCertification($user_training, $user_id);
+                if ($user_training->training->result == 1 || $assigned_training_result == 1)
+                {
+                    LogService::logUserTrainingAttestation($user_training, $user_id);
+                }
+                if ($user_training->training->result == 2 || $assigned_training_result == 2)
+                {
+                    LogService::logUserTrainingCertification($user_training, $user_id);
+                }
             }
         }
 

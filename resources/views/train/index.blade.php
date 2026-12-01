@@ -167,7 +167,7 @@
                                 {{ __('app.completed_by_supervisor') }}
                             </div>
                             @endif
-                            <div class="card-header text-bg-{{ $user_training->is_completed ? 'success' : ($user_training->track_record_duration_second ? 'warning' : 'danger') }}">
+                            <div class="card-header text-bg-{{ $user_training->is_completed ? 'success' : (($user_training->track_record_duration_second || !empty($user_training->exam_failed)) ? 'warning' : 'danger') }}">
                                 <h4 class="mb-0 text-white card-title">{{ $user_training->training->name }}</h4>
                             </div>
                             @if (!in_array($user_training->training->category->id, array(0/*2*/)))
@@ -179,8 +179,8 @@
                                 @endif
                             </div>
                             @endif
-                            @if ($user_training->is_completed && $user_training->date)
-                            @if ($user_training->score >= 80)
+                            @if (($user_training->is_completed || !empty($user_training->exam_failed)) && $user_training->date)
+                            @if ($user_training->is_completed && $user_training->score >= ($user_training->passing_threshold ?? 80))
                             <div class="training-card-info-bottom-left certificate-badge">
                                 <div class="d-flex align-items-center">
                                     <span class="star-symbol text-warning me-2">★</span>
@@ -231,7 +231,7 @@
                                         @endif
                                        
                                         <div>
-                                            @if (!$user_training->track_record_duration_second)
+                                            @if (!$user_training->track_record_duration_second && empty($user_training->exam_failed))
                                                 @if ($user_training->is_completed)
                                                 <a href="{{ $category->id == 3 ? route('user-training.trainee', [$locale, 'id' => $user_training->id]) : route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-success align-items-center gap-1 fs-3 mt-1 w-100">
                                                     <i class="ti ti-check fs-4"></i>
@@ -312,11 +312,17 @@
                                                 <i class="ti ti-circle-x fs-7 text-danger"></i>
                                                 @endif
                                             </td>
-                                            <td>{{ $user_form->form->name }}</td>
+                                            <td class="text-wrap" style="word-break: break-word;">{{ $user_form->form->name }}</td>
                                             <td class="table-actions">
+                                                @if ($user_form->form->is_supervisor && $user_form->trainee_can_view)
+                                                <a href="{{ route('user-form.view-form-id', [$locale, $user_form->id]) }}" data-bs-toggle-tooltip="{{ __('app.view') }}">
+                                                    <i class="ti ti-eye fs-6 text-primary"></i>
+                                                </a>
+                                                @else
                                                 <a href="{{ route('user-form.edit-form-id', [$locale, $user_form->id]) }}" data-bs-toggle-tooltip="{{ __('app.start') }}">
                                                     <i class="ti ti-player-play fs-6 text-primary"></i>
                                                 </a>
+                                                @endif
                                             </td>
                                         </tr>
                                         @endforeach
@@ -350,7 +356,7 @@
                                                 <td class="text-center" width="25%">
                                                     <i class="ti ti-circle-x fs-7 text-danger"></i>
                                                 </td>
-                                                <td>{{ $user_form->form->name }}</td>
+                                                <td class="text-wrap" style="word-break: break-word;">{{ $user_form->form->name }}</td>
                                                 <td class="table-actions">
                                                     <a href="{{ route('user-form.edit-form-id', [$locale, $user_form->id]) }}">
                                                         <i class="ti ti-player-play fs-6 text-primary"></i>
@@ -393,7 +399,7 @@
                                                     <i class="ti ti-circle-check fs-5 text-success"></i>
                                                     <span>&nbsp;{{ $user_form->completed_date }}</span>
                                                 </td>
-                                                <td>{{ $user_form->form->name }}</td>
+                                                <td class="text-wrap" style="word-break: break-word;">{{ $user_form->form->name }}</td>
                                                 <td class="table-actions">
                                                     {{-- Télécharger --}}
                                                     <a href="{{ route('user-form.print', [$locale, $user_form->id]) }}" class="text-primary" title="{{ __('app.download') ?? 'Télécharger' }}" target="_blank">
@@ -455,7 +461,7 @@
                                                     <i class="ti ti-circle-x fs-7 text-danger"></i>
                                                     @endif
                                                 </td>
-                                                <td>{{ $user_form->form->name }}</td>
+                                                <td class="text-wrap" style="word-break: break-word;">{{ $user_form->form->name }}</td>
                                                 <td class="table-actions">
                                                     @if ($user_form->completed)
                                                     <a href="{{ route('user-form.view-form-id', [$locale, $user_form->id]) }}" data-bs-toggle-tooltip="{{ __('title.view') }}">
@@ -537,7 +543,7 @@
                                                     <i class="ti ti-circle-x fs-7 text-danger"></i>
                                                     @endif
                                                 </td>
-                                                <td>{{ $user_form->form->name }}</td>
+                                                <td class="text-wrap" style="word-break: break-word;">{{ $user_form->form->name }}</td>
                                                 <td>{{ $selected_user ? $selected_user->fname . ' ' . $selected_user->lname : __('app.not_assigned') }}</td>
                                                 <td class="table-actions">
                                                     <a href="{{ route('user-form.edit-form-id', [$locale, $user_form->id]) }}" data-bs-toggle-tooltip="{{ __('app.start') }}">
