@@ -130,6 +130,9 @@ return [
         'updated' => 'Inspection enregistrée.',
         'answer_required' => 'Cette question est obligatoire.',
         'comment_required' => 'Le commentaire est obligatoire pour cette réponse.',
+        'conformity_confirmed' => 'Vous avez confirmé la conformité de cet élément.',
+        'non_conformity' => 'Vous avez relevé une non-conformité. Veuillez en décrire la nature et les détails dans le champ commentaire.',
+        'non_conformity_critical' => 'Vous avez relevé une non-conformité critique. Veuillez en préciser la nature et les détails dans le champ commentaire.',
     ],
     'planning' => [
         'title' => 'Planification',

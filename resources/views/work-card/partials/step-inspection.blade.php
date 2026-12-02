@@ -71,16 +71,22 @@
 
         @if ($isSupervisor)
             <h3 class="h6 mt-4 mb-3">{{ __('work_card.inspection.safe_zone') }}</h3>
-            <div data-safe-zone>
+            <div data-safe-zone data-choice-feedback-root data-comment-trigger="no" data-highlighted="0">
                 @include('work-card.partials.yn-choice', [
                     'name' => 'safe_zone',
                     'id' => 'safe-zone',
                     'aria' => __('work_card.inspection.safe_zone'),
                     'selected' => $safeZone,
+                    'feedback' => true,
+                    'nonConform' => $showSafeComment,
                 ])
                 @error('safe_zone')
                     <div class="text-danger small mt-1">{{ $message }}</div>
                 @enderror
+                @include('work-card.partials.choice-feedback', [
+                    'show' => in_array((string) $safeZone, [\App\Models\WorkCards::FITNESS_YES, \App\Models\WorkCards::FITNESS_NO], true),
+                    'nonConform' => $showSafeComment,
+                ])
                 <div class="mt-2 {{ $showSafeComment ? '' : 'd-none' }}" data-safe-zone-comment>
                     <label class="form-label" for="safe-zone-comment">{{ __('work_card.inspection.safe_zone_comment') }}</label>
                     <textarea class="form-control" id="safe-zone-comment" name="safe_zone_comment" rows="2" placeholder="{{ __('work_card.inspection.comment_placeholder') }}">{{ old('safe_zone_comment', $workCard->safe_zone_comment) }}</textarea>
@@ -234,30 +240,61 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            document.querySelectorAll('[data-inspection-question]').forEach(function (group) {
-                const trigger = group.dataset.commentTrigger;
-                const comment = group.querySelector('[data-inspection-comment]');
-                if (!comment) {
-                    return;
-                }
-                const sync = function () {
-                    const selected = group.querySelector('input[type="radio"]:checked');
-                    const value = selected ? selected.value : '';
-                    const show = (trigger === 'yes' && value === 'oui') || (trigger === 'no' && value === 'non');
-                    comment.classList.toggle('d-none', !show);
-                };
-                group.addEventListener('change', sync);
-            });
+            const messages = {
+                conform: @json(__('work_card.inspection.conformity_confirmed')),
+                nonConform: @json(__('work_card.inspection.non_conformity')),
+                critical: @json(__('work_card.inspection.non_conformity_critical')),
+            };
 
-            const safeZone = document.querySelector('[data-safe-zone]');
-            if (safeZone) {
-                const comment = safeZone.querySelector('[data-safe-zone-comment]');
-                const syncSafe = function () {
-                    const selected = safeZone.querySelector('input[type="radio"]:checked');
-                    comment?.classList.toggle('d-none', !selected || selected.value !== 'non');
+            document.querySelectorAll('[data-choice-feedback-root]').forEach(function (root) {
+                const sync = function () {
+                    const trigger = root.dataset.commentTrigger || 'none';
+                    const critical = root.dataset.highlighted === '1';
+                    const selected = root.querySelector('input[type="radio"]:checked');
+                    const value = selected ? selected.value : '';
+                    const nonConform = (trigger === 'yes' && value === 'oui') || (trigger === 'no' && value === 'non');
+                    const answered = value === 'oui' || value === 'non';
+
+                    root.querySelectorAll('[data-yn-choice]').forEach(function (label) {
+                        label.classList.remove('btn-outline-success', 'btn-outline-danger');
+                        label.classList.add('btn-outline-muted');
+                    });
+
+                    if (selected && answered) {
+                        const label = root.querySelector('label[for="' + CSS.escape(selected.id) + '"]');
+                        if (label) {
+                            label.classList.remove('btn-outline-muted');
+                            label.classList.add(nonConform ? 'btn-outline-danger' : 'btn-outline-success');
+                        }
+                    }
+
+                    const message = root.querySelector('[data-choice-feedback]');
+                    if (message) {
+                        message.classList.remove('text-success', 'text-danger', 'd-none');
+                        if (!answered) {
+                            message.textContent = '';
+                            message.classList.add('d-none', 'text-success');
+                        } else if (nonConform && critical) {
+                            message.textContent = messages.critical;
+                            message.classList.add('text-danger');
+                        } else if (nonConform) {
+                            message.textContent = messages.nonConform;
+                            message.classList.add('text-danger');
+                        } else {
+                            message.textContent = messages.conform;
+                            message.classList.add('text-success');
+                        }
+                    }
+
+                    const comment = root.querySelector('[data-inspection-comment], [data-safe-zone-comment]');
+                    if (comment) {
+                        comment.classList.toggle('d-none', !nonConform);
+                    }
                 };
-                safeZone.addEventListener('change', syncSafe);
-            }
+
+                root.addEventListener('change', sync);
+                sync();
+            });
         });
     </script>
 @endif

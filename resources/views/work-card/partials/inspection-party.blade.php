@@ -16,6 +16,13 @@
             'id' => 'inspection-answer-'.$question->id,
             'aria' => $question->label,
             'selected' => $displayAnswer,
+            'feedback' => true,
+            'nonConform' => $showComment,
+        ])
+        @include('work-card.partials.choice-feedback', [
+            'show' => in_array((string) $displayAnswer, [\App\Models\WorkCards::FITNESS_YES, \App\Models\WorkCards::FITNESS_NO], true),
+            'nonConform' => $showComment,
+            'critical' => (bool) ($isHighlighted ?? false),
         ])
         <div class="mt-2 {{ $showComment ? '' : 'd-none' }}" data-inspection-comment>
             <label class="form-label" for="inspection-comment-{{ $question->id }}">{{ __('work_card.inspection.comment') }}</label>

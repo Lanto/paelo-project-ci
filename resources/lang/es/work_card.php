@@ -130,6 +130,9 @@ return [
         'updated' => 'Inspección guardada.',
         'answer_required' => 'Esta pregunta es obligatoria.',
         'comment_required' => 'El comentario es obligatorio para esta respuesta.',
+        'conformity_confirmed' => 'Ha confirmado la conformidad de este elemento.',
+        'non_conformity' => 'Ha detectado una no conformidad. Describa su naturaleza y los detalles en el campo de comentario.',
+        'non_conformity_critical' => 'Ha detectado una no conformidad crítica. Precise su naturaleza y los detalles en el campo de comentario.',
     ],
     'planning' => [
         'title' => 'Planificación',

@@ -130,6 +130,9 @@ return [
         'updated' => 'Inspection saved.',
         'answer_required' => 'This question is required.',
         'comment_required' => 'A comment is required for this answer.',
+        'conformity_confirmed' => 'You have confirmed that this item is compliant.',
+        'non_conformity' => 'You have identified a non-conformity. Please describe its nature and the details in the comment field.',
+        'non_conformity_critical' => 'You have identified a critical non-conformity. Please specify its nature and the details in the comment field.',
     ],
     'planning' => [
         'title' => 'Planning',
