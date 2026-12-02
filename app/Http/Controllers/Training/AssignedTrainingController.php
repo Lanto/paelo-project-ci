@@ -1242,7 +1242,16 @@ class AssignedTrainingController extends Controller
                 fputcsv($handle, array_map(fn($v) => (string)($v ?? ''), $row), $separator);
                 continue;
             }
-            fputcsv($handle, array_map(fn($v) => (string)($v ?? ''), $row), $separator);
+            // Préserver les zéros de tête (ex. matricule "0000123456") à l'ouverture
+            // du CSV dans Excel : on enveloppe la valeur en formule texte ="...".
+            // (Uniquement pour le CSV ; le TXT reste inchangé.)
+            fputcsv($handle, array_map(function ($v) use ($format) {
+                $s = (string)($v ?? '');
+                if ($format === 'csv' && $s !== '' && preg_match('/^0\d*$/', $s)) {
+                    return '="' . $s . '"';
+                }
+                return $s;
+            }, $row), $separator);
         }
         fclose($handle);
 

@@ -919,17 +919,25 @@ foreach ($is_visible_list as $var => $val)
             // Récupérer tous les paramètres du formulaire
             const formData = new FormData(this);
             const params = new URLSearchParams();
-            
-            // Construire les paramètres en gérant correctement les tableaux (select multiple)
+            const multiValues = {};
+
             for (let [key, value] of formData.entries()) {
                 if (key.endsWith('[]')) {
-                    // Pour les selects multiples
-                    const baseKey = key.replace('[]', '');
-                    params.append(key, value);
+                    if (value === 'select_all') continue;
+                    (multiValues[key.slice(0, -2)] = multiValues[key.slice(0, -2)] || []).push(value);
                 } else {
                     params.append(key, value);
                 }
             }
+
+            // Selects multiples envoyés sous forme compacte pour éviter l'erreur 414
+            // (Request-URI Too Long) : "all" si tout est sélectionné, sinon "1,2,3"
+            Object.keys(multiValues).forEach(function (key) {
+                const select = document.getElementById(key);
+                const total = select ? select.querySelectorAll('option:not([value="select_all"])').length : -1;
+                const values = multiValues[key];
+                params.set(key, values.length === total ? 'all' : values.join(','));
+            });
             
             // Construire l'URL
             const baseUrl = this.action.split('?')[0];

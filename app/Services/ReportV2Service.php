@@ -170,7 +170,7 @@ class ReportV2Service
         }
 
         if (in_array('hours_real', $metrics)) {
-            // Heures réelles = temps en ligne (track_record) + temps présentiel (activities)
+            // Heures réelles = durée des activités (même source que l'export du suivi de formation)
             $userTrainingIds = $assignations->pluck('user_training_id')->filter()->unique();
             $assignedTrainingIds = $assignations->pluck('id')->filter()->unique();
             $realSeconds = self::computeRealSeconds($userTrainingIds, $assignedTrainingIds);
@@ -182,28 +182,24 @@ class ReportV2Service
     }
 
     /**
-     * Calcule les secondes réelles passées :
-     *  - formations en ligne : somme de track_record.duration (par user_training_id)
-     *  - formations présentielles : somme de activities.duration (par assigned_training_id)
+     * Calcule les secondes réelles passées, alignées sur l'export « activité » du
+     * suivi de formation (AssignedTrainingController::export_activity) :
+     * somme de activities.duration (en secondes) par assigned_training_id,
+     * pour les activités de type Theory et Practice.
+     * Le temps de track_record n'est plus ajouté : il faisait diverger le rapport
+     * de l'export (ex. 3759:39:26 vs 2537:35:10).
+     * $userTrainingIds est conservé pour ne pas modifier les appelants.
      */
     protected static function computeRealSeconds($userTrainingIds, $assignedTrainingIds): int
     {
-        $online = 0;
-        if ($userTrainingIds->isNotEmpty()) {
-            $online = (int) DB::table('track_record')
-                ->whereIn('user_training_id', $userTrainingIds->all())
-                ->sum('duration');
+        if ($assignedTrainingIds->isEmpty()) {
+            return 0;
         }
 
-        $presentiel = 0;
-        if ($assignedTrainingIds->isNotEmpty()) {
-            // activities.duration est en secondes
-            $presentiel = (int) DB::table('activities')
-                ->whereIn('assigned_training_id', $assignedTrainingIds->all())
-                ->sum('duration');
-        }
-
-        return $online + $presentiel;
+        return (int) DB::table('activities')
+            ->whereIn('assigned_training_id', $assignedTrainingIds->all())
+            ->whereIn('type', ['Theory', 'Practice'])
+            ->sum('duration');
     }
 
     /**
