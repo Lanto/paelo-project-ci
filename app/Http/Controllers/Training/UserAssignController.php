@@ -231,18 +231,6 @@ class UserAssignController extends Controller
     }
 
     /**
-     * Page de maintenance temporaire de l'assignation par groupe.
-     */
-    public function maintenance(Request $request)
-    {
-        if ($redirect = $this->redirectIfContractorWithoutEmployer($request->route('locale'))) {
-            return $redirect;
-        }
-
-        return view('training.user-assign.maintenance');
-    }
-
-    /**
      * groups
      */
     public function groups(Request $request)
@@ -251,11 +239,6 @@ class UserAssignController extends Controller
             return $redirect;
         }
 
-        return redirect()->route('assign-groups.maintenance', [
-            'locale' => $request->route('locale'),
-        ]);
-
-        // Code d'assignation conservé sous ce retour, le temps de la maintenance.
         $data = array();
 
         // Récupérer toutes les catégories pour les dropdowns (exclure category_id = 8)
