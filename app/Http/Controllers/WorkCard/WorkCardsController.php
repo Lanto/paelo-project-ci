@@ -30,6 +30,7 @@ use App\Models\WorkCards;
 use App\Services\WorkCardService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use DateTimeImmutable;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -266,10 +267,17 @@ class WorkCardsController extends Controller
             ->with('success', __('work_card.updated'));
     }
 
-    public function updateInspection(string $locale, UpdateSupervisorInspectionRequest $request, WorkCards $workCard): RedirectResponse
+    public function updateInspection(string $locale, UpdateSupervisorInspectionRequest $request, WorkCards $workCard): JsonResponse|RedirectResponse
     {
         $this->ensureCurrentCompany($workCard);
         $this->workCardService->updateInspectionBySupervisor($workCard, $request->validated());
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => __('work_card.inspection.saved'),
+                'errors' => $request->completenessErrors(),
+            ]);
+        }
 
         return redirect()
             ->route('work-card.complete', [
@@ -280,10 +288,17 @@ class WorkCardsController extends Controller
             ->with('success', __('work_card.inspection.updated'));
     }
 
-    public function updateInspectionByWorker(string $locale, UpdateWorkerInspectionRequest $request, WorkCards $workCard): RedirectResponse
+    public function updateInspectionByWorker(string $locale, UpdateWorkerInspectionRequest $request, WorkCards $workCard): JsonResponse|RedirectResponse
     {
         $this->ensureCurrentCompany($workCard);
         $this->workCardService->updateInspectionByWorker($workCard, $request->validated());
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => __('work_card.inspection.saved'),
+                'errors' => $request->completenessErrors(),
+            ]);
+        }
 
         return redirect()
             ->route('work-card.complete', [

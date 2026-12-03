@@ -6,6 +6,7 @@
 @if ($question->type === \App\Models\WorkCardQuestion::TYPE_TEXT)
     @if ($editable)
         <textarea class="form-control" name="answers[{{ $question->id }}][answer]" rows="2">{{ $displayAnswer }}</textarea>
+        <div class="text-danger small mt-1 d-none" data-error-for="answers.{{ $question->id }}.answer"></div>
     @else
         <p class="mb-0">{{ filled($displayAnswer) ? $displayAnswer : __('work_card.form.pending') }}</p>
     @endif
@@ -24,9 +25,11 @@
             'nonConform' => $showComment,
             'critical' => (bool) ($isHighlighted ?? false),
         ])
+        <div class="text-danger small mt-1 d-none" data-error-for="answers.{{ $question->id }}.answer"></div>
         <div class="mt-2 {{ $showComment ? '' : 'd-none' }}" data-inspection-comment>
             <label class="form-label" for="inspection-comment-{{ $question->id }}">{{ __('work_card.inspection.comment') }}</label>
             <textarea class="form-control" id="inspection-comment-{{ $question->id }}" name="answers[{{ $question->id }}][comment]" rows="2" placeholder="{{ __('work_card.inspection.comment_placeholder') }}">{{ $displayComment }}</textarea>
+            <div class="text-danger small mt-1 d-none" data-error-for="answers.{{ $question->id }}.comment"></div>
         </div>
     @else
         <p class="mb-0">

@@ -13,6 +13,11 @@ class UpdateWorkerInspectionRequest extends FormRequest
 {
     use ValidatesInspectionAnswers;
 
+    /**
+     * @var array<string, list<string>>
+     */
+    private array $incompletePlaceErrors = [];
+
     public function authorize(): bool
     {
         $user = auth()->user();
@@ -33,25 +38,41 @@ class UpdateWorkerInspectionRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $places = collect($this->input('places', []))
-            ->filter(function ($row): bool {
-                if (! is_array($row)) {
-                    return false;
+        $this->incompletePlaceErrors = [];
+        $places = [];
+
+        foreach ($this->input('places', []) as $index => $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+
+            $place = trim((string) ($row['place'] ?? ''));
+            $time = trim((string) ($row['visited_at'] ?? ''));
+            if ($place === '' && $time === '') {
+                continue;
+            }
+
+            $timeIsInvalid = $time !== '' && preg_match('/^\d{2}:\d{2}$/', $time) !== 1;
+            if ($this->expectsJson() && ($place === '' || $time === '') && ! $timeIsInvalid) {
+                if ($place === '') {
+                    $this->incompletePlaceErrors['places.'.$index.'.place'][] = __('validation.required', [
+                        'attribute' => __('work_card.inspection.place'),
+                    ]);
+                }
+                if ($time === '') {
+                    $this->incompletePlaceErrors['places.'.$index.'.visited_at'][] = __('validation.required', [
+                        'attribute' => __('work_card.inspection.time'),
+                    ]);
                 }
 
-                $place = trim((string) ($row['place'] ?? ''));
-                $time = trim((string) ($row['visited_at'] ?? ''));
+                continue;
+            }
 
-                return $place !== '' || $time !== '';
-            })
-            ->map(function ($row): array {
-                return [
-                    'place' => trim((string) ($row['place'] ?? '')),
-                    'visited_at' => trim((string) ($row['visited_at'] ?? '')),
-                ];
-            })
-            ->values()
-            ->all();
+            $places[$index] = [
+                'place' => $place,
+                'visited_at' => $time,
+            ];
+        }
 
         $this->merge([
             'task_analyzed' => is_string($this->input('task_analyzed')) ? trim($this->input('task_analyzed')) : $this->input('task_analyzed'),
@@ -61,12 +82,36 @@ class UpdateWorkerInspectionRequest extends FormRequest
 
     public function rules(): array
     {
+        $strict = ! $this->expectsJson();
+
         return [
-            'task_analyzed' => ['required', 'string', 'max:5000'],
+            'task_analyzed' => [$strict ? 'required' : 'nullable', 'string', 'max:5000'],
             'places' => ['nullable', 'array'],
-            'places.*.place' => ['required', 'string', 'max:255'],
-            'places.*.visited_at' => ['required', 'date_format:H:i'],
+            'places.*.place' => [$strict ? 'required' : 'nullable', 'string', 'max:255'],
+            'places.*.visited_at' => [$strict ? 'required' : 'nullable', 'date_format:H:i'],
         ] + $this->answerRules();
+    }
+
+    /**
+     * @return array<string, list<string>>
+     */
+    public function completenessErrors(): array
+    {
+        $errors = $this->answerCompletenessErrors();
+
+        if (! filled($this->input('task_analyzed'))) {
+            $errors['task_analyzed'][] = __('validation.required', [
+                'attribute' => __('work_card.inspection.task_analyzed'),
+            ]);
+        }
+
+        foreach ($this->incompletePlaceErrors as $key => $messages) {
+            foreach ($messages as $message) {
+                $errors[$key][] = $message;
+            }
+        }
+
+        return $errors;
     }
 
     public function attributes(): array

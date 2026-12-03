@@ -23,7 +23,7 @@
 @if ($workCard === null)
     <p class="text-muted mb-0">{{ __('work_card.inspection.save_first') }}</p>
 @else
-    <form method="POST"
+    <form method="POST" data-inspection-autosave
         action="{{ $isSupervisor
             ? route('work-card.update-inspection', ['locale' => app()->getLocale(), 'workCard' => $workCard])
             : route('work-card.update-inspection-worker', ['locale' => app()->getLocale(), 'workCard' => $workCard]) }}">
@@ -37,6 +37,7 @@
                     <p class="mb-0" id="input-task-analyzed">{{ filled($workCard->task_analyzed) ? $workCard->task_analyzed : __('work_card.form.pending') }}</p>
                 @else
                     <textarea class="form-control" id="input-task-analyzed" name="task_analyzed" rows="3" required placeholder="{{ __('work_card.inspection.task_analyzed_placeholder') }}">{{ old('task_analyzed', $workCard->task_analyzed) }}</textarea>
+                    <div class="text-danger small mt-1 d-none" data-error-for="task_analyzed"></div>
                     @error('task_analyzed')
                         <div class="text-danger small mt-1">{{ $message }}</div>
                     @enderror
@@ -46,6 +47,7 @@
                 <label class="form-label" for="input-task-observed">{{ __('work_card.inspection.task_observed') }}</label>
                 @if ($isSupervisor)
                     <textarea class="form-control" id="input-task-observed" name="task_observed" rows="3" required placeholder="{{ __('work_card.inspection.task_observed_placeholder') }}">{{ old('task_observed', $workCard->task_observed) }}</textarea>
+                    <div class="text-danger small mt-1 d-none" data-error-for="task_observed"></div>
                     @error('task_observed')
                         <div class="text-danger small mt-1">{{ $message }}</div>
                     @enderror
@@ -80,6 +82,7 @@
                     'feedback' => true,
                     'nonConform' => $showSafeComment,
                 ])
+                <div class="text-danger small mt-1 d-none" data-error-for="safe_zone"></div>
                 @error('safe_zone')
                     <div class="text-danger small mt-1">{{ $message }}</div>
                 @enderror
@@ -90,6 +93,7 @@
                 <div class="mt-2 {{ $showSafeComment ? '' : 'd-none' }}" data-safe-zone-comment>
                     <label class="form-label" for="safe-zone-comment">{{ __('work_card.inspection.safe_zone_comment') }}</label>
                     <textarea class="form-control" id="safe-zone-comment" name="safe_zone_comment" rows="2" placeholder="{{ __('work_card.inspection.comment_placeholder') }}">{{ old('safe_zone_comment', $workCard->safe_zone_comment) }}</textarea>
+                    <div class="text-danger small mt-1 d-none" data-error-for="safe_zone_comment"></div>
                     @error('safe_zone_comment')
                         <div class="text-danger small mt-1">{{ $message }}</div>
                     @enderror
@@ -141,6 +145,7 @@
                         <div class="col-12 col-md-6">
                             <label class="form-label" for="place-{{ $index }}">{{ __('work_card.inspection.place') }}</label>
                             <input type="text" class="form-control" id="place-{{ $index }}" name="places[{{ $index }}][place]" value="{{ $place['place'] ?? '' }}" maxlength="255">
+                            <div class="text-danger small mt-1 d-none" data-error-for="places.{{ $index }}.place" data-place-error="place"></div>
                             @error('places.'.$index.'.place')
                                 <div class="text-danger small mt-1">{{ $message }}</div>
                             @enderror
@@ -148,6 +153,7 @@
                         <div class="col-8 col-md-3">
                             <label class="form-label" for="place-time-{{ $index }}">{{ __('work_card.inspection.time') }}</label>
                             <input type="time" class="form-control" id="place-time-{{ $index }}" name="places[{{ $index }}][visited_at]" value="{{ $place['visited_at'] ?? '' }}">
+                            <div class="text-danger small mt-1 d-none" data-error-for="places.{{ $index }}.visited_at" data-place-error="visited_at"></div>
                             @error('places.'.$index.'.visited_at')
                                 <div class="text-danger small mt-1">{{ $message }}</div>
                             @enderror
@@ -174,7 +180,7 @@
         @endif
 
         <div class="mt-4">
-            <button type="submit" class="btn btn-primary">{{ __('app.save') }}</button>
+            <p class="small mb-0 text-muted" data-inspection-save-status aria-live="polite"></p>
         </div>
     </form>
 
@@ -184,10 +190,12 @@
                 <div class="col-12 col-md-6">
                     <label class="form-label">{{ __('work_card.inspection.place') }}</label>
                     <input type="text" class="form-control" data-place-name="place" maxlength="255">
+                    <div class="text-danger small mt-1 d-none" data-place-error="place"></div>
                 </div>
                 <div class="col-8 col-md-3">
                     <label class="form-label">{{ __('work_card.inspection.time') }}</label>
                     <input type="time" class="form-control" data-place-name="visited_at">
+                    <div class="text-danger small mt-1 d-none" data-place-error="visited_at"></div>
                 </div>
                 <div class="col-4 col-md-3">
                     <div class="form-label d-none d-md-block">&nbsp;</div>
@@ -214,6 +222,9 @@
                             const field = input.getAttribute('data-place-name') || (input.name.includes('[place]') ? 'place' : 'visited_at');
                             input.name = 'places[' + index + '][' + field + ']';
                             input.id = 'place-' + field + '-' + index;
+                        });
+                        row.querySelectorAll('[data-place-error]').forEach(function (slot) {
+                            slot.dataset.errorFor = 'places.' + index + '.' + slot.dataset.placeError;
                         });
                     });
                     if (empty) {
@@ -294,6 +305,144 @@
 
                 root.addEventListener('change', sync);
                 sync();
+            });
+
+            const form = document.querySelector('[data-inspection-autosave]');
+            const status = form?.querySelector('[data-inspection-save-status]');
+            if (!form || !status) {
+                return;
+            }
+
+            const statusText = {
+                saving: @json(__('work_card.inspection.saving')),
+                saved: @json(__('work_card.inspection.saved')),
+                failed: @json(__('work_card.inspection.save_failed')),
+            };
+            let timer = null;
+            let chain = Promise.resolve();
+            let generation = 0;
+
+            function setStatus(state) {
+                status.classList.remove('text-muted', 'text-success', 'text-danger');
+                if (state === 'saving') {
+                    status.textContent = statusText.saving;
+                    status.classList.add('text-muted');
+                    return;
+                }
+                if (state === 'saved') {
+                    status.textContent = statusText.saved;
+                    status.classList.add('text-success');
+                    return;
+                }
+                status.textContent = statusText.failed;
+                status.classList.add('text-danger');
+            }
+
+            function showErrors(errors) {
+                form.querySelectorAll('[data-error-for]').forEach(function (slot) {
+                    slot.textContent = '';
+                    slot.classList.add('d-none');
+                });
+                Object.keys(errors || {}).forEach(function (key) {
+                    const slot = form.querySelector('[data-error-for="' + key + '"]');
+                    const messages = errors[key];
+                    const message = Array.isArray(messages) ? messages[0] : messages;
+                    if (!slot || !message) {
+                        return;
+                    }
+                    slot.textContent = message;
+                    slot.classList.remove('d-none');
+                });
+            }
+
+            function queueSave() {
+                const payload = new FormData(form);
+                const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+                const current = ++generation;
+                setStatus('saving');
+                chain = chain.then(function () {
+                    return fetch(form.action, {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': token,
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                        body: payload,
+                    }).then(function (response) {
+                        return response.json().catch(function () {
+                            return {};
+                        }).then(function (body) {
+                            return { response: response, body: body };
+                        });
+                    }).then(function (result) {
+                        if (current !== generation) {
+                            return;
+                        }
+                        if (result.response.status === 422) {
+                            showErrors(result.body.errors || {});
+                            setStatus('failed');
+                            return;
+                        }
+                        if (!result.response.ok) {
+                            setStatus('failed');
+                            return;
+                        }
+                        showErrors(result.body.errors || {});
+                        setStatus('saved');
+                    }).catch(function () {
+                        if (current !== generation) {
+                            return;
+                        }
+                        setStatus('failed');
+                    });
+                });
+            }
+
+            function schedule(immediate) {
+                window.clearTimeout(timer);
+                if (immediate) {
+                    queueSave();
+                    return;
+                }
+                timer = window.setTimeout(queueSave, 500);
+            }
+
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+                schedule(true);
+            });
+
+            form.addEventListener('change', function (event) {
+                const field = event.target;
+                if (!(field instanceof HTMLElement)) {
+                    return;
+                }
+                if (field.matches('input[type="radio"], input[type="time"]')) {
+                    schedule(true);
+                }
+            });
+
+            form.addEventListener('input', function (event) {
+                const field = event.target;
+                if (!(field instanceof HTMLElement)) {
+                    return;
+                }
+                if (field.matches('textarea, input[type="text"]')) {
+                    schedule(false);
+                }
+            });
+
+            form.addEventListener('click', function (event) {
+                const target = event.target;
+                if (!(target instanceof Element)) {
+                    return;
+                }
+                if (target.closest('[data-remove-place], #inspection-add-place')) {
+                    window.setTimeout(function () {
+                        schedule(true);
+                    }, 0);
+                }
             });
         });
     </script>
