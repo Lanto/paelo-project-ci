@@ -166,6 +166,8 @@ return [
     'task' => 'Task',
     'tasks' => 'Tasks',
     'delete_selected_tasks' => 'Delete Selected Tasks',
+    'delete_selected' => 'Delete selected',
+    'display_all' => 'Show all',
     'answers' => 'Answers',
     'showing' => 'Showing',
     'of' => 'of',
@@ -1608,4 +1610,6 @@ return [
     "procedure_reading_short" => "Procedure reading",
     "booklet_short" => "Booklet",
     "environment_3d_short" => "3D environment",
+    "open_in_new_tab" => "Open in a new tab",
+    "pdf_viewer_not_supported" => "Your browser cannot display PDF files. Please download the PDF, then open it to print.",
 ];

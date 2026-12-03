@@ -95,4 +95,64 @@ class Notification extends Model
         // send the notification
         TrainingNotificationEmailJob::dispatch($this->user, $this->training, $this->data);
     }
+
+    /**
+     * Envoie à tous les utilisateurs programmés pour cette formation.
+     * Employeur et département à 0 signifient « tous ».
+     */
+    public static function dispatchScheduled(UserTraining $userTraining, int $notifyOn, bool $sync = false): void
+    {
+        if ($notifyOn === self::NOTIFY_ON_COMPLETED && !self::isPassedAndCompleted($userTraining)) {
+            return;
+        }
+
+        $trainee = $userTraining->user;
+        $companyId = $userTraining->company_id ?: ($trainee->company_id ?? null);
+        $employerId = (int) ($trainee->employer_id ?? 0);
+        $departmentId = (int) ($trainee->department_id ?? 0);
+
+        $notifications = static::query()
+            ->where('training_id', $userTraining->training_id)
+            ->where('notify_on', $notifyOn)
+            ->where(function ($query) use ($employerId) {
+                $query->where('employer_id', '<=', 0)
+                    ->orWhere('employer_id', $employerId);
+            })
+            ->where(function ($query) use ($departmentId) {
+                $query->where('department_id', '<=', 0)
+                    ->orWhere('department_id', $departmentId);
+            })
+            ->when($companyId, function ($query) use ($companyId) {
+                $query->whereHas('user', function ($userQuery) use ($companyId) {
+                    $userQuery->where('company_id', $companyId);
+                });
+            })
+            ->get();
+
+        foreach ($notifications as $notification) {
+            if ($sync) {
+                TrainingNotificationEmailJob::dispatchSync($notification, $userTraining, $notifyOn);
+            } else {
+                TrainingNotificationEmailJob::dispatch($notification, $userTraining, $notifyOn);
+            }
+        }
+    }
+
+    /**
+     * La formation doit être terminée et le score doit atteindre le seuil de réussite.
+     * Sans examen, le score est considéré comme réussi.
+     */
+    private static function isPassedAndCompleted(UserTraining $userTraining): bool
+    {
+        $info = \App\Http\Controllers\AppController::completed_info($userTraining);
+        if (empty($info['completed'])) {
+            return false;
+        }
+
+        $threshold = ($userTraining->training && (int) $userTraining->training->threshold > 0)
+            ? (int) $userTraining->training->threshold
+            : 80;
+
+        return (int) ($info['score'] ?? 0) >= $threshold;
+    }
 }

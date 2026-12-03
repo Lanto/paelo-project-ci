@@ -312,7 +312,7 @@
                                                 <i class="ti ti-circle-x fs-7 text-danger"></i>
                                                 @endif
                                             </td>
-                                            <td>{{ $user_form->form->name }}</td>
+                                            <td class="text-wrap" style="word-break: break-word;">{{ $user_form->form->name }}</td>
                                             <td class="table-actions">
                                                 @if ($user_form->form->is_supervisor && $user_form->trainee_can_view)
                                                 <a href="{{ route('user-form.view-form-id', [$locale, $user_form->id]) }}" data-bs-toggle-tooltip="{{ __('app.view') }}">
@@ -356,7 +356,7 @@
                                                 <td class="text-center" width="25%">
                                                     <i class="ti ti-circle-x fs-7 text-danger"></i>
                                                 </td>
-                                                <td>{{ $user_form->form->name }}</td>
+                                                <td class="text-wrap" style="word-break: break-word;">{{ $user_form->form->name }}</td>
                                                 <td class="table-actions">
                                                     <a href="{{ route('user-form.edit-form-id', [$locale, $user_form->id]) }}">
                                                         <i class="ti ti-player-play fs-6 text-primary"></i>
@@ -399,7 +399,7 @@
                                                     <i class="ti ti-circle-check fs-5 text-success"></i>
                                                     <span>&nbsp;{{ $user_form->completed_date }}</span>
                                                 </td>
-                                                <td>{{ $user_form->form->name }}</td>
+                                                <td class="text-wrap" style="word-break: break-word;">{{ $user_form->form->name }}</td>
                                                 <td class="table-actions">
                                                     {{-- Télécharger --}}
                                                     <a href="{{ route('user-form.print', [$locale, $user_form->id]) }}" class="text-primary" title="{{ __('app.download') ?? 'Télécharger' }}" target="_blank">
@@ -461,7 +461,7 @@
                                                     <i class="ti ti-circle-x fs-7 text-danger"></i>
                                                     @endif
                                                 </td>
-                                                <td>{{ $user_form->form->name }}</td>
+                                                <td class="text-wrap" style="word-break: break-word;">{{ $user_form->form->name }}</td>
                                                 <td class="table-actions">
                                                     @if ($user_form->completed)
                                                     <a href="{{ route('user-form.view-form-id', [$locale, $user_form->id]) }}" data-bs-toggle-tooltip="{{ __('title.view') }}">
@@ -543,7 +543,7 @@
                                                     <i class="ti ti-circle-x fs-7 text-danger"></i>
                                                     @endif
                                                 </td>
-                                                <td>{{ $user_form->form->name }}</td>
+                                                <td class="text-wrap" style="word-break: break-word;">{{ $user_form->form->name }}</td>
                                                 <td>{{ $selected_user ? $selected_user->fname . ' ' . $selected_user->lname : __('app.not_assigned') }}</td>
                                                 <td class="table-actions">
                                                     <a href="{{ route('user-form.edit-form-id', [$locale, $user_form->id]) }}" data-bs-toggle-tooltip="{{ __('app.start') }}">

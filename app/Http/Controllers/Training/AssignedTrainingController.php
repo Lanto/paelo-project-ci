@@ -25,7 +25,6 @@ use App\Models\Notification;
 use App\Models\WorkStatus;
 use App\Models\User;
 use App\Models\UserTraining;
-use App\Jobs\TrainingNotificationEmailJob;
 use App\Services\LogService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use DateTime;
@@ -47,14 +46,7 @@ class AssignedTrainingController extends Controller
 
     private function sendCompletionNotificationIfConfigured(UserTraining $user_training): void
     {
-        $notification = Notification::where('training_id', $user_training->training_id)
-            ->where('notify_on', Notification::NOTIFY_ON_COMPLETED)
-            ->first();
-
-        if ($notification) {
-            // Utiliser l'envoi synchrone ici pour que ça marche même si aucun worker de queue ne tourne.
-            TrainingNotificationEmailJob::dispatchSync($notification, $user_training, Notification::NOTIFY_ON_COMPLETED);
-        }
+        Notification::dispatchScheduled($user_training, Notification::NOTIFY_ON_COMPLETED, true);
     }
 
     /**
@@ -1250,7 +1242,16 @@ class AssignedTrainingController extends Controller
                 fputcsv($handle, array_map(fn($v) => (string)($v ?? ''), $row), $separator);
                 continue;
             }
-            fputcsv($handle, array_map(fn($v) => (string)($v ?? ''), $row), $separator);
+            // Préserver les zéros de tête (ex. matricule "0000123456") à l'ouverture
+            // du CSV dans Excel : on enveloppe la valeur en formule texte ="...".
+            // (Uniquement pour le CSV ; le TXT reste inchangé.)
+            fputcsv($handle, array_map(function ($v) use ($format) {
+                $s = (string)($v ?? '');
+                if ($format === 'csv' && $s !== '' && preg_match('/^0\d*$/', $s)) {
+                    return '="' . $s . '"';
+                }
+                return $s;
+            }, $row), $separator);
         }
         fclose($handle);
 

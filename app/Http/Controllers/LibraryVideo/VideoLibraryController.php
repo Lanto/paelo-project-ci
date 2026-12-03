@@ -64,14 +64,33 @@ class VideoLibraryController extends Controller
         // ✅ Tri robuste : NULL à la fin, puis par display_order, puis par id pour stabilité
         $query->orderByRaw('CAST(display_order AS UNSIGNED) ASC');
 
-        // Récupère et transforme les vidéos
-        $libraryVideos = $query->get()->map(function ($video) {
+        // Chargement par lots (défilement infini, sans pagination)
+        $batchSize = 12;
+        $offset = max(0, (int) $request->query('offset', 0));
+
+        // Récupère et transforme les vidéos du lot courant (batchSize + 1 pour savoir s'il en reste)
+        $libraryVideos = $query->with(['department', 'work'])->skip($offset)->take($batchSize + 1)->get();
+        $hasMore = $libraryVideos->count() > $batchSize;
+        $libraryVideos = $libraryVideos->take($batchSize)->map(function ($video) {
             $video->filename = empty($video->filename) ? $video->url : Storage::url($video->filename);
             $video->url = $this->getYouTubeEmbedUrl($video->url);
             return $video;
         });
 
+        $nextOffset = $offset + $libraryVideos->count();
+
+        // Requête AJAX : renvoie uniquement les cartes du lot suivant
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'html' => view('libraryvideo._cards', ['libraryVideo' => $libraryVideos])->render(),
+                'has_more' => $hasMore,
+                'next_offset' => $nextOffset,
+            ]);
+        }
+
         return view('libraryvideo.index', [
+            'hasMore' => $hasMore,
+            'nextOffset' => $nextOffset,
             'tutorial_video' => $this->get_tutorial_video($category, $locale),
             'category' => $category,
             'user_trainings' => $userTrainings,

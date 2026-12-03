@@ -85,7 +85,7 @@
                                 @forelse ($history as $item)
                                 <tr>
                                     <td>{{ $loop->iteration }}</td>
-                                    <td>{{ $item->video->name ?? '-' }}</td>
+                                    <td class="text-wrap" style="min-width: 200px; max-width: 350px; word-break: break-word;">{{ $item->video->name ?? '-' }}</td>
                                     <td>{{ $item->user->uid ?: '-' }}</td>
                                     <td>{{ $item->user->username ?: '-' }}</td>
                                     <td>{{ $item->date }}</td>

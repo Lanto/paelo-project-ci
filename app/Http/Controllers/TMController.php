@@ -608,6 +608,11 @@ class TMController extends Controller
             ini_set('memory_limit', '512M');
         }
 
+        // Paramètres compacts de l'URL (avant expansion) : réutilisés par la pagination
+        // pour éviter l'erreur 414 « Request-URI Too Long »
+        $compactQuery = $request->query();
+        $this->expandItineraryJobFilters($request);
+
         $data = $this->set_data('itinerary_job');
         
         $request_data = $request->all();
@@ -656,10 +661,52 @@ class TMController extends Controller
             $totalUsers,
             $perPage,
             $currentPage,
-            ['path' => $request->url(), 'query' => $request->except('page')]
+            ['path' => $request->url(), 'query' => \Illuminate\Support\Arr::except($compactQuery, ['page'])]
         );
 
         return view('admin.dashboard.itinerary-job', $data);
+    }
+
+    /**
+     * Décode les filtres d'itinéraires envoyés sous forme compacte :
+     *  - "all"      : tous les itinéraires de l'entreprise
+     *  - "1,2,3"    : liste d'IDs séparés par des virgules
+     *  - [1, 2, 3]  : ancien format tableau (toujours accepté)
+     * La valeur technique "select_all" de l'option « Tout sélectionner » est ignorée.
+     */
+    protected function expandItineraryJobFilters(Request $request): void
+    {
+        $merge = [];
+        foreach (['job_training_group_prefix_id', 'job_training_group_id'] as $key)
+        {
+            if (!$request->has($key))
+            {
+                continue;
+            }
+            $value = $request->input($key);
+
+            if ($value === 'all')
+            {
+                $query = JobTrainingGroup::where('company_id', $this->company->id);
+                if ($key === 'job_training_group_prefix_id')
+                {
+                    $query->whereNotNull('prefix')->where('prefix', '!=', '');
+                }
+                $ids = $query->pluck('id')->all();
+            }
+            else
+            {
+                $ids = is_array($value) ? $value : explode(',', (string) $value);
+            }
+
+            $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
+            $merge[$key] = $ids;
+        }
+
+        if ($merge)
+        {
+            $request->merge($merge);
+        }
     }
 
     /**

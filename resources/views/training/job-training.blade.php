@@ -69,9 +69,9 @@
                                 @endphp
                                 <tr>
                                     <td>{{ $job_training_group->prefix }}</td>
-                                    <td>{{ $job_training_group->name }}</td>
+                                    <td class="text-wrap" style="min-width: 200px; max-width: 350px; word-break: break-word;">{{ $job_training_group->name }}</td>
                                     <td>{{ $job_training_group->description }}</td>
-                                    <td nowrap>
+                                    <td class="text-wrap" style="min-width: 300px; max-width: 500px; word-break: break-word;">
                                         @foreach ($categories as $category)
                                         <p><b>{{ __('menus.' . $category->code) }}</b></p>
                                         @if ($job_training_group->trainings)

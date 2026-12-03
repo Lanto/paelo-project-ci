@@ -625,7 +625,7 @@ if (in_array(auth()->user()->role_user->role->id, [2, 3, 5])) {
                                     @if ($is_visible_username)<td>{{ $assigned_training->user->username }}</td>@endif
                                     @if ($is_visible_role)<td>{{ $assigned_training->user->role_user->role->name }}</td>@endif
                                     @if ($is_visible_person_id)<td>{{ $assigned_training->user->person_id }}</td>@endif
-                                    <td>{{ $assigned_training->training->name }}</td>
+                                    <td class="text-wrap" style="min-width: 200px; max-width: 350px; word-break: break-word;">{{ $assigned_training->training->name }}</td>
                                     <td>{{ $assigned_training->training->duration_th }}</td>
                                     <td>{{ $assigned_training->training->duration_pr }}</td>
                                     <td>{{ $assigned_training->training_demand->id }}</td>

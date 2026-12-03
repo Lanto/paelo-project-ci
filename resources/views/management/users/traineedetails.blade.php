@@ -122,6 +122,28 @@
             padding: 15px;
             border: none;
         }
+        /* Itinéraire : mêmes couleurs que users/view, le thème clair/sombre s'applique */
+        #job-itinerary .main-content {
+            background-color: transparent;
+            min-height: 0;
+            padding: 0;
+        }
+        #job-itinerary .card:hover {
+            transform: none;
+        }
+        #job-itinerary .table thead th {
+            background: transparent;
+            color: inherit;
+            font-weight: inherit;
+            text-transform: none;
+            letter-spacing: normal;
+            font-size: inherit;
+            padding: var(--bs-table-cell-padding-y, 0.75rem) var(--bs-table-cell-padding-x, 0.75rem);
+            border: 1px solid var(--bs-table-border-color, #dee2e6);
+        }
+        #job-itinerary .table tbody tr:hover {
+            background-color: transparent;
+        }
         .table tbody td {
             padding: 20px;
             vertical-align: middle;
@@ -282,6 +304,17 @@
             background: rgba(239, 91, 91, 0.22);
             color: #ffe4e4;
         }
+        [data-bs-theme="dark"] #job-itinerary .card {
+            background-color: var(--bs-card-bg, #1a2537);
+            box-shadow: none;
+        }
+        [data-bs-theme="dark"] #job-itinerary .table {
+            --bs-table-bg: #1a2537;
+            --bs-table-border-color: #313e54;
+        }
+        [data-bs-theme="dark"] #job-itinerary .table tbody tr:hover {
+            background-color: transparent;
+        }
     </style>
 
     <div class="main-content container-fluid trainee-details">
@@ -321,7 +354,8 @@
                             </li>
                         @endforeach
                      
-                        <li class="nav-item" role="presentation">
+                        {{-- Masqué temporairement --}}
+                        <li class="nav-item d-none" role="presentation">
                             <button class="nav-link" id="training-group-tab" data-bs-toggle="tab" data-bs-target="#training-group" type="button" role="tab">
                                 <i class="fas fa-users"></i> {{ __('menus.group_trainings') }}
                             </button>
@@ -532,8 +566,8 @@
 
                   
 
-                        <!-- Training Group Tab -->
-                        <div class="tab-pane fade" id="training-group" role="tabpanel">
+                        <!-- Training Group Tab (masqué temporairement) -->
+                        <div class="tab-pane fade d-none" id="training-group" role="tabpanel">
                             <h3>{{ __('menus.group_trainings') }} : {{ $trainee->fname }} {{ $trainee->lname }}</h3>
                             <br>
                             @if(isset($training_groups))

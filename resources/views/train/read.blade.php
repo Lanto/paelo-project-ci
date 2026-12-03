@@ -15,6 +15,11 @@
                             </h4>
                         </div>
                         <div class="d-flex align-items-center justify-content-between gap-6">
+                            @if ($task->data_type == 'media' && !empty($pdf_url))
+                            <button type="button" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9" data-bs-toggle="modal" data-bs-target="#modal-print-pdf">
+                                <i class="ti ti-printer"></i> {{ __("app.print") }}
+                            </button>
+                            @endif
                              @if (session()->get('live_reading_id', false))
                             <a href="{{ route('training.live-reading.index', [$locale]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
                                 {{ __("app.back") }}
@@ -177,5 +182,75 @@
         </form>
     </section>
 </div>
+
+@if ($task->data_type == 'media' && !empty($pdf_url))
+{{-- Fenêtre d'impression du PDF original (et non des images converties par Imagick) --}}
+<div class="modal fade" id="modal-print-pdf" tabindex="-1" aria-labelledby="modal-print-pdf-label" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modal-print-pdf-label">{{ $task->title }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('app.close') }}"></button>
+            </div>
+            <div class="modal-body p-0">
+                <div id="pdf-print-unsupported" class="alert alert-warning m-3 d-none">
+                    {{ __('app.pdf_viewer_not_supported') }}
+                </div>
+                <iframe id="pdf-print-frame" title="{{ $task->title }}" style="width:100%;height:75vh;border:0;"></iframe>
+            </div>
+            <div class="modal-footer">
+                <a href="{{ $pdf_url }}" target="_blank" rel="noopener" class="btn btn-outline-primary" id="pdf-print-open">
+                    <i class="ti ti-external-link"></i> {{ __('app.open_in_new_tab') }}
+                </a>
+                <a href="{{ $pdf_url }}" download class="btn btn-outline-secondary">
+                    <i class="ti ti-download"></i> {{ __('app.download') }}
+                </a>
+                <button type="button" class="btn btn-primary" id="pdf-print-button">
+                    <i class="ti ti-printer"></i> {{ __('app.print') }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var pdfUrl = @json($pdf_url);
+    var modal = document.getElementById('modal-print-pdf');
+    var frame = document.getElementById('pdf-print-frame');
+    var printButton = document.getElementById('pdf-print-button');
+    var openLink = document.getElementById('pdf-print-open');
+    var unsupported = document.getElementById('pdf-print-unsupported');
+
+    // navigator.pdfViewerEnabled = false : le navigateur ne sait pas afficher les PDF
+    // (lecteur désactivé ou absent, ex. certains mobiles). On demande alors de télécharger.
+    var viewerSupported = navigator.pdfViewerEnabled !== false;
+
+    if (!viewerSupported) {
+        unsupported.classList.remove('d-none');
+        frame.classList.add('d-none');
+        printButton.classList.add('d-none');
+        openLink.classList.add('d-none');
+    }
+
+    // Chargement du PDF seulement à l'ouverture de la fenêtre
+    modal.addEventListener('show.bs.modal', function () {
+        if (viewerSupported && !frame.getAttribute('src')) {
+            frame.setAttribute('src', pdfUrl);
+        }
+    });
+
+    // Impression du vrai fichier PDF via le lecteur PDF du navigateur (équivalent Ctrl+P sur le PDF)
+    printButton.addEventListener('click', function () {
+        try {
+            frame.contentWindow.focus();
+            frame.contentWindow.print();
+        } catch (e) {
+            // Si l'impression depuis la fenêtre est bloquée, ouvrir le PDF dans un nouvel onglet
+            window.open(pdfUrl, '_blank', 'noopener');
+        }
+    });
+});
+</script>
+@endif
 
 @endsection

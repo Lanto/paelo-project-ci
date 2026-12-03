@@ -286,12 +286,7 @@ class PDFController extends Controller
         }
 
         $pdf_file = Storage::path($pdf_path);
-        $imagick = new Imagick();
-        $imagick->setResolution(150, 150);
-        $imagick->readImage($pdf_file);
-        $pageCount = $imagick->getNumberImages();
-        $imagick->clear();
-        $imagick->destroy();
+        $pageCount = self::pdf_page_count($pdf_file);
 
         $images = [];
 
@@ -310,7 +305,122 @@ class PDFController extends Controller
         return $images;
     }
 
+    /**
+     * Nombre de pages d'un PDF.
+     *
+     * Avant, on rasterisait tout le PDF (readImage à 150 dpi) pour compter les pages.
+     * Sur les serveurs (limites policy.xml d'ImageMagick / version de Ghostscript),
+     * ce comptage renvoyait 1 : une seule image était enregistrée et seule la page 1
+     * s'affichait. On compte maintenant sans rasteriser, avec plusieurs méthodes,
+     * et on garde le plus grand résultat.
+     */
+    protected static function pdf_page_count(string $pdf_file): int
+    {
+        $counts = [];
 
+        // 1. Imagick en mode "ping" : lit les métadonnées sans rasteriser les pages
+        try {
+            $imagick = new Imagick();
+            $imagick->pingImage($pdf_file);
+            $counts[] = (int) $imagick->getNumberImages();
+            $imagick->clear();
+            $imagick->destroy();
+        } catch (\Throwable $e) {
+            \Log::warning('pdf_page_count : pingImage a échoué', ['file' => $pdf_file, 'error' => $e->getMessage()]);
+        }
+
+        // 2. pdfinfo (poppler-utils), si disponible sur le serveur
+        if (function_exists('shell_exec')) {
+            $output = @shell_exec('pdfinfo ' . escapeshellarg($pdf_file) . ' 2>/dev/null');
+            if (is_string($output) && preg_match('/^Pages:\s+(\d+)/mi', $output, $m)) {
+                $counts[] = (int) $m[1];
+            }
+        }
+
+        // 3. Lecture du fichier en PHP pur (y compris les flux d'objets compressés)
+        $content = @file_get_contents($pdf_file);
+        if (is_string($content)) {
+            $raw_count = self::pdf_page_count_from_raw($content);
+            if ($raw_count > 0) {
+                $counts[] = $raw_count;
+            }
+        }
+
+        $pageCount = $counts ? max($counts) : 0;
+
+        if ($pageCount < 1) {
+            // Dernier recours : ancienne méthode
+            $imagick = new Imagick();
+            $imagick->readImage($pdf_file);
+            $pageCount = (int) $imagick->getNumberImages();
+            $imagick->clear();
+            $imagick->destroy();
+        }
+
+        \Log::info('pdf_page_count', ['file' => $pdf_file, 'counts' => $counts, 'retenu' => $pageCount]);
+
+        return max(1, $pageCount);
+    }
+
+    /**
+     * Compte les pages en lisant le contenu brut du PDF, sans outil externe.
+     *
+     * Les PDF récents (ex. export Word) rangent l'arbre des pages dans des flux
+     * d'objets compressés (/Type /ObjStm, FlateDecode) : on les décompresse avant
+     * de chercher le /Count du nœud /Pages racine.
+     * Retourne 0 si rien n'est trouvé.
+     */
+    protected static function pdf_page_count_from_raw(string $content): int
+    {
+        $texts = [$content];
+
+        // Décompresser uniquement les flux d'objets (/ObjStm), pas les images
+        $offset = 0;
+        while (preg_match('/\/Type\s*\/ObjStm\b/', $content, $m, PREG_OFFSET_CAPTURE, $offset)) {
+            $pos = $m[0][1];
+            $offset = $pos + strlen($m[0][0]);
+
+            $start = strpos($content, 'stream', $offset);
+            if ($start === false) {
+                break;
+            }
+            $start += strlen('stream');
+            // Le mot-clé "stream" est suivi de \r\n ou \n
+            if (substr($content, $start, 2) === "\r\n") {
+                $start += 2;
+            } elseif (isset($content[$start]) && ($content[$start] === "\n" || $content[$start] === "\r")) {
+                $start += 1;
+            }
+
+            $end = strpos($content, 'endstream', $start);
+            if ($end === false) {
+                break;
+            }
+
+            $decoded = @gzuncompress(rtrim(substr($content, $start, $end - $start), "\r\n"));
+            if ($decoded !== false) {
+                $texts[] = $decoded;
+            }
+            $offset = $end;
+        }
+
+        $max_count = 0;
+        $leaf_pages = 0;
+        foreach ($texts as $text) {
+            // Dictionnaires /Type /Pages (sans dictionnaire imbriqué), quel que soit l'ordre des clés
+            if (preg_match_all('/<<(?:(?!<<|>>).)*?\/Type\s*\/Pages\b(?:(?!<<|>>).)*?>>/s', $text, $dicts)) {
+                foreach ($dicts[0] as $dict) {
+                    if (preg_match('/\/Count\s+(\d+)/', $dict, $c)) {
+                        $max_count = max($max_count, (int) $c[1]);
+                    }
+                }
+            }
+            // Repli : nombre d'objets /Type /Page (feuilles)
+            $leaf_pages += preg_match_all('/\/Type\s*\/Page(?![a-zA-Z])/', $text);
+        }
+
+        return $max_count > 0 ? $max_count : $leaf_pages;
+    }
 
     /**
      * fill_pdf

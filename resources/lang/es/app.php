@@ -329,6 +329,8 @@ return [
     'declined' => 'Rechazado',
     'delete' => 'Eliminar',
     'delete_selected_tasks' => 'Eliminar tareas seleccionadas',
+    'delete_selected' => 'Eliminar la selección',
+    'display_all' => 'Mostrar todos',
     'demand_date' => 'Fecha de solicitud',
     'department' => 'Departamento',
     'department_description' => 'Elija un departamento para ver las formaciones disponibles',
@@ -1668,4 +1670,6 @@ return [
     "trainee" => "Aprendiz",
     "instructor" => "Instructor",
     "supervisor" => "Supervisor",
+    "open_in_new_tab" => "Abrir en una nueva pestaña",
+    "pdf_viewer_not_supported" => "Su navegador no puede mostrar archivos PDF. Descargue el PDF y ábralo para imprimirlo.",
 ];

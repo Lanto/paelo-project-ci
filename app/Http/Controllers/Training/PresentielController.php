@@ -114,8 +114,10 @@ class PresentielController extends Controller
     public function to_schedule(Request $request, $locale)
     {
         $per_page_options = [10, 25, 50, 100];
-        $per_page = (int) $request->input('per_page', 10);
-        if (!in_array($per_page, $per_page_options, true))
+        // « all » = afficher tous les résultats sur une seule page
+        $show_all = $request->input('per_page') === 'all';
+        $per_page = $show_all ? 'all' : (int) $request->input('per_page', 10);
+        if (!$show_all && !in_array($per_page, $per_page_options, true))
         {
             $per_page = 10;
         }
@@ -203,7 +205,7 @@ class PresentielController extends Controller
             ->orderBy('u.lname')
             ->orderBy('u.fname')
             ->orderBy('u.id')
-            ->paginate($per_page)
+            ->paginate($show_all ? 1000000 : $per_page)
             ->withQueryString();
 
         // Itinéraires de la page courante
@@ -696,7 +698,10 @@ class PresentielController extends Controller
                     if ($assign_training->user_form && $assign_training->user_form->id) {
                         $assign_training->user_form->delete();
                     }
+                    $removed_user_training_id = $assign_training->user_training_id;
                     $assign_training->delete();
+                    // Évite un user_training orphelin (présent dans le dossier, absent de la session)
+                    $this->delete_orphan_user_training($removed_user_training_id, $presentiel->id);
                 }
                 else
                 {
@@ -742,6 +747,58 @@ class PresentielController extends Controller
         }
 
         return redirect()->route('presentiel.view', [$locale, $presentiel_id])->with('success', __('message.successfully_registered'));
+    }
+
+    /**
+     * Supprime un user_training lié à une session présentielle quand plus aucun
+     * assigned_training ne le référence. Ne touche pas aux formations déjà
+     * attestées/certifiées ni à celles rattachées à une autre session.
+     */
+    private function delete_orphan_user_training($user_training_id, $presentiel_id)
+    {
+        if (!$user_training_id)
+        {
+            return;
+        }
+
+        $user_training = UserTraining::find($user_training_id);
+        if (!$user_training || (int) $user_training->presentiel_id !== (int) $presentiel_id)
+        {
+            return;
+        }
+        if ($user_training->attestation || $user_training->certification)
+        {
+            return;
+        }
+        if (AssignedTraining::where('user_training_id', $user_training->id)->exists())
+        {
+            return;
+        }
+
+        $user_training->delete();
+    }
+
+    /**
+     * Supprime les user_training encore rattachés à la session (sans assigned_training)
+     * avant la suppression de la session.
+     */
+    private function delete_session_user_trainings($presentiel)
+    {
+        $user_trainings = UserTraining::where('presentiel_id', $presentiel->id)
+            ->where('company_id', $presentiel->company_id)
+            ->get();
+        foreach ($user_trainings as $user_training)
+        {
+            if ($user_training->attestation || $user_training->certification)
+            {
+                continue;
+            }
+            if (AssignedTraining::where('user_training_id', $user_training->id)->exists())
+            {
+                continue;
+            }
+            $user_training->delete();
+        }
     }
 
     /**
@@ -1066,6 +1123,7 @@ class PresentielController extends Controller
             {
                 $training_cost->delete();
             }
+            $this->delete_session_user_trainings($presentiel);
             $presentiel->delete();
 
             return redirect()->route('presentiel.list', [$locale])->with('success', __('message.successfully_deleted'));
@@ -1148,6 +1206,7 @@ class PresentielController extends Controller
                 {
                     $training_cost->delete();
                 }
+                $this->delete_session_user_trainings($presentiel);
                 $presentiel->delete();
 
                 return redirect()->route('presentiel.list', [$locale])->with('success', __('message.successfully_deleted'));

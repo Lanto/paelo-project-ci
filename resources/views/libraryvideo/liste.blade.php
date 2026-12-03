@@ -148,7 +148,7 @@
                                 </div>
                             </td>
                             <td>{{ $location->display_order }}</td>
-                            <td>{{ $location->name }}</td>
+                            <td class="text-wrap" style="min-width: 200px; max-width: 350px; word-break: break-word;">{{ $location->name }}</td>
                             <td>{{ $location->department->name }}</td>
                             <td>{{ $location->work->name }}</td>
                             <td>{{ $location->date_creation }}</td>

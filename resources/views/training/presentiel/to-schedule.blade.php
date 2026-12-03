@@ -50,16 +50,17 @@ $locale = app()->getLocale();
                             @endforeach
                         </select>
                     </div>
-                    <div class="col-md-2">
-                        <select class="form-select" name="per_page" id="per_page">
+                    <div class="col-auto">
+                        <select class="form-select" name="per_page" id="per_page" style="width: auto;">
                             @foreach ($per_page_options as $option)
                             <option value="{{ $option }}" @selected($per_page == $option)>{{ $option }}</option>
                             @endforeach
+                            <option value="all" @selected($per_page === 'all')>{{ __('app.show_all') }}</option>
                         </select>
                     </div>
                     <input type="hidden" name="sort" id="ps-sort" value="{{ $sort }}" />
                     <input type="hidden" name="dir" id="ps-dir" value="{{ $dir }}" />
-                    <div class="col-md-2 d-flex gap-2">
+                    <div class="col-auto d-flex gap-2">
                         <a class="btn bg-danger-subtle text-danger" href="{{ route('presentiel.to-schedule', [$locale]) }}" title="{{ __('app.reset_filter') }}">
                             <i class="ti ti-filter-off fs-4"></i>
                         </a>
@@ -89,20 +90,63 @@ $locale = app()->getLocale();
 (function () {
     const form = document.getElementById('form-to-schedule');
     const results = document.getElementById('to-schedule-results');
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const submitIcon = submitBtn.innerHTML;
     let timer = null;
+    let controller = null;   // requête en cours (annulée si une nouvelle recherche part)
 
-    function load(url) {
-        fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
-            .then(r => r.text())
-            .then(html => { results.innerHTML = html; });
+    function setLoading(on) {
+        results.style.opacity = on ? '0.5' : '';
+        results.style.pointerEvents = on ? 'none' : '';
+        submitBtn.disabled = on;
+        submitBtn.innerHTML = on
+            ? '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>'
+            : submitIcon;
     }
 
+    function load(url) {
+        // Annule la requête précédente pour éviter qu'une réponse lente écrase la plus récente
+        if (controller) controller.abort();
+        controller = new AbortController();
+        const current = controller;
+        setLoading(true);
+
+        fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' }, signal: current.signal })
+            .then(function (r) {
+                // Session expirée : redirection vers la connexion
+                if (r.redirected && r.url.indexOf('/login') !== -1) { window.location.href = r.url; return null; }
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.text();
+            })
+            .then(function (html) {
+                if (html === null) return;
+                results.innerHTML = html;
+                // Garde les filtres dans l'URL (rechargement / retour arrière)
+                const u = new URL(url, window.location.href);
+                window.history.replaceState(null, '', window.location.pathname + u.search);
+            })
+            .catch(function (err) {
+                if (err.name === 'AbortError') return;
+                console.error('Erreur lors de la recherche :', err);
+                showAlert(@json(__('app.error_occurred')));
+            })
+            .finally(function () {
+                // Ne retire le loading que si c'est la dernière requête lancée
+                if (controller === current) { controller = null; setLoading(false); }
+            });
+    }
+
+    // Toute nouvelle recherche repart de la page 1 (le paramètre page n'est pas transmis)
     function search() {
+        clearTimeout(timer);
         const params = new URLSearchParams(new FormData(form));
         load(form.action + '?' + params.toString());
     }
 
-    form.addEventListener('submit', function (e) { e.preventDefault(); search(); });
+    // Utiliser onsubmit (et non addEventListener) : le script global lib/confirm-modal-dialog
+    // n'affiche pas son modal « Traitement en cours… » quand form.onsubmit est défini.
+    // Sinon ce modal reste bloqué, car la recherche AJAX ne recharge pas la page.
+    form.onsubmit = function (e) { e.preventDefault(); search(); return false; };
     document.getElementById('q').addEventListener('input', function () {
         clearTimeout(timer);
         timer = setTimeout(search, 300);
@@ -140,9 +184,22 @@ $locale = app()->getLocale();
     const btn = document.getElementById('ps-schedule-btn');
     const info = document.getElementById('ps-selection-info');
     const alertBox = document.getElementById('ps-selection-alert');
-    const selected = new Set();   // ids utilisateurs sélectionnés
-    let selTraining = null;       // formation de la sélection en cours
-    let selMax = 0;               // max_attendancy de cette formation (0 = illimité)
+    // Une ligne = un apprenant pour une formation : clé "formation:utilisateur"
+    // (un même apprenant peut attendre plusieurs formations).
+    const selected = new Set();   // clés sélectionnées, dans l'ordre de sélection
+
+    function keyOf(cb) { return cb.dataset.training + ':' + cb.dataset.user; }
+    function trainingOfKey(k) { return k.split(':')[0]; }
+    // Formation « active » : celle de la première ligne sélectionnée (comme la maquette)
+    function activeTraining() {
+        const first = selected.values().next().value;
+        return first === undefined ? null : trainingOfKey(first);
+    }
+    function countFor(training) {
+        let n = 0;
+        selected.forEach(function (k) { if (trainingOfKey(k) === String(training)) n++; });
+        return n;
+    }
 
     function showAlert(text) {
         alertBox.textContent = text;
@@ -151,52 +208,60 @@ $locale = app()->getLocale();
         showAlert.t = setTimeout(function () { alertBox.classList.add('d-none'); }, 4000);
     }
 
-    function boxes() { return results.querySelectorAll('.ps-check'); }
+    function boxes() { return Array.from(results.querySelectorAll('.ps-check')); }
 
     function refresh() {
-        boxes().forEach(function (cb) {
-            const sameTraining = !selTraining || cb.dataset.training === String(selTraining);
-            cb.checked = sameTraining && selected.has(cb.dataset.user);
-            cb.disabled = !sameTraining;
+        const active = activeTraining();
+        const rows = boxes();
+        rows.forEach(function (cb) {
+            cb.checked = selected.has(keyOf(cb));
+            cb.disabled = active !== null && cb.dataset.training !== active;
         });
+        // En-tête : coché = toutes les lignes ; indéterminé = une partie ; non coché = aucune
         const all = document.getElementById('ps-check-all');
         if (all) {
-            const usable = Array.from(boxes()).filter(function (cb) { return !cb.disabled; });
-            all.checked = usable.length > 0 && usable.every(function (cb) { return cb.checked; });
+            const nb = rows.filter(function (cb) { return cb.checked; }).length;
+            all.checked = rows.length > 0 && nb === rows.length;
+            all.indeterminate = nb > 0 && !all.checked;
         }
-        btn.disabled = selected.size === 0;
-        info.textContent = selected.size
-            ? selected.size + ' ' + msgs.count + (selMax > 0 ? ' / ' + selMax : '')
+        const n = active === null ? 0 : countFor(active);
+        const max = n && rows.length ? (parseInt((rows.find(function (cb) { return cb.dataset.training === active; }) || {dataset: {}}).dataset.max, 10) || 0) : 0;
+        btn.disabled = n === 0;
+        info.textContent = n
+            ? n + ' ' + msgs.count + (max > 0 ? ' / ' + max : '')
             : msgs.sameTraining;
     }
 
-    // Retourne false si l'ajout est refusé (max atteint)
+    // Retourne false si l'ajout est refusé (max atteint pour cette formation)
     function add(cb) {
-        if (selTraining && cb.dataset.training !== String(selTraining)) return false;
-        if (!selTraining) {
-            selTraining = cb.dataset.training;
-            selMax = parseInt(cb.dataset.max, 10) || 0;
-        }
-        if (selMax > 0 && selected.size >= selMax && !selected.has(cb.dataset.user)) {
-            showAlert(msgs.maxAttendancy.replace(':max', selMax));
+        const k = keyOf(cb);
+        if (selected.has(k)) return true;
+        const max = parseInt(cb.dataset.max, 10) || 0;
+        if (max > 0 && countFor(cb.dataset.training) >= max) {
+            showAlert(msgs.maxAttendancy.replace(':max', max));
             return false;
         }
-        selected.add(cb.dataset.user);
+        selected.add(k);
         return true;
     }
 
-    function remove(cb) {
-        selected.delete(cb.dataset.user);
-        if (!selected.size) { selTraining = null; selMax = 0; }
-    }
+    function remove(cb) { selected.delete(keyOf(cb)); }
 
     results.addEventListener('change', function (e) {
         const t = e.target;
         if (t.id === 'ps-check-all') {
-            boxes().forEach(function (cb) {
-                if (cb.disabled) return;
-                if (t.checked) { if (!add(cb)) return; } else { remove(cb); }
-            });
+            // Cycle (comme la maquette) : lignes visibles de la formation active (ou toutes si rien
+            // n'est sélectionné). Si elles sont toutes cochées, on les décoche ; sinon on les coche.
+            // Clic 1 : tout coché ; clics suivants : on retire une formation à la fois ; dernier : vide.
+            const active = activeTraining();
+            const target = boxes().filter(function (cb) { return active === null || cb.dataset.training === active; });
+            // Formation active « pleine » si toutes ses lignes sont cochées ou si son max est atteint
+            const activeMax = active !== null && target.length ? (parseInt(target[0].dataset.max, 10) || 0) : 0;
+            const allSelected = target.length > 0 && (
+                target.every(function (cb) { return selected.has(keyOf(cb)); })
+                || (activeMax > 0 && countFor(active) >= activeMax)
+            );
+            if (allSelected) { target.forEach(remove); } else { target.forEach(add); }
         } else if (t.classList.contains('ps-check')) {
             if (t.checked) { add(t); } else { remove(t); }
         } else {
@@ -209,10 +274,12 @@ $locale = app()->getLocale();
     new MutationObserver(refresh).observe(results, { childList: true });
 
     btn.addEventListener('click', function () {
-        if (!selected.size || !selTraining) return;
+        const active = activeTraining();
+        if (active === null) return;
         const params = new URLSearchParams();
-        params.set('training_id', selTraining);
-        selected.forEach(function (id) { params.append('trainees[]', id); });
+        params.set('training_id', active);
+        // Seuls les apprenants de la formation active sont planifiés
+        selected.forEach(function (k) { if (trainingOfKey(k) === active) params.append('trainees[]', k.split(':')[1]); });
         window.location.href = createUrl + '?' + params.toString();
     });
 

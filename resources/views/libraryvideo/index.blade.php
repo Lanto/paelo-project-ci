@@ -98,38 +98,10 @@
             <div class="card">
                 <div class="card-body">
                     <div class="container">
-                        <div class="row g-4">
-                            @foreach($libraryVideo as $libraryVideos)
-                            <div class="col-sm-6 col-xxl-4">
-                                <div class="card overflow-hidden rounded-2 border shadow-sm">
-                                    <img src="{{ $libraryVideos->image_url }}" 
-                                        alt="{{ __('menus.libraryVideos') }}" 
-                                        class="img-fluid card-img-top video-thumbnail">
-                                        <div class="position-relative">
-                                     <!--   <a href="javascript:void(0)" class="text-bg-primary rounded-circle p-2 text-white d-inline-flex position-absolute bottom-0 end-0 mb-n3 me-3"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#modal-dialog-category-tutorial-video"
-                                            data-video="{{ $libraryVideos->filename ? asset($libraryVideos->filename) : $libraryVideos->url }}">
-                                            <i class="ti ti-basket fs-4"></i>
-                                        </a> -->
-                                    </div>
-                                    <div class="card-body pt-3">
-                                        <h6 class="fw-semibold fs-5 mb-2">{{ $libraryVideos->name }}</h6>
-                                        <h6 class="fw-semibold fs-5 mb-2 text-primary">{{ __('users.department') }}: {{ $libraryVideos->department->name }}</h6>
-                                        <h6 class="fw-semibold fs-5 mb-2 text-secondary">{{ __('users.job') }}: {{ $libraryVideos->work->name }}</h6>
-                                        <a href="javascript:void(0)"
-                                            class="btn btn-outline-primary"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#modal-dialog-category-tutorial-video"
-                                            data-video="{{ $libraryVideos->filename ? asset($libraryVideos->filename) : $libraryVideos->url }}"
-                                            data-library-video-id="{{ $libraryVideos->id }}">
-                                            {{ __('videolibrary.view') }}
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                            @endforeach
+                        <div class="row g-4" id="video-cards" data-has-more="{{ $hasMore ? 1 : 0 }}" data-next-offset="{{ $nextOffset }}">
+                            @include('libraryvideo._cards')
                         </div>
+                        <div id="video-cards-sentinel" class="text-center py-3" style="min-height: 1px;"></div>
                     </div>
                 </div>
             </div>
@@ -167,17 +139,101 @@
     let startTime = null;
     let stopTime = null;
 
+    // Chargement différé des miniatures au scroll
     document.addEventListener('DOMContentLoaded', function() {
-        const watchButtons = document.querySelectorAll('a[data-bs-toggle="modal"]');
+        const container = document.getElementById('video-cards');
+        const sentinel = document.getElementById('video-cards-sentinel');
+        const hasIO = 'IntersectionObserver' in window;
+        let hasMore = container.dataset.hasMore === '1';
+        let nextOffset = parseInt(container.dataset.nextOffset, 10) || 0;
+        let loading = false;
+        let batchObserver = null;
+
+        const loadThumb = (img) => {
+            img.src = img.dataset.src;
+            img.removeAttribute('data-src');
+            img.classList.add('is-loading');
+            img.addEventListener('load', () => img.classList.remove('is-loading'), { once: true });
+            img.addEventListener('error', () => img.classList.remove('is-loading'), { once: true });
+        };
+
+        const thumbObserver = hasIO ? new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    loadThumb(entry.target);
+                    obs.unobserve(entry.target);
+                }
+            });
+        }, { rootMargin: '200px 0px' }) : null;
+
+        const observeThumbs = (root) => {
+            root.querySelectorAll('img.lazy-thumbnail[data-src]').forEach((img) => {
+                thumbObserver ? thumbObserver.observe(img) : loadThumb(img);
+            });
+        };
+
+        const loadNextBatch = async () => {
+            if (loading || !hasMore) return;
+            loading = true;
+            sentinel.innerHTML = '<div class="spinner-border spinner-border-sm text-primary" role="status"></div>';
+            try {
+                const params = new URLSearchParams(window.location.search);
+                params.set('offset', nextOffset);
+                const response = await fetch(`${window.location.pathname}?${params.toString()}`, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                });
+                if (!response.ok) throw new Error(response.status);
+                const data = await response.json();
+                const tmp = document.createElement('div');
+                tmp.innerHTML = data.html;
+                observeThumbs(tmp);
+                while (tmp.firstChild) container.appendChild(tmp.firstChild);
+                hasMore = data.has_more;
+                nextOffset = data.next_offset;
+            } catch (e) {
+                console.error('Erreur lors du chargement des vidéos :', e);
+                hasMore = false;
+            } finally {
+                loading = false;
+                sentinel.innerHTML = '';
+                if (!hasMore && batchObserver) batchObserver.disconnect();
+            }
+        };
+
+        // Charge le lot suivant quand la fin de la liste approche
+        if (hasIO) {
+            batchObserver = new IntersectionObserver((entries) => {
+                if (entries.some((e) => e.isIntersecting)) {
+                    loadNextBatch().then(() => {
+                        // Si le sentinel reste visible après l'ajout, ré-observer pour enchaîner
+                        if (hasMore) { batchObserver.unobserve(sentinel); batchObserver.observe(sentinel); }
+                    });
+                }
+            }, { rootMargin: '400px 0px' });
+        }
+
+        observeThumbs(document);
+        if (hasMore) {
+            if (batchObserver) {
+                batchObserver.observe(sentinel);
+            } else {
+                (async () => { while (hasMore) await loadNextBatch(); })();
+            }
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
         const videoElement = document.getElementById('tutorial-video');
         const youtubeFrame = document.getElementById('youtube-video');
         const modal = document.getElementById('modal-dialog-category-tutorial-video');
         let currentVideoId = null; // Variable pour stocker l'ID de la vidéo actuelle
 
-        watchButtons.forEach((button) => {
-            button.addEventListener('click', function() {
-                let videoUrl = this.getAttribute('data-video');
-                currentVideoId = this.getAttribute('data-library-video-id'); // Récupérer l'ID de la vidéo
+        document.addEventListener('click', function(event) {
+            const button = event.target.closest('a[data-bs-toggle="modal"]');
+            if (!button) return;
+            {
+                let videoUrl = button.getAttribute('data-video');
+                currentVideoId = button.getAttribute('data-library-video-id'); // Récupérer l'ID de la vidéo
 
                 // Vérifier si c'est un lien YouTube et convertir en URL d'intégration
                 if (videoUrl.includes('youtube.com') || videoUrl.includes('youtu.be')) {
@@ -197,7 +253,7 @@
                     youtubeFrame.style.display = 'none';
                     videoElement.style.display = 'block';
                 }
-            });
+            }
         });
 
         // Détecter l'ouverture du modal
@@ -275,6 +331,15 @@
         height: 200px;
         object-fit: cover;
         width: 100%;
+        background-color: #f1f3f5;
+    }
+
+    .video-thumbnail.is-loading {
+        opacity: 0.4;
+    }
+
+    .video-thumbnail {
+        transition: opacity .25s ease;
     }
 </style>
 
