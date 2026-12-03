@@ -765,8 +765,18 @@ class UserController extends Controller
 
             if (empty($validatedData['uid'])) {
                 $company_prefix = $this->getThreeFirstLetters($this->company->name);
-                $company_matric = str_pad($matricule->counter, 5, "0", STR_PAD_LEFT);
-                $validatedData['uid'] = $company_prefix . $company_matric;
+                do {
+                    $company_matric = str_pad($matricule->counter, 5, "0", STR_PAD_LEFT);
+                    $candidate = $company_prefix . $company_matric;
+                    $taken = User::where('company_id', $this->company->id)
+                        ->where('uid', $candidate)
+                        ->where('is_deleted', 0)
+                        ->exists();
+                    if ($taken) {
+                        $matricule->counter++;
+                    }
+                } while ($taken);
+                $validatedData['uid'] = $candidate;
             }
 
             unset($validatedData['role_id']);
@@ -3936,8 +3946,17 @@ private function formatTrainingsForPDF($trainings, $isPresentiel = false)
                 }
 
                 $company_prefix = $this->getThreeFirstLetters($company->name);
-                $company_matric = str_pad($matricule->counter, 5, "0", STR_PAD_LEFT);
-                $uid = $company_prefix . $company_matric;
+                do {
+                    $company_matric = str_pad($matricule->counter, 5, "0", STR_PAD_LEFT);
+                    $uid = $company_prefix . $company_matric;
+                    $taken = User::where('company_id', $this->user->company_id)
+                        ->where('uid', $uid)
+                        ->where('is_deleted', 0)
+                        ->exists();
+                    if ($taken) {
+                        $matricule->counter++;
+                    }
+                } while ($taken);
 
                 // Create user
                 $user = new User($validatedData);
