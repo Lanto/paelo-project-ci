@@ -329,9 +329,18 @@ class LockoutsController extends Controller
 
     public function print($locale, Lockouts $lockout)
     {
-        $linkedLockout = $lockout->linkedLockout;
+        $lockout->load([
+            'allItems',
+            'trades',
+            'notesPreparation',
+            'notesDeconsignation',
+            'linkedLockout.allItems',
+            'linkedLockout.trades',
+            'linkedLockout.notesPreparation',
+            'linkedLockout.notesDeconsignation',
+        ]);
 
-        // return view('lockouts.print', compact('lockout', 'linkedLockout'));
+        $linkedLockout = $lockout->linkedLockout;
 
         return Pdf::view('lockouts.print', compact('lockout', 'linkedLockout'))
             ->format('a4')
@@ -339,6 +348,7 @@ class LockoutsController extends Controller
             ->portrait()
             ->margins(16, 10, 10, 10)
             ->headerView('lockouts.print.pdf_header', compact('lockout', 'linkedLockout'))
+            ->withBrowsershot(fn ($browsershot) => $browsershot->disableJavascript())
             ->download();
     }
 

@@ -39,6 +39,7 @@
                         @include('lockouts.print._image', [
                             'src' => $device->icon?->icon,
                             'alt' => $device->icon?->description ?? '',
+                            'max' => 96,
                             'style' => 'max-width:28px; max-height:28px;',
                         ])
                         @include('lockouts.print._bilingual', [
@@ -62,6 +63,7 @@
                             @include('lockouts.print._image', [
                                 'src' => \App\Models\Devices::PUBLIC_STORAGE.$deviceImage,
                                 'alt' => $device->device_id,
+                                'max' => 96,
                                 'style' => 'max-width:42px; max-height:42px;',
                             ])
                         @endif
@@ -91,6 +93,7 @@
                                 'src' => $mechanism->icon,
                                 'alt' => $mechanism->type,
                                 'title' => $mechanism->title,
+                                'max' => 96,
                                 'style' => 'max-width:32px; max-height:32px;',
                             ])
                         @endif

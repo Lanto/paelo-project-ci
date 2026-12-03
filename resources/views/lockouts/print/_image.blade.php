@@ -1,5 +1,5 @@
 @php
-    $encodedSrc = \App\Support\LockoutPrintImage::src($src ?? null);
+    $encodedSrc = \App\Support\LockoutPrintImage::src($src ?? null, (int) ($max ?? 280));
 @endphp
 @if ($encodedSrc)
     <img

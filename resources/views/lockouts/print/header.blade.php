@@ -25,6 +25,7 @@
                 @include('lockouts.print._image', [
                     'src' => 'storage/'.$lockout->company->logo,
                     'alt' => $lockout->company->name,
+                    'max' => 160,
                     'style' => 'max-height:64px; width:auto;',
                 ])
             @endif
@@ -53,6 +54,7 @@
                 @include('lockouts.print._image', [
                     'src' => $lockout->equipment_image_filepath,
                     'alt' => $lockout->equipment_id,
+                    'max' => 280,
                     'style' => 'max-height:90px; max-width:140px;',
                 ])
             @endif

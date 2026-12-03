@@ -154,7 +154,7 @@
     <div class="row g-3">
         @forelse($workCards as $workCard)
             <div class="col-12 col-md-6 col-lg-4">
-                <div class="card shadow-lg h-100">
+                <div class="card shadow-lg h-100 position-relative">
                     <div class="card-body pb-0">
                         <div class="d-flex justify-content-between align-items-start mb-2">
                             <h5 class="card-title mb-0">
@@ -176,6 +176,15 @@
                         <p class="card-text mb-0"><strong>{{ __('work_card.supervisor') }} :</strong>
                             {{ $workCard->createdBy->fname . ' ' . $workCard->createdBy->lname }}</p>
                             <div class="d-flex justify-content-end">
+                                @if ($workCard->status === \App\Models\WorkCards::STATUS_LOCKED)
+                                    <a href="{{ route('work-card.print', ['locale' => app()->getLocale(), 'workCard' => $workCard]) }}"
+                                        target="_blank"
+                                        class="btn btn-secondary position-relative z-2"
+                                        aria-label="{{ __('app.print') }}">
+                                        <iconify-icon icon="tabler:printer"></iconify-icon>
+                                        <span class="d-none d-md-inline ms-2">{{ __('app.print') }}</span>
+                                    </a>
+                                @endif
                                 <a href="{{ route('work-card.complete', ['locale' => app()->getLocale(), 'workCard' => $workCard]) }}" class="stretched-link"></a>
                             </div>
                     </div>

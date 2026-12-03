@@ -3,12 +3,14 @@
     $answerValue = old('answers.'.$question->id.'.answer', $editableAnswer?->answer);
     $commentValue = old('answers.'.$question->id.'.comment', $editableAnswer?->comment);
     $showComment = $question->commentAppliesTo(is_string($answerValue) ? $answerValue : null);
-    $highlightClass = $question->is_highlighted ? 'border-warning border-2' : '';
+    $highlightClass = $question->is_highlighted ? 'bg-danger-subtle border-danger-subtle' : '';
 @endphp
 
 <div class="card mb-3 {{ $highlightClass }}"
     data-inspection-question
+    data-choice-feedback-root
     data-comment-trigger="{{ $question->comment_trigger }}"
+    data-highlighted="{{ $question->is_highlighted ? '1' : '0' }}"
     data-question-id="{{ $question->id }}">
     <div class="card-body">
         <div class="fw-semibold mb-3">
@@ -27,6 +29,7 @@
                     'answerValue' => $answerValue,
                     'commentValue' => $commentValue,
                     'showComment' => $showComment,
+                    'isHighlighted' => $question->is_highlighted,
                 ])
             </div>
             <div class="col-12 col-md-6">
@@ -38,6 +41,7 @@
                     'answerValue' => $answerValue,
                     'commentValue' => $commentValue,
                     'showComment' => $showComment,
+                    'isHighlighted' => $question->is_highlighted,
                 ])
             </div>
         </div>
