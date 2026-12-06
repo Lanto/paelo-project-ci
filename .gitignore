@@ -19,3 +19,4 @@ public/assets
 chmod_loop.sh
 .postman
 postman
+.env.testing
