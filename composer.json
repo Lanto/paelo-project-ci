@@ -6,28 +6,32 @@
     "license": "MIT",
     "require": {
         "php": "^8.2",
-        "barryvdh/laravel-dompdf": "^3.1",
-        "coconutcraig/laravel-postmark": "^3.3",
+        "barryvdh/laravel-dompdf": "^2.1",
         "endroid/qr-code": "^6.0",
-        "endroid/qr-code-bundle": "*",
         "laravel/framework": "^11.0",
+        "laravel/sanctum": "^4.2",
+        "laravel/socialite": "^5.24",
         "laravel/tinker": "^2.9",
-        "mpdf/mpdf": "^8.2",
-        "phpoffice/phpspreadsheet": "^3.6",
-        "spatie/laravel-pdf": "^1.5"
+        "phpoffice/phpspreadsheet": "^4.1",
+        "socialiteproviders/azureadb2c": "^4.5",
+        "socialiteproviders/manager": "^4.8",
+        "socialiteproviders/microsoft": "^4.7",
+        "socialiteproviders/microsoft-azure": "^5.2",
+        "stripe/stripe-php": "^17.6",
+        "vinkla/hashids": "^12.0"
     },
     "require-dev": {
-        "barryvdh/laravel-debugbar": "^3.14",
         "fakerphp/faker": "^1.23",
-        "kitloong/laravel-migrations-generator": "^7.0",
+        "kitloong/laravel-migrations-generator": "^7.4",
         "laravel/breeze": "^2.0",
         "laravel/pint": "^1.13",
         "laravel/sail": "^1.26",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.0",
-        "pestphp/pest": "^2.0",
-        "pestphp/pest-plugin-laravel": "^2.0",
-        "spatie/laravel-ignition": "^2.4"
+        "pestphp/pest": "^2.36",
+        "pestphp/pest-plugin-laravel": "^2.4",
+        "spatie/laravel-ignition": "^2.4",
+        "thedoctor0/laravel-factory-generator": "^1.4"
     },
     "autoload": {
         "psr-4": {
@@ -69,11 +73,10 @@
         "sort-packages": true,
         "allow-plugins": {
             "pestphp/pest-plugin": true,
-            "php-http/discovery": true,
-            "endroid/installer": true
+            "php-http/discovery": true
         },
-        "platform": {
-            "php": "8.2"
+        "audit": {
+            "block-insecure": false
         }
     },
     "minimum-stability": "stable",
