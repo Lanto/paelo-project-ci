@@ -61,8 +61,11 @@ jobs:
       - name: Generate application key
         run: php artisan key:generate
 
+      - name: Run migrations from schema dump
+        run: php artisan migrate:fresh
+
       - name: Run migrations
-        run: php artisan migrate --force
+        run: php artisan migrate
 
       #- name: Run Laravel Pint
       #  run: ./vendor/bin/pint --test
