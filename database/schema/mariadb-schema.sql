@@ -2005,7 +2005,7 @@ CREATE TABLE `routes` (
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `routes_before_insert` BEFORE INSERT ON `routes` FOR EACH ROW BEGIN
+/*!50003 CREATE*/ /*!50017 DEFINER=`sail`@`localhost`*/ /*!50003 TRIGGER `routes_before_insert` BEFORE INSERT ON `routes` FOR EACH ROW BEGIN
 
 	IF LEFT(NEW.uri, 1) != '/' THEN
     	SET NEW.uri = CONCAT('/', NEW.uri);
@@ -2737,7 +2737,7 @@ CREATE TABLE `training_modules` (
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `training_modules_before_insert` BEFORE INSERT ON `training_modules` FOR EACH ROW BEGIN
+/*!50003 CREATE*/ /*!50017 DEFINER=`sail`@`localhost`*/ /*!50003 TRIGGER `training_modules_before_insert` BEFORE INSERT ON `training_modules` FOR EACH ROW BEGIN
 
 	SET @max_order = (SELECT MAX(`order`) FROM training_modules WHERE training_id = NEW.training_id);
     SET NEW.order = IFNULL(@max_order, 0) + 1;
@@ -2824,7 +2824,7 @@ CREATE TABLE `training_selection` (
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `training_selection_before_insert` BEFORE INSERT ON `training_selection` FOR EACH ROW BEGIN
+/*!50003 CREATE*/ /*!50017 DEFINER=`sail`@`localhost`*/ /*!50003 TRIGGER `training_selection_before_insert` BEFORE INSERT ON `training_selection` FOR EACH ROW BEGIN
 
 	SET NEW.category_id = (SELECT category_id FROM training WHERE id = NEW.training_id);
 	
@@ -3437,7 +3437,7 @@ CREATE TABLE `users` (
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `update_layout_horizontal_new_user` AFTER INSERT ON `users` FOR EACH ROW BEGIN
+/*!50003 CREATE*/ /*!50017 DEFINER=`sail`@`localhost`*/ /*!50003 TRIGGER `update_layout_horizontal_new_user` AFTER INSERT ON `users` FOR EACH ROW BEGIN
     IF NEW.company_id = '69' THEN
         
         UPDATE users_settings 
@@ -3460,7 +3460,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `users_before_update` BEFORE UPDATE ON `users` FOR EACH ROW SET NEW.last_login = DATE(NEW.last_login_at) */;;
+/*!50003 CREATE*/ /*!50017 DEFINER=`sail`@`localhost`*/ /*!50003 TRIGGER `users_before_update` BEFORE UPDATE ON `users` FOR EACH ROW SET NEW.last_login = DATE(NEW.last_login_at) */;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
 /*!50003 SET character_set_client  = @saved_cs_client */ ;
@@ -3990,7 +3990,7 @@ CREATE TABLE `users_settings` (
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `users_settings_before_insert` BEFORE INSERT ON `users_settings` FOR EACH ROW BEGIN
+/*!50003 CREATE*/ /*!50017 DEFINER=`sail`@`localhost`*/ /*!50003 TRIGGER `users_settings_before_insert` BEFORE INSERT ON `users_settings` FOR EACH ROW BEGIN
     DECLARE v_company_id INT DEFAULT NULL;
 
     SELECT company_id INTO v_company_id
