@@ -61,7 +61,7 @@ jobs:
       - name: Generate application key
         run: php artisan key:generate
 
-      - name: Run migrations schema
+      - name: Run migrations from schema dump
         run: php artisan migrate:fresh
 
       - name: Run migrations
