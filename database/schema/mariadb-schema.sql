@@ -28,29 +28,6 @@ CREATE TABLE `activities` (
   CONSTRAINT `activities_ibfk_1` FOREIGN KEY (`assigned_training_id`) REFERENCES `assigned_training` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `activities_backup_20260922_1800`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `activities_backup_20260922_1800` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `name` varchar(255) DEFAULT NULL,
-  `assigned_training_id` int(11) NOT NULL,
-  `date` date DEFAULT NULL,
-  `type` varchar(10) DEFAULT NULL,
-  `completed` tinyint(1) NOT NULL DEFAULT 0,
-  `trainer_id` int(11) DEFAULT NULL,
-  `duration` int(11) DEFAULT NULL,
-  `status` varchar(255) DEFAULT NULL,
-  `notes` varchar(255) DEFAULT NULL,
-  `documents` text DEFAULT NULL,
-  `activity_presentiel_id` int(11) DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  PRIMARY KEY (`id`),
-  KEY `assigned_training_id` (`assigned_training_id`),
-  KEY `activity_presentiel_id` (`activity_presentiel_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `activities_presentiel`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -144,7 +121,7 @@ CREATE TABLE `api_clients` (
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `api_clients_client_id_unique` (`client_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `assigned_training`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -205,12 +182,12 @@ CREATE TABLE `assigned_training_backup_20260615` (
   `cert_date` date DEFAULT NULL,
   `attest_date` date DEFAULT NULL,
   `refresh_date` date DEFAULT NULL,
-  `comments` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `comments` text NOT NULL,
   `result` int(11) NOT NULL DEFAULT 0,
-  `status` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `status` varchar(30) NOT NULL,
   `training_passed` tinyint(4) NOT NULL,
   `user_training_id` int(11) DEFAULT NULL,
-  `documents` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `documents` text DEFAULT NULL,
   `training_demand_id` int(11) DEFAULT NULL,
   `presentiel_id` int(11) DEFAULT NULL,
   `training_group_id` int(11) DEFAULT NULL,
@@ -223,7 +200,7 @@ CREATE TABLE `assigned_training_backup_20260615` (
   `completed` tinyint(1) NOT NULL DEFAULT 0,
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `azure_connections`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -243,7 +220,7 @@ CREATE TABLE `azure_connections` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `azure_connections_company_id_unique` (`company_id`),
   KEY `azure_connections_enabled_index` (`enabled`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `azure_email_domains`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -257,7 +234,7 @@ CREATE TABLE `azure_email_domains` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `azure_email_domains_email_domain_unique` (`email_domain`),
   KEY `azure_email_domains_company_id_index` (`company_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `cache`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -329,8 +306,6 @@ CREATE TABLE `companies` (
   `approbation_process` tinyint(4) DEFAULT 0,
   `meeting_tile_visible` tinyint(1) NOT NULL DEFAULT 0,
   `inspection_tile_visible` int(11) NOT NULL DEFAULT 0,
-  `auto_reassign_training` int(11) NOT NULL DEFAULT 0,
-  `expiry_notify_user_ids` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`expiry_notify_user_ids`)),
   `code` varchar(20) DEFAULT NULL,
   `login_code` varchar(20) DEFAULT NULL,
   `custom_theme_colors` varchar(20) DEFAULT NULL,
@@ -361,21 +336,6 @@ CREATE TABLE `competency` (
   CONSTRAINT `competency_companies_fk` FOREIGN KEY (`company_id`) REFERENCES `companies` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `competency_backup`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `competency_backup` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `name` varchar(255) NOT NULL,
-  `prefix` varchar(100) NOT NULL,
-  `company_id` int(11) DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `competency` (`name`,`company_id`),
-  KEY `competency_companies_fk` (`company_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `competency_cards`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -383,11 +343,10 @@ CREATE TABLE `competency_cards` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `competency_name` varchar(255) NOT NULL,
   `training_service` varchar(255) NOT NULL,
-  `curriculum` varchar(255) DEFAULT NULL,
+  `curriculum` varchar(255) NOT NULL,
   `approved` tinyint(4) DEFAULT NULL,
   `company_id` int(11) NOT NULL,
   `approved_by` int(11) DEFAULT NULL,
-  `approvers` text DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
@@ -437,21 +396,7 @@ CREATE TABLE `contents` (
   KEY `fk_contents_companies` (`company_id`),
   KEY `fk_contents_created_by` (`created_by`),
   KEY `fk_contents_updated_by` (`updated_by`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `control_ways`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `control_ways` (
-  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-  `company_id` int(11) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  `deleted_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `fk_control_ways_company` (`company_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `departments`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -482,7 +427,7 @@ CREATE TABLE `device_icons` (
   `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `fk_device_icons_company` (`company_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `devices`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -512,7 +457,7 @@ CREATE TABLE `devices` (
   KEY `fk_mechanisms` (`mechanism_id`),
   KEY `fk_positions_decad` (`position_decad_id`),
   KEY `fk_devices_company` (`company_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `divisions`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -599,7 +544,7 @@ CREATE TABLE `energies` (
   `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `fk_energies_company` (`company_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `equipements`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -743,7 +688,7 @@ CREATE TABLE `form_images` (
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `form_images_form_id_foreign` (`form_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `forms`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -843,7 +788,7 @@ CREATE TABLE `inspection_components` (
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `inspection_components_location_id_position_index` (`location_id`,`position`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `inspection_details`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -857,7 +802,7 @@ CREATE TABLE `inspection_details` (
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `inspection_details_component_id_position_index` (`component_id`,`position`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `inspection_levels`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -871,7 +816,7 @@ CREATE TABLE `inspection_levels` (
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `inspection_levels_inspection_id_position_index` (`inspection_id`,`position`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `inspection_locations`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -885,7 +830,7 @@ CREATE TABLE `inspection_locations` (
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `inspection_locations_level_id_position_index` (`level_id`,`position`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `inspection_non_conformities`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -915,7 +860,7 @@ CREATE TABLE `inspection_non_conformities` (
   KEY `inspection_non_conformities_responsible_id_foreign` (`responsible_id`),
   KEY `inspection_non_conformities_resolved_by_id_foreign` (`resolved_by_id`),
   KEY `inspection_non_conformities_user_inspection_id_foreign` (`user_inspection_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `inspections`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -928,7 +873,7 @@ CREATE TABLE `inspections` (
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `inspections_company_id_foreign` (`company_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `instructions`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -943,7 +888,7 @@ CREATE TABLE `instructions` (
   `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `fk_instructions_company` (`company_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `instructors`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -958,104 +903,6 @@ CREATE TABLE `instructors` (
   `updated_at` date DEFAULT NULL,
   `created_at` date DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `itinerary_job_snapshot`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `itinerary_job_snapshot` (
-  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-  `company_id` bigint(20) unsigned NOT NULL,
-  `user_id` bigint(20) unsigned NOT NULL,
-  `job_training_group_id` bigint(20) unsigned NOT NULL,
-  `item_type` varchar(20) NOT NULL,
-  `item_id` bigint(20) unsigned NOT NULL,
-  `assigned_training_id` bigint(20) unsigned DEFAULT NULL,
-  `user_training_id` bigint(20) unsigned DEFAULT NULL,
-  `user_training_job_id` bigint(20) unsigned DEFAULT NULL,
-  `uid` varchar(50) DEFAULT NULL,
-  `lname` varchar(100) DEFAULT NULL,
-  `fname` varchar(100) DEFAULT NULL,
-  `username` varchar(100) DEFAULT NULL,
-  `person_id` varchar(50) DEFAULT NULL,
-  `email` varchar(190) DEFAULT NULL,
-  `email2` varchar(190) DEFAULT NULL,
-  `user_status` int(11) DEFAULT NULL,
-  `user_status_label` varchar(30) DEFAULT NULL,
-  `role_id` bigint(20) unsigned DEFAULT NULL,
-  `role_name` varchar(100) DEFAULT NULL,
-  `department_id` bigint(20) unsigned DEFAULT NULL,
-  `department_name` varchar(150) DEFAULT NULL,
-  `subdepartment_id` bigint(20) unsigned DEFAULT NULL,
-  `subdepartment_name` varchar(150) DEFAULT NULL,
-  `employer_id` bigint(20) unsigned DEFAULT NULL,
-  `employer_name` varchar(150) DEFAULT NULL,
-  `location_id` bigint(20) unsigned DEFAULT NULL,
-  `location_name` varchar(150) DEFAULT NULL,
-  `team_id` bigint(20) unsigned DEFAULT NULL,
-  `team_name` varchar(150) DEFAULT NULL,
-  `employe_category_id` bigint(20) unsigned DEFAULT NULL,
-  `employe_category_name` varchar(150) DEFAULT NULL,
-  `section_id` bigint(20) unsigned DEFAULT NULL,
-  `section_name` varchar(150) DEFAULT NULL,
-  `work_id` bigint(20) unsigned DEFAULT NULL,
-  `work_name` varchar(150) DEFAULT NULL,
-  `subjob_id` bigint(20) unsigned DEFAULT NULL,
-  `subjob_name` varchar(150) DEFAULT NULL,
-  `job_family_id` bigint(20) unsigned DEFAULT NULL,
-  `job_family_name` varchar(150) DEFAULT NULL,
-  `place_of_birth_id` bigint(20) unsigned DEFAULT NULL,
-  `place_of_birth_name` varchar(150) DEFAULT NULL,
-  `job_status` int(11) DEFAULT NULL,
-  `job_status_name` varchar(150) DEFAULT NULL,
-  `supervisor_ids` varchar(255) DEFAULT NULL,
-  `supervisor_names` varchar(500) DEFAULT NULL,
-  `sex` varchar(10) DEFAULT NULL,
-  `minority` tinyint(4) DEFAULT NULL,
-  `is_procedure_resp` tinyint(4) DEFAULT NULL,
-  `is_lockout_resp` tinyint(4) DEFAULT NULL,
-  `lang` varchar(10) DEFAULT NULL,
-  `datestart` date DEFAULT NULL,
-  `datestop` date DEFAULT NULL,
-  `dateofbirth` date DEFAULT NULL,
-  `seniority_date` date DEFAULT NULL,
-  `nas` varchar(50) DEFAULT NULL,
-  `port_attach_id` bigint(20) unsigned DEFAULT NULL,
-  `port_attach_name` varchar(150) DEFAULT NULL,
-  `itinerary_prefix` varchar(50) DEFAULT NULL,
-  `itinerary_name` varchar(190) DEFAULT NULL,
-  `itinerary_description` text DEFAULT NULL,
-  `itinerary_assigned_at` date DEFAULT NULL,
-  `itinerary_completed` tinyint(4) NOT NULL DEFAULT 0,
-  `item_prefix` varchar(50) DEFAULT NULL,
-  `item_name` varchar(255) DEFAULT NULL,
-  `category_id` bigint(20) unsigned DEFAULT NULL,
-  `category_name` varchar(150) DEFAULT NULL,
-  `platform_id` bigint(20) unsigned DEFAULT NULL,
-  `platform_name` varchar(100) DEFAULT NULL,
-  `type_id` varchar(30) DEFAULT NULL,
-  `progress_percent` decimal(5,2) DEFAULT NULL,
-  `progress_color` varchar(20) DEFAULT NULL,
-  `is_assigned` tinyint(4) NOT NULL DEFAULT 0,
-  `is_valid` tinyint(4) DEFAULT NULL,
-  `assigned_date` date DEFAULT NULL,
-  `due_date` date DEFAULT NULL,
-  `completion_date` date DEFAULT NULL,
-  `refresh_date` date DEFAULT NULL,
-  `snapshot_at` datetime NOT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_snapshot_line` (`company_id`,`user_id`,`job_training_group_id`,`item_type`,`item_id`),
-  KEY `idx_snapshot_company` (`company_id`),
-  KEY `idx_snapshot_user` (`user_id`),
-  KEY `idx_snapshot_itinerary` (`job_training_group_id`),
-  KEY `idx_snapshot_role` (`role_id`),
-  KEY `idx_snapshot_department` (`department_id`),
-  KEY `idx_snapshot_work` (`work_id`),
-  KEY `idx_snapshot_uid` (`uid`),
-  KEY `idx_snapshot_at` (`snapshot_at`),
-  KEY `idx_snapshot_item` (`item_type`,`item_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `job_batches`;
@@ -1107,7 +954,7 @@ CREATE TABLE `job_training_group_competency` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `job_training_group_competency_unique` (`job_training_group_id`,`competency_id`),
   KEY `jtgc_competency_fk` (`competency_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `job_training_selection`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -1209,7 +1056,7 @@ CREATE TABLE `library_video_history` (
   KEY `user_id` (`user_id`),
   KEY `library_video_id` (`library_video_id`),
   CONSTRAINT `library_video_history_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`),
-  CONSTRAINT `library_video_history_ibfk_2` FOREIGN KEY (`library_video_id`) REFERENCES `library_video` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+  CONSTRAINT `library_video_history_ibfk_2` FOREIGN KEY (`library_video_id`) REFERENCES `library_video` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `live_readings`;
@@ -1266,7 +1113,7 @@ CREATE TABLE `lockout_history` (
   KEY `lockout_history_object_reference_id_index` (`object`,`reference_id`),
   KEY `lockout_history_date_index` (`date`),
   KEY `lockout_history_action_index` (`action`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `lockout_items`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -1290,7 +1137,7 @@ CREATE TABLE `lockout_items` (
   KEY `lockout_items_position_cad_id_foreign` (`position_cad_id`),
   KEY `lockout_items_instruction_id_foreign` (`instruction_id`),
   KEY `lockout_items_mechanism_id_foreign` (`mechanism_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `lockout_note_verification`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -1308,7 +1155,7 @@ CREATE TABLE `lockout_note_verification` (
   KEY `lockout_note_verification_lockout_id_index` (`lockout_id`),
   KEY `lockout_note_verification_state_index` (`state`),
   KEY `lockout_note_verification_date_index` (`date`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `lockout_verifications`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -1327,7 +1174,7 @@ CREATE TABLE `lockout_verifications` (
   KEY `lockout_verifications_user_id_foreign` (`user_id`),
   KEY `lockout_verifications_lockout_id_user_id_index` (`lockout_id`,`user_id`),
   KEY `lockout_verifications_is_deleted_index` (`is_deleted`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `lockouts`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -1363,7 +1210,7 @@ CREATE TABLE `lockouts` (
   KEY `fk_lockouts_users_approved_by` (`approved_by`),
   KEY `fk_lockouts_companies` (`company_id`),
   KEY `lockouts_linked_lockout_id_foreign` (`linked_lockout_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `lockouts_notes`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -1379,7 +1226,7 @@ CREATE TABLE `lockouts_notes` (
   PRIMARY KEY (`id`),
   KEY `fk_lockouts_notes_lockouts` (`lockout_id`),
   KEY `fk_lockouts_notes_notes` (`note_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `lockouts_trades`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -1394,7 +1241,7 @@ CREATE TABLE `lockouts_trades` (
   PRIMARY KEY (`id`),
   KEY `fk_lockouts_trades_lockouts` (`lockout_id`),
   KEY `fk_lockouts_trades_trades` (`trade_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `logs`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -1412,7 +1259,7 @@ CREATE TABLE `logs` (
   KEY `logs_user_id_time_index` (`user_id`,`time`),
   KEY `logs_activity_type_index` (`activity_type`),
   KEY `object_id` (`object_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `matricule`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -1438,7 +1285,7 @@ CREATE TABLE `mechanisms` (
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `fk_mechanisms_companies` (`company_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `meeting_activities`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -1449,7 +1296,7 @@ CREATE TABLE `meeting_activities` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `meeting_report_theme`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -1463,7 +1310,7 @@ CREATE TABLE `meeting_report_theme` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `meeting_report_theme_meeting_report_id_meeting_theme_id_unique` (`meeting_report_id`,`meeting_theme_id`),
   KEY `meeting_report_theme_meeting_theme_id_foreign` (`meeting_theme_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `meeting_report_user`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -1477,7 +1324,7 @@ CREATE TABLE `meeting_report_user` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `meeting_report_user_meeting_report_id_user_id_unique` (`meeting_report_id`,`user_id`),
   KEY `meeting_report_user_user_id_foreign` (`user_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `meeting_reports`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -1497,7 +1344,7 @@ CREATE TABLE `meeting_reports` (
   KEY `meeting_reports_meeting_id_foreign` (`meeting_id`),
   KEY `meeting_reports_meeting_activity_id_foreign` (`meeting_activity_id`),
   KEY `meeting_reports_created_by_foreign` (`created_by`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `meeting_themes`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -1508,7 +1355,7 @@ CREATE TABLE `meeting_themes` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `meetings`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -1519,7 +1366,7 @@ CREATE TABLE `meetings` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `menus`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -1605,20 +1452,6 @@ CREATE TABLE `modules` (
   CONSTRAINT `modules_companies_fk` FOREIGN KEY (`company_id`) REFERENCES `companies` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `nomadis_staging`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `nomadis_staging` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `matricule_id` varchar(255) NOT NULL,
-  `fname` varchar(255) NOT NULL,
-  `lname` varchar(255) NOT NULL,
-  `email` varchar(255) DEFAULT NULL,
-  `email2` varchar(255) DEFAULT NULL,
-  `birthdate` date DEFAULT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `notes`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -1633,7 +1466,7 @@ CREATE TABLE `notes` (
   `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `fk_notes_companies` (`company_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `notifications`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -1650,21 +1483,7 @@ CREATE TABLE `notifications` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `parkings`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `parkings` (
-  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-  `company_id` int(11) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  `deleted_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `fk_parkings_company` (`company_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `password_reset_tokens`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -1689,20 +1508,6 @@ CREATE TABLE `permissions` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `permits`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `permits` (
-  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-  `company_id` int(11) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  `deleted_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `fk_permits_company` (`company_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `personal_access_tokens`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -1721,7 +1526,7 @@ CREATE TABLE `personal_access_tokens` (
   UNIQUE KEY `personal_access_tokens_token_unique` (`token`),
   KEY `personal_access_tokens_tokenable_type_tokenable_id_index` (`tokenable_type`,`tokenable_id`),
   KEY `personal_access_tokens_expires_at_index` (`expires_at`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `place_of_birth`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -1771,7 +1576,7 @@ CREATE TABLE `positions` (
   `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `fk_positions_company` (`company_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `presentiel`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -1873,15 +1678,6 @@ CREATE TABLE `report_v2_configs` (
   `user_id` bigint(20) unsigned NOT NULL,
   `name` varchar(191) NOT NULL,
   `mode` varchar(191) NOT NULL DEFAULT 'instant',
-  `recipient` varchar(191) DEFAULT NULL,
-  `frequency` varchar(191) DEFAULT NULL,
-  `delivery_day` varchar(191) DEFAULT NULL,
-  `format` varchar(191) NOT NULL DEFAULT 'pdf_csv',
-  `period_mode` varchar(191) NOT NULL DEFAULT 'previous',
-  `cumulative_start` date DEFAULT NULL,
-  `is_active` tinyint(1) NOT NULL DEFAULT 0,
-  `next_run_at` timestamp NULL DEFAULT NULL,
-  `last_run_at` timestamp NULL DEFAULT NULL,
   `params` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`params`)),
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
@@ -1903,20 +1699,6 @@ CREATE TABLE `reports` (
   KEY `company_id` (`company_id`),
   CONSTRAINT `reports_ibfk_1` FOREIGN KEY (`company_id`) REFERENCES `companies` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `risks`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `risks` (
-  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-  `company_id` int(11) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  `deleted_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `fk_risks_company` (`company_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `roles`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -2005,7 +1787,7 @@ CREATE TABLE `routes` (
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50003 TRIGGER `routes_before_insert` BEFORE INSERT ON `routes` FOR EACH ROW BEGIN
+/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `routes_before_insert` BEFORE INSERT ON `routes` FOR EACH ROW BEGIN
 
 	IF LEFT(NEW.uri, 1) != '/' THEN
     	SET NEW.uri = CONCAT('/', NEW.uri);
@@ -2017,20 +1799,6 @@ DELIMITER ;
 /*!50003 SET character_set_client  = @saved_cs_client */ ;
 /*!50003 SET character_set_results = @saved_cs_results */ ;
 /*!50003 SET collation_connection  = @saved_col_connection */ ;
-DROP TABLE IF EXISTS `rules`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `rules` (
-  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-  `company_id` int(11) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  `deleted_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `fk_rules_company` (`company_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `sections`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -2127,7 +1895,7 @@ CREATE TABLE `sub_jobs` (
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `sub_jobs_company_id_foreign` (`company_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `subdepartments`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -2231,7 +1999,7 @@ CREATE TABLE `time_banks` (
   PRIMARY KEY (`id`),
   KEY `time_banks_company_id_foreign` (`company_id`),
   KEY `time_banks_time_bank_group_id_foreign` (`time_bank_group_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `time_banks_groups`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -2246,21 +2014,7 @@ CREATE TABLE `time_banks_groups` (
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `time_banks_groups_company_id_foreign` (`company_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `tools`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `tools` (
-  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-  `company_id` int(11) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  `deleted_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `fk_tools_company` (`company_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `track_record`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -2347,7 +2101,7 @@ CREATE TABLE `trades` (
   `company_id` int(11) NOT NULL,
   PRIMARY KEY (`id`),
   KEY `fk_trades_company` (`company_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `trainers`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -2380,8 +2134,6 @@ CREATE TABLE `training` (
   `rev` varchar(16) DEFAULT NULL,
   `course_id` int(11) DEFAULT NULL,
   `department_id` int(11) NOT NULL DEFAULT 0,
-  `section_id` bigint(20) unsigned DEFAULT NULL,
-  `work_id` bigint(20) unsigned DEFAULT NULL,
   `subdepartment_id` int(11) DEFAULT NULL,
   `location_id` int(11) DEFAULT NULL,
   `image` varchar(255) DEFAULT NULL,
@@ -2737,7 +2489,7 @@ CREATE TABLE `training_modules` (
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50003 TRIGGER `training_modules_before_insert` BEFORE INSERT ON `training_modules` FOR EACH ROW BEGIN
+/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `training_modules_before_insert` BEFORE INSERT ON `training_modules` FOR EACH ROW BEGIN
 
 	SET @max_order = (SELECT MAX(`order`) FROM training_modules WHERE training_id = NEW.training_id);
     SET NEW.order = IFNULL(@max_order, 0) + 1;
@@ -2824,7 +2576,7 @@ CREATE TABLE `training_selection` (
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50003 TRIGGER `training_selection_before_insert` BEFORE INSERT ON `training_selection` FOR EACH ROW BEGIN
+/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `training_selection_before_insert` BEFORE INSERT ON `training_selection` FOR EACH ROW BEGIN
 
 	SET NEW.category_id = (SELECT category_id FROM training WHERE id = NEW.training_id);
 	
@@ -2976,7 +2728,6 @@ CREATE TABLE `user_forms` (
   `signature_i` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `signature_s` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `is_submitted` tinyint(4) NOT NULL DEFAULT 0,
-  `trainee_can_view` tinyint(1) NOT NULL DEFAULT 0,
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `is_archived` tinyint(4) NOT NULL DEFAULT 0,
@@ -3016,7 +2767,7 @@ CREATE TABLE `user_inspection_details` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `user_inspection_detail_unique` (`user_inspection_id`,`inspection_detail_id`),
   KEY `user_inspection_details_inspection_detail_id_foreign` (`inspection_detail_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `user_inspections`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -3038,7 +2789,7 @@ CREATE TABLE `user_inspections` (
   PRIMARY KEY (`id`),
   KEY `user_inspections_inspection_id_foreign` (`inspection_id`),
   KEY `user_inspections_user_id_inspection_id_index` (`user_id`,`inspection_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `user_report_tasks`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -3129,10 +2880,9 @@ CREATE TABLE `user_training` (
   `notification` tinyint(4) NOT NULL DEFAULT 0,
   `notification30` tinyint(1) NOT NULL DEFAULT 0,
   `notification0` tinyint(1) NOT NULL DEFAULT 0,
-  `prev_attestations` text DEFAULT NULL,
+  `prev_attestations` varchar(512) DEFAULT NULL,
   `documents` text DEFAULT NULL,
   `trainer_documents` text DEFAULT NULL,
-  `booklet_attestor_trainer_id` bigint(20) unsigned DEFAULT NULL,
   `refresh_date` date DEFAULT NULL,
   `platform_id` int(11) NOT NULL DEFAULT 1,
   `training_group_id` int(11) DEFAULT NULL,
@@ -3147,8 +2897,6 @@ CREATE TABLE `user_training` (
   `form_id` int(11) NOT NULL DEFAULT 0,
   `reassigned` tinyint(1) NOT NULL DEFAULT 0,
   `expired` tinyint(4) DEFAULT NULL,
-  `trainer_expiry_notify_30` tinyint(4) NOT NULL DEFAULT 0,
-  `trainer_expiry_notify_1` tinyint(4) NOT NULL DEFAULT 0,
   `signature` text DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
@@ -3207,7 +2955,7 @@ CREATE TABLE `user_training_backup_20260615` (
   `signature` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `user_training_group`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -3437,7 +3185,7 @@ CREATE TABLE `users` (
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50003 TRIGGER `update_layout_horizontal_new_user` AFTER INSERT ON `users` FOR EACH ROW BEGIN
+/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `update_layout_horizontal_new_user` AFTER INSERT ON `users` FOR EACH ROW BEGIN
     IF NEW.company_id = '69' THEN
         
         UPDATE users_settings 
@@ -3451,501 +3199,6 @@ DELIMITER ;
 /*!50003 SET character_set_client  = @saved_cs_client */ ;
 /*!50003 SET character_set_results = @saved_cs_results */ ;
 /*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50003 TRIGGER `users_before_update` BEFORE UPDATE ON `users` FOR EACH ROW SET NEW.last_login = DATE(NEW.last_login_at) */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-DROP TABLE IF EXISTS `users_backup_20260721`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `users_backup_20260721` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `microsoft_id` varchar(191) DEFAULT NULL,
-  `azure_id` varchar(255) DEFAULT NULL,
-  `uid` varchar(64) NOT NULL DEFAULT '',
-  `fname` varchar(60) NOT NULL,
-  `lname` varchar(60) NOT NULL,
-  `username` varchar(64) NOT NULL DEFAULT '',
-  `password` char(64) NOT NULL DEFAULT '',
-  `password_ref` varchar(64) DEFAULT NULL,
-  `name` varchar(255) NOT NULL DEFAULT '',
-  `email_verified_at` timestamp NULL DEFAULT NULL,
-  `remember_token` char(100) NOT NULL DEFAULT '',
-  `microsoft_token` text DEFAULT NULL,
-  `microsoft_refresh_token` text DEFAULT NULL,
-  `microsoft_token_expires_at` timestamp NULL DEFAULT NULL,
-  `authkey` char(50) DEFAULT NULL,
-  `authkey_expiry` int(11) NOT NULL DEFAULT 0,
-  `password_reset_token` varchar(255) DEFAULT NULL,
-  `status` smallint(6) NOT NULL DEFAULT 0,
-  `email` varchar(255) DEFAULT NULL,
-  `email2` varchar(255) DEFAULT NULL,
-  `ref` varchar(255) NOT NULL,
-  `lang` varchar(2) NOT NULL DEFAULT 'fr',
-  `company_id` int(11) DEFAULT NULL,
-  `lockout_role` varchar(191) DEFAULT NULL,
-  `department_id` int(11) DEFAULT NULL,
-  `work_id` int(11) DEFAULT NULL,
-  `sex` tinyint(1) DEFAULT NULL,
-  `datestart` tinytext DEFAULT NULL,
-  `datestop` tinytext DEFAULT NULL,
-  `division` int(11) DEFAULT NULL,
-  `subdepartment_id` int(11) DEFAULT NULL,
-  `employer_id` int(11) DEFAULT NULL,
-  `location_id` int(11) DEFAULT NULL,
-  `section_id` int(11) DEFAULT NULL,
-  `minority` tinyint(1) DEFAULT NULL,
-  `job_status` int(11) DEFAULT NULL,
-  `avatar` varchar(255) DEFAULT NULL,
-  `dateofbirth` tinytext DEFAULT NULL,
-  `person_id` varchar(64) DEFAULT NULL,
-  `password_plain` varchar(64) DEFAULT NULL,
-  `logins` int(11) NOT NULL DEFAULT 0,
-  `cat1` int(11) NOT NULL DEFAULT 0,
-  `cat2` int(11) NOT NULL DEFAULT 0,
-  `cat3` int(11) NOT NULL DEFAULT 0,
-  `cat4` int(11) NOT NULL DEFAULT 0,
-  `cat5` int(11) NOT NULL DEFAULT 0,
-  `cat6` int(11) NOT NULL DEFAULT 0,
-  `cat7` int(11) NOT NULL DEFAULT 0,
-  `cat8` int(11) NOT NULL DEFAULT 0,
-  `cat9` int(11) NOT NULL DEFAULT 0,
-  `iscontractor` tinyint(1) NOT NULL DEFAULT 0,
-  `nas` int(3) DEFAULT NULL,
-  `cross_id` int(11) NOT NULL DEFAULT 0,
-  `use_automatic_matricule` tinyint(4) DEFAULT NULL,
-  `stripe_session_id` varchar(128) DEFAULT NULL,
-  `stripe_session_users` text DEFAULT NULL,
-  `team_id` int(11) DEFAULT NULL,
-  `is_procedure_resp` tinyint(1) NOT NULL DEFAULT 0,
-  `is_lockout_resp` tinyint(1) NOT NULL DEFAULT 0,
-  `access_demande_courriel` varchar(64) DEFAULT NULL,
-  `access_contact_courriel` varchar(64) DEFAULT NULL,
-  `access_traininggroup` int(11) DEFAULT NULL,
-  `access_traininggroup_done` tinyint(1) NOT NULL DEFAULT 0,
-  `access_traininggroup_date` date DEFAULT NULL,
-  `stripe_customer_id` varchar(64) DEFAULT NULL,
-  `employe_category_id` int(11) DEFAULT NULL,
-  `place_of_birth_id` int(11) DEFAULT NULL,
-  `is_deleted` tinyint(4) NOT NULL DEFAULT 0,
-  `failed_logins` int(11) NOT NULL DEFAULT 0,
-  `goal_resp_level` enum('PRINCIPALE','CHEF','') DEFAULT NULL,
-  `capterra_review` tinyint(4) NOT NULL DEFAULT 0,
-  `capterra_review_date` date DEFAULT NULL,
-  `security_question_id` int(11) NOT NULL DEFAULT 0,
-  `security_answer` varchar(255) DEFAULT NULL,
-  `last_login` date DEFAULT NULL,
-  `is_adminreq` tinyint(1) NOT NULL DEFAULT 0,
-  `port_attach_id` int(11) DEFAULT NULL,
-  `adress` varchar(255) DEFAULT NULL,
-  `phone_number` varchar(50) DEFAULT NULL,
-  `position` varchar(255) DEFAULT NULL,
-  `emergency_contact` varchar(255) DEFAULT NULL,
-  `emergency_phone_number` varchar(50) DEFAULT NULL,
-  `supervisor` varchar(255) DEFAULT NULL,
-  `subjob_id` int(11) DEFAULT NULL,
-  `last_login_at` datetime DEFAULT NULL,
-  `last_login_ip` varchar(20) DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  `seniority_date` date DEFAULT NULL,
-  `job_family_id` int(11) DEFAULT NULL,
-  `unblock_code` int(11) NOT NULL DEFAULT 0,
-  `unblock_code_time` timestamp NULL DEFAULT NULL,
-  `temporary_log` tinyint(4) DEFAULT NULL,
-  `creator_id` varchar(64) DEFAULT NULL,
-  `validator_id` varchar(64) DEFAULT NULL,
-  `validate_date` tinytext DEFAULT NULL,
-  `authorizer` varchar(64) DEFAULT NULL,
-  `approval_responsible` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`approval_responsible`)),
-  `authorize_date` tinytext DEFAULT NULL,
-  `userID` varchar(64) DEFAULT NULL,
-  `first_login` tinyint(1) NOT NULL DEFAULT 1,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `authkey` (`authkey`),
-  UNIQUE KEY `ref` (`ref`,`company_id`,`is_deleted`) USING BTREE,
-  UNIQUE KEY `users_azure_id_unique` (`azure_id`) USING BTREE,
-  UNIQUE KEY `users_microsoft_id_unique` (`microsoft_id`),
-  KEY `users_companies_fk` (`company_id`),
-  KEY `users_subdepts_fk` (`subdepartment_id`),
-  KEY `users_locations_fk` (`location_id`),
-  KEY `users_jobs_fk` (`work_id`),
-  KEY `users_employers_fk` (`employer_id`),
-  KEY `users_sections_fk` (`section_id`),
-  KEY `users_ibfk_1` (`department_id`),
-  KEY `employe_category_id` (`employe_category_id`),
-  KEY `place_of_birth_id` (`place_of_birth_id`),
-  KEY `user_id_2` (`uid`,`company_id`,`is_deleted`) USING BTREE,
-  KEY `idx_users_location_company` (`location_id`,`company_id`,`is_deleted`,`status`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `users_backup_20260730`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `users_backup_20260730` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `microsoft_id` varchar(191) DEFAULT NULL,
-  `azure_id` varchar(255) DEFAULT NULL,
-  `uid` varchar(64) NOT NULL DEFAULT '',
-  `fname` varchar(60) NOT NULL,
-  `lname` varchar(60) NOT NULL,
-  `username` varchar(64) NOT NULL DEFAULT '',
-  `password` char(64) NOT NULL DEFAULT '',
-  `password_ref` varchar(64) DEFAULT NULL,
-  `name` varchar(255) NOT NULL DEFAULT '',
-  `email_verified_at` timestamp NULL DEFAULT NULL,
-  `remember_token` char(100) NOT NULL DEFAULT '',
-  `microsoft_token` text DEFAULT NULL,
-  `microsoft_refresh_token` text DEFAULT NULL,
-  `microsoft_token_expires_at` timestamp NULL DEFAULT NULL,
-  `authkey` char(50) DEFAULT NULL,
-  `authkey_expiry` int(11) NOT NULL DEFAULT 0,
-  `password_reset_token` varchar(255) DEFAULT NULL,
-  `status` smallint(6) NOT NULL DEFAULT 0,
-  `email` varchar(255) DEFAULT NULL,
-  `email2` varchar(255) DEFAULT NULL,
-  `ref` varchar(255) NOT NULL,
-  `lang` varchar(2) NOT NULL DEFAULT 'fr',
-  `company_id` int(11) DEFAULT NULL,
-  `lockout_role` varchar(191) DEFAULT NULL,
-  `department_id` int(11) DEFAULT NULL,
-  `work_id` int(11) DEFAULT NULL,
-  `sex` tinyint(1) DEFAULT NULL,
-  `datestart` tinytext DEFAULT NULL,
-  `datestop` tinytext DEFAULT NULL,
-  `division` int(11) DEFAULT NULL,
-  `subdepartment_id` int(11) DEFAULT NULL,
-  `employer_id` int(11) DEFAULT NULL,
-  `location_id` int(11) DEFAULT NULL,
-  `section_id` int(11) DEFAULT NULL,
-  `minority` tinyint(1) DEFAULT NULL,
-  `job_status` int(11) DEFAULT NULL,
-  `avatar` varchar(255) DEFAULT NULL,
-  `dateofbirth` tinytext DEFAULT NULL,
-  `person_id` varchar(64) DEFAULT NULL,
-  `password_plain` varchar(64) DEFAULT NULL,
-  `logins` int(11) NOT NULL DEFAULT 0,
-  `cat1` int(11) NOT NULL DEFAULT 0,
-  `cat2` int(11) NOT NULL DEFAULT 0,
-  `cat3` int(11) NOT NULL DEFAULT 0,
-  `cat4` int(11) NOT NULL DEFAULT 0,
-  `cat5` int(11) NOT NULL DEFAULT 0,
-  `cat6` int(11) NOT NULL DEFAULT 0,
-  `cat7` int(11) NOT NULL DEFAULT 0,
-  `cat8` int(11) NOT NULL DEFAULT 0,
-  `cat9` int(11) NOT NULL DEFAULT 0,
-  `iscontractor` tinyint(1) NOT NULL DEFAULT 0,
-  `nas` int(3) DEFAULT NULL,
-  `cross_id` int(11) NOT NULL DEFAULT 0,
-  `use_automatic_matricule` tinyint(4) DEFAULT NULL,
-  `stripe_session_id` varchar(128) DEFAULT NULL,
-  `stripe_session_users` text DEFAULT NULL,
-  `team_id` int(11) DEFAULT NULL,
-  `is_procedure_resp` tinyint(1) NOT NULL DEFAULT 0,
-  `is_lockout_resp` tinyint(1) NOT NULL DEFAULT 0,
-  `access_demande_courriel` varchar(64) DEFAULT NULL,
-  `access_contact_courriel` varchar(64) DEFAULT NULL,
-  `access_traininggroup` int(11) DEFAULT NULL,
-  `access_traininggroup_done` tinyint(1) NOT NULL DEFAULT 0,
-  `access_traininggroup_date` date DEFAULT NULL,
-  `stripe_customer_id` varchar(64) DEFAULT NULL,
-  `employe_category_id` int(11) DEFAULT NULL,
-  `place_of_birth_id` int(11) DEFAULT NULL,
-  `is_deleted` tinyint(4) NOT NULL DEFAULT 0,
-  `failed_logins` int(11) NOT NULL DEFAULT 0,
-  `goal_resp_level` enum('PRINCIPALE','CHEF','') DEFAULT NULL,
-  `capterra_review` tinyint(4) NOT NULL DEFAULT 0,
-  `capterra_review_date` date DEFAULT NULL,
-  `security_question_id` int(11) NOT NULL DEFAULT 0,
-  `security_answer` varchar(255) DEFAULT NULL,
-  `last_login` date DEFAULT NULL,
-  `is_adminreq` tinyint(1) NOT NULL DEFAULT 0,
-  `port_attach_id` int(11) DEFAULT NULL,
-  `adress` varchar(255) DEFAULT NULL,
-  `phone_number` varchar(50) DEFAULT NULL,
-  `position` varchar(255) DEFAULT NULL,
-  `emergency_contact` varchar(255) DEFAULT NULL,
-  `emergency_phone_number` varchar(50) DEFAULT NULL,
-  `supervisor` varchar(255) DEFAULT NULL,
-  `subjob_id` int(11) DEFAULT NULL,
-  `last_login_at` datetime DEFAULT NULL,
-  `last_login_ip` varchar(20) DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  `seniority_date` date DEFAULT NULL,
-  `job_family_id` int(11) DEFAULT NULL,
-  `unblock_code` int(11) NOT NULL DEFAULT 0,
-  `unblock_code_time` timestamp NULL DEFAULT NULL,
-  `temporary_log` tinyint(4) DEFAULT NULL,
-  `creator_id` varchar(64) DEFAULT NULL,
-  `validator_id` varchar(64) DEFAULT NULL,
-  `validate_date` tinytext DEFAULT NULL,
-  `authorizer` varchar(64) DEFAULT NULL,
-  `approval_responsible` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`approval_responsible`)),
-  `authorize_date` tinytext DEFAULT NULL,
-  `userID` varchar(64) DEFAULT NULL,
-  `first_login` tinyint(1) NOT NULL DEFAULT 1,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `authkey` (`authkey`),
-  UNIQUE KEY `ref` (`ref`,`company_id`,`is_deleted`) USING BTREE,
-  UNIQUE KEY `users_azure_id_unique` (`azure_id`) USING BTREE,
-  UNIQUE KEY `users_microsoft_id_unique` (`microsoft_id`),
-  KEY `users_companies_fk` (`company_id`),
-  KEY `users_subdepts_fk` (`subdepartment_id`),
-  KEY `users_locations_fk` (`location_id`),
-  KEY `users_jobs_fk` (`work_id`),
-  KEY `users_employers_fk` (`employer_id`),
-  KEY `users_sections_fk` (`section_id`),
-  KEY `users_ibfk_1` (`department_id`),
-  KEY `employe_category_id` (`employe_category_id`),
-  KEY `place_of_birth_id` (`place_of_birth_id`),
-  KEY `user_id_2` (`uid`,`company_id`,`is_deleted`) USING BTREE,
-  KEY `idx_users_location_company` (`location_id`,`company_id`,`is_deleted`,`status`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `users_backup_20260929`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `users_backup_20260929` (
-  `id` int(11) NOT NULL DEFAULT 0,
-  `microsoft_id` varchar(191) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `azure_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `uid` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
-  `fname` varchar(60) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `lname` varchar(60) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `username` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
-  `password` char(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
-  `password_ref` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
-  `email_verified_at` timestamp NULL DEFAULT NULL,
-  `remember_token` char(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
-  `microsoft_token` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `microsoft_refresh_token` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `microsoft_token_expires_at` timestamp NULL DEFAULT NULL,
-  `authkey` char(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `authkey_expiry` int(11) NOT NULL DEFAULT 0,
-  `password_reset_token` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `status` smallint(6) NOT NULL DEFAULT 0,
-  `email` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `email2` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `ref` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `lang` varchar(2) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'fr',
-  `company_id` int(11) DEFAULT NULL,
-  `lockout_role` varchar(191) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `department_id` int(11) DEFAULT NULL,
-  `work_id` int(11) DEFAULT NULL,
-  `sex` tinyint(1) DEFAULT NULL,
-  `datestart` tinytext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `datestop` tinytext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `division` int(11) DEFAULT NULL,
-  `subdepartment_id` int(11) DEFAULT NULL,
-  `employer_id` int(11) DEFAULT NULL,
-  `location_id` int(11) DEFAULT NULL,
-  `section_id` int(11) DEFAULT NULL,
-  `minority` tinyint(1) DEFAULT NULL,
-  `job_status` int(11) DEFAULT NULL,
-  `avatar` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `dateofbirth` tinytext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `person_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `password_plain` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `logins` int(11) NOT NULL DEFAULT 0,
-  `cat1` int(11) NOT NULL DEFAULT 0,
-  `cat2` int(11) NOT NULL DEFAULT 0,
-  `cat3` int(11) NOT NULL DEFAULT 0,
-  `cat4` int(11) NOT NULL DEFAULT 0,
-  `cat5` int(11) NOT NULL DEFAULT 0,
-  `cat6` int(11) NOT NULL DEFAULT 0,
-  `cat7` int(11) NOT NULL DEFAULT 0,
-  `cat8` int(11) NOT NULL DEFAULT 0,
-  `cat9` int(11) NOT NULL DEFAULT 0,
-  `iscontractor` tinyint(1) NOT NULL DEFAULT 0,
-  `nas` int(3) DEFAULT NULL,
-  `cross_id` int(11) NOT NULL DEFAULT 0,
-  `use_automatic_matricule` tinyint(4) DEFAULT NULL,
-  `stripe_session_id` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `stripe_session_users` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `team_id` int(11) DEFAULT NULL,
-  `is_procedure_resp` tinyint(1) NOT NULL DEFAULT 0,
-  `is_lockout_resp` tinyint(1) NOT NULL DEFAULT 0,
-  `access_demande_courriel` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `access_contact_courriel` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `access_traininggroup` int(11) DEFAULT NULL,
-  `access_traininggroup_done` tinyint(1) NOT NULL DEFAULT 0,
-  `access_traininggroup_date` date DEFAULT NULL,
-  `stripe_customer_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `employe_category_id` int(11) DEFAULT NULL,
-  `place_of_birth_id` int(11) DEFAULT NULL,
-  `is_deleted` tinyint(4) NOT NULL DEFAULT 0,
-  `failed_logins` int(11) NOT NULL DEFAULT 0,
-  `goal_resp_level` enum('PRINCIPALE','CHEF','') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `capterra_review` tinyint(4) NOT NULL DEFAULT 0,
-  `capterra_review_date` date DEFAULT NULL,
-  `security_question_id` int(11) NOT NULL DEFAULT 0,
-  `security_answer` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `last_login` date DEFAULT NULL,
-  `is_adminreq` tinyint(1) NOT NULL DEFAULT 0,
-  `port_attach_id` int(11) DEFAULT NULL,
-  `adress` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `phone_number` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `position` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `emergency_contact` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `emergency_phone_number` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `supervisor` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `subjob_id` int(11) DEFAULT NULL,
-  `last_login_at` datetime DEFAULT NULL,
-  `last_login_ip` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  `seniority_date` date DEFAULT NULL,
-  `job_family_id` int(11) DEFAULT NULL,
-  `unblock_code` int(11) NOT NULL DEFAULT 0,
-  `unblock_code_time` timestamp NULL DEFAULT NULL,
-  `temporary_log` tinyint(4) DEFAULT NULL,
-  `creator_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `validator_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `validate_date` tinytext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `authorizer` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `approval_responsible` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`approval_responsible`)),
-  `authorize_date` tinytext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `userID` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `first_login` tinyint(1) NOT NULL DEFAULT 1
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `users_backup_20261119`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `users_backup_20261119` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `microsoft_id` varchar(191) DEFAULT NULL,
-  `azure_id` varchar(255) DEFAULT NULL,
-  `uid` varchar(64) NOT NULL DEFAULT '',
-  `fname` varchar(60) NOT NULL,
-  `lname` varchar(60) NOT NULL,
-  `username` varchar(64) NOT NULL DEFAULT '',
-  `password` char(64) NOT NULL DEFAULT '',
-  `password_ref` varchar(64) DEFAULT NULL,
-  `name` varchar(255) NOT NULL DEFAULT '',
-  `email_verified_at` timestamp NULL DEFAULT NULL,
-  `remember_token` char(100) NOT NULL DEFAULT '',
-  `microsoft_token` text DEFAULT NULL,
-  `microsoft_refresh_token` text DEFAULT NULL,
-  `microsoft_token_expires_at` timestamp NULL DEFAULT NULL,
-  `authkey` char(50) DEFAULT NULL,
-  `authkey_expiry` int(11) NOT NULL DEFAULT 0,
-  `password_reset_token` varchar(255) DEFAULT NULL,
-  `status` smallint(6) NOT NULL DEFAULT 0,
-  `email` varchar(255) DEFAULT NULL,
-  `email2` varchar(255) DEFAULT NULL,
-  `ref` varchar(255) NOT NULL,
-  `lang` varchar(2) NOT NULL DEFAULT 'fr',
-  `company_id` int(11) DEFAULT NULL,
-  `lockout_role` varchar(191) DEFAULT NULL,
-  `department_id` int(11) DEFAULT NULL,
-  `work_id` int(11) DEFAULT NULL,
-  `sex` tinyint(1) DEFAULT NULL,
-  `datestart` tinytext DEFAULT NULL,
-  `datestop` tinytext DEFAULT NULL,
-  `division` int(11) DEFAULT NULL,
-  `subdepartment_id` int(11) DEFAULT NULL,
-  `employer_id` int(11) DEFAULT NULL,
-  `location_id` int(11) DEFAULT NULL,
-  `section_id` int(11) DEFAULT NULL,
-  `minority` tinyint(1) DEFAULT NULL,
-  `job_status` int(11) DEFAULT NULL,
-  `avatar` varchar(255) DEFAULT NULL,
-  `dateofbirth` tinytext DEFAULT NULL,
-  `person_id` varchar(64) DEFAULT NULL,
-  `password_plain` varchar(64) DEFAULT NULL,
-  `logins` int(11) NOT NULL DEFAULT 0,
-  `cat1` int(11) NOT NULL DEFAULT 0,
-  `cat2` int(11) NOT NULL DEFAULT 0,
-  `cat3` int(11) NOT NULL DEFAULT 0,
-  `cat4` int(11) NOT NULL DEFAULT 0,
-  `cat5` int(11) NOT NULL DEFAULT 0,
-  `cat6` int(11) NOT NULL DEFAULT 0,
-  `cat7` int(11) NOT NULL DEFAULT 0,
-  `cat8` int(11) NOT NULL DEFAULT 0,
-  `cat9` int(11) NOT NULL DEFAULT 0,
-  `iscontractor` tinyint(1) NOT NULL DEFAULT 0,
-  `nas` int(3) DEFAULT NULL,
-  `cross_id` int(11) NOT NULL DEFAULT 0,
-  `use_automatic_matricule` tinyint(4) DEFAULT NULL,
-  `stripe_session_id` varchar(128) DEFAULT NULL,
-  `stripe_session_users` text DEFAULT NULL,
-  `team_id` int(11) DEFAULT NULL,
-  `is_procedure_resp` tinyint(1) NOT NULL DEFAULT 0,
-  `is_lockout_resp` tinyint(1) NOT NULL DEFAULT 0,
-  `access_demande_courriel` varchar(64) DEFAULT NULL,
-  `access_contact_courriel` varchar(64) DEFAULT NULL,
-  `access_traininggroup` int(11) DEFAULT NULL,
-  `access_traininggroup_done` tinyint(1) NOT NULL DEFAULT 0,
-  `access_traininggroup_date` date DEFAULT NULL,
-  `stripe_customer_id` varchar(64) DEFAULT NULL,
-  `employe_category_id` int(11) DEFAULT NULL,
-  `place_of_birth_id` int(11) DEFAULT NULL,
-  `is_deleted` tinyint(4) NOT NULL DEFAULT 0,
-  `failed_logins` int(11) NOT NULL DEFAULT 0,
-  `goal_resp_level` enum('PRINCIPALE','CHEF','') DEFAULT NULL,
-  `capterra_review` tinyint(4) NOT NULL DEFAULT 0,
-  `capterra_review_date` date DEFAULT NULL,
-  `security_question_id` int(11) NOT NULL DEFAULT 0,
-  `security_answer` varchar(255) DEFAULT NULL,
-  `last_login` date DEFAULT NULL,
-  `is_adminreq` tinyint(1) NOT NULL DEFAULT 0,
-  `port_attach_id` int(11) DEFAULT NULL,
-  `adress` varchar(255) DEFAULT NULL,
-  `phone_number` varchar(50) DEFAULT NULL,
-  `position` varchar(255) DEFAULT NULL,
-  `emergency_contact` varchar(255) DEFAULT NULL,
-  `emergency_phone_number` varchar(50) DEFAULT NULL,
-  `supervisor` varchar(255) DEFAULT NULL,
-  `subjob_id` int(11) DEFAULT NULL,
-  `last_login_at` datetime DEFAULT NULL,
-  `last_login_ip` varchar(20) DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  `seniority_date` date DEFAULT NULL,
-  `job_family_id` int(11) DEFAULT NULL,
-  `unblock_code` int(11) NOT NULL DEFAULT 0,
-  `unblock_code_time` timestamp NULL DEFAULT NULL,
-  `temporary_log` tinyint(4) DEFAULT NULL,
-  `creator_id` varchar(64) DEFAULT NULL,
-  `validator_id` varchar(64) DEFAULT NULL,
-  `validate_date` tinytext DEFAULT NULL,
-  `authorizer` varchar(64) DEFAULT NULL,
-  `approval_responsible` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`approval_responsible`)),
-  `authorize_date` tinytext DEFAULT NULL,
-  `userID` varchar(64) DEFAULT NULL,
-  `first_login` tinyint(1) NOT NULL DEFAULT 1,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `authkey` (`authkey`),
-  UNIQUE KEY `ref` (`ref`,`company_id`,`is_deleted`) USING BTREE,
-  UNIQUE KEY `users_azure_id_unique` (`azure_id`) USING BTREE,
-  UNIQUE KEY `users_microsoft_id_unique` (`microsoft_id`),
-  KEY `users_companies_fk` (`company_id`),
-  KEY `users_subdepts_fk` (`subdepartment_id`),
-  KEY `users_locations_fk` (`location_id`),
-  KEY `users_jobs_fk` (`work_id`),
-  KEY `users_employers_fk` (`employer_id`),
-  KEY `users_sections_fk` (`section_id`),
-  KEY `users_ibfk_1` (`department_id`),
-  KEY `employe_category_id` (`employe_category_id`),
-  KEY `place_of_birth_id` (`place_of_birth_id`),
-  KEY `user_id_2` (`uid`,`company_id`,`is_deleted`) USING BTREE,
-  KEY `idx_users_location_company` (`location_id`,`company_id`,`is_deleted`,`status`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `users_roles`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -3990,7 +3243,7 @@ CREATE TABLE `users_settings` (
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50003 TRIGGER `users_settings_before_insert` BEFORE INSERT ON `users_settings` FOR EACH ROW BEGIN
+/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `users_settings_before_insert` BEFORE INSERT ON `users_settings` FOR EACH ROW BEGIN
     DECLARE v_company_id INT DEFAULT NULL;
 
     SELECT company_id INTO v_company_id
@@ -4007,20 +3260,6 @@ DELIMITER ;
 /*!50003 SET character_set_client  = @saved_cs_client */ ;
 /*!50003 SET character_set_results = @saved_cs_results */ ;
 /*!50003 SET collation_connection  = @saved_col_connection */ ;
-DROP TABLE IF EXISTS `vehicles`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `vehicles` (
-  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-  `company_id` int(11) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  `deleted_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `fk_vehicles_company` (`company_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `visitor_registrations`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -4038,29 +3277,6 @@ CREATE TABLE `visitor_registrations` (
   PRIMARY KEY (`id`),
   KEY `user_id` (`user_id`),
   CONSTRAINT `visitor_registrations_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `work_cards`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `work_cards` (
-  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-  `created_by` int(11) DEFAULT NULL,
-  `quart` tinyint(1) NOT NULL DEFAULT 0,
-  `affected_to` int(11) DEFAULT NULL,
-  `status` varchar(191) NOT NULL DEFAULT 'draft',
-  `company_id` int(11) DEFAULT NULL,
-  `department_id` int(11) DEFAULT NULL,
-  `subdepartment_id` int(11) DEFAULT NULL,
-  `deleted_at` timestamp NULL DEFAULT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `work_cards_created_by_foreign` (`created_by`),
-  KEY `work_cards_affected_to_foreign` (`affected_to`),
-  KEY `work_cards_company_id_foreign` (`company_id`),
-  KEY `work_cards_department_id_foreign` (`department_id`),
-  KEY `work_cards_subdepartment_id_foreign` (`subdepartment_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `work_statuses`;
@@ -4098,3 +3314,111 @@ CREATE TABLE `works` (
 /*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (1,'0001_01_01_000000_create_users_table',1);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (2,'0001_01_01_000001_create_cache_table',1);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (3,'0001_01_01_000002_create_jobs_table',1);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (4,'2024_10_07_184955_create_mechanisms_table',2);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (5,'2024_10_07_184958_add_foreign_keys_to_mechanisms_table',2);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (6,'2024_10_15_142019_create_notes_table',2);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (7,'2024_10_15_155201_add_foreign_keys_to_notes_tables',2);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (8,'2024_10_16_130700_create_trades_table',2);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (9,'2024_10_16_150531_create_energies_table',2);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10,'2024_10_16_183337_create_positions_table',2);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (11,'2024_10_20_133136_create_instructions_table',2);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (12,'2024_10_20_134352_create_device_icons_table',2);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (13,'2024_10_22_174955_create_devices_table',2);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (14,'2024_10_22_194923_alter_mechanisms_table',2);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (15,'2024_10_22_195135_alter_mechanisms_table_add_timestamp',2);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (16,'2024_10_23_121421_rename_column_icon_to_devices_table',2);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (17,'2024_10_23_121700_rename_column_relation_to_devices_table',2);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (18,'2024_10_23_133116_create_lockouts_table',2);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (19,'2024_10_30_154436_create_lockout_trades_table',2);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (20,'2024_11_01_090211_create_lockouts_notes_table',2);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (21,'2024_11_01_090408_create_lockouts_devices_table',2);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (22,'2024_11_19_132912_drop_lockouts_devices_table',2);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (23,'2024_11_19_133258_create_lockout_items_table',2);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (24,'2024_12_16_072246_rename_company_to_company_id',3);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (25,'2024_12_17_183606_device_icons_rename_company_to_company_id',4);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (26,'2024_12_17_183749_energies_rename_company_to_company_id',4);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (27,'2024_12_17_183850_positions_rename_company_to_company_id',4);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (28,'2024_12_17_184010_instructions_rename_company_to_company_id',4);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (29,'2025_05_30_073922_add_following_training_column_to_training_table',5);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000000,'2023_07_15_000000_add_unblock_code_to_users_table',6);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000001,'2024_03_19_000000_add_linked_lockout_id_to_lockouts_table',7);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000002,'2024_03_20_000000_add_approvers_to_employer_documents_table',7);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000003,'2025_12_11_125814_add_trainer_documents_to_user_training_table',8);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000004,'2025_12_01_074732_add_meeting_tile_visible_to_companies_table',9);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000005,'2025_12_10_122021_create_inspection_levels_table',10);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000006,'2025_12_10_123826_create_inspection_locations_table',11);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000007,'2025_12_10_125439_create_inspection_components_table',12);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000008,'2025_12_10_130908_create_inspection_details_table',13);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000009,'2025_12_10_132929_create_inspections_table',14);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000010,'2025_12_10_132946_add_inspection_id_to_inspection_levels_table',15);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000011,'2025_12_10_140502_add_is_column_to_inspection_details_table',16);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000012,'2025_12_10_140839_rename_is_column_to_is_conform_in_inspection_details_table',17);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000013,'2025_11_17_000001_add_multimodal_form_field_type',18);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000014,'2025_11_24_120000_create_form_images_table',19);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000015,'2025_11_25_000001_create_meetings_table',20);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000016,'2025_11_25_000002_create_meeting_activities_table',21);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000017,'2025_11_25_000003_create_meeting_reports_table',22);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000018,'2025_10_14_000001_add_microsoft_fields_to_users_table',23);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000019,'2025_10_28_161409_create_notifications_table',24);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000020,'2025_09_14_184809_create_lockoutnoteverification_table',25);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000021,'2025_09_14_213549_add_lockout_role_to_users_table',26);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000022,'2025_09_16_073810_create_lockout_history_table',27);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000023,'2025_09_16_133116_add_foreign_keys_to_contents_table',28);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000024,'2025_01_27_000000_add_is_archived_to_meeting_reports_table',29);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000025,'2025_01_27_100000_add_created_by_to_meeting_reports_table',30);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000026,'2025_08_26_063705_create_subjobs_table',31);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000027,'2025_08_31_210241_create_lockout_verifications_table',32);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000028,'2025_08_31_212135_add_deleted_at_to_lockout_verifications_table',33);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000029,'2026_01_20_125355_create_user_inspection_details_table',34);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000030,'2025_12_20_000000_create_user_inspections_table',35);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000031,'2025_12_15_131339_create_inspection_non_conformities_table',36);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000032,'2025_12_15_132734_add_detail_name_to_inspection_non_conformities_table',37);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000033,'2025_12_19_135512_create_meeting_themes_table',38);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000034,'2025_12_19_140854_create_meeting_report_theme_table',39);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000035,'2025_12_23_171826_create_api_clients_table',40);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000036,'2025_12_23_174928_create_personal_access_tokens_table',41);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000037,'2026_01_09_145559_add_inspection_tile_visible_to_companies_table',42);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000038,'2026_01_20_124237_add_user_inspection_id_to_inspection_non_conformities_table',43);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000039,'2026_01_20_125503_migrate_is_conform_to_user_inspection_details_and_remove_from_inspection_details',44);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000040,'2026_02_19_081504_add_employee_name_and_inspection_date_to_user_inspections_table',45);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000041,'2026_02_19_132759_add_position_to_inspection_levels_table',46);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000042,'2026_02_20_110854_add_position_to_inspection_locations_table',47);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000043,'2026_02_20_121809_add_position_to_inspection_components_table',48);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000044,'2026_02_20_122641_add_position_to_inspection_details_table',49);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000045,'2026_02_06_155233_add_company_id_to_inspections_table',50);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000046,'2026_03_26_000000_add_soft_deletes_to_user_inspections_table',51);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000047,'2026_03_24_000000_add_periodicity_to_user_inspections_table',52);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000048,'2026_03_24_175924_add_expiration_date_to_user_inspections_table',53);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000049,'2026_04_21_000000_add_xapi_support_to_track_record',54);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000050,'2026_04_28_000001_create_azure_connections_table',55);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000051,'2026_04_28_000002_create_azure_email_domains_table',56);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000052,'2026_05_02_110705_create_time_banks_table',57);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000053,'2026_05_04_164600_add_approval_responsible_to_users_table',58);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000054,'2026_05_07_131551_create_time_banks_groups_table',59);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000055,'2026_05_07_131847_add_time_bank_group_id_to_time_banks_table',60);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000056,'2025_06_30_000000_create_logs_table',61);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000057,'2025_08_13_174143_create_work_statuses_table',61);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000058,'2025_09_16_133115_create_contents_table',61);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000059,'2025_09_16_133300_remove_is_active_from_contents_table',61);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000060,'2025_09_16_133500_add_qr_code_to_contents_table',61);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000061,'2025_09_30_124001_add_background_image_to_contents_table',61);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000062,'2025_09_30_131802_add_access_token_to_contents_table',61);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000063,'2025_10_17_143828_add_training_copy_menu_item',61);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000064,'2025_10_27_103739_create_forbidden_routes_table',61);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000065,'2025_12_29_030036_create_personal_access_tokens_table',61);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000066,'2026_03_17_000000_add_is_archived_to_modules_table',61);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000067,'2026_03_19_000000_add_proof_of_success_menu_item',61);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000068,'2026_05_14_120000_create_job_training_group_competency_table',61);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000069,'2026_05_18_000001_add_email_uniqueness_flags_to_azure_connections',61);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000070,'2026_05_18_091449_add_performance_indexes_itinerary_job',61);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000071,'2026_05_26_000000_add_contractor_assign_to_job_training_group_table',61);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000072,'2026_05_26_000001_add_contractor_assign_to_training_group_table',61);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000073,'2026_05_28_200000_add_contractor_assign_to_job_training_group_table',61);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000074,'2026_05_28_200001_create_job_training_group_competency_table',61);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000075,'2026_08_03_000001_remove_duplicate_admin_view_entries',62);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000076,'2026_08_24_000000_create_report_v2_configs_table',63);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000077,'2026_08_28_090000_create_strainer_operators_table',64);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (10000078,'2026_08_28_090100_add_strainer_operators_menu_item',65);
