@@ -72,9 +72,18 @@ jobs:
       - name: Install Composer dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
 
-      - name: Audit Composer dependencies
-        continue-on-error: true
-        run: composer audit --locked
+      - name: Audit Composer dependencies (warning only)
+        run: |
+          set -o pipefail
+          composer audit --locked --format=plain | tee audit.log || {
+            echo "::warning title=Composer Audit::Des vulnérabilités PHP ont été détectées (voir logs de l'étape)."
+            {
+              echo "### Audit Composer (avertissement)"
+              echo '```text'
+              cat audit.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          }
 
       - name: Generate application key
         run: php artisan key:generate
