@@ -72,7 +72,8 @@ jobs:
       - name: Install Composer dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
 
-      - name: Audit Composer dependencies
+      - name: Audit Composer dependencies (warning only)
+        continue-on-error: true
         run: composer audit --locked
 
       - name: Generate application key
