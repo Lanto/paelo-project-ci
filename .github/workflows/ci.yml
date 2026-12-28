@@ -1,4 +1,4 @@
-name: CI Laravel
+name: CI Laravel PAELO
 
 on:
   push:
@@ -71,19 +71,57 @@ jobs:
 
       - name: Install Composer dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
-
-      - name: Audit Composer dependencies (warning only)
+      
+      - name: Audit Composer Security
+        shell: bash
         run: |
-          set -o pipefail
-          composer audit --locked --format=plain | tee audit.log || {
-            echo "::warning title=Composer Audit::Des vulnérabilités PHP ont été détectées (voir logs de l'étape)."
+          AUDIT_LOG="$(mktemp)"
+
+          if composer audit --locked --format=json > "$AUDIT_LOG" 2>&1; then
+            AUDIT_STATUS=0
+          else
+            AUDIT_STATUS=$?
+          fi
+
+          if ! jq -e 'type == "object" and (.advisories | type == "object")' "$AUDIT_LOG" >/dev/null 2>&1; then
+            echo "::warning title=Composer Audit::Impossible d'analyser le résultat de l'audit."
             {
-              echo "### Audit Composer (avertissement)"
+              echo "### ⚠️ Composer Audit"
               echo '```text'
-              cat audit.log
+              cat "$AUDIT_LOG"
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
-          }
+            rm -f "$AUDIT_LOG"
+            exit 0
+          fi
+
+          CRITICAL=$(jq '[.advisories[]?[]? | select((.severity // "" | ascii_downcase) == "critical")] | length' "$AUDIT_LOG")
+          HIGH=$(jq '[.advisories[]?[]? | select((.severity // "" | ascii_downcase) == "high")] | length' "$AUDIT_LOG")
+          MEDIUM=$(jq '[.advisories[]?[]? | select((.severity // "" | ascii_downcase) == "medium")] | length' "$AUDIT_LOG")
+          LOW=$(jq '[.advisories[]?[]? | select((.severity // "" | ascii_downcase) == "low")] | length' "$AUDIT_LOG")
+          TOTAL=$((CRITICAL + HIGH + MEDIUM + LOW))
+
+          {
+            echo "### 🔐 Composer Security Audit"
+            echo ""
+            echo "| Severity | Vulnerabilities |"
+            echo "|---|---:|"
+            echo "| 🔴 Critical | **$CRITICAL** |"
+            echo "| 🟠 High | **$HIGH** |"
+            echo "| 🟡 Medium | **$MEDIUM** |"
+            echo "| 🔵 Low | **$LOW** |"
+            echo "| **Total** | **$TOTAL** |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$CRITICAL" -gt 0 ]; then
+            echo "::error title=CRITICAL SECURITY ALERT::${CRITICAL} critical, ${HIGH} high, ${MEDIUM} medium, ${LOW} low. Total: ${TOTAL} vulnerabilities."
+          elif [ "$TOTAL" -gt 0 ] || [ "$AUDIT_STATUS" -ne 0 ]; then
+            echo "::warning title=Composer Security Warning::${CRITICAL} critical, ${HIGH} high, ${MEDIUM} medium, ${LOW} low. Total: ${TOTAL} vulnerabilities."
+          else
+            echo "Composer audit passed: no known vulnerabilities."
+          fi
+
+          rm -f "$AUDIT_LOG"
 
       - name: Generate application key
         run: php artisan key:generate
@@ -98,10 +136,10 @@ jobs:
           key: ${{ runner.os }}-phpstan-${{ github.sha }}
           restore-keys: |
             ${{ runner.os }}-phpstan-
-      
+
       # - name: Run Laravel Pint
       #   run: ./vendor/bin/pint --test
-      #
+      
       # - name: Run Static Analysis (PHPStan / Larastan)
       #   run: ./vendor/bin/phpstan analyse --error-format=github
 
