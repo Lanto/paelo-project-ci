@@ -71,34 +71,26 @@ jobs:
 
       - name: Install Composer dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
+
       
-      - name: Audit Composer Security
+      - name: Audit Composer dependencies (warning only)
         shell: bash
         run: |
+          set -o pipefail
           AUDIT_LOG="$(mktemp)"
 
-          if composer audit --locked --format=json > "$AUDIT_LOG" 2>&1; then
+          if composer audit --locked --format=plain 2>&1 | tee "$AUDIT_LOG"; then
             AUDIT_STATUS=0
           else
             AUDIT_STATUS=$?
           fi
 
-          if ! jq -e 'type == "object" and (.advisories | type == "object")' "$AUDIT_LOG" >/dev/null 2>&1; then
-            echo "::warning title=Composer Audit::Impossible d'analyser le résultat de l'audit."
-            {
-              echo "### ⚠️ Composer Audit"
-              echo '```text'
-              cat "$AUDIT_LOG"
-              echo '```'
-            } >> "$GITHUB_STEP_SUMMARY"
-            rm -f "$AUDIT_LOG"
-            exit 0
-          fi
+          # Count vulnerabilities by severity
+          CRITICAL=$(grep -ciE 'severity:[[:space:]]*critical' "$AUDIT_LOG" || true)
+          HIGH=$(grep -ciE 'severity:[[:space:]]*high' "$AUDIT_LOG" || true)
+          MEDIUM=$(grep -ciE 'severity:[[:space:]]*medium' "$AUDIT_LOG" || true)
+          LOW=$(grep -ciE 'severity:[[:space:]]*low' "$AUDIT_LOG" || true)
 
-          CRITICAL=$(jq '[.advisories[]?[]? | select((.severity // "" | ascii_downcase) == "critical")] | length' "$AUDIT_LOG")
-          HIGH=$(jq '[.advisories[]?[]? | select((.severity // "" | ascii_downcase) == "high")] | length' "$AUDIT_LOG")
-          MEDIUM=$(jq '[.advisories[]?[]? | select((.severity // "" | ascii_downcase) == "medium")] | length' "$AUDIT_LOG")
-          LOW=$(jq '[.advisories[]?[]? | select((.severity // "" | ascii_downcase) == "low")] | length' "$AUDIT_LOG")
           TOTAL=$((CRITICAL + HIGH + MEDIUM + LOW))
 
           {
@@ -114,11 +106,16 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
           if [ "$CRITICAL" -gt 0 ]; then
-            echo "::error title=CRITICAL SECURITY ALERT::${CRITICAL} critical, ${HIGH} high, ${MEDIUM} medium, ${LOW} low. Total: ${TOTAL} vulnerabilities."
-          elif [ "$TOTAL" -gt 0 ] || [ "$AUDIT_STATUS" -ne 0 ]; then
-            echo "::warning title=Composer Security Warning::${CRITICAL} critical, ${HIGH} high, ${MEDIUM} medium, ${LOW} low. Total: ${TOTAL} vulnerabilities."
+            echo "::error title=Critical Composer Vulnerabilities::$CRITICAL critical vulnerabilities detected. Total: $TOTAL."
+
+          elif [ "$TOTAL" -gt 0 ]; then
+            echo "::warning title=Composer Security Audit::$TOTAL vulnerabilities detected (High: $HIGH, Medium: $MEDIUM, Low: $LOW)."
+
+          elif [ "$AUDIT_STATUS" -ne 0 ]; then
+            echo "::warning title=Composer Audit::Audit failed. Check the logs for details."
+
           else
-            echo "Composer audit passed: no known vulnerabilities."
+            echo "No known vulnerabilities detected."
           fi
 
           rm -f "$AUDIT_LOG"
