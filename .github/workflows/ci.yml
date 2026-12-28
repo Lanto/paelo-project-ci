@@ -76,13 +76,14 @@ jobs:
       - name: Audit Composer dependencies (warning only)
         shell: bash
         run: |
-          set -o pipefail
+          set -uo pipefail
           AUDIT_LOG="$(mktemp)"
+          trap 'rm -f "$AUDIT_LOG"' EXIT
 
           if composer audit --locked --format=plain 2>&1 | tee "$AUDIT_LOG"; then
             AUDIT_STATUS=0
           else
-            AUDIT_STATUS=$?
+            AUDIT_STATUS=${PIPESTATUS[0]}
           fi
 
           # Count vulnerabilities by severity
@@ -124,8 +125,6 @@ jobs:
           if [ "$REPORTED" -eq 0 ]; then
             echo "No known vulnerabilities detected."
           fi
-
-          rm -f "$AUDIT_LOG"
 
       - name: Generate application key
         run: php artisan key:generate
