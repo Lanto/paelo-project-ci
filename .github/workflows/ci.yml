@@ -129,13 +129,13 @@ jobs:
       - name: Run migrations
         run: php artisan migrate:fresh --force
 
-      - name: Cache PHPStan result cache
-        uses: actions/cache@v4
-        with:
-          path: build/phpstan
-          key: ${{ runner.os }}-phpstan-${{ github.sha }}
-          restore-keys: |
-            ${{ runner.os }}-phpstan-
+      # - name: Cache PHPStan result cache
+      #   uses: actions/cache@v4
+      #   with:
+      #     path: build/phpstan
+      #     key: ${{ runner.os }}-phpstan-${{ github.sha }}
+      #     restore-keys: |
+      #       ${{ runner.os }}-phpstan-
 
       # - name: Run Laravel Pint
       #   run: ./vendor/bin/pint --test
