@@ -105,16 +105,23 @@ jobs:
             echo "| **Total** | **$TOTAL** |"
           } >> "$GITHUB_STEP_SUMMARY"
 
+          REPORTED=0
           if [ "$CRITICAL" -gt 0 ]; then
-            echo "::error title=Critical Composer Vulnerabilities::$CRITICAL critical vulnerabilities detected. Total: $TOTAL."
+            echo "::warning title=Critical Composer Vulnerabilities::$CRITICAL critical vulnerabilities detected (Total: $TOTAL, non-blocking)."
+            REPORTED=1
+          fi
 
-          elif [ "$TOTAL" -gt 0 ]; then
-            echo "::warning title=Composer Security Audit::$TOTAL vulnerabilities detected (High: $HIGH, Medium: $MEDIUM, Low: $LOW)."
+          if [ "$HIGH" -gt 0 ] || [ "$MEDIUM" -gt 0 ] || [ "$LOW" -gt 0 ]; then
+            echo "::warning title=Composer Security Audit::Non-critical vulnerabilities detected (High: $HIGH, Medium: $MEDIUM, Low: $LOW)."
+            REPORTED=1
+          fi
 
-          elif [ "$AUDIT_STATUS" -ne 0 ]; then
-            echo "::warning title=Composer Audit::Audit failed. Check the logs for details."
+          if [ "$AUDIT_STATUS" -ne 0 ] && [ "$TOTAL" -eq 0 ]; then
+            echo "::warning title=Composer Audit::Audit returned status $AUDIT_STATUS without parsed severities. Check the logs for details."
+            REPORTED=1
+          fi
 
-          else
+          if [ "$REPORTED" -eq 0 ]; then
             echo "No known vulnerabilities detected."
           fi
 
